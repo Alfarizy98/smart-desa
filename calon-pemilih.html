@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Desa — Data Calon Pemilih" />
+  <title>Smart Desa — Calon Pemilih</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
+        <div class="sidebar__brand-text">
+          <strong>Smart Desa</strong>
+          <small>Sistem Informasi Desa</small>
+        </div>
+      </div>
+      <nav class="sidebar__nav">
+        <ul class="list-unstyled m-0">
+          <li class="sidebar__section-label">Utama</li>
+          <li class="sidebar__item">
+            <a href="index.html" class="sidebar__link">
+              <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Beranda</span>
+            </a>
+          </li>
+          <li class="sidebar__section-label">Layanan</li>
+          <li class="sidebar__item">
+            <a href="#popMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="true" aria-controls="popMenu">
+              <i class="bi bi-people-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Kependudukan</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse show" id="popMenu">
+              <li class="sidebar__item"><a href="penduduk.html" class="sidebar__link"><span class="sidebar__link-text">Data Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kartu-keluarga.html" class="sidebar__link"><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
+              <li class="sidebar__item"><a href="mutasi.html" class="sidebar__link"><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kelahiran.html" class="sidebar__link"><span class="sidebar__link-text">Kelahiran</span></a></li>
+              <li class="sidebar__item"><a href="kematian.html" class="sidebar__link"><span class="sidebar__link-text">Kematian</span></a></li>
+              <li class="sidebar__item"><a href="calon-pemilih.html" class="sidebar__link active" aria-current="page"><span class="sidebar__link-text">Calon Pemilih</span></a></li>
+            </ul>
+          </li>
+          <li class="sidebar__item">
+            <a href="#admMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="admMenu">
+              <i class="bi bi-file-earmark-text-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Administrasi</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="admMenu">
+              <li class="sidebar__item"><a href="surat.html" class="sidebar__link"><span class="sidebar__link-text">Surat Menyurat</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sertifikat</span></a></li>
+            </ul>
+          </li>
+                    <li class="sidebar__item">
+            <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="infoMenu">
+              <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Info Desa</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="infoMenu">
+              <li class="sidebar__item"><a href="identitas-desa.html" class="sidebar__link"><span class="sidebar__link-text">Identitas Desa</span></a></li>
+              <li class="sidebar__item"><a href="wilayah.html" class="sidebar__link"><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
+              <li class="sidebar__item"><a href="pemerintah-desa.html" class="sidebar__link"><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
+            </ul>
+          </li>
+          <!-- Grup APLIKASI WEB (pengaturan web publik) -->
+          <li class="sidebar__item">
+            <a href="#webMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="webMenu">
+              <i class="bi bi-globe2" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Aplikasi Web</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="webMenu">
+              <li class="sidebar__item"><a href="artikel.html" class="sidebar__link"><span class="sidebar__link-text">Artikel</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Widget</span></a></li>
+              <li class="sidebar__item"><a href="artikel-kategori.html" class="sidebar__link"><span class="sidebar__link-text">Kategori</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Menu</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sinergi Program</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Komentar</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Galeri</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Tema</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Media Sosial</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Slider</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Teks Berjalan</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengunjung</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengaturan</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i><span class="sidebar__link-text">Laporan</span></a></li>
+          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-pie-chart-fill" aria-hidden="true"></i><span class="sidebar__link-text">Statistik</span></a></li>
+          <li class="sidebar__section-label">Sistem</li>
+          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-gear-fill" aria-hidden="true"></i><span class="sidebar__link-text">Pengaturan</span></a></li>
+          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-person-badge-fill" aria-hidden="true"></i><span class="sidebar__link-text">Pengguna</span></a></li>
+          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-person-circle" aria-hidden="true"></i><span class="sidebar__link-text">Profil</span></a></li>
+        </ul>
+      </nav>
+      <div class="sidebar__foot">
+        <div class="sidebar__promo">
+          <i class="bi bi-life-preserver" aria-hidden="true"></i>
+          <p>Butuh bantuan mengelola data desa Anda?</p>
+          <button class="btn btn-light btn-sm w-100 fw-semibold" type="button">Pusat Bantuan</button>
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" tabindex="-1" aria-hidden="true"></div>
+    <div class="app__main">
+      <header class="topbar">
+        <button class="topbar__toggle" id="sidebarToggle" type="button" aria-label="Alihkan sidebar" aria-controls="sidebar">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+        <div class="topbar__breadcrumb d-none d-md-block">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted-2">Beranda</a></li>
+              <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-muted-2">Kependudukan</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Calon Pemilih</li>
+            </ol>
+          </nav>
+        </div>
+        <div class="topbar__search d-none d-sm-block ms-auto">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" class="form-control" placeholder="Cari penduduk, surat, NIK…" aria-label="Pencarian" />
+        </div>
+        <div class="d-flex align-items-center gap-2 ms-auto ms-sm-0">
+          <div class="topbar__date"><i class="bi bi-calendar3" aria-hidden="true"></i><span id="currentDate">Memuat…</span></div>
+          <div class="dropdown">
+            <button class="topbar__icon-btn" type="button" id="notifBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi">
+              <i class="bi bi-bell" aria-hidden="true"></i><span class="topbar__badge" aria-hidden="true">4</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 320px;" aria-labelledby="notifBtn">
+              <div class="d-flex align-items-center justify-content-between px-2 py-1"><strong class="small">Notifikasi</strong><a href="#" class="small text-decoration-none">Tandai dibaca</a></div>
+              <div class="dropdown-divider"></div>
+              <div id="notifList"></div>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item text-center small text-primary fw-semibold">Lihat semua notifikasi</a>
+            </div>
+          </div>
+          <div class="dropdown">
+            <button class="topbar__user" type="button" id="userBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu pengguna">
+              <img class="topbar__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>" alt="Foto Andi Baso" />
+              <div class="topbar__user-meta d-none d-lg-block"><strong>Andi Baso</strong><small>Admin Desa</small></div>
+              <i class="bi bi-chevron-down d-none d-lg-block text-soft small" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 240px;" aria-labelledby="userBtn">
+              <div class="px-2 py-2"><strong class="d-block small">Andi Baso</strong><small class="text-muted-2">andi.baso@desa.go.id</small></div>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profil Saya</a>
+              <a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Pengaturan Akun</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="#"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="app__content animate-in">
+        <div class="page-head">
+          <div>
+            <h1>Calon <span>Pemilih</span></h1>
+            <p>Daftar penduduk yang memenuhi syarat memilih (umur ≥ 17 tahun pada tanggal pemilihan, atau sudah kawin).</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-ghost d-inline-flex align-items-center gap-2" type="button"><i class="bi bi-list-check"></i> Daftar Pemilihan</button>
+            <div class="dropdown">
+              <button class="btn btn-ghost d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown"><i class="bi bi-download"></i> Cetak/Unduh <i class="bi bi-chevron-down small"></i></button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="#"><i class="bi bi-file-earmark-excel text-success"></i> Excel (.xlsx)</a></li>
+                <li><a class="dropdown-item" href="#"><i class="bi bi-file-earmark-pdf text-danger"></i> PDF</a></li>
+                <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-green"><i class="bi bi-person-check-fill"></i></span>
+              <div><div class="stat-chip__value">20</div><div class="stat-chip__label">Total Calon Pemilih</div></div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-cyan"><i class="bi bi-gender-male"></i></span>
+              <div><div class="stat-chip__value">12</div><div class="stat-chip__label">Laki-laki</div></div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-rose"><i class="bi bi-gender-female"></i></span>
+              <div><div class="stat-chip__value">8</div><div class="stat-chip__label">Perempuan</div></div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-amber"><i class="bi bi-heart-fill"></i></span>
+              <div><div class="stat-chip__value">12</div><div class="stat-chip__label">Sudah/Pernah Kawin</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter GET: tanggal pemilihan menentukan perhitungan umur (Laravel: query builder + Carbon) -->
+        <form class="card filter-panel mb-3" method="get" action="calon-pemilih.html">
+          <div class="card-header"><h2 class="card-title"><i class="bi bi-funnel-fill text-success me-1"></i> Tanggal Pemilihan &amp; Filter</h2></div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-6 col-md-4 col-lg-3">
+                <label class="form-label" for="fTanggal">Tanggal Pemilihan</label>
+                <!-- Laravel: value="{{ request('tanggal_pemilihan', now()->toDateString()) }}" -->
+                <input type="date" class="form-control" id="fTanggal" name="tanggal_pemilihan" value="2026-07-18" />
+              </div>
+              <div class="col-6 col-md-4 col-lg-3">
+                <label class="form-label" for="fSex">Jenis Kelamin</label>
+                <select class="form-select" id="fSex" name="jenis_kelamin"><option value="">Semua</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
+              </div>
+              <div class="col-6 col-md-4 col-lg-3">
+                <label class="form-label" for="fDusun">Dusun</label>
+                <select class="form-select" id="fDusun" name="dusun"><option value="">Semua</option><option>Dusun Melati</option><option>Dusun Kenanga</option><option>Dusun Mawar</option><option>Dusun Cempaka</option></select>
+              </div>
+              <div class="col-6 col-md-4 col-lg-3">
+                <label class="form-label" for="fKawin">Status Kawin</label>
+                <select class="form-select" id="fKawin" name="status_kawin"><option value="">Semua</option><option>Belum Kawin</option><option>Kawin</option><option>Cerai Hidup</option><option>Cerai Mati</option></select>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="submit"><i class="bi bi-search"></i> Terapkan</button>
+              <a class="btn btn-ghost d-inline-flex align-items-center gap-2" href="calon-pemilih.html"><i class="bi bi-arrow-counterclockwise"></i> Reset</a>
+            </div>
+          </div>
+        </form>
+
+        <div class="card">
+          <div class="card-header flex-column align-items-stretch">
+            <!-- Laravel: tanggal dari request('tanggal_pemilihan') diformat d-m-Y -->
+            <h2 class="card-title text-uppercase w-100 text-center mb-2">Daftar Calon Pemilih untuk Tanggal Pemilihan 18-07-2026</h2>
+            <div class="table-toolbar">
+              <form class="search-inline" method="get" action="calon-pemilih.html" role="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" class="form-control" name="q" placeholder="Cari nama, NIK, atau No. KK…" aria-label="Cari di tabel" />
+              </form>
+              <div class="d-flex align-items-center gap-2">
+                <span class="text-muted-2 small d-none d-md-inline">20 data</span>
+                <a class="btn btn-ghost btn-sm d-inline-flex align-items-center gap-1" href="calon-pemilih.html"><i class="bi bi-arrow-clockwise"></i> <span class="d-none d-sm-inline">Muat ulang</span></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table align-middle mb-0" id="dataTable">
+              <thead>
+                <tr>
+                  <th scope="col">No</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=nik&dir=asc">NIK <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">Tag ID Card</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=nama&dir=asc">Nama <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">L/P</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=no_kk&dir=asc">No. KK <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">Alamat</th>
+                  <th scope="col">Dusun</th>
+                  <th scope="col">RW</th>
+                  <th scope="col">RT</th>
+                  <th scope="col">Pendidikan dalam KK</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=umur&dir=asc">Umur pada 18-07-2026 <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">Pekerjaan</th>
+                  <th scope="col">Kawin</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <tr>
+                  <td class="text-muted-2">1</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203040404040021">3203040404040021</a></td>
+                  <td class="mono">17000150076</td>
+                  <td><span class="fw-semibold">Rina Halimah</span></td>
+                  <td><span class="gender-pill p">P</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001002000009">3203001002000009</a></td>
+                  <td class="text-nowrap">Jl. Mawar No. 4</td>
+                  <td class="text-nowrap">Dusun Cempaka</td>
+                  <td class="mono">004</td>
+                  <td class="mono">004</td>
+                  <td>SMA/Sederajat</td>
+                  <td class="text-center">22</td>
+                  <td>PNS</td>
+                  <td>Cerai Mati</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">2</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203050505990028">3203050505990028</a></td>
+                  <td class="mono">17000187595</td>
+                  <td><span class="fw-semibold">Dedi Nugroho</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001002000012">3203001002000012</a></td>
+                  <td class="text-nowrap">Jl. Cempaka No. 5</td>
+                  <td class="text-nowrap">Dusun Melati</td>
+                  <td class="mono">001</td>
+                  <td class="mono">005</td>
+                  <td>Diploma I/II</td>
+                  <td class="text-center">27</td>
+                  <td>Karyawan Swasta</td>
+                  <td>Belum Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">3</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203090909710056">3203090909710056</a></td>
+                  <td class="mono">17000337671</td>
+                  <td><span class="fw-semibold">Rizki Wijaya</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001003000024">3203001003000024</a></td>
+                  <td class="text-nowrap">Jl. Mawar No. 9</td>
+                  <td class="text-nowrap">Dusun Melati</td>
+                  <td class="mono">001</td>
+                  <td class="mono">003</td>
+                  <td>Strata III</td>
+                  <td class="text-center">54</td>
+                  <td>Perdagangan</td>
+                  <td>Belum Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">4</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203101010630063">3203101010630063</a></td>
+                  <td class="mono">17000375190</td>
+                  <td><span class="fw-semibold">Indah Setiawan</span></td>
+                  <td><span class="gender-pill p">P</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001004000027">3203001004000027</a></td>
+                  <td class="text-nowrap">Jl. Cempaka No. 10</td>
+                  <td class="text-nowrap">Dusun Kenanga</td>
+                  <td class="mono">002</td>
+                  <td class="mono">004</td>
+                  <td>Tidak/Belum Sekolah</td>
+                  <td class="text-center">62</td>
+                  <td>Belum/Tidak Bekerja</td>
+                  <td>Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">5</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203111111550070">3203111111550070</a></td>
+                  <td class="mono">17000412709</td>
+                  <td><span class="fw-semibold">Slamet Maulana</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001004000030">3203001004000030</a></td>
+                  <td class="text-nowrap">Jl. Merdeka No. 11</td>
+                  <td class="text-nowrap">Dusun Mawar</td>
+                  <td class="mono">003</td>
+                  <td class="mono">005</td>
+                  <td>SD/Sederajat</td>
+                  <td class="text-center">70</td>
+                  <td>Petani/Pekebun</td>
+                  <td>Cerai Hidup</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">6</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203171705920112">3203171705920112</a></td>
+                  <td class="mono">17000637823</td>
+                  <td><span class="fw-semibold">Budi Wulandari</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001006000048">3203001006000048</a></td>
+                  <td class="text-nowrap">Jl. Melati No. 17</td>
+                  <td class="text-nowrap">Dusun Melati</td>
+                  <td class="mono">001</td>
+                  <td class="mono">005</td>
+                  <td>Strata II</td>
+                  <td class="text-center">34</td>
+                  <td>Guru</td>
+                  <td>Belum Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">7</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203181806850119">3203181806850119</a></td>
+                  <td class="mono">17000675342</td>
+                  <td><span class="fw-semibold">Dewi Aminah</span></td>
+                  <td><span class="gender-pill p">P</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001006000051">3203001006000051</a></td>
+                  <td class="text-nowrap">Jl. Kenanga No. 18</td>
+                  <td class="text-nowrap">Dusun Kenanga</td>
+                  <td class="mono">002</td>
+                  <td class="mono">006</td>
+                  <td>Strata III</td>
+                  <td class="text-center">41</td>
+                  <td>Perdagangan</td>
+                  <td>Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">8</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203191907780126">3203191907780126</a></td>
+                  <td class="mono">17000712861</td>
+                  <td><span class="fw-semibold">Rahmat Lestari</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001007000054">3203001007000054</a></td>
+                  <td class="text-nowrap">Jl. Mawar No. 19</td>
+                  <td class="text-nowrap">Dusun Mawar</td>
+                  <td class="mono">003</td>
+                  <td class="mono">001</td>
+                  <td>Tidak/Belum Sekolah</td>
+                  <td class="text-center">47</td>
+                  <td>Belum/Tidak Bekerja</td>
+                  <td>Cerai Hidup</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">9</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203202008710133">3203202008710133</a></td>
+                  <td class="mono">17000750380</td>
+                  <td><span class="fw-semibold">Rina Halimah</span></td>
+                  <td><span class="gender-pill p">P</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001007000057">3203001007000057</a></td>
+                  <td class="text-nowrap">Jl. Cempaka No. 20</td>
+                  <td class="text-nowrap">Dusun Cempaka</td>
+                  <td class="mono">004</td>
+                  <td class="mono">002</td>
+                  <td>SD/Sederajat</td>
+                  <td class="text-center">54</td>
+                  <td>Petani/Pekebun</td>
+                  <td>Cerai Mati</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">10</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203212109630140">3203212109630140</a></td>
+                  <td class="mono">17000787899</td>
+                  <td><span class="fw-semibold">Dedi Nugroho</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001007000060">3203001007000060</a></td>
+                  <td class="text-nowrap">Jl. Merdeka No. 21</td>
+                  <td class="text-nowrap">Dusun Melati</td>
+                  <td class="mono">001</td>
+                  <td class="mono">003</td>
+                  <td>SMP/Sederajat</td>
+                  <td class="text-center">62</td>
+                  <td>Wiraswasta</td>
+                  <td>Belum Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">11</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203262602040175">3203262602040175</a></td>
+                  <td class="mono">17000975494</td>
+                  <td><span class="fw-semibold">Indah Setiawan</span></td>
+                  <td><span class="gender-pill p">P</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001009000075">3203001009000075</a></td>
+                  <td class="text-nowrap">Jl. Merdeka No. 26</td>
+                  <td class="text-nowrap">Dusun Kenanga</td>
+                  <td class="mono">002</td>
+                  <td class="mono">002</td>
+                  <td>Strata II</td>
+                  <td class="text-center">22</td>
+                  <td>Guru</td>
+                  <td>Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">12</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203272703990182">3203272703990182</a></td>
+                  <td class="mono">17001013013</td>
+                  <td><span class="fw-semibold">Slamet Maulana</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001009000078">3203001009000078</a></td>
+                  <td class="text-nowrap">Jl. Melati No. 27</td>
+                  <td class="text-nowrap">Dusun Mawar</td>
+                  <td class="mono">003</td>
+                  <td class="mono">003</td>
+                  <td>Strata III</td>
+                  <td class="text-center">27</td>
+                  <td>Perdagangan</td>
+                  <td>Cerai Hidup</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">13</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203280104920189">3203280104920189</a></td>
+                  <td class="mono">17001050532</td>
+                  <td><span class="fw-semibold">Ratna Rahayu</span></td>
+                  <td><span class="gender-pill p">P</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001010000081">3203001010000081</a></td>
+                  <td class="text-nowrap">Jl. Kenanga No. 28</td>
+                  <td class="text-nowrap">Dusun Cempaka</td>
+                  <td class="mono">004</td>
+                  <td class="mono">004</td>
+                  <td>Tidak/Belum Sekolah</td>
+                  <td class="text-center">34</td>
+                  <td>Belum/Tidak Bekerja</td>
+                  <td>Cerai Mati</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">14</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203290205850196">3203290205850196</a></td>
+                  <td class="mono">17001088051</td>
+                  <td><span class="fw-semibold">Eko Anggraini</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001010000084">3203001010000084</a></td>
+                  <td class="text-nowrap">Jl. Mawar No. 29</td>
+                  <td class="text-nowrap">Dusun Melati</td>
+                  <td class="mono">001</td>
+                  <td class="mono">005</td>
+                  <td>SD/Sederajat</td>
+                  <td class="text-center">41</td>
+                  <td>Petani/Pekebun</td>
+                  <td>Belum Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">15</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203330609550224">3203330609550224</a></td>
+                  <td class="mono">17001238127</td>
+                  <td><span class="fw-semibold">Budi Wulandari</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001011000096">3203001011000096</a></td>
+                  <td class="text-nowrap">Jl. Kenanga No. 33</td>
+                  <td class="text-nowrap">Dusun Melati</td>
+                  <td class="mono">001</td>
+                  <td class="mono">003</td>
+                  <td>Diploma III</td>
+                  <td class="text-center">70</td>
+                  <td>Pelajar/Mahasiswa</td>
+                  <td>Belum Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">16</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203371001040252">3203371001040252</a></td>
+                  <td class="mono">17001388203</td>
+                  <td><span class="fw-semibold">Dedi Nugroho</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001013000108">3203001013000108</a></td>
+                  <td class="text-nowrap">Jl. Melati No. 37</td>
+                  <td class="text-nowrap">Dusun Melati</td>
+                  <td class="mono">001</td>
+                  <td class="mono">001</td>
+                  <td>Tidak/Belum Sekolah</td>
+                  <td class="text-center">22</td>
+                  <td>Belum/Tidak Bekerja</td>
+                  <td>Belum Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">17</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203411405780280">3203411405780280</a></td>
+                  <td class="mono">17001538279</td>
+                  <td><span class="fw-semibold">Rizki Wijaya</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001014000120">3203001014000120</a></td>
+                  <td class="text-nowrap">Jl. Merdeka No. 1</td>
+                  <td class="text-nowrap">Dusun Melati</td>
+                  <td class="mono">001</td>
+                  <td class="mono">005</td>
+                  <td>Diploma I/II</td>
+                  <td class="text-center">48</td>
+                  <td>Karyawan Swasta</td>
+                  <td>Belum Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">18</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203421506710287">3203421506710287</a></td>
+                  <td class="mono">17001575798</td>
+                  <td><span class="fw-semibold">Indah Setiawan</span></td>
+                  <td><span class="gender-pill p">P</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001014000123">3203001014000123</a></td>
+                  <td class="text-nowrap">Jl. Melati No. 2</td>
+                  <td class="text-nowrap">Dusun Kenanga</td>
+                  <td class="mono">002</td>
+                  <td class="mono">006</td>
+                  <td>Diploma III</td>
+                  <td class="text-center">55</td>
+                  <td>Pelajar/Mahasiswa</td>
+                  <td>Kawin</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">19</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203431607630294">3203431607630294</a></td>
+                  <td class="mono">17001613317</td>
+                  <td><span class="fw-semibold">Slamet Maulana</span></td>
+                  <td><span class="gender-pill l">L</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001015000126">3203001015000126</a></td>
+                  <td class="text-nowrap">Jl. Kenanga No. 3</td>
+                  <td class="text-nowrap">Dusun Mawar</td>
+                  <td class="mono">003</td>
+                  <td class="mono">001</td>
+                  <td>Diploma IV/Strata I</td>
+                  <td class="text-center">63</td>
+                  <td>Mengurus Rumah Tangga</td>
+                  <td>Cerai Hidup</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">20</td>
+                  <td class="mono"><a class="text-decoration-none" href="penduduk.html?q=3203441708550301">3203441708550301</a></td>
+                  <td class="mono">17001650836</td>
+                  <td><span class="fw-semibold">Ratna Rahayu</span></td>
+                  <td><span class="gender-pill p">P</span></td>
+                  <td class="mono"><a class="text-decoration-none" href="kartu-keluarga.html?q=3203001015000129">3203001015000129</a></td>
+                  <td class="text-nowrap">Jl. Mawar No. 4</td>
+                  <td class="text-nowrap">Dusun Cempaka</td>
+                  <td class="mono">004</td>
+                  <td class="mono">002</td>
+                  <td>Strata II</td>
+                  <td class="text-center">70</td>
+                  <td>Guru</td>
+                  <td>Cerai Mati</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="empty-state d-none" id="emptyState"><i class="bi bi-inbox"></i><p>Tidak ada calon pemilih yang cocok dengan filter.</p></div>
+
+          <div class="table-foot">
+            <div class="per-page">
+              <span>Tampilkan</span>
+              <select class="form-select" name="per_page" aria-label="Data per halaman"><option>10</option><option>15</option><option selected>25</option><option>50</option></select>
+              <span class="d-none d-sm-inline">dari 1–20 · 20 data</span>
+            </div>
+            <nav aria-label="Navigasi halaman">
+              <!-- Laravel: {{ $calon->links() }} -->
+              <ul class="pagination">
+                <li class="page-item disabled"><a class="page-link" href="#" tabindex="-1" aria-disabled="true"><i class="bi bi-chevron-left"></i></a></li>
+                <li class="page-item active" aria-current="page"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item disabled"><a class="page-link" href="#" tabindex="-1" aria-disabled="true"><i class="bi bi-chevron-right"></i></a></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>© 2026 <strong class="text-dark">Smart Desa</strong>. Hak cipta dilindungi.</span>
+        <span class="d-none d-md-inline"><a href="#">Privasi</a> <span class="dot-sep"></span> <a href="#">Ketentuan</a> <span class="dot-sep"></span> <a href="#">Bantuan</a></span>
+        <span>Versi 1.0.0</span>
+      </footer>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

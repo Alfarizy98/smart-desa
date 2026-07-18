@@ -1,0 +1,28 @@
+# ==========================================================================
+# Smart Desa — root .gitignore
+# Catatan: backend Laravel punya .gitignore sendiri di be/.gitignore
+# (vendor/, .env, node_modules/, storage, dll. sudah tercakup di sana).
+# ==========================================================================
+
+# Sistem operasi
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# IDE / editor
+.idea/
+.vscode/
+*.iml
+
+# Claude Code — pengaturan lokal per-mesin (skills & agents tetap di-commit)
+.claude/settings.local.json
+
+# Dependensi & build (jaga-jaga bila FE kelak pakai bundler)
+node_modules/
+
+# Log & berkas sementara
+*.log
+*.tmp
+*.bak

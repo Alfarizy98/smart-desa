@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "nama": "Berita",
+    "slug": "berita",
+    "warna": "#198754",
+    "deskripsi": "Berita dan informasi terkini seputar desa.",
+    "jumlah_artikel": 6,
+    "status": "Aktif"
+  },
+  {
+    "id": 2,
+    "nama": "Pengumuman",
+    "slug": "pengumuman",
+    "warna": "#ffc107",
+    "deskripsi": "Pengumuman resmi pemerintah desa.",
+    "jumlah_artikel": 4,
+    "status": "Aktif"
+  },
+  {
+    "id": 3,
+    "nama": "Kegiatan",
+    "slug": "kegiatan",
+    "warna": "#0d6efd",
+    "deskripsi": "Dokumentasi kegiatan dan acara desa.",
+    "jumlah_artikel": 3,
+    "status": "Aktif"
+  },
+  {
+    "id": 4,
+    "nama": "Potensi Desa",
+    "slug": "potensi-desa",
+    "warna": "#6f42c1",
+    "deskripsi": "Potensi wisata, UMKM, dan produk unggulan desa.",
+    "jumlah_artikel": 3,
+    "status": "Nonaktif"
+  }
+]

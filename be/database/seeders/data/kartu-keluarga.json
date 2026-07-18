@@ -1,0 +1,777 @@
+[
+  {
+    "id": 1,
+    "no_kk": "3203010001000001",
+    "nik_kepala": "3203010101230000",
+    "kepala_keluarga": "Budi Wulandari",
+    "jenis_kelamin_kepala": "L",
+    "jumlah_anggota": 3,
+    "dusun": "Dusun Melati",
+    "rw": "001",
+    "rt": "001",
+    "alamat": "Jl. Merdeka No. 1",
+    "kelas_sosial": "Prasejahtera",
+    "tanggal_terbit": "2018-01-10",
+    "status": "Aktif",
+    "anggota": [
+      {
+        "nik": "3203010101230000",
+        "nama": "Budi Wulandari",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2023-01-01",
+        "umur": 3,
+        "pekerjaan": "Belum/Tidak Bekerja",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203020202170007",
+        "nama": "Dewi Aminah",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2017-02-02",
+        "umur": 9,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203030303110014",
+        "nama": "Rahmat Lestari",
+        "shdk": "Famili Lain",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2011-03-03",
+        "umur": 15,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Belum Kawin"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 2,
+    "no_kk": "3203010001000002",
+    "nik_kepala": "3203040404040021",
+    "kepala_keluarga": "Rina Halimah",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 4,
+    "dusun": "Dusun Cempaka",
+    "rw": "004",
+    "rt": "004",
+    "alamat": "Jl. Mawar No. 4",
+    "kelas_sosial": "Sejahtera I",
+    "tanggal_terbit": "2019-02-11",
+    "status": "Aktif",
+    "anggota": [
+      {
+        "nik": "3203040404040021",
+        "nama": "Rina Halimah",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2004-04-04",
+        "umur": 22,
+        "pekerjaan": "PNS",
+        "status_kawin": "Cerai Mati"
+      },
+      {
+        "nik": "3203050505990028",
+        "nama": "Dedi Nugroho",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1999-05-05",
+        "umur": 27,
+        "pekerjaan": "Karyawan Swasta",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203060606920035",
+        "nama": "Sri Saputra",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1992-06-06",
+        "umur": 34,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Kawin"
+      },
+      {
+        "nik": "3203070707850042",
+        "nama": "Bambang Permana",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1985-07-07",
+        "umur": 41,
+        "pekerjaan": "Mengurus Rumah Tangga",
+        "status_kawin": "Cerai Hidup"
+      }
+    ],
+    "program_bantuan": [
+      "PKH"
+    ]
+  },
+  {
+    "id": 3,
+    "no_kk": "3203010001000003",
+    "nik_kepala": "3203080808780049",
+    "kepala_keluarga": "Yuni Kusuma",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 2,
+    "dusun": "Dusun Cempaka",
+    "rw": "004",
+    "rt": "002",
+    "alamat": "Jl. Kenanga No. 8",
+    "kelas_sosial": "Sejahtera II",
+    "tanggal_terbit": "2020-03-12",
+    "status": "Arsip",
+    "anggota": [
+      {
+        "nik": "3203080808780049",
+        "nama": "Yuni Kusuma",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1978-08-08",
+        "umur": 48,
+        "pekerjaan": "Guru",
+        "status_kawin": "Cerai Mati"
+      },
+      {
+        "nik": "3203090909710056",
+        "nama": "Rizki Wijaya",
+        "shdk": "Famili Lain",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1971-09-09",
+        "umur": 55,
+        "pekerjaan": "Perdagangan",
+        "status_kawin": "Belum Kawin"
+      }
+    ],
+    "program_bantuan": [
+      "BLT Dana Desa"
+    ]
+  },
+  {
+    "id": 4,
+    "no_kk": "3203010001000004",
+    "nik_kepala": "3203101010630063",
+    "kepala_keluarga": "Indah Setiawan",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 3,
+    "dusun": "Dusun Kenanga",
+    "rw": "002",
+    "rt": "004",
+    "alamat": "Jl. Cempaka No. 10",
+    "kelas_sosial": "Mampu",
+    "tanggal_terbit": "2021-04-13",
+    "status": "Aktif",
+    "anggota": [
+      {
+        "nik": "3203101010630063",
+        "nama": "Indah Setiawan",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1963-10-10",
+        "umur": 63,
+        "pekerjaan": "Belum/Tidak Bekerja",
+        "status_kawin": "Kawin"
+      },
+      {
+        "nik": "3203111111550070",
+        "nama": "Slamet Maulana",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1955-11-11",
+        "umur": 71,
+        "pekerjaan": "Petani/Pekebun",
+        "status_kawin": "Cerai Hidup"
+      },
+      {
+        "nik": "3203121212230077",
+        "nama": "Ratna Rahayu",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2023-12-12",
+        "umur": 3,
+        "pekerjaan": "Belum/Tidak Bekerja",
+        "status_kawin": "Belum Kawin"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 5,
+    "no_kk": "3203010001000005",
+    "nik_kepala": "3203131301170084",
+    "kepala_keluarga": "Eko Anggraini",
+    "jenis_kelamin_kepala": "L",
+    "jumlah_anggota": 3,
+    "dusun": "Dusun Melati",
+    "rw": "001",
+    "rt": "001",
+    "alamat": "Jl. Kenanga No. 13",
+    "kelas_sosial": "Prasejahtera",
+    "tanggal_terbit": "2022-05-14",
+    "status": "Aktif",
+    "anggota": [
+      {
+        "nik": "3203131301170084",
+        "nama": "Eko Anggraini",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2017-01-13",
+        "umur": 9,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203141402110091",
+        "nama": "Endah Santoso",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2011-02-14",
+        "umur": 15,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203151503040098",
+        "nama": "Iwan Pratama",
+        "shdk": "Famili Lain",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2004-03-15",
+        "umur": 22,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Cerai Hidup"
+      }
+    ],
+    "program_bantuan": [
+      "PKH",
+      "BPNT"
+    ]
+  },
+  {
+    "id": 6,
+    "no_kk": "3203010001000006",
+    "nik_kepala": "3203161604990105",
+    "kepala_keluarga": "Ratih Hidayat",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 4,
+    "dusun": "Dusun Cempaka",
+    "rw": "004",
+    "rt": "004",
+    "alamat": "Jl. Merdeka No. 16",
+    "kelas_sosial": "Sejahtera I",
+    "tanggal_terbit": "2023-06-15",
+    "status": "Arsip",
+    "anggota": [
+      {
+        "nik": "3203161604990105",
+        "nama": "Ratih Hidayat",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1999-04-16",
+        "umur": 27,
+        "pekerjaan": "Mengurus Rumah Tangga",
+        "status_kawin": "Cerai Mati"
+      },
+      {
+        "nik": "3203171705920112",
+        "nama": "Budi Wulandari",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1992-05-17",
+        "umur": 34,
+        "pekerjaan": "Guru",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203181806850119",
+        "nama": "Dewi Aminah",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1985-06-18",
+        "umur": 41,
+        "pekerjaan": "Perdagangan",
+        "status_kawin": "Kawin"
+      },
+      {
+        "nik": "3203191907780126",
+        "nama": "Rahmat Lestari",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1978-07-19",
+        "umur": 48,
+        "pekerjaan": "Belum/Tidak Bekerja",
+        "status_kawin": "Cerai Hidup"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 7,
+    "no_kk": "3203010001000007",
+    "nik_kepala": "3203202008710133",
+    "kepala_keluarga": "Rina Halimah",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 2,
+    "dusun": "Dusun Cempaka",
+    "rw": "004",
+    "rt": "002",
+    "alamat": "Jl. Cempaka No. 20",
+    "kelas_sosial": "Sejahtera II",
+    "tanggal_terbit": "2024-07-16",
+    "status": "Aktif",
+    "anggota": [
+      {
+        "nik": "3203202008710133",
+        "nama": "Rina Halimah",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1971-08-20",
+        "umur": 55,
+        "pekerjaan": "Petani/Pekebun",
+        "status_kawin": "Cerai Mati"
+      },
+      {
+        "nik": "3203212109630140",
+        "nama": "Dedi Nugroho",
+        "shdk": "Famili Lain",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1963-09-21",
+        "umur": 63,
+        "pekerjaan": "Wiraswasta",
+        "status_kawin": "Belum Kawin"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 8,
+    "no_kk": "3203010001000008",
+    "nik_kepala": "3203222210550147",
+    "kepala_keluarga": "Sri Saputra",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 3,
+    "dusun": "Dusun Kenanga",
+    "rw": "002",
+    "rt": "004",
+    "alamat": "Jl. Melati No. 22",
+    "kelas_sosial": "Mampu",
+    "tanggal_terbit": "2018-08-17",
+    "status": "Arsip",
+    "anggota": [
+      {
+        "nik": "3203222210550147",
+        "nama": "Sri Saputra",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1955-10-22",
+        "umur": 71,
+        "pekerjaan": "PNS",
+        "status_kawin": "Kawin"
+      },
+      {
+        "nik": "3203232311230154",
+        "nama": "Bambang Permana",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2023-11-23",
+        "umur": 3,
+        "pekerjaan": "Belum/Tidak Bekerja",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203242412170161",
+        "nama": "Yuni Kusuma",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2017-12-24",
+        "umur": 9,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Belum Kawin"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 9,
+    "no_kk": "3203010001000009",
+    "nik_kepala": "3203252501110168",
+    "kepala_keluarga": "Rizki Wijaya",
+    "jenis_kelamin_kepala": "L",
+    "jumlah_anggota": 3,
+    "dusun": "Dusun Melati",
+    "rw": "001",
+    "rt": "001",
+    "alamat": "Jl. Cempaka No. 25",
+    "kelas_sosial": "Prasejahtera",
+    "tanggal_terbit": "2019-01-18",
+    "status": "Aktif",
+    "anggota": [
+      {
+        "nik": "3203252501110168",
+        "nama": "Rizki Wijaya",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2011-01-25",
+        "umur": 15,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203262602040175",
+        "nama": "Indah Setiawan",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2004-02-26",
+        "umur": 22,
+        "pekerjaan": "Guru",
+        "status_kawin": "Kawin"
+      },
+      {
+        "nik": "3203272703990182",
+        "nama": "Slamet Maulana",
+        "shdk": "Famili Lain",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1999-03-27",
+        "umur": 27,
+        "pekerjaan": "Perdagangan",
+        "status_kawin": "Cerai Hidup"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 10,
+    "no_kk": "3203010001000010",
+    "nik_kepala": "3203280104920189",
+    "kepala_keluarga": "Ratna Rahayu",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 4,
+    "dusun": "Dusun Cempaka",
+    "rw": "004",
+    "rt": "004",
+    "alamat": "Jl. Kenanga No. 28",
+    "kelas_sosial": "Sejahtera I",
+    "tanggal_terbit": "2020-02-10",
+    "status": "Aktif",
+    "anggota": [
+      {
+        "nik": "3203280104920189",
+        "nama": "Ratna Rahayu",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1992-04-01",
+        "umur": 34,
+        "pekerjaan": "Belum/Tidak Bekerja",
+        "status_kawin": "Cerai Mati"
+      },
+      {
+        "nik": "3203290205850196",
+        "nama": "Eko Anggraini",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1985-05-02",
+        "umur": 41,
+        "pekerjaan": "Petani/Pekebun",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203300306780203",
+        "nama": "Endah Santoso",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1978-06-03",
+        "umur": 48,
+        "pekerjaan": "Wiraswasta",
+        "status_kawin": "Kawin"
+      },
+      {
+        "nik": "3203310407710210",
+        "nama": "Iwan Pratama",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1971-07-04",
+        "umur": 55,
+        "pekerjaan": "PNS",
+        "status_kawin": "Cerai Hidup"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 11,
+    "no_kk": "3203010001000011",
+    "nik_kepala": "3203320508630217",
+    "kepala_keluarga": "Ratih Hidayat",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 2,
+    "dusun": "Dusun Cempaka",
+    "rw": "004",
+    "rt": "002",
+    "alamat": "Jl. Melati No. 32",
+    "kelas_sosial": "Sejahtera II",
+    "tanggal_terbit": "2021-03-11",
+    "status": "Arsip",
+    "anggota": [
+      {
+        "nik": "3203320508630217",
+        "nama": "Ratih Hidayat",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1963-08-05",
+        "umur": 63,
+        "pekerjaan": "Karyawan Swasta",
+        "status_kawin": "Cerai Mati"
+      },
+      {
+        "nik": "3203330609550224",
+        "nama": "Budi Wulandari",
+        "shdk": "Famili Lain",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1955-09-06",
+        "umur": 71,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Belum Kawin"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 12,
+    "no_kk": "3203010001000012",
+    "nik_kepala": "3203340710230231",
+    "kepala_keluarga": "Dewi Aminah",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 3,
+    "dusun": "Dusun Kenanga",
+    "rw": "002",
+    "rt": "004",
+    "alamat": "Jl. Mawar No. 34",
+    "kelas_sosial": "Mampu",
+    "tanggal_terbit": "2022-04-12",
+    "status": "Aktif",
+    "anggota": [
+      {
+        "nik": "3203340710230231",
+        "nama": "Dewi Aminah",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2023-10-07",
+        "umur": 3,
+        "pekerjaan": "Belum/Tidak Bekerja",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203350811170238",
+        "nama": "Rahmat Lestari",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2017-11-08",
+        "umur": 9,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203360912110245",
+        "nama": "Rina Halimah",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2011-12-09",
+        "umur": 15,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Belum Kawin"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 13,
+    "no_kk": "3203010001000013",
+    "nik_kepala": "3203371001040252",
+    "kepala_keluarga": "Dedi Nugroho",
+    "jenis_kelamin_kepala": "L",
+    "jumlah_anggota": 3,
+    "dusun": "Dusun Melati",
+    "rw": "001",
+    "rt": "001",
+    "alamat": "Jl. Melati No. 37",
+    "kelas_sosial": "Prasejahtera",
+    "tanggal_terbit": "2023-05-13",
+    "status": "Aktif",
+    "anggota": [
+      {
+        "nik": "3203371001040252",
+        "nama": "Dedi Nugroho",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2004-01-10",
+        "umur": 22,
+        "pekerjaan": "Belum/Tidak Bekerja",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203381102990259",
+        "nama": "Sri Saputra",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1999-02-11",
+        "umur": 27,
+        "pekerjaan": "Petani/Pekebun",
+        "status_kawin": "Kawin"
+      },
+      {
+        "nik": "3203391203920266",
+        "nama": "Bambang Permana",
+        "shdk": "Famili Lain",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1992-03-12",
+        "umur": 34,
+        "pekerjaan": "Wiraswasta",
+        "status_kawin": "Cerai Hidup"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 14,
+    "no_kk": "3203010001000014",
+    "nik_kepala": "3203401304850273",
+    "kepala_keluarga": "Yuni Kusuma",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 4,
+    "dusun": "Dusun Cempaka",
+    "rw": "004",
+    "rt": "004",
+    "alamat": "Jl. Cempaka No. 40",
+    "kelas_sosial": "Sejahtera I",
+    "tanggal_terbit": "2024-06-14",
+    "status": "Arsip",
+    "anggota": [
+      {
+        "nik": "3203401304850273",
+        "nama": "Yuni Kusuma",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1985-04-13",
+        "umur": 41,
+        "pekerjaan": "PNS",
+        "status_kawin": "Cerai Mati"
+      },
+      {
+        "nik": "3203411405780280",
+        "nama": "Rizki Wijaya",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1978-05-14",
+        "umur": 48,
+        "pekerjaan": "Karyawan Swasta",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203421506710287",
+        "nama": "Indah Setiawan",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1971-06-15",
+        "umur": 55,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Kawin"
+      },
+      {
+        "nik": "3203431607630294",
+        "nama": "Slamet Maulana",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "1963-07-16",
+        "umur": 63,
+        "pekerjaan": "Mengurus Rumah Tangga",
+        "status_kawin": "Cerai Hidup"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 15,
+    "no_kk": "3203010001000015",
+    "nik_kepala": "3203441708550301",
+    "kepala_keluarga": "Ratna Rahayu",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 2,
+    "dusun": "Dusun Cempaka",
+    "rw": "004",
+    "rt": "002",
+    "alamat": "Jl. Mawar No. 4",
+    "kelas_sosial": "Sejahtera II",
+    "tanggal_terbit": "2018-07-15",
+    "status": "Aktif",
+    "anggota": [
+      {
+        "nik": "3203441708550301",
+        "nama": "Ratna Rahayu",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "1955-08-17",
+        "umur": 71,
+        "pekerjaan": "Guru",
+        "status_kawin": "Cerai Mati"
+      },
+      {
+        "nik": "3203451809230308",
+        "nama": "Eko Anggraini",
+        "shdk": "Famili Lain",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2023-09-18",
+        "umur": 3,
+        "pekerjaan": "Belum/Tidak Bekerja",
+        "status_kawin": "Belum Kawin"
+      }
+    ],
+    "program_bantuan": []
+  },
+  {
+    "id": 16,
+    "no_kk": "3203010001000016",
+    "nik_kepala": "3203461910170315",
+    "kepala_keluarga": "Endah Santoso",
+    "jenis_kelamin_kepala": "P",
+    "jumlah_anggota": 3,
+    "dusun": "Dusun Kenanga",
+    "rw": "002",
+    "rt": "004",
+    "alamat": "Jl. Merdeka No. 6",
+    "kelas_sosial": "Mampu",
+    "tanggal_terbit": "2019-08-16",
+    "status": "Arsip",
+    "anggota": [
+      {
+        "nik": "3203461910170315",
+        "nama": "Endah Santoso",
+        "shdk": "Kepala Keluarga",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2017-10-19",
+        "umur": 9,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203472011110322",
+        "nama": "Iwan Pratama",
+        "shdk": "Anak",
+        "jenis_kelamin": "L",
+        "tanggal_lahir": "2011-11-20",
+        "umur": 15,
+        "pekerjaan": "Pelajar/Mahasiswa",
+        "status_kawin": "Belum Kawin"
+      },
+      {
+        "nik": "3203482112040329",
+        "nama": "Ratih Hidayat",
+        "shdk": "Anak",
+        "jenis_kelamin": "P",
+        "tanggal_lahir": "2004-12-21",
+        "umur": 22,
+        "pekerjaan": "Wiraswasta",
+        "status_kawin": "Cerai Mati"
+      }
+    ],
+    "program_bantuan": []
+  }
+]

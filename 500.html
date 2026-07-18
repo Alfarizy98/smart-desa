@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<!-- ==========================================================================
+     Smart Desa — Village Information System (Sistem Informasi Desa)
+     Halaman 500 · Kesalahan Server · Bootstrap 5.3 + Bootstrap Icons
+     Laravel: simpan sebagai resources/views/errors/500.blade.php
+     ========================================================================== -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="Smart Desa — Terjadi kesalahan pada server" />
+  <title>500 — Kesalahan Server · Smart Desa</title>
+
+  <!-- Google font (optional, graceful fallback to system-ui) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Custom stylesheet (kept separate from Bootstrap) -->
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+
+<body class="error-body">
+  <main class="error error--danger" aria-labelledby="errTitle">
+
+    <!-- Brand -->
+    <div class="error__brand">
+      <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
+      <div>
+        <strong>Smart Desa</strong>
+        <small>Sistem Informasi Desa</small>
+      </div>
+    </div>
+
+    <!-- Kartu status -->
+    <div class="error__card">
+      <div class="error__code" aria-hidden="true">500</div>
+      <div class="error__icon tint-rose" aria-hidden="true"><i class="bi bi-tools"></i></div>
+
+      <h1 class="error__title" id="errTitle">Terjadi Kesalahan pada Server</h1>
+      <p class="error__desc">
+        Maaf, ada gangguan di sistem kami. Tim teknis telah menerima laporan
+        ini. Silakan coba muat ulang beberapa saat lagi.
+      </p>
+
+      <div class="error__actions">
+        <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" id="btnReload">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Muat Ulang
+        </button>
+        <!-- Blade: href="{{ route('dashboard') }}" -->
+        <a href="index.html" class="btn btn-ghost d-inline-flex align-items-center gap-2">
+          <i class="bi bi-house-door" aria-hidden="true"></i> Kembali ke Beranda
+        </a>
+      </div>
+
+      <p class="error__meta">
+        Kode kesalahan: <code>500_INTERNAL_SERVER_ERROR</code> ·
+        Butuh bantuan? <a href="#">Pusat Bantuan</a>
+      </p>
+    </div>
+
+    <p class="error__footer">&copy; 2026 Smart Desa — Sistem Informasi Desa</p>
+  </main>
+
+  <script>
+    // UX saja: tombol muat ulang halaman
+    document.getElementById("btnReload").addEventListener("click", function () {
+      window.location.reload();
+    });
+  </script>
+</body>
+</html>

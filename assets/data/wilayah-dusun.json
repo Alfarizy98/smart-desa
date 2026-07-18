@@ -1,0 +1,67 @@
+[
+  {
+    "id": 0,
+    "dusun": "LUAR DESA",
+    "nama_kepala": null,
+    "nik_kepala": null,
+    "rw": 0,
+    "rt": 0,
+    "kk": 0,
+    "jumlah": 0,
+    "laki": 0,
+    "perempuan": 0,
+    "locked": true
+  },
+  {
+    "id": 1,
+    "dusun": "Dusun Melati",
+    "nama_kepala": "Asep Sunarya",
+    "nik_kepala": "3203010101230000",
+    "laki": 12,
+    "perempuan": 0,
+    "jumlah": 12,
+    "kk": 4,
+    "rw": 3,
+    "rt": 9,
+    "locked": false
+  },
+  {
+    "id": 2,
+    "dusun": "Dusun Kenanga",
+    "nama_kepala": "Ujang Solihin",
+    "nik_kepala": "3203101010630063",
+    "laki": 0,
+    "perempuan": 12,
+    "jumlah": 12,
+    "kk": 4,
+    "rw": 3,
+    "rt": 9,
+    "locked": false
+  },
+  {
+    "id": 3,
+    "dusun": "Dusun Mawar",
+    "nama_kepala": "Dadang Supriatna",
+    "nik_kepala": "3203070707850042",
+    "laki": 12,
+    "perempuan": 0,
+    "jumlah": 12,
+    "kk": 0,
+    "rw": 3,
+    "rt": 9,
+    "locked": false
+  },
+  {
+    "id": 4,
+    "dusun": "Dusun Cempaka",
+    "nama_kepala": "Endang Kusnadi",
+    "nik_kepala": "3203040404040021",
+    "laki": 0,
+    "perempuan": 12,
+    "jumlah": 12,
+    "kk": 8,
+    "rw": 3,
+    "rt": 9,
+    "locked": false
+  }
+]

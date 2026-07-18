@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="id">
+<!-- ==========================================================================
+     Smart Desa — Village Information System (Sistem Informasi Desa)
+     Halaman Login · Bootstrap 5.3 + Bootstrap Icons
+     Vanilla JS only · Light mode · Dummy auth (demo)
+     ========================================================================== -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Desa — Masuk ke Sistem Informasi Desa" />
+  <title>Smart Desa — Masuk</title>
+
+  <!-- Google font (optional, graceful fallback to system-ui) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Custom stylesheet (kept separate from Bootstrap) -->
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+
+<body class="login-body">
+  <main class="login" aria-label="Halaman masuk">
+
+    <!-- ====================================================================
+         PANEL KIRI — branding (disembunyikan di layar kecil)
+         ==================================================================== -->
+    <section class="login__brand-panel d-none d-lg-flex" aria-hidden="true">
+      <div class="login__brand-inner">
+        <div class="login__brand-logo"><i class="bi bi-buildings"></i></div>
+        <h1 class="login__brand-title">Smart Desa</h1>
+        <p class="login__brand-tagline">
+          Sistem Informasi Desa modern untuk pelayanan administrasi
+          kependudukan yang cepat, akurat, dan transparan.
+        </p>
+
+        <ul class="login__features list-unstyled">
+          <li>
+            <span class="login__feature-icon"><i class="bi bi-people-fill"></i></span>
+            <span><strong class="d-block">Data Kependudukan</strong><small>Penduduk, keluarga, mutasi, kelahiran &amp; kematian</small></span>
+          </li>
+          <li>
+            <span class="login__feature-icon"><i class="bi bi-file-earmark-text-fill"></i></span>
+            <span><strong class="d-block">Administrasi Surat</strong><small>Layanan surat-menyurat satu pintu</small></span>
+          </li>
+          <li>
+            <span class="login__feature-icon"><i class="bi bi-bar-chart-fill"></i></span>
+            <span><strong class="d-block">Laporan &amp; Statistik</strong><small>Pantau perkembangan desa secara real-time</small></span>
+          </li>
+        </ul>
+      </div>
+      <p class="login__brand-footer">&copy; 2026 Smart Desa — Sistem Informasi Desa</p>
+    </section>
+
+    <!-- ====================================================================
+         PANEL KANAN — formulir login
+         ==================================================================== -->
+    <section class="login__form-panel">
+      <div class="login__card">
+
+        <!-- Brand kecil (tampil saat panel kiri tersembunyi) -->
+        <div class="login__mini-brand d-lg-none">
+          <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
+          <div>
+            <strong>Smart Desa</strong>
+            <small class="d-block text-muted">Sistem Informasi Desa</small>
+          </div>
+        </div>
+
+        <h2 class="login__title">Selamat Datang 👋</h2>
+        <p class="login__subtitle">Masuk untuk mengelola data dan layanan desa Anda.</p>
+
+        <!-- Pesan kesalahan (diisi via JS) -->
+        <div class="alert alert-danger d-none align-items-center gap-2" id="loginAlert" role="alert">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+          <span id="loginAlertMsg">Nama pengguna atau kata sandi salah.</span>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <!-- Nama pengguna -->
+          <div class="mb-3">
+            <label class="form-label" for="username">Nama Pengguna</label>
+            <div class="login__input-group">
+              <i class="bi bi-person" aria-hidden="true"></i>
+              <input type="text" class="form-control" id="username" name="username"
+                     placeholder="mis. admin" autocomplete="username" required autofocus />
+            </div>
+          </div>
+
+          <!-- Kata sandi -->
+          <div class="mb-3">
+            <label class="form-label" for="password">Kata Sandi</label>
+            <div class="login__input-group">
+              <i class="bi bi-lock" aria-hidden="true"></i>
+              <input type="password" class="form-control" id="password" name="password"
+                     placeholder="••••••••" autocomplete="current-password" required />
+              <button type="button" class="login__toggle-pass" id="togglePass"
+                      aria-label="Tampilkan kata sandi" aria-pressed="false">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ingat saya + lupa sandi -->
+          <div class="d-flex align-items-center justify-content-between mb-4">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="rememberMe" />
+              <label class="form-check-label" for="rememberMe">Ingat saya</label>
+            </div>
+            <a href="#" class="login__forgot">Lupa kata sandi?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 login__submit" id="loginBtn">
+            <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>
+            Masuk
+          </button>
+        </form>
+
+        <!-- Kredensial demo -->
+        <div class="login__demo-hint">
+          <i class="bi bi-info-circle" aria-hidden="true"></i>
+          Demo: nama pengguna <code>admin</code> &middot; kata sandi <code>admin123</code>
+        </div>
+      </div>
+
+      <p class="login__form-footer d-lg-none">&copy; 2026 Smart Desa</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var form = document.getElementById("loginForm");
+      var alertBox = document.getElementById("loginAlert");
+      var alertMsg = document.getElementById("loginAlertMsg");
+      var userEl = document.getElementById("username");
+      var passEl = document.getElementById("password");
+      var btn = document.getElementById("loginBtn");
+      var toggle = document.getElementById("togglePass");
+
+      // Prefill "ingat saya"
+      var saved = localStorage.getItem("sd-remember-user");
+      if (saved) {
+        userEl.value = saved;
+        document.getElementById("rememberMe").checked = true;
+        passEl.focus();
+      }
+
+      // Tampil / sembunyikan kata sandi
+      toggle.addEventListener("click", function () {
+        var show = passEl.type === "password";
+        passEl.type = show ? "text" : "password";
+        toggle.setAttribute("aria-pressed", String(show));
+        toggle.setAttribute("aria-label", show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi");
+        toggle.querySelector("i").className = show ? "bi bi-eye-slash" : "bi bi-eye";
+        passEl.focus();
+      });
+
+      function showError(msg) {
+        alertMsg.textContent = msg;
+        alertBox.classList.remove("d-none");
+        alertBox.classList.add("d-flex");
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        alertBox.classList.add("d-none");
+        alertBox.classList.remove("d-flex");
+
+        var username = userEl.value.trim();
+        var password = passEl.value;
+
+        if (!username || !password) {
+          showError("Nama pengguna dan kata sandi wajib diisi.");
+          return;
+        }
+
+        // Autentikasi dummy (demo). Ganti dengan panggilan API pada implementasi nyata.
+        if (username !== "admin" || password !== "admin123") {
+          showError("Nama pengguna atau kata sandi salah.");
+          passEl.value = "";
+          passEl.focus();
+          return;
+        }
+
+        if (document.getElementById("rememberMe").checked) {
+          localStorage.setItem("sd-remember-user", username);
+        } else {
+          localStorage.removeItem("sd-remember-user");
+        }
+        sessionStorage.setItem("sd-auth", "1");
+
+        // Umpan balik singkat lalu arahkan ke dasbor
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Memuat…';
+        setTimeout(function () { window.location.href = "index.html"; }, 600);
+      });
+    })();
+  </script>
+</body>
+</html>

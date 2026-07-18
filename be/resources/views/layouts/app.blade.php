@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<!-- ==========================================================================
+     Smart Desa — Data Penduduk (Kependudukan)
+     Halaman daftar penduduk lengkap dengan filter & aksi (benchmark OpenSID)
+     Bootstrap 5.3 + Bootstrap Icons · Vanilla JS · Light mode · Data dummy
+     ========================================================================== -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Desa — Data Penduduk" />
+  <title>@yield('title', 'Smart Desa')</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  @stack('styles')
+  <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet" />
+</head>
+
+<body>
+  <div class="app" id="app">
+
+    <!-- ====================================================================
+         SIDEBAR (identik lintas halaman; state aktif menyesuaikan)
+         ==================================================================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
+        <div class="sidebar__brand-text">
+          <strong>Smart Desa</strong>
+          <small>Sistem Informasi Desa</small>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <ul class="list-unstyled m-0">
+          <li class="sidebar__section-label">Utama</li>
+          <li class="sidebar__item">
+            <a href="{{ url('/') }}" class="sidebar__link">
+              <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Beranda</span>
+            </a>
+          </li>
+
+          <li class="sidebar__section-label">Layanan</li>
+          <li class="sidebar__item">
+            <a href="#popMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="true" aria-controls="popMenu">
+              <i class="bi bi-people-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Kependudukan</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse show" id="popMenu">
+              <li class="sidebar__item"><a href="{{ route('penduduk.index') }}" class="sidebar__link active" aria-current="page"><span class="sidebar__link-text">Data Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Kelahiran</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Kematian</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Calon Pemilih</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item">
+            <a href="#admMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="admMenu">
+              <i class="bi bi-file-earmark-text-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Administrasi</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="admMenu">
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Surat Menyurat</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sertifikat</span></a></li>
+            </ul>
+          </li>
+
+                    <li class="sidebar__item">
+            <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="infoMenu">
+              <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Info Desa</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="infoMenu">
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Identitas Desa</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Jabatan</span></a></li>
+            </ul>
+          </li>
+          <!-- Grup APLIKASI WEB (pengaturan web publik) -->
+          <li class="sidebar__item">
+            <a href="#webMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="webMenu">
+              <i class="bi bi-globe2" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Aplikasi Web</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="webMenu">
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Artikel</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Kategori Artikel</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Halaman Statis</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Menu Navbar</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengaturan Web</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Laporan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-pie-chart-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Statistik</span>
+            </a>
+          </li>
+
+          <li class="sidebar__section-label">Sistem</li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-gear-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaturan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengguna</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Profil</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar__foot">
+        <div class="sidebar__promo">
+          <i class="bi bi-life-preserver" aria-hidden="true"></i>
+          <p>Butuh bantuan mengelola data desa Anda?</p>
+          <button class="btn btn-light btn-sm w-100 fw-semibold" type="button">Pusat Bantuan</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" tabindex="-1" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         MAIN
+         ==================================================================== -->
+    <div class="app__main">
+
+      <!-- ================= TOP NAVBAR ================= -->
+      <header class="topbar">
+        <button class="topbar__toggle" id="sidebarToggle" type="button"
+                aria-label="Alihkan sidebar" aria-controls="sidebar">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+
+        <div class="topbar__breadcrumb d-none d-md-block">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="{{ url('/') }}" class="text-decoration-none text-muted-2">Beranda</a></li>
+              <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-muted-2">Kependudukan</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Data Penduduk</li>
+            </ol>
+          </nav>
+        </div>
+
+        <div class="topbar__search d-none d-sm-block ms-auto">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" class="form-control" placeholder="Cari penduduk, surat, NIK…" aria-label="Pencarian" />
+        </div>
+
+        <div class="d-flex align-items-center gap-2 ms-auto ms-sm-0">
+          <div class="topbar__date">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <span id="currentDate">Memuat…</span>
+          </div>
+
+          <div class="dropdown">
+            <button class="topbar__icon-btn" type="button" id="notifBtn"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                    aria-expanded="false" aria-label="Notifikasi">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="topbar__badge" aria-hidden="true">4</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 320px;" aria-labelledby="notifBtn">
+              <div class="d-flex align-items-center justify-content-between px-2 py-1">
+                <strong class="small">Notifikasi</strong>
+                <a href="#" class="small text-decoration-none">Tandai dibaca</a>
+              </div>
+              <div class="dropdown-divider"></div>
+              <div id="notifList"></div>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item text-center small text-primary fw-semibold">Lihat semua notifikasi</a>
+            </div>
+          </div>
+
+          <div class="dropdown">
+            <button class="topbar__user" type="button" id="userBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu pengguna">
+              <img class="topbar__avatar"
+                   src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>"
+                   alt="Foto Andi Baso" />
+              <div class="topbar__user-meta d-none d-lg-block">
+                <strong>Andi Baso</strong>
+                <small>Admin Desa</small>
+              </div>
+              <i class="bi bi-chevron-down d-none d-lg-block text-soft small" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 240px;" aria-labelledby="userBtn">
+              <div class="px-2 py-2">
+                <strong class="d-block small">Andi Baso</strong>
+                <small class="text-muted-2">andi.baso@desa.go.id</small>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profil Saya</a>
+              <a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Pengaturan Akun</a>
+              <a class="dropdown-item" href="#"><i class="bi bi-shield-check"></i> Privasi</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="#"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= CONTENT ================= -->
+      <main class="app__content animate-in">
+@yield('content')
+      </main>
+
+      <!-- ================= FOOTER ================= -->
+      <footer class="app-footer">
+        <span>© 2026 <strong class="text-dark">Smart Desa</strong>. Hak cipta dilindungi.</span>
+        <span class="d-none d-md-inline">
+          <a href="#">Privasi</a> <span class="dot-sep"></span>
+          <a href="#">Ketentuan</a> <span class="dot-sep"></span>
+          <a href="#">Bantuan</a>
+        </span>
+        <span>Versi 1.0.0</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Bootstrap + shared layout + UX kecil (pemilihan baris / bulk bar) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ asset('assets/js/layout.js') }}"></script>
+  @stack('scripts')
+</body>
+</html>

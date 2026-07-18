@@ -1,0 +1,230 @@
+{
+  "dusun": [
+    "Dusun Melati",
+    "Dusun Kenanga",
+    "Dusun Mawar",
+    "Dusun Cempaka"
+  ],
+  "agama": [
+    "Islam",
+    "Kristen",
+    "Katolik",
+    "Hindu",
+    "Buddha",
+    "Konghucu"
+  ],
+  "pendidikan": [
+    "Tidak/Belum Sekolah",
+    "SD/Sederajat",
+    "SMP/Sederajat",
+    "SMA/Sederajat",
+    "Diploma I/II",
+    "Diploma III",
+    "Diploma IV/Strata I",
+    "Strata II",
+    "Strata III"
+  ],
+  "pekerjaan": [
+    "Belum/Tidak Bekerja",
+    "Mengurus Rumah Tangga",
+    "Pelajar/Mahasiswa",
+    "Pensiunan",
+    "PNS",
+    "TNI",
+    "POLRI",
+    "Perdagangan",
+    "Petani/Pekebun",
+    "Peternak",
+    "Nelayan/Perikanan",
+    "Buruh Harian Lepas",
+    "Buruh Tani/Perkebunan",
+    "Pembantu Rumah Tangga",
+    "Tukang Batu",
+    "Tukang Kayu",
+    "Penjahit",
+    "Sopir",
+    "Pedagang Kaki Lima",
+    "Guru",
+    "Dokter",
+    "Bidan",
+    "Perawat",
+    "Apoteker",
+    "Wiraswasta",
+    "Karyawan Swasta",
+    "Karyawan BUMN",
+    "Karyawan Honorer",
+    "Perangkat Desa",
+    "Kepala Desa",
+    "Lainnya"
+  ],
+  "status_kawin": [
+    "Belum Kawin",
+    "Kawin",
+    "Cerai Hidup",
+    "Cerai Mati"
+  ],
+  "shdk": [
+    "Kepala Keluarga",
+    "Suami",
+    "Istri",
+    "Anak",
+    "Menantu",
+    "Cucu",
+    "Orang Tua",
+    "Famili Lain",
+    "Lainnya"
+  ],
+  "status_penduduk": [
+    "Tetap",
+    "Tidak Tetap"
+  ],
+  "status_dasar": [
+    {
+      "value": "hidup",
+      "label": "Hidup"
+    },
+    {
+      "value": "mati",
+      "label": "Mati"
+    },
+    {
+      "value": "pindah",
+      "label": "Pindah"
+    },
+    {
+      "value": "hilang",
+      "label": "Hilang"
+    }
+  ],
+  "golongan_darah": [
+    "A",
+    "A+",
+    "A-",
+    "B",
+    "B+",
+    "B-",
+    "AB",
+    "AB+",
+    "AB-",
+    "O",
+    "O+",
+    "O-",
+    "Tidak Tahu"
+  ],
+  "kewarganegaraan": [
+    "WNI",
+    "WNA",
+    "Dua Kewarganegaraan"
+  ],
+  "jenis_surat": [
+    "Surat Keterangan Domisili",
+    "Surat Keterangan Tidak Mampu (SKTM)",
+    "Surat Keterangan Usaha",
+    "Surat Pengantar KTP",
+    "Surat Keterangan Kelahiran",
+    "Surat Keterangan Kematian",
+    "Surat Keterangan Belum Menikah",
+    "Surat Pengantar SKCK"
+  ],
+  "penandatangan": [
+    "Kepala Desa",
+    "Sekretaris Desa",
+    "Kasi Pemerintahan"
+  ],
+  "status_surat": [
+    "Selesai",
+    "Diproses",
+    "Menunggu",
+    "Ditolak"
+  ],
+  "jenis_mutasi": [
+    "Pindah Masuk",
+    "Pindah Keluar"
+  ],
+  "alasan_mutasi": [
+    "Pekerjaan",
+    "Pendidikan",
+    "Keluarga",
+    "Kesehatan",
+    "Perumahan",
+    "Lainnya"
+  ],
+  "cacat": [
+    "Tidak Cacat",
+    "Cacat Fisik",
+    "Cacat Netra/Buta",
+    "Cacat Rungu/Wicara",
+    "Cacat Mental/Jiwa",
+    "Cacat Fisik & Mental",
+    "Cacat Lainnya"
+  ],
+  "sakit_menahun": [
+    "Tidak Ada",
+    "Jantung",
+    "Lever",
+    "Paru-paru",
+    "Kanker",
+    "Stroke",
+    "Diabetes Melitus",
+    "Ginjal",
+    "Malaria",
+    "Lepra/Kusta",
+    "HIV/AIDS",
+    "Gila/Stres",
+    "TBC",
+    "Asma",
+    "Hipertensi",
+    "Lainnya"
+  ],
+  "cara_kb": [
+    "Bukan Peserta KB",
+    "Pil",
+    "IUD",
+    "Suntik",
+    "Kondom",
+    "Susuk KB/Implan",
+    "Sterilisasi Wanita (MOW)",
+    "Sterilisasi Pria (MOP)"
+  ],
+  "ktp_el": [
+    "BELUM REKAM",
+    "SUDAH REKAM",
+    "KARTU TERCETAK"
+  ],
+  "asuransi": [
+    "Tidak Ada",
+    "BPJS Penerima Bantuan Iuran",
+    "BPJS Non PBI",
+    "Asuransi Lainnya"
+  ],
+  "jenis_kelahiran": [
+    "Tunggal",
+    "Kembar 2",
+    "Kembar 3",
+    "Kembar 4"
+  ],
+  "tempat_dilahirkan": [
+    "Rumah Sakit",
+    "Rumah Bersalin",
+    "Puskesmas",
+    "Polindes",
+    "Rumah",
+    "Lainnya"
+  ],
+  "penolong_kelahiran": [
+    "Dokter",
+    "Bidan/Perawat",
+    "Dukun",
+    "Lainnya"
+  ],
+  "suku": [
+    "Sunda",
+    "Jawa",
+    "Betawi",
+    "Minang",
+    "Batak",
+    "Bugis",
+    "Madura",
+    "Lainnya"
+  ]
+}

@@ -1,0 +1,23 @@
+# Normalisasi line ending: LF di repo, apa pun OS kontributor.
+* text=auto eol=lf
+
+# Berkas biner — jangan di-diff/di-normalisasi
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf  binary
+*.eot  binary
+*.pdf  binary
+
+# Windows script tetap CRLF
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# Kurangi noise diff untuk lockfile
+composer.lock -diff
+package-lock.json -diff

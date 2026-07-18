@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Desa — Form Kelahiran" />
+  <title>Smart Desa — Form Kelahiran</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet" />
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
+        <div class="sidebar__brand-text">
+          <strong>Smart Desa</strong>
+          <small>Sistem Informasi Desa</small>
+        </div>
+      </div>
+      <nav class="sidebar__nav">
+        <ul class="list-unstyled m-0">
+          <li class="sidebar__section-label">Utama</li>
+          <li class="sidebar__item">
+            <a href="index.html" class="sidebar__link">
+              <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Beranda</span>
+            </a>
+          </li>
+          <li class="sidebar__section-label">Layanan</li>
+          <li class="sidebar__item">
+            <a href="#popMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="true" aria-controls="popMenu">
+              <i class="bi bi-people-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Kependudukan</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse show" id="popMenu">
+              <li class="sidebar__item"><a href="penduduk.html" class="sidebar__link"><span class="sidebar__link-text">Data Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kartu-keluarga.html" class="sidebar__link"><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
+              <li class="sidebar__item"><a href="mutasi.html" class="sidebar__link"><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kelahiran.html" class="sidebar__link active" aria-current="page"><span class="sidebar__link-text">Kelahiran</span></a></li>
+              <li class="sidebar__item"><a href="kematian.html" class="sidebar__link"><span class="sidebar__link-text">Kematian</span></a></li>
+              <li class="sidebar__item"><a href="calon-pemilih.html" class="sidebar__link"><span class="sidebar__link-text">Calon Pemilih</span></a></li>
+            </ul>
+          </li>
+          <li class="sidebar__item">
+            <a href="#admMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="admMenu">
+              <i class="bi bi-file-earmark-text-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Administrasi</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="admMenu">
+              <li class="sidebar__item"><a href="surat.html" class="sidebar__link"><span class="sidebar__link-text">Surat Menyurat</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sertifikat</span></a></li>
+            </ul>
+          </li>
+                    <li class="sidebar__item">
+            <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="infoMenu">
+              <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Info Desa</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="infoMenu">
+              <li class="sidebar__item"><a href="identitas-desa.html" class="sidebar__link"><span class="sidebar__link-text">Identitas Desa</span></a></li>
+              <li class="sidebar__item"><a href="wilayah.html" class="sidebar__link"><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
+              <li class="sidebar__item"><a href="pemerintah-desa.html" class="sidebar__link"><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
+              <li class="sidebar__item"><a href="jabatan.html" class="sidebar__link"><span class="sidebar__link-text">Jabatan</span></a></li>
+            </ul>
+          </li>
+          <!-- Grup APLIKASI WEB (pengaturan web publik) -->
+          <li class="sidebar__item">
+            <a href="#webMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="webMenu">
+              <i class="bi bi-globe2" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Aplikasi Web</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="webMenu">
+              <li class="sidebar__item"><a href="artikel.html" class="sidebar__link"><span class="sidebar__link-text">Artikel</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Widget</span></a></li>
+              <li class="sidebar__item"><a href="artikel-kategori.html" class="sidebar__link"><span class="sidebar__link-text">Kategori</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Menu</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sinergi Program</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Komentar</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Galeri</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Tema</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Media Sosial</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Slider</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Teks Berjalan</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengunjung</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengaturan</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i><span class="sidebar__link-text">Laporan</span></a></li>
+          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-pie-chart-fill" aria-hidden="true"></i><span class="sidebar__link-text">Statistik</span></a></li>
+          <li class="sidebar__section-label">Sistem</li>
+          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-gear-fill" aria-hidden="true"></i><span class="sidebar__link-text">Pengaturan</span></a></li>
+          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-person-badge-fill" aria-hidden="true"></i><span class="sidebar__link-text">Pengguna</span></a></li>
+          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-person-circle" aria-hidden="true"></i><span class="sidebar__link-text">Profil</span></a></li>
+        </ul>
+      </nav>
+      <div class="sidebar__foot">
+        <div class="sidebar__promo">
+          <i class="bi bi-life-preserver" aria-hidden="true"></i>
+          <p>Butuh bantuan mengelola data desa Anda?</p>
+          <button class="btn btn-light btn-sm w-100 fw-semibold" type="button">Pusat Bantuan</button>
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" tabindex="-1" aria-hidden="true"></div>
+    <div class="app__main">
+      <header class="topbar">
+        <button class="topbar__toggle" id="sidebarToggle" type="button" aria-label="Alihkan sidebar" aria-controls="sidebar">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+        <div class="topbar__breadcrumb d-none d-md-block">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted-2">Beranda</a></li>
+              <li class="breadcrumb-item"><a href="kelahiran.html" class="text-decoration-none text-muted-2">Kelahiran</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Tambah</li>
+            </ol>
+          </nav>
+        </div>
+        <div class="topbar__search d-none d-sm-block ms-auto">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" class="form-control" placeholder="Cari penduduk, surat, NIK…" aria-label="Pencarian" />
+        </div>
+        <div class="d-flex align-items-center gap-2 ms-auto ms-sm-0">
+          <div class="topbar__date"><i class="bi bi-calendar3" aria-hidden="true"></i><span id="currentDate">Memuat…</span></div>
+          <div class="dropdown">
+            <button class="topbar__icon-btn" type="button" id="notifBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi">
+              <i class="bi bi-bell" aria-hidden="true"></i><span class="topbar__badge" aria-hidden="true">4</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 320px;" aria-labelledby="notifBtn">
+              <div class="d-flex align-items-center justify-content-between px-2 py-1"><strong class="small">Notifikasi</strong><a href="#" class="small text-decoration-none">Tandai dibaca</a></div>
+              <div class="dropdown-divider"></div>
+              <div id="notifList"></div>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item text-center small text-primary fw-semibold">Lihat semua notifikasi</a>
+            </div>
+          </div>
+          <div class="dropdown">
+            <button class="topbar__user" type="button" id="userBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu pengguna">
+              <img class="topbar__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>" alt="Foto Andi Baso" />
+              <div class="topbar__user-meta d-none d-lg-block"><strong>Andi Baso</strong><small>Admin Desa</small></div>
+              <i class="bi bi-chevron-down d-none d-lg-block text-soft small" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 240px;" aria-labelledby="userBtn">
+              <div class="px-2 py-2"><strong class="d-block small">Andi Baso</strong><small class="text-muted-2">andi.baso@desa.go.id</small></div>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profil Saya</a>
+              <a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Pengaturan Akun</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main class="app__content animate-in">
+        <div class="page-head">
+          <div>
+            <h1 id="pageTitle">Tambah <span>Kelahiran</span></h1>
+            <p id="pageSubtitle">Isi data kelahiran anak sesuai surat keterangan lahir.</p>
+          </div>
+          <a href="kelahiran.html" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-left"></i> Kembali</a>
+        </div>
+
+        <!-- Laravel: method="POST" action="{{ route('kelahiran.store') }}" (tambah)
+             atau route('kelahiran.update',$id) + @method('PUT') (ubah). Sertakan @csrf. -->
+        <form id="dataForm" method="post" action="#" novalidate data-entity="Kelahiran" data-title-html="Kelahiran">
+          <div class="form-layout">
+            <nav class="form-nav" aria-label="Navigasi bagian form">
+              <div class="form-nav__title">Bagian</div>
+              <a href="#sec-anak" data-nav class="active"><i class="bi bi-balloon-heart"></i> Data Anak</a>
+              <a href="#sec-ortu" data-nav><i class="bi bi-people"></i> Orang Tua</a>
+            </nav>
+            <div>
+              <section class="card form-section mb-3" id="sec-anak">
+                <div class="card-header">
+                  <span class="form-section__icon tint-green"><i class="bi bi-balloon-heart"></i></span>
+                  <div class="form-section__meta"><strong>Data Anak</strong><small>Identitas bayi & kelahiran</small></div>
+                </div>
+                <div class="card-body">
+                  <div class="row g-3">
+                    <div class="col-md-4">
+                      <label class="form-label" for="fmNoAkta">No. Akta Kelahiran</label>
+                      <input type="text" class="form-control" id="fmNoAkta" name="no_akta" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label req" for="fmNikAnak">NIK Anak</label>
+                      <input type="text" class="form-control mono js-nik" id="fmNikAnak" name="nik_anak" inputmode="numeric" maxlength="16" placeholder="16 digit angka" required />
+                      <div class="invalid-feedback">Pilih penduduk.</div>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label" for="fmStatus">Status</label>
+                      <select class="form-select" id="fmStatus" name="status"><option>Tercatat</option><option>Proses</option></select>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label req" for="fmNamaAnak">Nama Anak</label>
+                      <input type="text" class="form-control" id="fmNamaAnak" name="nama_anak" placeholder="Nama lengkap" required />
+                      <div class="invalid-feedback">Mohon masukkan nama anak.</div>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label req d-block">Jenis Kelamin</label>
+                      <div class="segmented" role="radiogroup" aria-label="Jenis kelamin">
+                        <input type="radio" name="jenis_kelamin" id="fmSexL" value="L" required />
+                        <label for="fmSexL"><i class="bi bi-gender-male"></i> L</label>
+                        <input type="radio" name="jenis_kelamin" id="fmSexP" value="P" />
+                        <label for="fmSexP"><i class="bi bi-gender-female"></i> P</label>
+                      </div>
+                      <div class="form-hint text-danger d-none" id="sexError">Pilih jenis kelamin.</div>
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label" for="fmAnakKe">Anak Ke-</label>
+                      <input type="number" class="form-control" id="fmAnakKe" name="anak_ke" min="1" placeholder="1" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label" for="fmTempatLahir">Tempat Lahir</label>
+                      <input type="text" class="form-control" id="fmTempatLahir" name="tempat_lahir" placeholder="mis. Cianjur" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label" for="fmTglLahir">Tanggal Lahir</label>
+                      <input type="date" class="form-control" id="fmTglLahir" name="tanggal_lahir" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label" for="fmJamLahir">Jam Lahir</label>
+                      <input type="time" class="form-control" id="fmJamLahir" name="jam_lahir" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label" for="fmBerat">Berat (kg)</label>
+                      <input type="number" class="form-control" id="fmBerat" name="berat_kg" step="0.1" placeholder="3.2" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label" for="fmPanjang">Panjang (cm)</label>
+                      <input type="number" class="form-control" id="fmPanjang" name="panjang_cm" placeholder="49" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label" for="fmPenolong">Penolong Kelahiran</label>
+                      <select class="form-select" id="fmPenolong" name="penolong"><option>Dokter</option><option>Bidan</option><option>Perawat</option><option>Dukun Bayi</option><option>Lainnya</option></select>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section class="card form-section mb-3" id="sec-ortu">
+                <div class="card-header">
+                  <span class="form-section__icon tint-amber"><i class="bi bi-people"></i></span>
+                  <div class="form-section__meta"><strong>Data Orang Tua</strong><small>Ayah, ibu, dan domisili</small></div>
+                </div>
+                <div class="card-body">
+                  <div class="row g-3">
+                    <div class="col-md-4">
+                      <label class="form-label" for="fmNikAyah">NIK Ayah</label>
+                      <select class="form-select js-penduduk-select" id="fmNikAyah" name="nik_ayah" data-placeholder="Cari &amp; pilih penduduk…">
+                        <option value=""></option>
+                        <option value="3203010101230000">Budi Wulandari - 3203010101230000</option>
+                        <option value="3203020202170007">Dewi Aminah - 3203020202170007</option>
+                        <option value="3203030303110014">Rahmat Lestari - 3203030303110014</option>
+                        <option value="3203040404040021">Rina Halimah - 3203040404040021</option>
+                        <option value="3203050505990028">Dedi Nugroho - 3203050505990028</option>
+                        <option value="3203060606920035">Sri Saputra - 3203060606920035</option>
+                        <option value="3203070707850042">Bambang Permana - 3203070707850042</option>
+                        <option value="3203080808780049">Yuni Kusuma - 3203080808780049</option>
+                        <option value="3203090909710056">Rizki Wijaya - 3203090909710056</option>
+                        <option value="3203101010630063">Indah Setiawan - 3203101010630063</option>
+                        <option value="3203111111550070">Slamet Maulana - 3203111111550070</option>
+                        <option value="3203121212230077">Ratna Rahayu - 3203121212230077</option>
+                        <option value="3203131301170084">Eko Anggraini - 3203131301170084</option>
+                        <option value="3203141402110091">Endah Santoso - 3203141402110091</option>
+                        <option value="3203151503040098">Iwan Pratama - 3203151503040098</option>
+                        <option value="3203161604990105">Ratih Hidayat - 3203161604990105</option>
+                        <option value="3203171705920112">Budi Wulandari - 3203171705920112</option>
+                        <option value="3203181806850119">Dewi Aminah - 3203181806850119</option>
+                        <option value="3203191907780126">Rahmat Lestari - 3203191907780126</option>
+                        <option value="3203202008710133">Rina Halimah - 3203202008710133</option>
+                        <option value="3203212109630140">Dedi Nugroho - 3203212109630140</option>
+                        <option value="3203222210550147">Sri Saputra - 3203222210550147</option>
+                        <option value="3203232311230154">Bambang Permana - 3203232311230154</option>
+                        <option value="3203242412170161">Yuni Kusuma - 3203242412170161</option>
+                        <option value="3203252501110168">Rizki Wijaya - 3203252501110168</option>
+                        <option value="3203262602040175">Indah Setiawan - 3203262602040175</option>
+                        <option value="3203272703990182">Slamet Maulana - 3203272703990182</option>
+                        <option value="3203280104920189">Ratna Rahayu - 3203280104920189</option>
+                        <option value="3203290205850196">Eko Anggraini - 3203290205850196</option>
+                        <option value="3203300306780203">Endah Santoso - 3203300306780203</option>
+                        <option value="3203310407710210">Iwan Pratama - 3203310407710210</option>
+                        <option value="3203320508630217">Ratih Hidayat - 3203320508630217</option>
+                        <option value="3203330609550224">Budi Wulandari - 3203330609550224</option>
+                        <option value="3203340710230231">Dewi Aminah - 3203340710230231</option>
+                        <option value="3203350811170238">Rahmat Lestari - 3203350811170238</option>
+                        <option value="3203360912110245">Rina Halimah - 3203360912110245</option>
+                        <option value="3203371001040252">Dedi Nugroho - 3203371001040252</option>
+                        <option value="3203381102990259">Sri Saputra - 3203381102990259</option>
+                        <option value="3203391203920266">Bambang Permana - 3203391203920266</option>
+                        <option value="3203401304850273">Yuni Kusuma - 3203401304850273</option>
+                        <option value="3203411405780280">Rizki Wijaya - 3203411405780280</option>
+                        <option value="3203421506710287">Indah Setiawan - 3203421506710287</option>
+                        <option value="3203431607630294">Slamet Maulana - 3203431607630294</option>
+                        <option value="3203441708550301">Ratna Rahayu - 3203441708550301</option>
+                        <option value="3203451809230308">Eko Anggraini - 3203451809230308</option>
+                        <option value="3203461910170315">Endah Santoso - 3203461910170315</option>
+                        <option value="3203472011110322">Iwan Pratama - 3203472011110322</option>
+                        <option value="3203482112040329">Ratih Hidayat - 3203482112040329</option>
+                      </select>
+                    </div>
+                    <div class="col-md-8">
+                      <label class="form-label" for="fmNamaAyah">Nama Ayah</label>
+                      <input type="text" class="form-control" id="fmNamaAyah" name="nama_ayah" placeholder="Nama ayah" />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label" for="fmNikIbu">NIK Ibu</label>
+                      <select class="form-select js-penduduk-select" id="fmNikIbu" name="nik_ibu" data-placeholder="Cari &amp; pilih penduduk…">
+                        <option value=""></option>
+                        <option value="3203010101230000">Budi Wulandari - 3203010101230000</option>
+                        <option value="3203020202170007">Dewi Aminah - 3203020202170007</option>
+                        <option value="3203030303110014">Rahmat Lestari - 3203030303110014</option>
+                        <option value="3203040404040021">Rina Halimah - 3203040404040021</option>
+                        <option value="3203050505990028">Dedi Nugroho - 3203050505990028</option>
+                        <option value="3203060606920035">Sri Saputra - 3203060606920035</option>
+                        <option value="3203070707850042">Bambang Permana - 3203070707850042</option>
+                        <option value="3203080808780049">Yuni Kusuma - 3203080808780049</option>
+                        <option value="3203090909710056">Rizki Wijaya - 3203090909710056</option>
+                        <option value="3203101010630063">Indah Setiawan - 3203101010630063</option>
+                        <option value="3203111111550070">Slamet Maulana - 3203111111550070</option>
+                        <option value="3203121212230077">Ratna Rahayu - 3203121212230077</option>
+                        <option value="3203131301170084">Eko Anggraini - 3203131301170084</option>
+                        <option value="3203141402110091">Endah Santoso - 3203141402110091</option>
+                        <option value="3203151503040098">Iwan Pratama - 3203151503040098</option>
+                        <option value="3203161604990105">Ratih Hidayat - 3203161604990105</option>
+                        <option value="3203171705920112">Budi Wulandari - 3203171705920112</option>
+                        <option value="3203181806850119">Dewi Aminah - 3203181806850119</option>
+                        <option value="3203191907780126">Rahmat Lestari - 3203191907780126</option>
+                        <option value="3203202008710133">Rina Halimah - 3203202008710133</option>
+                        <option value="3203212109630140">Dedi Nugroho - 3203212109630140</option>
+                        <option value="3203222210550147">Sri Saputra - 3203222210550147</option>
+                        <option value="3203232311230154">Bambang Permana - 3203232311230154</option>
+                        <option value="3203242412170161">Yuni Kusuma - 3203242412170161</option>
+                        <option value="3203252501110168">Rizki Wijaya - 3203252501110168</option>
+                        <option value="3203262602040175">Indah Setiawan - 3203262602040175</option>
+                        <option value="3203272703990182">Slamet Maulana - 3203272703990182</option>
+                        <option value="3203280104920189">Ratna Rahayu - 3203280104920189</option>
+                        <option value="3203290205850196">Eko Anggraini - 3203290205850196</option>
+                        <option value="3203300306780203">Endah Santoso - 3203300306780203</option>
+                        <option value="3203310407710210">Iwan Pratama - 3203310407710210</option>
+                        <option value="3203320508630217">Ratih Hidayat - 3203320508630217</option>
+                        <option value="3203330609550224">Budi Wulandari - 3203330609550224</option>
+                        <option value="3203340710230231">Dewi Aminah - 3203340710230231</option>
+                        <option value="3203350811170238">Rahmat Lestari - 3203350811170238</option>
+                        <option value="3203360912110245">Rina Halimah - 3203360912110245</option>
+                        <option value="3203371001040252">Dedi Nugroho - 3203371001040252</option>
+                        <option value="3203381102990259">Sri Saputra - 3203381102990259</option>
+                        <option value="3203391203920266">Bambang Permana - 3203391203920266</option>
+                        <option value="3203401304850273">Yuni Kusuma - 3203401304850273</option>
+                        <option value="3203411405780280">Rizki Wijaya - 3203411405780280</option>
+                        <option value="3203421506710287">Indah Setiawan - 3203421506710287</option>
+                        <option value="3203431607630294">Slamet Maulana - 3203431607630294</option>
+                        <option value="3203441708550301">Ratna Rahayu - 3203441708550301</option>
+                        <option value="3203451809230308">Eko Anggraini - 3203451809230308</option>
+                        <option value="3203461910170315">Endah Santoso - 3203461910170315</option>
+                        <option value="3203472011110322">Iwan Pratama - 3203472011110322</option>
+                        <option value="3203482112040329">Ratih Hidayat - 3203482112040329</option>
+                      </select>
+                    </div>
+                    <div class="col-md-8">
+                      <label class="form-label" for="fmNamaIbu">Nama Ibu</label>
+                      <input type="text" class="form-control" id="fmNamaIbu" name="nama_ibu" placeholder="Nama ibu" />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label req" for="fmDusun">Dusun</label>
+                      <select class="form-select" id="fmDusun" name="dusun" required><option value="" selected disabled>- Pilih Dusun -</option><option>Dusun Melati</option><option>Dusun Kenanga</option><option>Dusun Mawar</option><option>Dusun Cempaka</option></select>
+                      <div class="invalid-feedback">Pilih dusun.</div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <div class="form-actionbar">
+                <span class="status-msg" id="statusMsg"><i class="bi bi-info-circle"></i> Tanda <span class="text-danger fw-bold">*</span> wajib diisi.</span>
+                <div class="d-flex gap-2">
+                  <a href="kelahiran.html" class="btn btn-ghost">Batal</a>
+                  <button type="reset" class="btn btn-ghost d-none d-sm-inline-flex">Reset</button>
+                  <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-2"><i class="bi bi-save"></i> <span id="submitText">Simpan Kelahiran</span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </main>
+
+      <footer class="app-footer">
+        <span>© 2026 <strong class="text-dark">Smart Desa</strong>. Hak cipta dilindungi.</span>
+        <span class="d-none d-md-inline"><a href="#">Privasi</a> <span class="dot-sep"></span> <a href="#">Ketentuan</a> <span class="dot-sep"></span> <a href="#">Bantuan</a></span>
+        <span>Versi 1.0.0</span>
+      </footer>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/form-ux.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+  <script src="assets/js/penduduk-select.js"></script>
+</body>
+</html>
