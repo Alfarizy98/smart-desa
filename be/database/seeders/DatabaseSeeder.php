@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             ReferensiSeeder::class,
             WilayahSeeder::class,
             PendudukSeeder::class,
+            KeluargaSeeder::class,
         ]);
     }
 }

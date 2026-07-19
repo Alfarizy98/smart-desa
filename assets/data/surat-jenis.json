@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "nama": "Biodata Penduduk",
+    "kode_klasifikasi": "S-03",
+    "lampiran": ["F-1.01", "F-1.02"],
+    "masa_berlaku": "-",
+    "sumber": "Sistem",
+    "status": "Aktif",
+    "favorit": true
+  },
+  {
+    "id": 2,
+    "nama": "Surat Keterangan Domisili",
+    "kode_klasifikasi": "S-09",
+    "lampiran": [],
+    "masa_berlaku": "3 Bulan",
+    "sumber": "Kustom",
+    "status": "Aktif",
+    "favorit": true
+  },
+  {
+    "id": 3,
+    "nama": "Surat Keterangan Tidak Mampu (SKTM)",
+    "kode_klasifikasi": "S-29",
+    "lampiran": [],
+    "masa_berlaku": "1 Bulan",
+    "sumber": "Kustom",
+    "status": "Aktif",
+    "favorit": true
+  },
+  {
+    "id": 4,
+    "nama": "Surat Keterangan Usaha",
+    "kode_klasifikasi": "S-24",
+    "lampiran": [],
+    "masa_berlaku": "3 Bulan",
+    "sumber": "Kustom",
+    "status": "Aktif",
+    "favorit": true
+  },
+  {
+    "id": 5,
+    "nama": "Keterangan Kematian",
+    "kode_klasifikasi": "S-21",
+    "lampiran": ["F-2.01-KEMATIAN"],
+    "masa_berlaku": "-",
+    "sumber": "Kustom",
+    "status": "Aktif",
+    "favorit": false
+  },
+  {
+    "id": 6,
+    "nama": "Keterangan Lahir",
+    "kode_klasifikasi": "S-17",
+    "lampiran": ["F-2.01-KELAHIRAN"],
+    "masa_berlaku": "-",
+    "sumber": "Kustom",
+    "status": "Aktif",
+    "favorit": false
+  },
+  {
+    "id": 7,
+    "nama": "Keterangan Pengantar SKCK",
+    "kode_klasifikasi": "S-07",
+    "lampiran": [],
+    "masa_berlaku": "1 Bulan",
+    "sumber": "Kustom",
+    "status": "Aktif",
+    "favorit": false
+  },
+  {
+    "id": 8,
+    "nama": "Keterangan Pindah Penduduk",
+    "kode_klasifikasi": "S-04",
+    "lampiran": ["F-1.03", "F-1.08", "F-1.25", "F-1.27"],
+    "masa_berlaku": "-",
+    "sumber": "Kustom",
+    "status": "Aktif",
+    "favorit": false
+  },
+  {
+    "id": 9,
+    "nama": "Keterangan Kepemilikan Tanah",
+    "kode_klasifikasi": "S-49",
+    "lampiran": [],
+    "masa_berlaku": "-",
+    "sumber": "Kustom",
+    "status": "Nonaktif",
+    "favorit": false
+  },
+  {
+    "id": 10,
+    "nama": "Keterangan Beda Identitas",
+    "kode_klasifikasi": "471.1",
+    "lampiran": ["F-1.06"],
+    "masa_berlaku": "-",
+    "sumber": "Sistem",
+    "status": "Aktif",
+    "favorit": false
+  },
+  {
+    "id": 11,
+    "nama": "Keterangan Beda Identitas KIS",
+    "kode_klasifikasi": "S-38",
+    "lampiran": [],
+    "masa_berlaku": "-",
+    "sumber": "Sistem",
+    "status": "Aktif",
+    "favorit": false
+  },
+  {
+    "id": 12,
+    "nama": "Pengantar Permohonan KTP",
+    "kode_klasifikasi": "S-01",
+    "lampiran": ["F-1.21"],
+    "masa_berlaku": "-",
+    "sumber": "Sistem",
+    "status": "Nonaktif",
+    "favorit": false
+  }
+]

@@ -31,6 +31,19 @@ Route::middleware('auth')->group(function () {
 });
 ```
 
+## Service untuk efek samping multi-tabel (RUJUKAN: KeluargaService)
+
+Modul dengan operasi lintas-tabel (KK: tautkan kepala/anggota, jadikan-kepala,
+pecah, keluarkan, ubah-shdk; nanti kelahiran/kematian/mutasi) memakai
+`app/Services/<Modul>Service.php` — controller tipis, tiap operasi
+`DB::transaction()` + `LogPenduduk::catat(...)`. Contoh lengkap sudah ada:
+`app/Services/KeluargaService.php` + `app/Models/LogPenduduk.php` (helper `catat()`).
+Aturan invarian dijaga di Service (mis. KK: tepat 1 kepala — `lepasKepalaLama()`
+sebelum set kepala baru). Aksi anggota = route bersarang
+`<modul>/{induk}/anggota/{nik}/<aksi>` didaftarkan SEBELUM `Route::resource`.
+Di Blade, modal aksi baris meneruskan target via `data-action`/`data-nama`
+(satu modal dipakai semua baris) — lihat `resources/views/kartu-keluarga/show.blade.php`.
+
 ## Controller — resource standar, tipis
 
 ```php
@@ -125,6 +138,26 @@ hapus + pagination bootstrap-5): `be/resources/views/penduduk/`.
 - `admin`: semua modul; `operator`: CRUD data, tanpa Pengaturan/identitas desa.
 - Halaman login FE sudah ada (`login.html`) — konversi jadi view auth.
 
+## Ekspor (Excel / PDF / Cetak) — pola SAMA per modul
+
+- Paket: `maatwebsite/excel` (Excel) + `barryvdh/laravel-dompdf` (PDF) — SUDAH terpasang.
+- Kelas `app/Exports/<Modul>Export.php` (`FromCollection,WithHeadings,WithMapping,
+  ShouldAutoSize`) — konstruktor terima `array $filter` + `?array $ids`, query pakai
+  `scopeFilter`+`scopeUrut` yang SAMA dgn list. Ekspor **mengikuti filter aktif**:
+  Blade teruskan `request()->except('page')` ke route.
+- Route: `<modul>/ekspor/excel` & `<modul>/ekspor/pdf` (GET), didaftarkan SEBELUM
+  `Route::resource`. PDF: `?stream=1` → `->stream()` (menu Cetak, buka tab baru);
+  default `->download()`. "Ekspor Terpilih" (bulk) → `?ids=1,2,3`, JS kumpulkan dari
+  checkbox tercentang.
+- **View PDF ramah dompdf**: CSS sederhana saja (tanpa flex/grid/webfont eksternal),
+  font `DejaVu Sans`, `border-collapse`. Header `/Count` sering 0 — abaikan; verifikasi
+  isi dgn render (`qlmanage -t`), bukan angka halaman.
+- **KEAMANAN — samarkan identitas sensitif di ekspor**: NIK & No. KK adalah data
+  pribadi; berkas ekspor bisa tersebar. Pakai accessor masking (`getNikTersamarAttribute`
+  → `Penduduk::samarkanNik()`: 4 awal + 4 akhir, tengah `*`, mis. `3203********0000`).
+  Ekspor Excel & PDF WAJIB memakai versi tersamar, BUKAN NIK asli. Uji: berkas ekspor
+  0 kemunculan NIK 16-digit polos.
+
 ## Jebakan yang SUDAH pernah terjadi (jangan diulang)
 
 1. **Link relatif `.html` di Blade** → `/penduduk/penduduk.html` cocok ke route
@@ -150,6 +183,26 @@ hapus + pagination bootstrap-5): `be/resources/views/penduduk/`.
    (sudah dibersihkan: penduduk-form.js, form-ux.js, kartu-keluarga-form.js;
    `app.js` #addCitizenForm masih demo — bereskan saat modul dasbor).
    Verifikasi BE harus mencakup submit lewat browser sungguhan, bukan curl saja.
+8. **Salinan aset `be/public/assets/` bisa BASI** — FE terus berkembang setelah copy
+   awal (JS baru, section CSS baru). Sebelum mengerjakan modul: `diff -q` tiap file
+   `assets/{css,js}` FE vs `be/public/assets` dan sinkronkan (kecuali perbedaan yang
+   memang disengaja, mis. blok DEMO yang dihapus). Bug nyata: `syncHamil` ada di FE
+   tapi tidak di BE → cond-group hamil tak pernah muncul.
+9. **Upload file butuh `php artisan storage:link`** (sekali per instalasi) — tanpa
+   symlink, file tersimpan tapi tidak pernah tampil. Form upload wajib
+   `enctype="multipart/form-data"`; simpan via `store('<folder>', 'public')`.
+10. **Resolusi wilayah di controller harus `resolveAtauBuatRt()`** (bukan `cariRt()`
+    yang hanya mencari) — RW/RT adalah input teks bebas; tanpa firstOrCreate +
+    normalisasi 3 digit ("2"→"002"), kombinasi baru menghasilkan `wilayah_id=null`
+    dan alamat hilang DIAM-DIAM. Uji simpan wajib memverifikasi nilai TERSIMPAN
+    field-per-field, bukan hanya redirect sukses.
+11. **Modal Bootstrap WAJIB lewat `@push('modals')`** (layout merendernya di level
+    body, di luar `.app`) — JANGAN taruh modal di dalam `@section('content')`:
+    konten berada dalam `main.animate-in` yang ber-transform/animasi, membentuk
+    stacking context yang menjebak modal DI BAWAH backdrop (tampak redup, tombol
+    tak bisa diklik). FE statis juga menaruh modal di luar `.app` — ikuti itu.
+    Uji stacking via puppeteer: `document.elementFromPoint` di tengah tombol modal
+    harus mengembalikan tombolnya, bukan `.modal-backdrop`.
 
 ## Testing minimum per modul
 

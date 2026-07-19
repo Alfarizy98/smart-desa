@@ -151,6 +151,125 @@ class PendudukTest extends TestCase
         $this->assertDatabaseMissing('penduduk', ['id' => $p->id]);
     }
 
+    public function test_store_menormalisasi_rw_rt_dan_membuat_node_wilayah_baru(): void
+    {
+        $this->post(route('penduduk.store'), $this->dataValid([
+            'dusun' => 'Dusun Mawar', 'rw' => '2', 'rt' => '9',
+        ]))->assertSessionDoesntHaveErrors();
+
+        $p = Penduduk::where('nik', '3203990101990001')->first();
+        $this->assertSame('Dusun Mawar', $p->dusun);
+        $this->assertSame('002', $p->rw); // "2" dinormalisasi
+        $this->assertSame('009', $p->rt); // node RT baru dibuat otomatis
+    }
+
+    public function test_store_menyimpan_foto_unggahan(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $this->post(route('penduduk.store'), $this->dataValid([
+            'foto' => \Illuminate\Http\UploadedFile::fake()->image('warga.jpg', 300, 300),
+        ]))->assertSessionDoesntHaveErrors();
+
+        $p = Penduduk::where('nik', '3203990101990001')->first();
+        $this->assertNotNull($p->foto);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($p->foto);
+    }
+
+    public function test_store_menautkan_ayah_bila_nik_warga_terdaftar(): void
+    {
+        $ayah = $this->buatPenduduk(['nik' => '3203110101700010', 'jenis_kelamin' => 'L', 'nama' => 'Sang Ayah']);
+
+        $this->post(route('penduduk.store'), $this->dataValid([
+            'nik_ayah' => $ayah->nik, 'nama_ayah' => 'Sang Ayah',
+        ]))->assertSessionDoesntHaveErrors();
+
+        $p = Penduduk::where('nik', '3203990101990001')->first();
+        $this->assertSame($ayah->id, $p->ayah_id);
+    }
+
+    public function test_halaman_rincian_menampilkan_biodata_dan_ektp(): void
+    {
+        $p = $this->buatPenduduk(['nama' => 'Warga Rincian', 'alamat' => 'Jl. Rincian 7']);
+
+        $this->get(route('penduduk.show', $p))
+            ->assertOk()
+            ->assertSee('Biodata')
+            ->assertSee('Warga Rincian')
+            ->assertSee('Pratinjau e-KTP')
+            ->assertSee('Jl. Rincian 7')
+            ->assertSee($p->nik);
+    }
+
+    public function test_destroy_terpilih_menghapus_beberapa_sekaligus(): void
+    {
+        $a = $this->buatPenduduk(['nik' => '3203440101440001']);
+        $b = $this->buatPenduduk(['nik' => '3203440101440002']);
+        $tetap = $this->buatPenduduk(['nik' => '3203440101440003', 'nama' => 'Tidak Ikut']);
+
+        $this->delete(route('penduduk.destroy-terpilih'), ['ids' => [$a->id, $b->id]])
+            ->assertRedirect(route('penduduk.index'))
+            ->assertSessionHas('sukses', '2 data penduduk terpilih dihapus.');
+
+        $this->assertDatabaseMissing('penduduk', ['id' => $a->id]);
+        $this->assertDatabaseMissing('penduduk', ['id' => $b->id]);
+        $this->assertDatabaseHas('penduduk', ['id' => $tetap->id]);
+    }
+
+    public function test_destroy_terpilih_menolak_tanpa_ids(): void
+    {
+        $this->delete(route('penduduk.destroy-terpilih'), ['ids' => []])
+            ->assertSessionHasErrors('ids');
+    }
+
+    public function test_ekspor_excel_mengunduh_xlsx(): void
+    {
+        $this->buatPenduduk();
+
+        $res = $this->get(route('penduduk.ekspor.excel'));
+        $res->assertOk();
+        $this->assertStringContainsString('.xlsx', $res->headers->get('content-disposition'));
+    }
+
+    public function test_nik_disamarkan_untuk_ekspor(): void
+    {
+        $this->assertSame('3203********0000', Penduduk::samarkanNik('3203010101230000'));
+        $this->assertNull(Penduduk::samarkanNik(null));
+        // NIK tak lengkap dibiarkan apa adanya (jangan bocor pola palsu)
+        $this->assertSame('123', Penduduk::samarkanNik('123'));
+
+        // baris ekspor memakai NIK tersamar, bukan NIK asli
+        $p = $this->buatPenduduk(['nik' => '3203010101230000']);
+        $baris = (new \App\Exports\PendudukExport([], [$p->id]))->map($p);
+        $this->assertContains('3203********0000', $baris);
+        $this->assertNotContains('3203010101230000', $baris);
+    }
+
+    public function test_ekspor_pdf_mengunduh_pdf(): void
+    {
+        $this->buatPenduduk();
+
+        $res = $this->get(route('penduduk.ekspor.pdf'));
+        $res->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF', $res->getContent());
+    }
+
+    public function test_ekspor_menghormati_ids_terpilih_dan_filter(): void
+    {
+        $masuk = $this->buatPenduduk(['nama' => 'Ikut Ekspor']);
+        $this->buatPenduduk(['nama' => 'Tidak Ikut Ekspor', 'nik' => '3203330202330009']);
+
+        // Ekspor Terpilih: hanya id yang dicentang
+        $terpilih = (new \App\Exports\PendudukExport([], [$masuk->id]))->collection();
+        $this->assertCount(1, $terpilih);
+        $this->assertSame('Ikut Ekspor', $terpilih->first()->nama);
+
+        // Ekspor biasa: mengikuti filter list (q)
+        $terfilter = (new \App\Exports\PendudukExport(['q' => 'Tidak Ikut'], null))->collection();
+        $this->assertCount(1, $terfilter);
+        $this->assertSame('Tidak Ikut Ekspor', $terfilter->first()->nama);
+    }
+
     public function test_sort_dir_liar_tidak_error(): void
     {
         $this->buatPenduduk();

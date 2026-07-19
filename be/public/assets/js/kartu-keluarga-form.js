@@ -87,7 +87,10 @@
     const statusMsg = $("#statusMsg");
 
     const digits16 = (v) => /^\d{16}$/.test(v.trim());
-    const validSex = () => $$('input[name="jenis_kelamin_kepala"]').some((r) => r.checked);
+    // BE: kepala dipilih dari data penduduk (jenis kelamin diturunkan server).
+    // Bila radio jenis_kelamin_kepala tidak ada di form, anggap valid.
+    const sexRadios = $$('input[name="jenis_kelamin_kepala"]');
+    const validSex = () => sexRadios.length === 0 || sexRadios.some((r) => r.checked);
 
     // fmNikKepala kini <select> penduduk (required) → cukup checkValidity, tanpa cek digit.
     noKK && noKK.addEventListener("input", () => noKK.setCustomValidity(""));

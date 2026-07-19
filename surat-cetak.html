@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="id">
+<!-- ==========================================================================
+     Smart Desa — Cetak Surat (Layanan Surat)
+     Pola OpenSID "Cetak Layanan Surat": daftar jenis surat AKTIF siap cetak.
+     Aksi "Buat Surat" → surat-cetak-form.html?id=N (form inputan) →
+     surat-cetak-editor.html (editor TinyMCE / pratinjau / cetak).
+     Data dummy: assets/data/surat-jenis.json (status Aktif saja).
+     ========================================================================== -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Desa — Cetak Surat" />
+  <title>Smart Desa — Cetak Surat</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet" />
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+  <div class="app" id="app">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
+        <div class="sidebar__brand-text">
+          <strong>Smart Desa</strong>
+          <small>Sistem Informasi Desa</small>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <ul class="list-unstyled m-0">
+          <li class="sidebar__section-label">Utama</li>
+          <li class="sidebar__item">
+            <a href="index.html" class="sidebar__link">
+              <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Beranda</span>
+            </a>
+          </li>
+
+          <li class="sidebar__section-label">Layanan</li>
+          <li class="sidebar__item">
+            <a href="#popMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="popMenu">
+              <i class="bi bi-people-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Kependudukan</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="popMenu">
+              <li class="sidebar__item"><a href="penduduk.html" class="sidebar__link"><span class="sidebar__link-text">Data Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kartu-keluarga.html" class="sidebar__link"><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
+              <li class="sidebar__item"><a href="mutasi.html" class="sidebar__link"><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kelahiran.html" class="sidebar__link"><span class="sidebar__link-text">Kelahiran</span></a></li>
+              <li class="sidebar__item"><a href="kematian.html" class="sidebar__link"><span class="sidebar__link-text">Kematian</span></a></li>
+              <li class="sidebar__item"><a href="calon-pemilih.html" class="sidebar__link"><span class="sidebar__link-text">Calon Pemilih</span></a></li>
+            </ul>
+          </li>
+
+          <!-- Grup LAYANAN SURAT (pola OpenSID) -->
+          <li class="sidebar__item">
+            <a href="#suratMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="true" aria-controls="suratMenu">
+              <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Layanan Surat</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse show" id="suratMenu">
+              <li class="sidebar__item"><a href="surat-pengaturan.html" class="sidebar__link"><span class="sidebar__link-text">Pengaturan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat-cetak.html" class="sidebar__link active" aria-current="page"><span class="sidebar__link-text">Cetak Surat</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Permohonan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat.html" class="sidebar__link"><span class="sidebar__link-text">Arsip Layanan</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Daftar Persyaratan</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item">
+            <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="infoMenu">
+              <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Info Desa</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="infoMenu">
+              <li class="sidebar__item"><a href="identitas-desa.html" class="sidebar__link"><span class="sidebar__link-text">Identitas Desa</span></a></li>
+              <li class="sidebar__item"><a href="wilayah.html" class="sidebar__link"><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
+              <li class="sidebar__item"><a href="pemerintah-desa.html" class="sidebar__link"><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
+              <li class="sidebar__item"><a href="jabatan.html" class="sidebar__link"><span class="sidebar__link-text">Jabatan</span></a></li>
+            </ul>
+          </li>
+
+          <!-- Grup APLIKASI WEB (pengaturan web publik) -->
+          <li class="sidebar__item">
+            <a href="#webMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="webMenu">
+              <i class="bi bi-globe2" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Aplikasi Web</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="webMenu">
+              <li class="sidebar__item"><a href="artikel.html" class="sidebar__link"><span class="sidebar__link-text">Artikel</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Widget</span></a></li>
+              <li class="sidebar__item"><a href="artikel-kategori.html" class="sidebar__link"><span class="sidebar__link-text">Kategori</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Menu</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sinergi Program</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Komentar</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Galeri</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Tema</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Media Sosial</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Slider</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Teks Berjalan</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengunjung</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengaturan</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Laporan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-pie-chart-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Statistik</span>
+            </a>
+          </li>
+
+          <li class="sidebar__section-label">Sistem</li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-gear-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaturan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengguna</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Profil</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar__foot">
+        <div class="sidebar__promo">
+          <i class="bi bi-life-preserver" aria-hidden="true"></i>
+          <p>Butuh bantuan mengelola data desa Anda?</p>
+          <button class="btn btn-light btn-sm w-100 fw-semibold" type="button">Pusat Bantuan</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" tabindex="-1" aria-hidden="true"></div>
+
+    <!-- ================= MAIN ================= -->
+    <div class="app__main">
+
+      <!-- ================= TOP NAVBAR ================= -->
+      <header class="topbar">
+        <button class="topbar__toggle" id="sidebarToggle" type="button"
+                aria-label="Alihkan sidebar" aria-controls="sidebar">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+
+        <div class="topbar__breadcrumb d-none d-md-block">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted-2">Beranda</a></li>
+              <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-muted-2">Layanan Surat</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Cetak Surat</li>
+            </ol>
+          </nav>
+        </div>
+
+        <div class="topbar__search d-none d-sm-block ms-auto">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" class="form-control" placeholder="Cari penduduk, surat, NIK…" aria-label="Pencarian" />
+        </div>
+
+        <div class="d-flex align-items-center gap-2 ms-auto ms-sm-0">
+          <div class="topbar__date">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <span id="currentDate">Memuat…</span>
+          </div>
+
+          <div class="dropdown">
+            <button class="topbar__icon-btn" type="button" id="notifBtn"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                    aria-expanded="false" aria-label="Notifikasi">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="topbar__badge" aria-hidden="true">4</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 320px;" aria-labelledby="notifBtn">
+              <div class="d-flex align-items-center justify-content-between px-2 py-1">
+                <strong class="small">Notifikasi</strong>
+                <a href="#" class="small text-decoration-none">Tandai dibaca</a>
+              </div>
+              <div class="dropdown-divider"></div>
+              <div id="notifList"></div>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item text-center small text-primary fw-semibold">Lihat semua notifikasi</a>
+            </div>
+          </div>
+
+          <div class="dropdown">
+            <button class="topbar__user" type="button" id="userBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu pengguna">
+              <img class="topbar__avatar"
+                   src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>"
+                   alt="Foto Andi Baso" />
+              <div class="topbar__user-meta d-none d-lg-block">
+                <strong>Andi Baso</strong>
+                <small>Admin Desa</small>
+              </div>
+              <i class="bi bi-chevron-down d-none d-lg-block text-soft small" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 240px;" aria-labelledby="userBtn">
+              <div class="px-2 py-2">
+                <strong class="d-block small">Andi Baso</strong>
+                <small class="text-muted-2">andi.baso@desa.go.id</small>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profil Saya</a>
+              <a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Pengaturan Akun</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= CONTENT ================= -->
+      <main class="app__content animate-in">
+
+        <div class="page-head">
+          <div>
+            <h1>Cetak <span>Surat</span></h1>
+            <p>Pilih jenis surat yang akan dibuat untuk penduduk Desa Sukamaju.</p>
+          </div>
+          <a href="surat.html" class="btn btn-ghost d-inline-flex align-items-center gap-2">
+            <i class="bi bi-archive"></i> Arsip Layanan
+          </a>
+        </div>
+
+        <!-- Pencarian cepat: pilih judul → langsung ke form buat surat -->
+        <div class="card mb-3">
+          <div class="card-body">
+            <label class="form-label" for="cariSurat">Cari Judul Surat yang Akan Dicetak</label>
+            <select class="form-select" id="cariSurat" data-placeholder="--- Cari Judul Surat Yang Akan Dicetak ---">
+              <option value=""></option>
+              <option value="1">Biodata Penduduk</option>
+              <option value="2">Surat Keterangan Domisili</option>
+              <option value="3">Surat Keterangan Tidak Mampu (SKTM)</option>
+              <option value="4">Surat Keterangan Usaha</option>
+              <option value="5">Keterangan Kematian</option>
+              <option value="6">Keterangan Lahir</option>
+              <option value="7">Keterangan Pengantar SKCK</option>
+              <option value="8">Keterangan Pindah Penduduk</option>
+              <option value="10">Keterangan Beda Identitas</option>
+              <option value="11">Keterangan Beda Identitas KIS</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ===== TABLE CARD (jenis surat Aktif dari surat-jenis.json) ===== -->
+        <div class="card">
+          <div class="card-header flex-column align-items-stretch">
+            <div class="table-toolbar">
+              <form class="search-inline" method="get" action="surat-cetak.html" role="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" class="form-control" name="q"
+                       placeholder="Cari nama surat atau kode…" aria-label="Cari di tabel" />
+              </form>
+              <div class="d-flex align-items-center gap-2">
+                <span class="text-muted-2 small d-none d-md-inline">10 surat siap cetak</span>
+                <a class="btn btn-ghost btn-sm d-inline-flex align-items-center gap-1" href="surat-cetak.html">
+                  <i class="bi bi-arrow-clockwise"></i> <span class="d-none d-sm-inline">Muat ulang</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Baris statis: hanya jenis surat berstatus Aktif.
+               Di Laravel: @foreach ($jenis->where('status','Aktif') as $s) -->
+          <div class="table-wrap">
+            <table class="table align-middle mb-0" id="cetakTable">
+              <thead>
+                <tr>
+                  <th scope="col">No</th>
+                  <th scope="col">Aksi</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=nama&dir=asc">Nama Surat <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=kode_klasifikasi&dir=asc">Kode / Klasifikasi <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">Lampiran</th>
+                </tr>
+              </thead>
+              <tbody id="cetakBody">
+                <tr>
+                  <td class="text-muted-2">1</td>
+                  <td class="text-nowrap">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <a href="surat-cetak-form.html?id=2" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark-plus"></i> Buat Surat
+                      </a>
+                      <button class="btn btn-icon btn-ghost border-0" type="button" title="Hapus dari favorit" aria-label="Hapus Surat Keterangan Domisili dari favorit"><i class="bi bi-star-fill text-warning"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Surat Keterangan Domisili</td>
+                  <td class="mono">S-09</td>
+                  <td class="text-muted-2 small">—</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">2</td>
+                  <td class="text-nowrap">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <a href="surat-cetak-form.html?id=3" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark-plus"></i> Buat Surat
+                      </a>
+                      <button class="btn btn-icon btn-ghost border-0" type="button" title="Hapus dari favorit" aria-label="Hapus SKTM dari favorit"><i class="bi bi-star-fill text-warning"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Surat Keterangan Tidak Mampu (SKTM)</td>
+                  <td class="mono">S-29</td>
+                  <td class="text-muted-2 small">—</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">3</td>
+                  <td class="text-nowrap">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <a href="surat-cetak-form.html?id=4" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark-plus"></i> Buat Surat
+                      </a>
+                      <button class="btn btn-icon btn-ghost border-0" type="button" title="Hapus dari favorit" aria-label="Hapus Surat Keterangan Usaha dari favorit"><i class="bi bi-star-fill text-warning"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Surat Keterangan Usaha</td>
+                  <td class="mono">S-24</td>
+                  <td class="text-muted-2 small">—</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">4</td>
+                  <td class="text-nowrap">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <a href="surat-cetak-form.html?id=1" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark-plus"></i> Buat Surat
+                      </a>
+                      <button class="btn btn-icon btn-ghost border-0" type="button" title="Hapus dari favorit" aria-label="Hapus Biodata Penduduk dari favorit"><i class="bi bi-star-fill text-warning"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Biodata Penduduk</td>
+                  <td class="mono">S-03</td>
+                  <td class="text-muted-2 small">F-1.01, F-1.02</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">5</td>
+                  <td class="text-nowrap">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <a href="surat-cetak-form.html?id=5" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark-plus"></i> Buat Surat
+                      </a>
+                      <button class="btn btn-icon btn-ghost border-0" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Kematian favorit"><i class="bi bi-star text-muted-2"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Keterangan Kematian</td>
+                  <td class="mono">S-21</td>
+                  <td class="text-muted-2 small">F-2.01-KEMATIAN</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">6</td>
+                  <td class="text-nowrap">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <a href="surat-cetak-form.html?id=6" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark-plus"></i> Buat Surat
+                      </a>
+                      <button class="btn btn-icon btn-ghost border-0" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Lahir favorit"><i class="bi bi-star text-muted-2"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Keterangan Lahir</td>
+                  <td class="mono">S-17</td>
+                  <td class="text-muted-2 small">F-2.01-KELAHIRAN</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">7</td>
+                  <td class="text-nowrap">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <a href="surat-cetak-form.html?id=7" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark-plus"></i> Buat Surat
+                      </a>
+                      <button class="btn btn-icon btn-ghost border-0" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Pengantar SKCK favorit"><i class="bi bi-star text-muted-2"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Keterangan Pengantar SKCK</td>
+                  <td class="mono">S-07</td>
+                  <td class="text-muted-2 small">—</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">8</td>
+                  <td class="text-nowrap">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <a href="surat-cetak-form.html?id=8" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark-plus"></i> Buat Surat
+                      </a>
+                      <button class="btn btn-icon btn-ghost border-0" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Pindah Penduduk favorit"><i class="bi bi-star text-muted-2"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Keterangan Pindah Penduduk</td>
+                  <td class="mono">S-04</td>
+                  <td class="text-muted-2 small">F-1.03, F-1.08, F-1.25, F-1.27</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">9</td>
+                  <td class="text-nowrap">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <a href="surat-cetak-form.html?id=10" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark-plus"></i> Buat Surat
+                      </a>
+                      <button class="btn btn-icon btn-ghost border-0" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Beda Identitas favorit"><i class="bi bi-star text-muted-2"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Keterangan Beda Identitas</td>
+                  <td class="mono">471.1</td>
+                  <td class="text-muted-2 small">F-1.06</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">10</td>
+                  <td class="text-nowrap">
+                    <div class="d-inline-flex align-items-center gap-1">
+                      <a href="surat-cetak-form.html?id=11" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-file-earmark-plus"></i> Buat Surat
+                      </a>
+                      <button class="btn btn-icon btn-ghost border-0" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Beda Identitas KIS favorit"><i class="bi bi-star text-muted-2"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Keterangan Beda Identitas KIS</td>
+                  <td class="mono">S-38</td>
+                  <td class="text-muted-2 small">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty state -->
+          <div class="empty-state d-none" id="emptyState">
+            <i class="bi bi-envelope-paper"></i>
+            <p>Tidak ada jenis surat aktif. Aktifkan lewat menu Pengaturan Surat.</p>
+          </div>
+
+          <!-- Pagination footer (statis — di Laravel gunakan ->links()) -->
+          <div class="table-foot">
+            <div class="per-page">
+              <span>Tampilkan</span>
+              <select class="form-select" name="per_page" aria-label="Data per halaman">
+                <option selected>25</option>
+                <option>50</option>
+              </select>
+              <span class="d-none d-sm-inline">dari 1–10 · 10 surat</span>
+            </div>
+            <nav aria-label="Navigasi halaman">
+              <ul class="pagination">
+                <li class="page-item disabled"><a class="page-link" href="#" tabindex="-1" aria-disabled="true"><i class="bi bi-chevron-left"></i></a></li>
+                <li class="page-item active" aria-current="page"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item disabled"><a class="page-link" href="#" aria-disabled="true"><i class="bi bi-chevron-right"></i></a></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </main>
+
+      <!-- ================= FOOTER ================= -->
+      <footer class="app-footer">
+        <span>© 2026 <strong class="text-dark">Smart Desa</strong>. Hak cipta dilindungi.</span>
+        <span class="d-none d-md-inline">
+          <a href="#">Privasi</a> <span class="dot-sep"></span>
+          <a href="#">Ketentuan</a> <span class="dot-sep"></span>
+          <a href="#">Bantuan</a>
+        </span>
+        <span>Versi 1.0.0</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Bootstrap + shared layout + pencarian judul (Tom Select) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+  <script src="assets/js/surat-cetak.js"></script>
+</body>
+</html>

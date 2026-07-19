@@ -30,9 +30,10 @@
                 <i class="bi bi-download"></i> Ekspor <i class="bi bi-chevron-down small"></i>
               </button>
               <ul class="dropdown-menu dropdown-menu-end">
-                <li><a class="dropdown-item" href="#"><i class="bi bi-file-earmark-excel text-success"></i> Excel (.xlsx)</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-file-earmark-pdf text-danger"></i> PDF</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak</a></li>
+                {{-- Mengikuti filter yang sedang aktif (query string diteruskan) --}}
+                <li><a class="dropdown-item" href="{{ route('penduduk.ekspor.excel', request()->except('page')) }}"><i class="bi bi-file-earmark-excel text-success"></i> Excel (.xlsx)</a></li>
+                <li><a class="dropdown-item" href="{{ route('penduduk.ekspor.pdf', request()->except('page')) }}"><i class="bi bi-file-earmark-pdf text-danger"></i> PDF</a></li>
+                <li><a class="dropdown-item" href="{{ route('penduduk.ekspor.pdf', array_merge(request()->except('page'), ['stream' => 1])) }}" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Cetak</a></li>
               </ul>
             </div>
             <a class="btn btn-primary d-inline-flex align-items-center gap-2" href="{{ route('penduduk.create') }}">
@@ -260,8 +261,11 @@
           <div class="bulk-bar" id="bulkBar">
             <span class="bulk-bar__count"><span id="bulkCount">0</span> penduduk dipilih</span>
             <div class="d-flex gap-2">
-              <button class="btn btn-soft btn-sm" type="button"><i class="bi bi-download"></i> Ekspor Terpilih</button>
-              <button class="btn btn-sm btn-outline-danger" type="button"><i class="bi bi-trash"></i> Hapus Terpilih</button>
+              <button class="btn btn-soft btn-sm" type="button" id="bulkExportBtn"><i class="bi bi-download"></i> Ekspor Terpilih</button>
+              <button class="btn btn-sm btn-outline-danger" type="button"
+                      data-bs-toggle="modal" data-bs-target="#bulkDeleteModal">
+                <i class="bi bi-trash"></i> Hapus Terpilih
+              </button>
             </div>
           </div>
 
@@ -293,7 +297,7 @@
                 <tr>
                   <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="{{ $p->id }}" aria-label="Pilih {{ $p->nama }}" /></td>
                   <td class="text-muted-2">{{ $penduduk->firstItem() + $loop->index }}</td>
-                  <td class="mono"><a class="nik-link" href="#" title="Lihat biodata & e-KTP">{{ $p->nik }}</a></td>
+                  <td class="mono"><a class="nik-link" href="{{ route('penduduk.show', $p) }}" title="Lihat biodata & e-KTP">{{ $p->nik }}</a></td>
                   <td>
                     <div class="person">
                       @if ($p->foto)
@@ -322,11 +326,13 @@
                         <i class="bi bi-three-dots-vertical"></i>
                       </button>
                       <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-eye"></i> Rincian</a></li>
+                        <li><a class="dropdown-item" href="{{ route('penduduk.show', $p) }}"><i class="bi bi-eye"></i> Rincian</a></li>
                         <li><a class="dropdown-item" href="{{ route('penduduk.edit', $p) }}"><i class="bi bi-pencil"></i> Ubah</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-person-vcard"></i> Cetak Biodata</a></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-house-heart"></i> Kartu Keluarga</a></li>
+                        <li><a class="dropdown-item" href="{{ route('penduduk.show', $p) }}"><i class="bi bi-person-vcard"></i> Cetak Biodata</a></li>
+                        @if ($p->keluarga_id)
+                        <li><a class="dropdown-item" href="{{ route('kartu-keluarga.show', $p->keluarga_id) }}"><i class="bi bi-house-heart"></i> Kartu Keluarga</a></li>
+                        @endif
                         <li><a class="dropdown-item" href="#"><i class="bi bi-envelope-paper"></i> Buat Surat</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"
@@ -367,7 +373,10 @@
           </div>
         </div>
 
-  <!-- MODAL — Konfirmasi Hapus -->
+@endsection
+
+@push('modals')
+  <!-- MODAL — Konfirmasi Hapus (level body, di luar .app — lihat catatan di layout) -->
   <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
@@ -387,7 +396,29 @@
       </div>
     </div>
   </div>
-@endsection
+  <!-- MODAL — Konfirmasi Hapus Massal (terpilih) -->
+  <div class="modal fade" id="bulkDeleteModal" tabindex="-1" aria-labelledby="bulkDeleteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <div class="stat-card__icon tint-rose mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem;">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <h5 class="mb-1" id="bulkDeleteLabel">Hapus <span id="bulkDeleteCount">0</span> penduduk terpilih?</h5>
+          <p class="text-muted-2 mb-4">Seluruh data yang dipilih akan dihapus dan tidak dapat dikembalikan.</p>
+          <form method="post" action="{{ route('penduduk.destroy-terpilih') }}" id="bulkDeleteForm"
+                class="d-flex gap-2 justify-content-center">
+            @csrf
+            @method('DELETE')
+            <span id="bulkDeleteIds" hidden></span>
+            <button type="button" class="btn btn-ghost px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash"></i> Hapus Semua</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+@endpush
 
 @push('scripts')
   <script src="{{ asset('assets/js/penduduk.js') }}"></script>
@@ -399,6 +430,30 @@
       document.getElementById('deleteForm').action = t.dataset.action || '#';
       document.getElementById('deleteNama').textContent =
         'Data "' + (t.dataset.nama || '') + '" yang dihapus tidak dapat dikembalikan.';
+    });
+
+    // Ekspor Terpilih → unduh Excel berisi baris yang dicentang saja
+    document.getElementById('bulkExportBtn')?.addEventListener('click', function () {
+      var ids = Array.from(document.querySelectorAll('#pendudukBody input[name="pilih[]"]:checked'))
+        .map(function (c) { return c.value; });
+      if (!ids.length) return;
+      window.location.href = '{{ route('penduduk.ekspor.excel') }}?ids=' + ids.join(',');
+    });
+
+    // Hapus massal: kumpulkan id baris tercentang ke form modal saat modal dibuka
+    document.getElementById('bulkDeleteModal')?.addEventListener('show.bs.modal', function () {
+      var dipilih = document.querySelectorAll('#pendudukBody input[name="pilih[]"]:checked');
+      var wadah = document.getElementById('bulkDeleteIds');
+      wadah.innerHTML = '';
+      dipilih.forEach(function (c) {
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'ids[]';
+        input.value = c.value;
+        wadah.appendChild(input);
+      });
+      document.getElementById('bulkDeleteCount').textContent = dipilih.length;
+      document.querySelector('#bulkDeleteForm button[type="submit"]').disabled = dipilih.length === 0;
     });
   </script>
 @endpush

@@ -33,6 +33,11 @@ class Penduduk extends Model
         return $this->belongsTo(Wilayah::class, 'wilayah_id');
     }
 
+    public function keluarga(): BelongsTo
+    {
+        return $this->belongsTo(Keluarga::class, 'keluarga_id');
+    }
+
     public function ayah(): BelongsTo
     {
         return $this->belongsTo(self::class, 'ayah_id');
@@ -71,6 +76,27 @@ class Penduduk extends Model
         $kata = preg_split('/\s+/', trim($this->nama)) ?: [];
 
         return strtoupper(mb_substr($kata[0] ?? '', 0, 1).mb_substr($kata[1] ?? ($kata[0] ?? ''), count($kata) > 1 ? 0 : 1, 1));
+    }
+
+    /**
+     * NIK tersamar untuk ekspor/berkas yang bisa tersebar: 4 digit awal + 4 akhir
+     * ditampilkan, bagian tengah (tanggal lahir + nomor urut) disembunyikan.
+     * Contoh: 3203010101230000 → 3203********0000.
+     */
+    public function getNikTersamarAttribute(): ?string
+    {
+        return static::samarkanNik($this->nik);
+    }
+
+    public static function samarkanNik(?string $nik): ?string
+    {
+        if (! $nik) {
+            return $nik;
+        }
+
+        return strlen($nik) === 16
+            ? substr($nik, 0, 4).str_repeat('*', 8).substr($nik, -4)
+            : $nik;
     }
 
     /* ---------------------------------------------------------------- scope */

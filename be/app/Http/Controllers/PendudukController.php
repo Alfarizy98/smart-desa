@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\PendudukExport;
 use App\Http\Requests\PendudukRequest;
 use App\Models\Penduduk;
 use App\Models\Referensi;
 use App\Models\Wilayah;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\Response;
 
 class PendudukController extends Controller
 {
@@ -48,6 +52,21 @@ class PendudukController extends Controller
             ->with('sukses', "Data penduduk {$penduduk->nama} berhasil ditambahkan.");
     }
 
+    public function show(Penduduk $penduduk): View
+    {
+        // Identitas desa (provinsi/kab/kec/desa utk e-KTP) — masih dari JSON
+        // seeder; ganti ke tabel identitas_desa saat modulnya dibangun.
+        $identitas = json_decode(
+            file_get_contents(database_path('seeders/data/identitas-desa.json')), true
+        );
+
+        return view('penduduk.show', [
+            'penduduk' => $penduduk->load('wilayahRt.parent.parent', 'ayah', 'ibu'),
+            'identitas' => $identitas,
+            'activeKey' => 'penduduk',
+        ]);
+    }
+
     public function edit(Penduduk $penduduk): View
     {
         return $this->formView($penduduk);
@@ -70,6 +89,54 @@ class PendudukController extends Controller
 
         return redirect()->route('penduduk.index')
             ->with('sukses', "Data penduduk {$nama} dihapus.");
+    }
+
+    public function eksporExcel(Request $request): Response
+    {
+        return Excel::download(
+            new PendudukExport($request->query(), $this->idsTerpilih($request)),
+            'data-penduduk-'.now()->format('Ymd-His').'.xlsx'
+        );
+    }
+
+    public function eksporPdf(Request $request): Response
+    {
+        $penduduk = Penduduk::with('wilayahRt.parent.parent')
+            ->filter($request->query())
+            ->when($this->idsTerpilih($request), fn ($q, $ids) => $q->whereIn('id', $ids))
+            ->urut($request->query('sort'), $request->query('dir'))
+            ->get();
+
+        $pdf = Pdf::loadView('penduduk.ekspor-pdf', [
+            'penduduk' => $penduduk,
+            'dicetak' => now()->translatedFormat('d F Y H:i'),
+        ])->setPaper('a4', 'landscape');
+
+        $nama = 'data-penduduk-'.now()->format('Ymd-His').'.pdf';
+
+        // ?stream=1 → tampil di tab (untuk menu Cetak); default unduh
+        return $request->boolean('stream') ? $pdf->stream($nama) : $pdf->download($nama);
+    }
+
+    /** Parse ?ids=1,2,3 (Ekspor Terpilih) → array int, atau null bila kosong. */
+    private function idsTerpilih(Request $request): ?array
+    {
+        $ids = array_filter(array_map('intval', explode(',', (string) $request->query('ids'))));
+
+        return $ids ?: null;
+    }
+
+    public function destroyTerpilih(Request $request): RedirectResponse
+    {
+        $ids = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:penduduk,id'],
+        ])['ids'];
+
+        $jumlah = Penduduk::whereIn('id', $ids)->delete();
+
+        return redirect()->route('penduduk.index')
+            ->with('sukses', "{$jumlah} data penduduk terpilih dihapus.");
     }
 
     /* ------------------------------------------------------------- privat */

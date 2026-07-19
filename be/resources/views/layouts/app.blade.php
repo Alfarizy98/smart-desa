@@ -55,8 +55,8 @@
               <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
             </a>
             <ul class="sidebar__submenu collapse show" id="popMenu">
-              <li class="sidebar__item"><a href="{{ route('penduduk.index') }}" class="sidebar__link active" aria-current="page"><span class="sidebar__link-text">Data Penduduk</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('penduduk.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'penduduk') active @endif" @if(($activeKey ?? '') === 'penduduk') aria-current="page" @endif><span class="sidebar__link-text">Data Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('kartu-keluarga.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kartu-keluarga') active @endif" @if(($activeKey ?? '') === 'kartu-keluarga') aria-current="page" @endif><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Kelahiran</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Kematian</span></a></li>
@@ -249,6 +249,10 @@
       </footer>
     </div>
   </div>
+
+  {{-- Modal WAJIB di level body (di luar .app) — ancestor ber-transform/animasi
+       membuat stacking context yang menjebak modal di bawah backdrop --}}
+  @stack('modals')
 
   <!-- Bootstrap + shared layout + UX kecil (pemilihan baris / bulk bar) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

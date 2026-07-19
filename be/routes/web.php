@@ -1,11 +1,32 @@
 <?php
 
+use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\PendudukController;
 use Illuminate\Support\Facades\Route;
 
 // Auth menyusul saat modul login/pengguna dibangun; sementara terbuka utk dev.
 Route::redirect('/', '/penduduk');
 
+// Didaftarkan SEBELUM resource agar tidak tertangkap pola penduduk/{penduduk}
+Route::delete('penduduk/terpilih', [PendudukController::class, 'destroyTerpilih'])
+    ->name('penduduk.destroy-terpilih');
+Route::get('penduduk/ekspor/excel', [PendudukController::class, 'eksporExcel'])
+    ->name('penduduk.ekspor.excel');
+Route::get('penduduk/ekspor/pdf', [PendudukController::class, 'eksporPdf'])
+    ->name('penduduk.ekspor.pdf');
+
 Route::resource('penduduk', PendudukController::class)
-    ->parameters(['penduduk' => 'penduduk'])
-    ->except(['show']);
+    ->parameters(['penduduk' => 'penduduk']);
+
+/* ------------------------------------------------------------ Kartu Keluarga */
+// Aksi anggota (didaftarkan sebelum resource agar tidak bentrok dgn {kartu_keluarga})
+Route::prefix('kartu-keluarga/{kartuKeluarga}/anggota')->name('kartu-keluarga.anggota.')->group(function () {
+    Route::post('/', [KeluargaController::class, 'tambahAnggota'])->name('store');
+    Route::delete('{nik}', [KeluargaController::class, 'keluarkanAnggota'])->name('destroy');
+    Route::put('{nik}/jadikan-kepala', [KeluargaController::class, 'jadikanKepala'])->name('jadikan-kepala');
+    Route::put('{nik}/shdk', [KeluargaController::class, 'ubahShdk'])->name('shdk');
+    Route::post('{nik}/pecah', [KeluargaController::class, 'pecah'])->name('pecah');
+});
+
+Route::resource('kartu-keluarga', KeluargaController::class)
+    ->parameters(['kartu-keluarga' => 'kartuKeluarga']);
