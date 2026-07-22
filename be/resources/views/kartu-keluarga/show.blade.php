@@ -161,11 +161,9 @@
           <div class="modal-body">
             <div class="mb-3">
               <label class="form-label req" for="amNik">Penduduk</label>
-              <select class="form-select js-penduduk-select" id="amNik" name="nik" data-placeholder="Cari nama atau NIK…" required>
+              <select class="form-select js-penduduk-select" id="amNik" name="nik"
+                      data-url="{{ route('penduduk.cari', ['tanpa_kk' => 1]) }}" data-placeholder="Ketik nama atau NIK…" required>
                 <option value=""></option>
-                @foreach ($warga ?? [] as $w)
-                  <option value="{{ $w->nik }}">{{ $w->nama }} - {{ $w->nik }}</option>
-                @endforeach
               </select>
             </div>
             <div class="mb-1">

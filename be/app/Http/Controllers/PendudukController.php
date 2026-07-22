@@ -11,12 +11,35 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Http\JsonResponse;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\Response;
 
 class PendudukController extends Controller
 {
     private const PER_PAGE = [10, 15, 25, 50];
+
+    /**
+     * Endpoint autocomplete penduduk (dipakai Tom Select js-penduduk-select).
+     * ?q=kata · ?tanpa_kk=1 (hanya penduduk yang belum punya KK).
+     */
+    public function cari(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q'));
+
+        $items = Penduduk::query()
+            ->whereNotNull('nik')
+            ->when($request->boolean('tanpa_kk'), fn ($x) => $x->whereNull('keluarga_id'))
+            ->when($q, fn ($x) => $x->where(fn ($w) => $w
+                ->where('nama', 'like', "%{$q}%")
+                ->orWhere('nik', 'like', "%{$q}%")))
+            ->orderBy('nama')
+            ->limit(25)
+            ->get(['nik', 'nama'])
+            ->map(fn ($p) => ['nik' => $p->nik, 'text' => "{$p->nama} - {$p->nik}"]);
+
+        return response()->json($items);
+    }
 
     public function index(Request $request): View
     {
@@ -147,7 +170,6 @@ class PendudukController extends Controller
             'penduduk' => $penduduk,
             'referensi' => Referensi::opsi(),
             'dusunList' => Wilayah::daftarDusun(tanpaLuarDesa: true),
-            'warga' => Penduduk::whereNotNull('nik')->orderBy('nama')->get(['nik', 'nama']),
             'activeKey' => 'penduduk',
         ]);
     }

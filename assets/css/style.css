@@ -560,6 +560,7 @@ a { text-decoration: none; }
 .tint-cyan  { background: #e2f9fd; color: #0aa5c2; }
 .tint-rose  { background: #fde8ea; color: var(--sd-accent-rose); }
 .tint-purple{ background: #efe9fb; color: var(--sd-accent-purple); }
+.tint-gray  { background: var(--sd-surface-2); color: var(--sd-text-muted); }
 
 /* ==========================================================================
    7. CHART PLACEHOLDERS
@@ -664,10 +665,34 @@ a { text-decoration: none; }
   line-height: 1;
 }
 .badge-soft::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.badge-soft.is-active   { color: var(--sd-primary); background: var(--sd-primary-soft); }
-.badge-soft.is-inactive { color: var(--sd-text-muted); background: var(--sd-surface-2); }
-.badge-soft.is-pending  { color: #d99400; background: #fff6e0; }
-.badge-soft.is-moved    { color: var(--sd-accent-blue); background: #e7f0ff; }
+.badge-soft.is-active,   .status-pill.is-active   { color: var(--sd-primary); background: var(--sd-primary-soft); }
+.badge-soft.is-inactive, .status-pill.is-inactive { color: var(--sd-text-muted); background: var(--sd-surface-2); }
+.badge-soft.is-pending,  .status-pill.is-pending  { color: #d99400; background: #fff6e0; }
+.badge-soft.is-moved,    .status-pill.is-moved    { color: var(--sd-accent-blue); background: #e7f0ff; }
+.badge-soft.is-purple,   .status-pill.is-purple   { color: var(--sd-accent-purple); background: #efe9fb; }
+.badge-soft.is-info,     .status-pill.is-info     { color: #0aa5c2; background: #e2f9fd; }
+
+/* Pil status yang bisa diklik (aksi mengikuti tahap status, mis. Permohonan Surat).
+   Berbagi palet warna dgn .badge-soft (is-active/pending/moved/dead/purple/info)
+   tapi tanpa titik ::before, dengan hover terangkat untuk elemen interaktif. */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .78rem;
+  font-weight: 600;
+  padding: .35rem .75rem;
+  border-radius: var(--sd-radius-pill);
+  border: 0;
+  line-height: 1;
+  transition: transform var(--sd-speed) var(--sd-ease), box-shadow var(--sd-speed) var(--sd-ease);
+}
+a.status-pill:hover, button.status-pill:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--sd-shadow-xs);
+}
+.status-pill.is-static { cursor: default; }
+button.status-pill { cursor: pointer; font-family: inherit; }
 
 /* ==========================================================================
    10. BUTTONS
@@ -1000,7 +1025,7 @@ a { text-decoration: none; }
 .gender-pill.p { color: var(--sd-accent-rose); background: #fde8ea; }
 
 /* Status pill additions reuse .badge-soft; add 'dead' variant */
-.badge-soft.is-dead { color: #b02a37; background: #fbe3e5; }
+.badge-soft.is-dead, .status-pill.is-dead { color: #b02a37; background: #fbe3e5; }
 
 /* --- Pagination footer --- */
 .table-foot {
@@ -1822,4 +1847,89 @@ a { text-decoration: none; }
 .print-sheet { display: none; }
 @media print {
   .print-sheet { display: block !important; }
+}
+
+/* ==========================================================================
+   27. PDF VIEWER MOCK (Preview PDF Surat: kerangka viewer di dalam modal)
+   Murni dekoratif — meniru toolbar penampil PDF bawaan browser. Dokumen di
+   dalamnya memakai .letter-sheet yang sudah ada (section 26), jadi tombol
+   cetak pada toolbar ini bisa langsung memicu window.print() dan aturan
+   @media print (body:has(.letter-sheet)) yang sudah tersedia akan berlaku.
+   ========================================================================== */
+.pdf-viewer {
+  border-radius: var(--sd-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--sd-border-strong);
+}
+.pdf-toolbar {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .55rem .75rem;
+  background: #323639;
+  color: #e8eaed;
+}
+.pdf-toolbar .btn-icon {
+  width: 34px; height: 34px;
+  display: inline-grid; place-items: center;
+  border-radius: 6px;
+  color: #e8eaed;
+  background: transparent;
+  border: 0;
+}
+.pdf-toolbar .btn-icon:hover { background: rgba(255, 255, 255, .12); }
+.pdf-toolbar .divider { width: 1px; height: 22px; background: rgba(255, 255, 255, .2); margin: 0 .25rem; }
+.pdf-toolbar .page-indicator {
+  font-size: .8rem;
+  background: rgba(255, 255, 255, .1);
+  border-radius: 6px;
+  padding: .3rem .55rem;
+}
+.pdf-toolbar .spacer { flex: 1 1 auto; }
+
+.pdf-canvas {
+  background: #525659;
+  padding: 1.5rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+}
+.pdf-canvas .letter-sheet {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   28. TEMPUS DOMINUS DATEPICKER (selaraskan dengan design system)
+   Menimpa aksen biru bawaan Tempus Dominus dengan hijau brand Smart Desa.
+   ========================================================================== */
+.js-datepicker .input-group-text { cursor: pointer; background: var(--sd-surface-2); }
+.js-datepicker .input-group-text:hover { background: var(--sd-primary-soft); color: var(--sd-primary); }
+
+/* Tempus Dominus v6.7 men-hardcode warna aksen biru (#0d6efd) di CSS-nya
+   (tanpa custom property), jadi harus ditimpa langsung per kontainer sel
+   (hari/bulan/tahun/dekade dirender sebagai grid <div>, bukan <table>). */
+.tempus-dominus-widget {
+  border-radius: var(--sd-radius-sm);
+  box-shadow: var(--sd-shadow);
+  border-color: var(--sd-border);
+}
+.tempus-dominus-widget.light .date-container-days div:not(.no-highlight).active,
+.tempus-dominus-widget.light .date-container-months div:not(.no-highlight).active,
+.tempus-dominus-widget.light .date-container-years div:not(.no-highlight).active,
+.tempus-dominus-widget.light .date-container-decades div:not(.no-highlight).active {
+  background-color: var(--sd-primary) !important;
+}
+.tempus-dominus-widget.light .date-container-days div:not(.no-highlight).today:before,
+.tempus-dominus-widget.light .date-container-months div:not(.no-highlight).today:before,
+.tempus-dominus-widget.light .date-container-years div:not(.no-highlight).today:before,
+.tempus-dominus-widget.light .date-container-decades div:not(.no-highlight).today:before {
+  border-bottom-color: var(--sd-primary) !important;
+}
+.tempus-dominus-widget .picker-switch,
+.tempus-dominus-widget .today,
+.tempus-dominus-widget .clear,
+.tempus-dominus-widget .close {
+  color: var(--sd-primary);
 }

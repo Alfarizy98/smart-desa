@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.7/dist/css/tempus-dominus.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet" />
   <link href="assets/css/style.css" rel="stylesheet" />
 </head>
@@ -50,9 +51,9 @@
             <ul class="sidebar__submenu collapse" id="suratMenu">
               <li class="sidebar__item"><a href="surat-pengaturan.html" class="sidebar__link"><span class="sidebar__link-text">Pengaturan Surat</span></a></li>
               <li class="sidebar__item"><a href="surat-cetak.html" class="sidebar__link"><span class="sidebar__link-text">Cetak Surat</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Permohonan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat-permohonan.html" class="sidebar__link"><span class="sidebar__link-text">Permohonan Surat</span></a></li>
               <li class="sidebar__item"><a href="surat.html" class="sidebar__link"><span class="sidebar__link-text">Arsip Layanan</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Daftar Persyaratan</span></a></li>
+              <li class="sidebar__item"><a href="surat-persyaratan.html" class="sidebar__link"><span class="sidebar__link-text">Daftar Persyaratan</span></a></li>
             </ul>
           </li>
           <li class="sidebar__item">
@@ -232,7 +233,10 @@
                     <div class="col-md-3"><label class="form-label" for="fmGelarBelakang">Gelar Belakang</label><input type="text" class="form-control" id="fmGelarBelakang" name="gelar_belakang" placeholder="mis. S.Sos" /></div>
                     <div class="col-md-7"><label class="form-label" for="fmNamaGelar">Nama dengan Gelar</label><input type="text" class="form-control" id="fmNamaGelar" name="nama_dengan_gelar" placeholder="mis. H. Sudirman, S.Sos" /></div>
                     <div class="col-md-4"><label class="form-label" for="fmTempat">Tempat Lahir</label><input type="text" class="form-control" id="fmTempat" name="tempat_lahir" placeholder="mis. Cianjur" /></div>
-                    <div class="col-md-4"><label class="form-label" for="fmTgl">Tanggal Lahir</label><input type="date" class="form-control" id="fmTgl" name="tanggal_lahir" /></div>
+                    <div class="col-md-4"><label class="form-label" for="fmTgl">Tanggal Lahir</label><div class="input-group js-datepicker" id="dp-fmTgl" data-td-target-input="nearest" data-td-target-toggle="nearest">
+                        <input type="text" class="form-control" id="fmTgl" name="tanggal_lahir" data-td-target="#dp-fmTgl" autocomplete="off" placeholder="yyyy-mm-dd" />
+                        <span class="input-group-text" data-td-target="#dp-fmTgl" data-td-toggle="datetimepicker" role="button"><i class="bi bi-calendar3"></i></span>
+                      </div></div>
                     <div class="col-md-4">
                       <label class="form-label req d-block">Jenis Kelamin</label>
                       <div class="segmented" role="radiogroup" aria-label="Jenis kelamin"><input type="radio" name="jenis_kelamin" id="fmSexL" value="L" required /><label for="fmSexL"><i class="bi bi-gender-male"></i> Laki-laki</label><input type="radio" name="jenis_kelamin" id="fmSexP" value="P" /><label for="fmSexP"><i class="bi bi-gender-female"></i> Perempuan</label></div>
@@ -252,9 +256,15 @@
                   <div class="col-md-4"><label class="form-label" for="fmNip">NIP</label><input type="text" class="form-control mono" id="fmNip" name="nip" placeholder="Opsional (bagi PNS)" /></div>
                   <div class="col-md-4"><label class="form-label" for="fmPangkat">Pangkat / Golongan</label><input type="text" class="form-control" id="fmPangkat" name="pangkat_golongan" placeholder="mis. III/b" /></div>
                   <div class="col-md-8"><label class="form-label" for="fmNoAngkat">Nomor Keputusan Pengangkatan</label><input type="text" class="form-control mono" id="fmNoAngkat" name="no_sk_pengangkatan" placeholder="141/…/Kep-DS/2022" /></div>
-                  <div class="col-md-4"><label class="form-label" for="fmTglAngkat">Tanggal Keputusan Pengangkatan</label><input type="date" class="form-control" id="fmTglAngkat" name="tanggal_sk_pengangkatan" /></div>
+                  <div class="col-md-4"><label class="form-label" for="fmTglAngkat">Tanggal Keputusan Pengangkatan</label><div class="input-group js-datepicker" id="dp-fmTglAngkat" data-td-target-input="nearest" data-td-target-toggle="nearest">
+                        <input type="text" class="form-control" id="fmTglAngkat" name="tanggal_sk_pengangkatan" data-td-target="#dp-fmTglAngkat" autocomplete="off" placeholder="yyyy-mm-dd" />
+                        <span class="input-group-text" data-td-target="#dp-fmTglAngkat" data-td-toggle="datetimepicker" role="button"><i class="bi bi-calendar3"></i></span>
+                      </div></div>
                   <div class="col-md-8"><label class="form-label" for="fmNoBerhenti">Nomor Keputusan Pemberhentian</label><input type="text" class="form-control mono" id="fmNoBerhenti" name="no_sk_pemberhentian" placeholder="Opsional" /></div>
-                  <div class="col-md-4"><label class="form-label" for="fmTglBerhenti">Tanggal Keputusan Pemberhentian</label><input type="date" class="form-control" id="fmTglBerhenti" name="tanggal_sk_pemberhentian" /></div>
+                  <div class="col-md-4"><label class="form-label" for="fmTglBerhenti">Tanggal Keputusan Pemberhentian</label><div class="input-group js-datepicker" id="dp-fmTglBerhenti" data-td-target-input="nearest" data-td-target-toggle="nearest">
+                        <input type="text" class="form-control" id="fmTglBerhenti" name="tanggal_sk_pemberhentian" data-td-target="#dp-fmTglBerhenti" autocomplete="off" placeholder="yyyy-mm-dd" />
+                        <span class="input-group-text" data-td-target="#dp-fmTglBerhenti" data-td-toggle="datetimepicker" role="button"><i class="bi bi-calendar3"></i></span>
+                      </div></div>
                   <div class="col-md-8"><label class="form-label" for="fmMasa">Masa Jabatan (Usia/Periode)</label><input type="text" class="form-control" id="fmMasa" name="masa_jabatan" placeholder="Contoh: 6 Tahun Periode Pertama (2015 s/d 2021)" /></div>
                   <div class="col-md-4"><label class="form-label" for="fmStatus">Status Pegawai Desa</label><select class="form-select" id="fmStatus" name="status_pegawai"><option>Aktif</option><option>Nonaktif</option></select></div>
                 </div></div>
@@ -291,6 +301,9 @@
     </div>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.7/dist/js/tempus-dominus.min.js"></script>
+  <script src="assets/js/datepicker.js"></script>
   <script src="assets/js/layout.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
   <script src="assets/js/penduduk-select.js"></script>

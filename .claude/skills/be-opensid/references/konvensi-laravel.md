@@ -44,6 +44,44 @@ sebelum set kepala baru). Aksi anggota = route bersarang
 Di Blade, modal aksi baris meneruskan target via `data-action`/`data-nama`
 (satu modal dipakai semua baris) — lihat `resources/views/kartu-keluarga/show.blade.php`.
 
+## Error validasi inline per-field — WAJIB di semua form
+
+Tiap `<input>/<select>/<textarea>` diberi `@error('X') is-invalid @enderror` pada
+class + `<x-ferr for="X" />` tepat setelahnya (komponen di
+`resources/views/components/ferr.blade.php`).
+**PENTING**: komponen SELALU merender `.invalid-feedback` (TANPA `d-block`), berisi
+pesan `@error` bila ada, atau pesan fallback `pesan` (default "Wajib diisi.") bila
+tidak. Ini krusial karena form pakai `novalidate` → validasi client-side (JS
+menambah `.was-validated`) hanya memberi border merah; tanpa div yang selalu ada,
+pesan TIDAK muncul client-side (bug: "border merah tanpa teks"). Bootstrap yang
+mengatur tampil: `.is-invalid ~ .invalid-feedback` (server) / `.was-validated
+:invalid ~ .invalid-feedback` (client). **Pesan fallback WAJIB kontekstual per field** (jangan biarkan default monoton
+"Isian ini belum sesuai." untuk field wajib) — isi prop `pesan` sesuai maksud field:
+`<x-ferr for="rw" pesan="Nomor RW wajib diisi." />`,
+`<x-ferr for="dusun" pesan="Silakan pilih dusun." />`,
+`<x-ferr for="email" pesan="Format email tidak valid." />`.
+Server-side message (Laravel + `attributes()`) sudah kontekstual otomatis; prop
+`pesan` hanya untuk jalur client-side.
+Ringkasan `@if($errors->any())` tetap di atas form. Field WAJIB: label class `req`
+(bintang) + atribut `required`, konsisten dgn `required` di FormRequest. Nama field
+di pesan dirapikan via `attributes()` (mis. 'rw' => 'RW'). Radio group → `<x-ferr>`
+manual setelah `.segmented`. `name` array (`anggota[][nik]`) TIDAK diberi ferr.
+Section "Alamat & Domisili" (dusun, rw, rt, alamat, status_penduduk, status_dasar)
+= semua wajib di kedua modul.
+
+## Autocomplete penduduk (Tom Select remote) — WAJIB, jangan render semua opsi
+
+Dropdown pilih-penduduk (kepala KK, ayah/ibu, pemohon surat, ketua wilayah, anggota)
+memakai `<select class="js-penduduk-select" data-url="{{ route('penduduk.cari') }}">`.
+JANGAN `@foreach` seluruh penduduk jadi `<option>` (tidak scalable utk ribuan jiwa +
+memberatkan render). `penduduk-select.js` (mode remote bila ada `data-url`) fetch
+on-demand ke endpoint `penduduk.cari` (`GET penduduk/cari?q=&tanpa_kk=1`,
+return JSON `[{nik,text}]`, limit 25). Untuk **mode ubah**, render HANYA opsi terpilih
+`<option value="{{$nik}}" selected>{{$nama}} - {{$nik}}</option>` agar labelnya
+tampil tanpa fetch. `data-url` boleh diberi query (mis. `tanpa_kk=1` = hanya penduduk
+belum ber-KK). Endpoint contoh ada di `PendudukController::cari()`; route didaftarkan
+SEBELUM `Route::resource('penduduk')`.
+
 ## Controller — resource standar, tipis
 
 ```php

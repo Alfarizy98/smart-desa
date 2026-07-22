@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "nama": "Fotokopi KTP Pemohon",
+    "kode": "PS-01",
+    "keterangan": "KTP pemohon yang masih berlaku.",
+    "wajib": true,
+    "jenis_surat": ["Surat Keterangan Domisili", "Keterangan Usaha", "Surat Keterangan Tidak Mampu (SKTM)", "Keterangan Beda Identitas"],
+    "status": "Aktif"
+  },
+  {
+    "id": 2,
+    "nama": "Fotokopi Kartu Keluarga",
+    "kode": "PS-02",
+    "keterangan": "KK yang mencantumkan nama pemohon.",
+    "wajib": true,
+    "jenis_surat": ["Surat Keterangan Domisili", "Keterangan Usaha", "Keterangan Kematian", "Keterangan Lahir"],
+    "status": "Aktif"
+  },
+  {
+    "id": 3,
+    "nama": "Surat Pengantar RT/RW",
+    "kode": "PS-03",
+    "keterangan": "Diketahui oleh ketua RT dan RW setempat.",
+    "wajib": true,
+    "jenis_surat": ["Surat Keterangan Domisili", "Surat Keterangan Tidak Mampu (SKTM)"],
+    "status": "Aktif"
+  },
+  {
+    "id": 4,
+    "nama": "Pas Foto 3x4 (2 lembar)",
+    "kode": "PS-04",
+    "keterangan": "Latar belakang merah, foto terbaru.",
+    "wajib": false,
+    "jenis_surat": ["Keterangan Pengantar SKCK"],
+    "status": "Aktif"
+  },
+  {
+    "id": 5,
+    "nama": "Fotokopi Akta Kelahiran",
+    "kode": "PS-05",
+    "keterangan": "Untuk pengurusan dokumen kependudukan anak.",
+    "wajib": true,
+    "jenis_surat": ["Keterangan Lahir"],
+    "status": "Aktif"
+  },
+  {
+    "id": 6,
+    "nama": "Fotokopi Akta Kematian",
+    "kode": "PS-06",
+    "keterangan": "Diterbitkan oleh rumah sakit/puskesmas atau surat keterangan saksi.",
+    "wajib": false,
+    "jenis_surat": ["Keterangan Kematian"],
+    "status": "Aktif"
+  },
+  {
+    "id": 7,
+    "nama": "Fotokopi Buku Nikah",
+    "kode": "PS-07",
+    "keterangan": "Untuk pembuktian status perkawinan.",
+    "wajib": false,
+    "jenis_surat": [],
+    "status": "Nonaktif"
+  },
+  {
+    "id": 8,
+    "nama": "Materai Rp10.000",
+    "kode": "PS-08",
+    "keterangan": "Ditempel pada surat pernyataan/kuasa.",
+    "wajib": false,
+    "jenis_surat": ["Surat Kuasa", "Surat Keterangan Tidak Mampu (SKTM)"],
+    "status": "Aktif"
+  }
+]

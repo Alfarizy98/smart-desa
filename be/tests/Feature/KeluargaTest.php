@@ -46,6 +46,7 @@ class KeluargaTest extends TestCase
             'dusun' => 'Dusun Melati',
             'rw' => '001',
             'rt' => '001',
+            'alamat' => 'Jl. Contoh No. 1',
             'tanggal_terbit' => '2020-01-01',
         ], $ubah);
     }
@@ -101,6 +102,13 @@ class KeluargaTest extends TestCase
             ->assertSessionHasErrors('no_kk');
     }
 
+    public function test_store_menolak_alamat_kosong(): void
+    {
+        $this->penduduk('3203110101110001');
+        $this->post(route('kartu-keluarga.store'), $this->dataValid(['alamat' => '']))
+            ->assertSessionHasErrors('alamat');
+    }
+
     public function test_store_menolak_no_kk_duplikat(): void
     {
         $this->keluargaLengkap();
@@ -108,6 +116,37 @@ class KeluargaTest extends TestCase
 
         $this->post(route('kartu-keluarga.store'), $this->dataValid([
             'no_kk' => '3203990000000001', 'nik_kepala' => '3203330303330003',
+        ]))->assertSessionHasErrors('no_kk');
+    }
+
+    public function test_update_tanpa_ganti_no_kk_berhasil(): void
+    {
+        $kk = $this->keluargaLengkap();
+
+        // Update field lain, no_kk TETAP sama → tidak boleh kena "No. KK sudah ada".
+        $this->put(route('kartu-keluarga.update', $kk), $this->dataValid([
+            'no_kk' => $kk->no_kk,
+            'kelas_sosial' => 'Mampu',
+            'status' => 'Arsip',
+        ]))
+            ->assertSessionDoesntHaveErrors()
+            ->assertRedirect(route('kartu-keluarga.index'));
+
+        $this->assertSame('Mampu', $kk->fresh()->kelas_sosial);
+        $this->assertSame('Arsip', $kk->fresh()->status);
+    }
+
+    public function test_update_menolak_no_kk_milik_kk_lain(): void
+    {
+        $kk = $this->keluargaLengkap();
+        $lain = $this->penduduk('3203550505550005');
+        $kkLain = $this->service()->buat($this->dataValid([
+            'no_kk' => '3203990000000002', 'nik_kepala' => $lain->nik,
+        ]));
+
+        // Pakai no_kk milik KK lain → harus ditolak
+        $this->put(route('kartu-keluarga.update', $kk), $this->dataValid([
+            'no_kk' => $kkLain->no_kk,
         ]))->assertSessionHasErrors('no_kk');
     }
 

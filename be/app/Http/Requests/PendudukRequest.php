@@ -76,7 +76,7 @@ class PendudukRequest extends FormRequest
             'dusun' => ['required', Rule::exists('wilayah', 'nama')->where('level', 'dusun')],
             'rw' => ['required', 'string', 'max:5'],
             'rt' => ['required', 'string', 'max:5'],
-            'alamat' => ['nullable', 'string', 'max:255'],
+            'alamat' => ['required', 'string', 'max:255'],
             'alamat_sebelumnya' => ['nullable', 'string', 'max:255'],
             'status_penduduk' => ['required', $ref('status_penduduk')],
             'status_dasar' => ['required', $ref('status_dasar')],
@@ -107,6 +107,9 @@ class PendudukRequest extends FormRequest
             'shdk' => 'SHDK',
             'ktp_el' => 'status rekam KTP-el',
             'pendidikan_kk' => 'pendidikan dalam KK',
+            'dusun' => 'dusun',
+            'rw' => 'RW',
+            'rt' => 'RT',
         ];
     }
 }

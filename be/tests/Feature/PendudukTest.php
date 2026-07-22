@@ -35,6 +35,7 @@ class PendudukTest extends TestCase
             'dusun' => 'Dusun Melati',
             'rw' => '001',
             'rt' => '001',
+            'alamat' => 'Jl. Contoh No. 1',
             'status_penduduk' => 'Tetap',
             'status_dasar' => 'hidup',
         ], $ubah);
@@ -107,6 +108,12 @@ class PendudukTest extends TestCase
             ->assertSessionHasErrors('nik');
 
         $this->assertDatabaseCount('penduduk', 0);
+    }
+
+    public function test_store_menolak_alamat_kosong(): void
+    {
+        $this->post(route('penduduk.store'), $this->dataValid(['alamat' => '']))
+            ->assertSessionHasErrors('alamat');
     }
 
     public function test_store_menolak_nilai_di_luar_referensi(): void

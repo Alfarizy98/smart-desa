@@ -15,8 +15,10 @@ class KeluargaRequest extends FormRequest
 
     public function rules(): array
     {
+        // Nama parameter route = 'kartuKeluarga' (lihat ->parameters() di web.php).
+        // Salah nama = ignore() tak jalan → validasi unik menolak no_kk milik record ini sendiri.
         /** @var Keluarga|null $keluarga */
-        $keluarga = $this->route('kartu_keluarga');
+        $keluarga = $this->route('kartuKeluarga');
 
         return [
             'no_kk' => ['required', 'digits:16', Rule::unique('keluarga', 'no_kk')->ignore($keluarga)],
@@ -31,7 +33,7 @@ class KeluargaRequest extends FormRequest
             'dusun' => ['required', Rule::exists('wilayah', 'nama')->where('level', 'dusun')],
             'rw' => ['required', 'string', 'max:5'],
             'rt' => ['required', 'string', 'max:5'],
-            'alamat' => ['nullable', 'string', 'max:255'],
+            'alamat' => ['required', 'string', 'max:255'],
 
             // Anggota tambahan (opsional) — nik penduduk + SHDK
             'anggota' => ['nullable', 'array'],
@@ -44,8 +46,11 @@ class KeluargaRequest extends FormRequest
     {
         return [
             'no_kk' => 'No. KK',
-            'nik_kepala' => 'NIK kepala keluarga',
+            'nik_kepala' => 'kepala keluarga',
             'kelas_sosial' => 'kelas sosial',
+            'dusun' => 'dusun',
+            'rw' => 'RW',
+            'rt' => 'RT',
         ];
     }
 }

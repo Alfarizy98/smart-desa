@@ -14,6 +14,8 @@ Route::get('penduduk/ekspor/excel', [PendudukController::class, 'eksporExcel'])
     ->name('penduduk.ekspor.excel');
 Route::get('penduduk/ekspor/pdf', [PendudukController::class, 'eksporPdf'])
     ->name('penduduk.ekspor.pdf');
+Route::get('penduduk/cari', [PendudukController::class, 'cari'])
+    ->name('penduduk.cari'); // autocomplete Tom Select
 
 Route::resource('penduduk', PendudukController::class)
     ->parameters(['penduduk' => 'penduduk']);

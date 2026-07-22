@@ -62,29 +62,32 @@
                   <div class="row g-3">
                     <div class="col-md-5">
                       <label class="form-label req" for="fmNoKK">No. Kartu Keluarga</label>
-                      <input type="text" class="form-control mono" id="fmNoKK" name="no_kk" value="{{ $val('no_kk') }}"
+                      <input type="text" class="form-control mono @error('no_kk') is-invalid @enderror" id="fmNoKK" name="no_kk" value="{{ $val('no_kk') }}"
                              placeholder="16 digit angka" inputmode="numeric" maxlength="16" required />
+                      <x-ferr for="no_kk" pesan="Nomor KK wajib diisi, 16 digit angka." />
                     </div>
                     <div class="col-md-3">
                       <label class="form-label" for="fmTglTerbit">Tanggal Terbit</label>
-                      <input type="date" class="form-control" id="fmTglTerbit" name="tanggal_terbit"
-                             value="{{ old('tanggal_terbit', $kk->tanggal_terbit?->format('Y-m-d')) }}" />
+                      <x-datepicker id="fmTglTerbit" name="tanggal_terbit"
+                                    :value="old('tanggal_terbit', $kk->tanggal_terbit?->format('Y-m-d'))" pesan="Tanggal terbit tidak valid." />
                     </div>
                     <div class="col-md-2">
                       <label class="form-label req" for="fmKelas">Kelas Sosial</label>
-                      <select class="form-select" id="fmKelas" name="kelas_sosial">
+                      <select class="form-select @error('kelas_sosial') is-invalid @enderror" id="fmKelas" name="kelas_sosial">
                         @foreach (['Prasejahtera', 'Sejahtera I', 'Sejahtera II', 'Mampu'] as $k)
                           <option @selected($val('kelas_sosial', 'Prasejahtera') === $k)>{{ $k }}</option>
                         @endforeach
                       </select>
+                      <x-ferr for="kelas_sosial" pesan="Pilih kelas sosial keluarga." />
                     </div>
                     <div class="col-md-2">
                       <label class="form-label req" for="fmStatus">Status</label>
-                      <select class="form-select" id="fmStatus" name="status">
+                      <select class="form-select @error('status') is-invalid @enderror" id="fmStatus" name="status">
                         @foreach (['Aktif', 'Arsip'] as $s)
                           <option @selected($val('status', 'Aktif') === $s)>{{ $s }}</option>
                         @endforeach
                       </select>
+                      <x-ferr for="status" pesan="Pilih status kartu keluarga." />
                     </div>
                   </div>
                 </div>
@@ -103,13 +106,16 @@
                   <div class="row g-3">
                     <div class="col-md-12">
                       <label class="form-label req" for="fmNikKepala">NIK / Nama Kepala Keluarga</label>
-                      <select class="form-select js-penduduk-select" id="fmNikKepala" name="nik_kepala" data-placeholder="Cari &amp; pilih penduduk…" required>
+                      @php $kepalaNik = old('nik_kepala', $kepala?->nik); @endphp
+                      <select class="form-select js-penduduk-select @error('nik_kepala') is-invalid @enderror" id="fmNikKepala" name="nik_kepala"
+                              data-url="{{ route('penduduk.cari') }}" data-placeholder="Ketik nama atau NIK…" required>
                         <option value=""></option>
-                        @foreach ($warga as $w)
-                          <option value="{{ $w->nik }}" @selected(old('nik_kepala', $kepala?->nik) === $w->nik)>{{ $w->nama }} - {{ $w->nik }}</option>
-                        @endforeach
+                        @if ($kepalaNik)
+                          <option value="{{ $kepalaNik }}" selected>{{ $kepala?->nama ? $kepala->nama.' - '.$kepalaNik : $kepalaNik }}</option>
+                        @endif
                       </select>
-                      <div class="form-hint">Nama & jenis kelamin diambil otomatis dari data penduduk terpilih.</div>
+                      <x-ferr for="nik_kepala" pesan="Pilih kepala keluarga dari data penduduk." />
+                      <div class="form-hint">Ketik untuk mencari penduduk (autocomplete langsung dari data penduduk).</div>
                     </div>
                   </div>
                 </div>
@@ -128,24 +134,28 @@
                   <div class="row g-3">
                     <div class="col-md-6">
                       <label class="form-label req" for="fmDusun">Dusun</label>
-                      <select class="form-select" id="fmDusun" name="dusun" required>
+                      <select class="form-select @error('dusun') is-invalid @enderror" id="fmDusun" name="dusun" required>
                         <option value="" @selected(! old('dusun', $kk->dusun)) disabled>- Pilih Dusun -</option>
                         @foreach ($dusunList as $d)
                           <option @selected(old('dusun', $kk->dusun) === $d)>{{ $d }}</option>
                         @endforeach
                       </select>
+                      <x-ferr for="dusun" pesan="Silakan pilih dusun." />
                     </div>
                     <div class="col-md-3">
-                      <label class="form-label" for="fmRw">RW</label>
-                      <input type="text" class="form-control" id="fmRw" name="rw" value="{{ old('rw', $kk->rw) }}" placeholder="001" maxlength="3" inputmode="numeric" />
+                      <label class="form-label req" for="fmRw">RW</label>
+                      <input type="text" class="form-control @error('rw') is-invalid @enderror" id="fmRw" name="rw" value="{{ old('rw', $kk->rw) }}" placeholder="001" maxlength="3" inputmode="numeric" required />
+                      <x-ferr for="rw" pesan="Nomor RW wajib diisi." />
                     </div>
                     <div class="col-md-3">
-                      <label class="form-label" for="fmRt">RT</label>
-                      <input type="text" class="form-control" id="fmRt" name="rt" value="{{ old('rt', $kk->rt) }}" placeholder="002" maxlength="3" inputmode="numeric" />
+                      <label class="form-label req" for="fmRt">RT</label>
+                      <input type="text" class="form-control @error('rt') is-invalid @enderror" id="fmRt" name="rt" value="{{ old('rt', $kk->rt) }}" placeholder="002" maxlength="3" inputmode="numeric" required />
+                      <x-ferr for="rt" pesan="Nomor RT wajib diisi." />
                     </div>
                     <div class="col-12">
-                      <label class="form-label" for="fmAlamat">Alamat</label>
-                      <textarea class="form-control" id="fmAlamat" name="alamat" rows="2" placeholder="Jalan, No. rumah, dsb.">{{ $val('alamat') }}</textarea>
+                      <label class="form-label req" for="fmAlamat">Alamat</label>
+                      <textarea class="form-control @error('alamat') is-invalid @enderror" id="fmAlamat" name="alamat" rows="2" placeholder="Jalan, No. rumah, dsb." required>{{ $val('alamat') }}</textarea>
+                      <x-ferr for="alamat" pesan="Alamat tempat tinggal wajib diisi." />
                     </div>
                   </div>
                 </div>
@@ -207,11 +217,9 @@
   <template id="anggotaRowTpl">
     <tr>
       <td>
-        <select class="form-select form-select-sm js-penduduk-select" name="anggota[][nik]" data-placeholder="Pilih penduduk…">
+        <select class="form-select form-select-sm js-penduduk-select" name="anggota[][nik]"
+                data-url="{{ route('penduduk.cari') }}" data-placeholder="Ketik nama atau NIK…">
           <option value=""></option>
-          @foreach ($warga as $w)
-            <option value="{{ $w->nik }}">{{ $w->nama }} - {{ $w->nik }}</option>
-          @endforeach
         </select>
       </td>
       <td>

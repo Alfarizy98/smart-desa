@@ -1,32 +1,56 @@
 <!DOCTYPE html>
 <html lang="id">
+<!-- ==========================================================================
+     Smart Desa — Arsip Layanan Surat (Layanan Surat)
+     Pola OpenSID "Arsip Layanan Surat": riwayat semua surat yang pernah
+     diterbitkan (dari Cetak Surat / Permohonan Surat yang selesai diproses).
+     Data dummy: assets/data/surat-arsip.json. Siap dikonversi ke Blade
+     (route surat.arsip.*).
+     ========================================================================== -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Smart Desa — Surat Menyurat" />
-  <title>Smart Desa — Surat Menyurat</title>
+  <meta name="description" content="Smart Desa — Arsip Layanan Surat" />
+  <title>Smart Desa — Arsip Layanan Surat</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link href="assets/css/style.css" rel="stylesheet" />
 </head>
+
 <body>
   <div class="app" id="app">
+
+    <!-- ================= SIDEBAR ================= -->
     <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
       <div class="sidebar__brand">
         <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
-        <div class="sidebar__brand-text"><strong>Smart Desa</strong><small>Sistem Informasi Desa</small></div>
+        <div class="sidebar__brand-text">
+          <strong>Smart Desa</strong>
+          <small>Sistem Informasi Desa</small>
+        </div>
       </div>
+
       <nav class="sidebar__nav">
         <ul class="list-unstyled m-0">
           <li class="sidebar__section-label">Utama</li>
-          <li class="sidebar__item"><a href="index.html" class="sidebar__link"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i><span class="sidebar__link-text">Beranda</span></a></li>
+          <li class="sidebar__item">
+            <a href="index.html" class="sidebar__link">
+              <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Beranda</span>
+            </a>
+          </li>
+
           <li class="sidebar__section-label">Layanan</li>
           <li class="sidebar__item">
-            <a href="#popMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="popMenu">
-              <i class="bi bi-people-fill" aria-hidden="true"></i><span class="sidebar__link-text">Kependudukan</span>
+            <a href="#popMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="popMenu">
+              <i class="bi bi-people-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Kependudukan</span>
               <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
             </a>
             <ul class="sidebar__submenu collapse" id="popMenu">
@@ -38,6 +62,7 @@
               <li class="sidebar__item"><a href="calon-pemilih.html" class="sidebar__link"><span class="sidebar__link-text">Calon Pemilih</span></a></li>
             </ul>
           </li>
+
           <!-- Grup LAYANAN SURAT (pola OpenSID) -->
           <li class="sidebar__item">
             <a href="#suratMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
@@ -49,12 +74,13 @@
             <ul class="sidebar__submenu collapse show" id="suratMenu">
               <li class="sidebar__item"><a href="surat-pengaturan.html" class="sidebar__link"><span class="sidebar__link-text">Pengaturan Surat</span></a></li>
               <li class="sidebar__item"><a href="surat-cetak.html" class="sidebar__link"><span class="sidebar__link-text">Cetak Surat</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Permohonan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat-permohonan.html" class="sidebar__link"><span class="sidebar__link-text">Permohonan Surat</span></a></li>
               <li class="sidebar__item"><a href="surat.html" class="sidebar__link active" aria-current="page"><span class="sidebar__link-text">Arsip Layanan</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Daftar Persyaratan</span></a></li>
+              <li class="sidebar__item"><a href="surat-persyaratan.html" class="sidebar__link"><span class="sidebar__link-text">Daftar Persyaratan</span></a></li>
             </ul>
           </li>
-                    <li class="sidebar__item">
+
+          <li class="sidebar__item">
             <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="infoMenu">
               <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Info Desa</span>
@@ -67,6 +93,7 @@
               <li class="sidebar__item"><a href="jabatan.html" class="sidebar__link"><span class="sidebar__link-text">Jabatan</span></a></li>
             </ul>
           </li>
+
           <!-- Grup APLIKASI WEB (pengaturan web publik) -->
           <li class="sidebar__item">
             <a href="#webMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="webMenu">
@@ -91,14 +118,41 @@
             </ul>
           </li>
 
-          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i><span class="sidebar__link-text">Laporan</span></a></li>
-          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-pie-chart-fill" aria-hidden="true"></i><span class="sidebar__link-text">Statistik</span></a></li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Laporan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-pie-chart-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Statistik</span>
+            </a>
+          </li>
+
           <li class="sidebar__section-label">Sistem</li>
-          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-gear-fill" aria-hidden="true"></i><span class="sidebar__link-text">Pengaturan</span></a></li>
-          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-person-badge-fill" aria-hidden="true"></i><span class="sidebar__link-text">Pengguna</span></a></li>
-          <li class="sidebar__item"><a href="#" class="sidebar__link"><i class="bi bi-person-circle" aria-hidden="true"></i><span class="sidebar__link-text">Profil</span></a></li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-gear-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaturan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengguna</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Profil</span>
+            </a>
+          </li>
         </ul>
       </nav>
+
       <div class="sidebar__foot">
         <div class="sidebar__promo">
           <i class="bi bi-life-preserver" aria-hidden="true"></i>
@@ -107,37 +161,76 @@
         </div>
       </div>
     </aside>
+
     <div class="sidebar-backdrop" id="sidebarBackdrop" tabindex="-1" aria-hidden="true"></div>
+
+    <!-- ================= MAIN ================= -->
     <div class="app__main">
+
+      <!-- ================= TOP NAVBAR ================= -->
       <header class="topbar">
-        <button class="topbar__toggle" id="sidebarToggle" type="button" aria-label="Alihkan sidebar" aria-controls="sidebar"><i class="bi bi-list" aria-hidden="true"></i></button>
-        <div class="topbar__breadcrumb d-none d-md-block"><nav aria-label="breadcrumb"><ol class="breadcrumb">
+        <button class="topbar__toggle" id="sidebarToggle" type="button"
+                aria-label="Alihkan sidebar" aria-controls="sidebar">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+
+        <div class="topbar__breadcrumb d-none d-md-block">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
               <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted-2">Beranda</a></li>
-              <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-muted-2">Administrasi</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Surat Menyurat</li>
-        </ol></nav></div>
+              <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-muted-2">Layanan Surat</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Arsip Layanan</li>
+            </ol>
+          </nav>
+        </div>
+
         <div class="topbar__search d-none d-sm-block ms-auto">
           <i class="bi bi-search" aria-hidden="true"></i>
           <input type="search" class="form-control" placeholder="Cari penduduk, surat, NIK…" aria-label="Pencarian" />
         </div>
+
         <div class="d-flex align-items-center gap-2 ms-auto ms-sm-0">
-          <div class="topbar__date"><i class="bi bi-calendar3" aria-hidden="true"></i><span id="currentDate">Memuat…</span></div>
+          <div class="topbar__date">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <span id="currentDate">Memuat…</span>
+          </div>
+
           <div class="dropdown">
-            <button class="topbar__icon-btn" type="button" id="notifBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifikasi"><i class="bi bi-bell" aria-hidden="true"></i><span class="topbar__badge" aria-hidden="true">4</span></button>
+            <button class="topbar__icon-btn" type="button" id="notifBtn"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                    aria-expanded="false" aria-label="Notifikasi">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="topbar__badge" aria-hidden="true">4</span>
+            </button>
             <div class="dropdown-menu dropdown-menu-end" style="width: 320px;" aria-labelledby="notifBtn">
-              <div class="d-flex align-items-center justify-content-between px-2 py-1"><strong class="small">Notifikasi</strong><a href="#" class="small text-decoration-none">Tandai dibaca</a></div>
-              <div class="dropdown-divider"></div><div id="notifList"></div><div class="dropdown-divider"></div>
+              <div class="d-flex align-items-center justify-content-between px-2 py-1">
+                <strong class="small">Notifikasi</strong>
+                <a href="#" class="small text-decoration-none">Tandai dibaca</a>
+              </div>
+              <div class="dropdown-divider"></div>
+              <div id="notifList"></div>
+              <div class="dropdown-divider"></div>
               <a href="#" class="dropdown-item text-center small text-primary fw-semibold">Lihat semua notifikasi</a>
             </div>
           </div>
+
           <div class="dropdown">
-            <button class="topbar__user" type="button" id="userBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu pengguna">
-              <img class="topbar__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>" alt="Foto Andi Baso" />
-              <div class="topbar__user-meta d-none d-lg-block"><strong>Andi Baso</strong><small>Admin Desa</small></div>
+            <button class="topbar__user" type="button" id="userBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu pengguna">
+              <img class="topbar__avatar"
+                   src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>"
+                   alt="Foto Andi Baso" />
+              <div class="topbar__user-meta d-none d-lg-block">
+                <strong>Andi Baso</strong>
+                <small>Admin Desa</small>
+              </div>
               <i class="bi bi-chevron-down d-none d-lg-block text-soft small" aria-hidden="true"></i>
             </button>
             <div class="dropdown-menu dropdown-menu-end" style="width: 240px;" aria-labelledby="userBtn">
-              <div class="px-2 py-2"><strong class="d-block small">Andi Baso</strong><small class="text-muted-2">andi.baso@desa.go.id</small></div>
+              <div class="px-2 py-2">
+                <strong class="d-block small">Andi Baso</strong>
+                <small class="text-muted-2">andi.baso@desa.go.id</small>
+              </div>
               <div class="dropdown-divider"></div>
               <a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profil Saya</a>
               <a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Pengaturan Akun</a>
@@ -147,578 +240,682 @@
           </div>
         </div>
       </header>
+
+      <!-- ================= CONTENT ================= -->
       <main class="app__content animate-in">
+
+        <!-- Header -->
         <div class="page-head">
-          <div><h1>Surat <span>Menyurat</span></h1><p>Kelola permohonan & penerbitan surat administrasi desa.</p></div>
+          <div>
+            <h1>Arsip <span>Layanan Surat</span></h1>
+            <p>Riwayat seluruh surat yang telah diterbitkan Desa Sukamaju.</p>
+          </div>
           <div class="d-flex flex-wrap gap-2">
-            <button class="btn btn-ghost d-inline-flex align-items-center gap-2" type="button"><i class="bi bi-upload"></i> Impor</button>
+            <button class="btn btn-ghost d-inline-flex align-items-center gap-2" type="button"
+                    data-bs-toggle="modal" data-bs-target="#statistikModal">
+              <i class="bi bi-pie-chart"></i> Statistik Surat
+            </button>
             <div class="dropdown">
-              <button class="btn btn-ghost d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown"><i class="bi bi-download"></i> Ekspor <i class="bi bi-chevron-down small"></i></button>
+              <button class="btn btn-ghost d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-download"></i> Ekspor <i class="bi bi-chevron-down small"></i>
+              </button>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li><a class="dropdown-item" href="#"><i class="bi bi-file-earmark-excel text-success"></i> Excel (.xlsx)</a></li>
                 <li><a class="dropdown-item" href="#"><i class="bi bi-file-earmark-pdf text-danger"></i> PDF</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak</a></li>
+                <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Daftar</a></li>
               </ul>
             </div>
-            <a class="btn btn-primary d-inline-flex align-items-center gap-2" href="surat-form.html"><i class="bi bi-plus-lg"></i> Buat Surat</a>
+            <a href="surat-cetak.html" class="btn btn-primary d-inline-flex align-items-center gap-2">
+              <i class="bi bi-file-earmark-plus"></i> Rekam Surat Perorangan
+            </a>
           </div>
         </div>
+
+        <!-- ===== MINI STATS (statis dari agregat surat-arsip.json) ===== -->
         <div class="row g-3 mb-4">
-          <div class="col-6 col-lg-3"><div class="stat-chip"><span class="stat-chip__icon tint-green"><i class="bi bi-envelope-paper-fill"></i></span><div><div class="stat-chip__value">18</div><div class="stat-chip__label">Total Permohonan</div></div></div></div>
-          <div class="col-6 col-lg-3"><div class="stat-chip"><span class="stat-chip__icon tint-blue"><i class="bi bi-check2-circle"></i></span><div><div class="stat-chip__value">10</div><div class="stat-chip__label">Selesai</div></div></div></div>
-          <div class="col-6 col-lg-3"><div class="stat-chip"><span class="stat-chip__icon tint-amber"><i class="bi bi-hourglass-split"></i></span><div><div class="stat-chip__value">6</div><div class="stat-chip__label">Diproses</div></div></div></div>
-          <div class="col-6 col-lg-3"><div class="stat-chip"><span class="stat-chip__icon tint-rose"><i class="bi bi-x-circle"></i></span><div><div class="stat-chip__value">2</div><div class="stat-chip__label">Ditolak</div></div></div></div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-green"><i class="bi bi-archive-fill"></i></span>
+              <div>
+                <div class="stat-chip__value">10</div>
+                <div class="stat-chip__label">Total Arsip</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-blue"><i class="bi bi-calendar-check"></i></span>
+              <div>
+                <div class="stat-chip__value">10</div>
+                <div class="stat-chip__label">Bulan Ini</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-amber"><i class="bi bi-person-badge"></i></span>
+              <div>
+                <div class="stat-chip__value">8</div>
+                <div class="stat-chip__label">Warga Desa</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-purple"><i class="bi bi-person-vcard"></i></span>
+              <div>
+                <div class="stat-chip__value">2</div>
+                <div class="stat-chip__label">Non-warga</div>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <!-- ===== FILTER PANEL (GET → di-handle Laravel) ===== -->
         <form class="card filter-panel mb-3" method="get" action="surat.html">
-          <div class="card-header"><h2 class="card-title"><i class="bi bi-funnel-fill text-success me-1"></i> Filter Data</h2></div>
+          <div class="card-header">
+            <h2 class="card-title"><i class="bi bi-funnel-fill text-success me-1"></i> Filter Data</h2>
+          </div>
           <div class="card-body">
             <div class="row g-3">
-              <div class="col-6 col-md-4 col-lg-3"><label class="form-label" for="fJenis">Jenis Surat</label><select class="form-select" id="fJenis" name="jenis_surat"><option value="">Semua</option><option>Surat Keterangan Domisili</option><option>Surat Keterangan Tidak Mampu (SKTM)</option><option>Surat Keterangan Usaha</option><option>Surat Pengantar KTP</option><option>Surat Keterangan Kelahiran</option><option>Surat Keterangan Kematian</option><option>Surat Keterangan Belum Menikah</option><option>Surat Pengantar SKCK</option></select></div>
-              <div class="col-6 col-md-4 col-lg-3"><label class="form-label" for="fStatus">Status</label><select class="form-select" id="fStatus" name="status"><option value="">Semua</option><option>Selesai</option><option>Diproses</option><option>Menunggu</option><option>Ditolak</option></select></div>
-              <div class="col-6 col-md-4 col-lg-3"><label class="form-label" for="fTtd">Penandatangan</label><select class="form-select" id="fTtd" name="penandatangan"><option value="">Semua</option><option>Kepala Desa</option><option>Sekretaris Desa</option><option>Kasi Pemerintahan</option></select></div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="fTahun">Pilih Tahun</label>
+                <select class="form-select" id="fTahun" name="tahun">
+                  <option value="">Semua Tahun</option>
+                  <option selected>2026</option>
+                  <option>2025</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="fBulan">Pilih Bulan</label>
+                <select class="form-select" id="fBulan" name="bulan">
+                  <option value="">Semua Bulan</option>
+                  <option>Januari</option><option>Februari</option><option>Maret</option>
+                  <option>April</option><option>Mei</option><option>Juni</option>
+                  <option selected>Juli</option><option>Agustus</option><option>September</option>
+                  <option>Oktober</option><option>November</option><option>Desember</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-3">
+                <label class="form-label" for="fJenis">Pilih Jenis Surat</label>
+                <select class="form-select" id="fJenis" name="jenis_surat">
+                  <option value="">Semua Jenis</option>
+                  <!-- @selected(request('jenis_surat')=='Surat Kuasa') -->
+                  <option>Surat Kuasa</option>
+                  <option>Keterangan Kematian</option>
+                  <option>Keterangan Usaha</option>
+                  <option>Keterangan Beda Identitas</option>
+                  <option>Keterangan Belum Menikah</option>
+                  <option>Keterangan Belum Memiliki Rumah</option>
+                  <option>Keterangan Penghasilan Orang Tua</option>
+                  <option>Keterangan Domisili</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-3">
+                <label class="form-label" for="fDusun">Pilih Dusun</label>
+                <select class="form-select" id="fDusun" name="dusun">
+                  <option value="">Semua Dusun</option>
+                  <option>Dusun Melati</option>
+                  <option>Dusun Kenanga</option>
+                  <option>Dusun Mawar</option>
+                  <option>Dusun Cempaka</option>
+                </select>
+              </div>
             </div>
             <div class="d-flex flex-wrap gap-2 mt-3">
-              <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="submit"><i class="bi bi-search"></i> Terapkan Filter</button>
-              <a class="btn btn-ghost d-inline-flex align-items-center gap-2" href="surat.html"><i class="bi bi-arrow-counterclockwise"></i> Reset</a>
+              <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="submit">
+                <i class="bi bi-search"></i> Terapkan Filter
+              </button>
+              <a class="btn btn-ghost d-inline-flex align-items-center gap-2" href="surat.html">
+                <i class="bi bi-arrow-counterclockwise"></i> Bersihkan
+              </a>
             </div>
           </div>
         </form>
+
+        <!-- ===== TABLE CARD ===== -->
         <div class="card">
           <div class="card-header flex-column align-items-stretch">
             <div class="table-toolbar">
               <form class="search-inline" method="get" action="surat.html" role="search">
                 <i class="bi bi-search" aria-hidden="true"></i>
-                <input type="search" class="form-control" name="q" placeholder="Cari No. surat, nama pemohon, atau NIK…" aria-label="Cari di tabel" />
+                <input type="search" class="form-control" name="q"
+                       placeholder="Cari nama, kode surat, atau NIK…" aria-label="Cari di tabel" />
               </form>
               <div class="d-flex align-items-center gap-2">
-                <span class="text-muted-2 small d-none d-md-inline">18 data</span>
-                <a class="btn btn-ghost btn-sm d-inline-flex align-items-center gap-1" href="surat.html"><i class="bi bi-arrow-clockwise"></i> <span class="d-none d-sm-inline">Muat ulang</span></a>
+                <span class="text-muted-2 small d-none d-md-inline">10 arsip surat</span>
+                <a class="btn btn-ghost btn-sm d-inline-flex align-items-center gap-1" href="surat.html">
+                  <i class="bi bi-arrow-clockwise"></i> <span class="d-none d-sm-inline">Muat ulang</span>
+                </a>
               </div>
             </div>
           </div>
-          <div class="bulk-bar" id="bulkBar">
-            <span class="bulk-bar__count"><span id="bulkCount">0</span> surat dipilih</span>
-            <div class="d-flex flex-wrap gap-2">
-              <button class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1" type="button"><i class="bi bi-printer"></i> Cetak Terpilih</button>
-              <button class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1" type="button"><i class="bi bi-trash"></i> Hapus Terpilih</button>
-            </div>
-          </div>
+
+          <!-- Baris statis dari assets/data/surat-arsip.json.
+               Di Laravel: @foreach ($arsip as $s) … @endforeach -->
           <div class="table-wrap">
-            <table class="table align-middle mb-0" id="dataTable">
-              <thead><tr>
-                  <th class="col-check"><input class="form-check-input" type="checkbox" id="checkAll" aria-label="Pilih semua" /></th>
+            <table class="table align-middle mb-0" id="arsipTable">
+              <thead>
+                <tr>
                   <th scope="col">No</th>
-                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=no_surat&dir=asc">No. Surat <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
-                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=jenis_surat&dir=asc">Jenis Surat <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
-                  <th scope="col">Pemohon</th>
-                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=tanggal&dir=asc">Tanggal <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
-                  <th scope="col">Keperluan</th>
+                  <th scope="col">Aksi</th>
+                  <th scope="col">Kode Surat</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=no_urut&dir=asc">No Urut <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">Jenis Surat</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=nama_penduduk&dir=asc">Nama Penduduk <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">Dusun</th>
+                  <th scope="col">Keterangan</th>
+                  <th scope="col">Ditandatangani Oleh</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=tanggal&dir=desc">Tanggal <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">User</th>
                   <th scope="col">Status</th>
-                  <th scope="col" class="text-end">Aksi</th>
-              </tr></thead>
-              <tbody id="tableBody">
+                </tr>
+              </thead>
+              <tbody id="arsipBody">
                 <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="1" aria-label="Pilih surat 470/001/DS/2026" /></td>
                   <td class="text-muted-2">1</td>
-                  <td class="mono">470/001/DS/2026</td>
-                  <td>Surat Keterangan Domisili</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>BW</text></svg>" alt="Foto Budi Wulandari" />
-                      <div><div class="person__name">Budi Wulandari</div><div class="person__sub mono">3203010101230000</div></div>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Preview PDF Surat" aria-label="Preview PDF surat Budi Wulandari" data-bs-toggle="modal" data-bs-target="#pdfPreviewModal"><i class="bi bi-eye text-info"></i></button>
+                      <a href="surat-cetak-editor.html" class="btn btn-ghost" title="Cetak Ulang" aria-label="Cetak ulang surat Budi Wulandari"><i class="bi bi-printer text-success"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Upload PDF Surat" aria-label="Upload PDF surat Budi Wulandari" data-bs-toggle="modal" data-bs-target="#uploadPdfModal"><i class="bi bi-cloud-upload text-warning"></i></button>
+                      <a href="#" class="btn btn-ghost" title="Unduh PDF" aria-label="Unduh PDF surat Budi Wulandari"><i class="bi bi-file-earmark-pdf text-purple"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus surat Budi Wulandari" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash text-danger"></i></button>
                     </div>
                   </td>
-                  <td class="text-nowrap text-muted-2">01 Jan 2026</td>
-                  <td>Keterangan tempat tinggal</td>
-                  <td><span class="badge-soft is-active">Selesai</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/001/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=1"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
+                  <td class="mono">S-47</td>
+                  <td class="mono">14</td>
+                  <td>Surat Kuasa</td>
+                  <td class="fw-semibold text-nowrap">Budi Wulandari</td>
+                  <td class="text-nowrap">Dusun Melati</td>
+                  <td class="text-muted-2">Pengambilan sertifikat tanah di kantor pertanahan</td>
+                  <td class="text-nowrap">H. Sudirman, S.Sos</td>
+                  <td class="text-nowrap text-muted-2">20 Jul 2026 14:23</td>
+                  <td class="text-nowrap">Andi Baso</td>
+                  <td><span class="badge-soft is-active">Siap Cetak</span></td>
                 </tr>
                 <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="2" aria-label="Pilih surat 470/002/DS/2026" /></td>
                   <td class="text-muted-2">2</td>
-                  <td class="mono">470/002/DS/2026</td>
-                  <td>Surat Keterangan Tidak Mampu (SKTM)</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>RL</text></svg>" alt="Foto Rahmat Lestari" />
-                      <div><div class="person__name">Rahmat Lestari</div><div class="person__sub mono">3203030303110014</div></div>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Preview PDF Surat" aria-label="Preview PDF surat Sri Saputra" data-bs-toggle="modal" data-bs-target="#pdfPreviewModal"><i class="bi bi-eye text-info"></i></button>
+                      <a href="surat-cetak-editor.html" class="btn btn-ghost" title="Cetak Ulang" aria-label="Cetak ulang surat Sri Saputra"><i class="bi bi-printer text-success"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Upload PDF Surat" aria-label="Upload PDF surat Sri Saputra" data-bs-toggle="modal" data-bs-target="#uploadPdfModal"><i class="bi bi-cloud-upload text-warning"></i></button>
+                      <a href="#" class="btn btn-ghost" title="Unduh PDF" aria-label="Unduh PDF surat Sri Saputra"><i class="bi bi-file-earmark-pdf text-purple"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus surat Sri Saputra" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash text-danger"></i></button>
                     </div>
                   </td>
-                  <td class="text-nowrap text-muted-2">02 Feb 2026</td>
-                  <td>Pengajuan beasiswa</td>
-                  <td><span class="badge-soft is-active">Selesai</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/002/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=2"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
+                  <td class="mono">S-21</td>
+                  <td class="mono">15</td>
+                  <td>Keterangan Kematian</td>
+                  <td class="fw-semibold text-nowrap">Sri Saputra</td>
+                  <td class="text-nowrap">Dusun Kenanga</td>
+                  <td><span class="text-soft">-</span></td>
+                  <td class="text-nowrap">H. Sudirman, S.Sos</td>
+                  <td class="text-nowrap text-muted-2">20 Jul 2026 13:41</td>
+                  <td class="text-nowrap">Siti Nurjanah</td>
+                  <td><span class="badge-soft is-active">Siap Cetak</span></td>
                 </tr>
                 <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="3" aria-label="Pilih surat 470/003/DS/2026" /></td>
                   <td class="text-muted-2">3</td>
-                  <td class="mono">470/003/DS/2026</td>
-                  <td>Surat Keterangan Usaha</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>DN</text></svg>" alt="Foto Dedi Nugroho" />
-                      <div><div class="person__name">Dedi Nugroho</div><div class="person__sub mono">3203050505990028</div></div>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Preview PDF Surat" aria-label="Preview PDF surat Bambang Permana" data-bs-toggle="modal" data-bs-target="#pdfPreviewModal"><i class="bi bi-eye text-info"></i></button>
+                      <a href="surat-cetak-editor.html" class="btn btn-ghost" title="Cetak Ulang" aria-label="Cetak ulang surat Bambang Permana"><i class="bi bi-printer text-success"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Upload PDF Surat" aria-label="Upload PDF surat Bambang Permana" data-bs-toggle="modal" data-bs-target="#uploadPdfModal"><i class="bi bi-cloud-upload text-warning"></i></button>
+                      <a href="#" class="btn btn-ghost" title="Unduh PDF" aria-label="Unduh PDF surat Bambang Permana"><i class="bi bi-file-earmark-pdf text-purple"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus surat Bambang Permana" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash text-danger"></i></button>
                     </div>
                   </td>
-                  <td class="text-nowrap text-muted-2">03 Mar 2026</td>
-                  <td>Pengajuan pinjaman modal</td>
-                  <td><span class="badge-soft is-active">Selesai</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/003/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=3"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
+                  <td class="mono">500</td>
+                  <td class="mono">365</td>
+                  <td>Keterangan Usaha</td>
+                  <td class="fw-semibold text-nowrap">Bambang Permana</td>
+                  <td class="text-nowrap">Dusun Melati</td>
+                  <td class="text-muted-2">Kelengkapan berkas</td>
+                  <td class="text-nowrap">H. Sudirman, S.Sos</td>
+                  <td class="text-nowrap text-muted-2">20 Jul 2026 10:37</td>
+                  <td class="text-nowrap">Andi Baso</td>
+                  <td><span class="badge-soft is-active">Siap Cetak</span></td>
                 </tr>
                 <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="4" aria-label="Pilih surat 470/004/DS/2026" /></td>
                   <td class="text-muted-2">4</td>
-                  <td class="mono">470/004/DS/2026</td>
-                  <td>Surat Pengantar KTP</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>IS</text></svg>" alt="Foto Indah Setiawan" />
-                      <div><div class="person__name">Indah Setiawan</div><div class="person__sub mono">3203101010630063</div></div>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Preview PDF Surat" aria-label="Preview PDF surat Yuni Kusuma" data-bs-toggle="modal" data-bs-target="#pdfPreviewModal"><i class="bi bi-eye text-info"></i></button>
+                      <a href="surat-cetak-editor.html" class="btn btn-ghost" title="Cetak Ulang" aria-label="Cetak ulang surat Yuni Kusuma"><i class="bi bi-printer text-success"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Upload PDF Surat" aria-label="Upload PDF surat Yuni Kusuma" data-bs-toggle="modal" data-bs-target="#uploadPdfModal"><i class="bi bi-cloud-upload text-warning"></i></button>
+                      <a href="#" class="btn btn-ghost" title="Unduh PDF" aria-label="Unduh PDF surat Yuni Kusuma"><i class="bi bi-file-earmark-pdf text-purple"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus surat Yuni Kusuma" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash text-danger"></i></button>
                     </div>
                   </td>
-                  <td class="text-nowrap text-muted-2">04 Apr 2026</td>
-                  <td>Perekaman KTP elektronik</td>
-                  <td><span class="badge-soft is-pending">Diproses</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/004/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=4"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
+                  <td class="mono">471.1</td>
+                  <td class="mono">35</td>
+                  <td>Keterangan Beda Identitas</td>
+                  <td class="fw-semibold text-nowrap">Yuni Kusuma</td>
+                  <td class="text-nowrap">Dusun Cempaka</td>
+                  <td class="text-muted-2">Kelengkapan berkas</td>
+                  <td class="text-nowrap">Ujang Suherman</td>
+                  <td class="text-nowrap text-muted-2">20 Jul 2026 10:01</td>
+                  <td class="text-nowrap">Ujang Suherman</td>
+                  <td><span class="badge-soft is-active">Siap Cetak</span></td>
                 </tr>
                 <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="5" aria-label="Pilih surat 470/005/DS/2026" /></td>
                   <td class="text-muted-2">5</td>
-                  <td class="mono">470/005/DS/2026</td>
-                  <td>Surat Keterangan Kelahiran</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>RR</text></svg>" alt="Foto Ratna Rahayu" />
-                      <div><div class="person__name">Ratna Rahayu</div><div class="person__sub mono">3203121212230077</div></div>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Preview PDF Surat" aria-label="Preview PDF surat Indah Setiawan" data-bs-toggle="modal" data-bs-target="#pdfPreviewModal"><i class="bi bi-eye text-info"></i></button>
+                      <a href="surat-cetak-editor.html" class="btn btn-ghost" title="Cetak Ulang" aria-label="Cetak ulang surat Indah Setiawan"><i class="bi bi-printer text-success"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Upload PDF Surat" aria-label="Upload PDF surat Indah Setiawan" data-bs-toggle="modal" data-bs-target="#uploadPdfModal"><i class="bi bi-cloud-upload text-warning"></i></button>
+                      <a href="#" class="btn btn-ghost" title="Unduh PDF" aria-label="Unduh PDF surat Indah Setiawan"><i class="bi bi-file-earmark-pdf text-purple"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus surat Indah Setiawan" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash text-danger"></i></button>
                     </div>
                   </td>
-                  <td class="text-nowrap text-muted-2">05 Mei 2026</td>
-                  <td>Pengurusan akta kelahiran</td>
-                  <td><span class="badge-soft is-pending">Diproses</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/005/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=5"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
+                  <td class="mono">472.2</td>
+                  <td class="mono">28</td>
+                  <td>Keterangan Belum Menikah</td>
+                  <td class="fw-semibold text-nowrap">Indah Setiawan</td>
+                  <td class="text-nowrap">Dusun Kenanga</td>
+                  <td class="text-muted-2">Kelengkapan berkas</td>
+                  <td class="text-nowrap">Ujang Suherman</td>
+                  <td class="text-nowrap text-muted-2">20 Jul 2026 09:37</td>
+                  <td class="text-nowrap">Ujang Suherman</td>
+                  <td><span class="badge-soft is-active">Siap Cetak</span></td>
                 </tr>
                 <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="6" aria-label="Pilih surat 470/006/DS/2026" /></td>
                   <td class="text-muted-2">6</td>
-                  <td class="mono">470/006/DS/2026</td>
-                  <td>Surat Keterangan Kematian</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>BW</text></svg>" alt="Foto Budi Wulandari" />
-                      <div><div class="person__name">Budi Wulandari</div><div class="person__sub mono">3203171705920112</div></div>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Preview PDF Surat" aria-label="Preview PDF surat Indah Setiawan" data-bs-toggle="modal" data-bs-target="#pdfPreviewModal"><i class="bi bi-eye text-info"></i></button>
+                      <a href="surat-cetak-editor.html" class="btn btn-ghost" title="Cetak Ulang" aria-label="Cetak ulang surat Indah Setiawan"><i class="bi bi-printer text-success"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Upload PDF Surat" aria-label="Upload PDF surat Indah Setiawan" data-bs-toggle="modal" data-bs-target="#uploadPdfModal"><i class="bi bi-cloud-upload text-warning"></i></button>
+                      <a href="#" class="btn btn-ghost" title="Unduh PDF" aria-label="Unduh PDF surat Indah Setiawan"><i class="bi bi-file-earmark-pdf text-purple"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus surat Indah Setiawan" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash text-danger"></i></button>
                     </div>
                   </td>
-                  <td class="text-nowrap text-muted-2">06 Jun 2026</td>
-                  <td>Pengurusan akta kematian</td>
-                  <td><span class="badge-soft is-moved">Menunggu</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/006/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=6"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
+                  <td class="mono">181.2</td>
+                  <td class="mono">8</td>
+                  <td>Keterangan Belum Memiliki Rumah</td>
+                  <td class="fw-semibold text-nowrap">Indah Setiawan</td>
+                  <td class="text-nowrap">Dusun Kenanga</td>
+                  <td class="text-muted-2">Kelengkapan berkas</td>
+                  <td class="text-nowrap">Ujang Suherman</td>
+                  <td class="text-nowrap text-muted-2">20 Jul 2026 09:37</td>
+                  <td class="text-nowrap">Ujang Suherman</td>
+                  <td><span class="badge-soft is-active">Siap Cetak</span></td>
                 </tr>
                 <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="7" aria-label="Pilih surat 470/007/DS/2026" /></td>
                   <td class="text-muted-2">7</td>
-                  <td class="mono">470/007/DS/2026</td>
-                  <td>Surat Keterangan Belum Menikah</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>RL</text></svg>" alt="Foto Rahmat Lestari" />
-                      <div><div class="person__name">Rahmat Lestari</div><div class="person__sub mono">3203191907780126</div></div>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Preview PDF Surat" aria-label="Preview PDF surat Rizki Wijaya" data-bs-toggle="modal" data-bs-target="#pdfPreviewModal"><i class="bi bi-eye text-info"></i></button>
+                      <a href="surat-cetak-editor.html" class="btn btn-ghost" title="Cetak Ulang" aria-label="Cetak ulang surat Rizki Wijaya"><i class="bi bi-printer text-success"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Upload PDF Surat" aria-label="Upload PDF surat Rizki Wijaya" data-bs-toggle="modal" data-bs-target="#uploadPdfModal"><i class="bi bi-cloud-upload text-warning"></i></button>
+                      <a href="#" class="btn btn-ghost" title="Unduh PDF" aria-label="Unduh PDF surat Rizki Wijaya"><i class="bi bi-file-earmark-pdf text-purple"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus surat Rizki Wijaya" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash text-danger"></i></button>
                     </div>
                   </td>
-                  <td class="text-nowrap text-muted-2">07 Jul 2026</td>
-                  <td>Persyaratan pernikahan</td>
-                  <td><span class="badge-soft is-dead">Ditolak</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/007/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=7"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
+                  <td class="mono">500</td>
+                  <td class="mono">364</td>
+                  <td>Keterangan Usaha</td>
+                  <td class="fw-semibold text-nowrap">Rizki Wijaya</td>
+                  <td class="text-nowrap">Dusun Melati</td>
+                  <td class="text-muted-2">Kelengkapan berkas KUR di BRI</td>
+                  <td class="text-nowrap">H. Sudirman, S.Sos</td>
+                  <td class="text-nowrap text-muted-2">20 Jul 2026 08:42</td>
+                  <td class="text-nowrap">Andi Baso</td>
+                  <td><span class="badge-soft is-active">Siap Cetak</span></td>
                 </tr>
                 <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="8" aria-label="Pilih surat 470/008/DS/2026" /></td>
                   <td class="text-muted-2">8</td>
-                  <td class="mono">470/008/DS/2026</td>
-                  <td>Surat Pengantar SKCK</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>DN</text></svg>" alt="Foto Dedi Nugroho" />
-                      <div><div class="person__name">Dedi Nugroho</div><div class="person__sub mono">3203212109630140</div></div>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Preview PDF Surat" aria-label="Preview PDF surat Dewi Aminah" data-bs-toggle="modal" data-bs-target="#pdfPreviewModal"><i class="bi bi-eye text-info"></i></button>
+                      <a href="surat-cetak-editor.html" class="btn btn-ghost" title="Cetak Ulang" aria-label="Cetak ulang surat Dewi Aminah"><i class="bi bi-printer text-success"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Upload PDF Surat" aria-label="Upload PDF surat Dewi Aminah" data-bs-toggle="modal" data-bs-target="#uploadPdfModal"><i class="bi bi-cloud-upload text-warning"></i></button>
+                      <a href="#" class="btn btn-ghost" title="Unduh PDF" aria-label="Unduh PDF surat Dewi Aminah"><i class="bi bi-file-earmark-pdf text-purple"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus surat Dewi Aminah" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash text-danger"></i></button>
                     </div>
                   </td>
-                  <td class="text-nowrap text-muted-2">08 Jan 2026</td>
-                  <td>Pembuatan SKCK di Polsek</td>
-                  <td><span class="badge-soft is-active">Selesai</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/008/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=8"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
+                  <td class="mono">S-42</td>
+                  <td class="mono">27</td>
+                  <td>Keterangan Penghasilan Orang Tua</td>
+                  <td class="fw-semibold text-nowrap">Dewi Aminah</td>
+                  <td class="text-nowrap">Dusun Cempaka</td>
+                  <td class="text-muted-2">Kelengkapan berkas</td>
+                  <td class="text-nowrap">H. Sudirman, S.Sos</td>
+                  <td class="text-nowrap text-muted-2">17 Jul 2026 12:22</td>
+                  <td class="text-nowrap">Andi Baso</td>
+                  <td><span class="badge-soft is-active">Siap Cetak</span></td>
                 </tr>
                 <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="9" aria-label="Pilih surat 470/009/DS/2026" /></td>
                   <td class="text-muted-2">9</td>
-                  <td class="mono">470/009/DS/2026</td>
-                  <td>Surat Keterangan Domisili</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>IS</text></svg>" alt="Foto Indah Setiawan" />
-                      <div><div class="person__name">Indah Setiawan</div><div class="person__sub mono">3203262602040175</div></div>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Preview PDF Surat" aria-label="Preview PDF surat Fendy D" data-bs-toggle="modal" data-bs-target="#pdfPreviewModal"><i class="bi bi-eye text-info"></i></button>
+                      <a href="surat-cetak-editor.html" class="btn btn-ghost" title="Cetak Ulang" aria-label="Cetak ulang surat Fendy D"><i class="bi bi-printer text-success"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Upload PDF Surat" aria-label="Upload PDF surat Fendy D" data-bs-toggle="modal" data-bs-target="#uploadPdfModal"><i class="bi bi-cloud-upload text-warning"></i></button>
+                      <a href="#" class="btn btn-ghost" title="Unduh PDF" aria-label="Unduh PDF surat Fendy D"><i class="bi bi-file-earmark-pdf text-purple"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus surat Fendy D" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash text-danger"></i></button>
                     </div>
                   </td>
-                  <td class="text-nowrap text-muted-2">09 Feb 2026</td>
-                  <td>Keterangan tempat tinggal</td>
-                  <td><span class="badge-soft is-active">Selesai</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/009/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=9"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
+                  <td class="mono">041.1</td>
+                  <td class="mono">61</td>
+                  <td>Keterangan Domisili</td>
+                  <td class="text-nowrap">
+                    <span class="badge-soft is-inactive" style="padding:.1rem .4rem">Non-warga</span>
+                    <div class="fw-semibold">Fendy D</div>
+                    <div class="text-muted-2 small mono">NIK: 7602060705860001</div>
                   </td>
+                  <td><span class="text-soft">-</span></td>
+                  <td class="text-muted-2">Kelengkapan berkas</td>
+                  <td class="text-nowrap">H. Sudirman, S.Sos</td>
+                  <td class="text-nowrap text-muted-2">17 Jul 2026 10:47</td>
+                  <td class="text-nowrap">Siti Nurjanah</td>
+                  <td><span class="badge-soft is-active">Siap Cetak</span></td>
                 </tr>
                 <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="10" aria-label="Pilih surat 470/010/DS/2026" /></td>
                   <td class="text-muted-2">10</td>
-                  <td class="mono">470/010/DS/2026</td>
-                  <td>Surat Keterangan Tidak Mampu (SKTM)</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>RR</text></svg>" alt="Foto Ratna Rahayu" />
-                      <div><div class="person__name">Ratna Rahayu</div><div class="person__sub mono">3203280104920189</div></div>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Preview PDF Surat" aria-label="Preview PDF surat Ismiati" data-bs-toggle="modal" data-bs-target="#pdfPreviewModal"><i class="bi bi-eye text-info"></i></button>
+                      <a href="surat-cetak-editor.html" class="btn btn-ghost" title="Cetak Ulang" aria-label="Cetak ulang surat Ismiati"><i class="bi bi-printer text-success"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Upload PDF Surat" aria-label="Upload PDF surat Ismiati" data-bs-toggle="modal" data-bs-target="#uploadPdfModal"><i class="bi bi-cloud-upload text-warning"></i></button>
+                      <a href="#" class="btn btn-ghost" title="Unduh PDF" aria-label="Unduh PDF surat Ismiati"><i class="bi bi-file-earmark-pdf text-purple"></i></a>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus surat Ismiati" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash text-danger"></i></button>
                     </div>
                   </td>
-                  <td class="text-nowrap text-muted-2">10 Mar 2026</td>
-                  <td>Pengajuan beasiswa</td>
-                  <td><span class="badge-soft is-active">Selesai</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/010/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=10"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
+                  <td class="mono">041.1</td>
+                  <td class="mono">60</td>
+                  <td>Keterangan Domisili</td>
+                  <td class="text-nowrap">
+                    <span class="badge-soft is-inactive" style="padding:.1rem .4rem">Non-warga</span>
+                    <div class="fw-semibold">Ismiati</div>
+                    <div class="text-muted-2 small mono">NIK: 7605034504860001</div>
                   </td>
-                </tr>
-                <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="11" aria-label="Pilih surat 470/011/DS/2026" /></td>
-                  <td class="text-muted-2">11</td>
-                  <td class="mono">470/011/DS/2026</td>
-                  <td>Surat Keterangan Usaha</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>BW</text></svg>" alt="Foto Budi Wulandari" />
-                      <div><div class="person__name">Budi Wulandari</div><div class="person__sub mono">3203330609550224</div></div>
-                    </div>
-                  </td>
-                  <td class="text-nowrap text-muted-2">11 Apr 2026</td>
-                  <td>Pengajuan pinjaman modal</td>
-                  <td><span class="badge-soft is-active">Selesai</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/011/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=11"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="12" aria-label="Pilih surat 470/012/DS/2026" /></td>
-                  <td class="text-muted-2">12</td>
-                  <td class="mono">470/012/DS/2026</td>
-                  <td>Surat Pengantar KTP</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>RL</text></svg>" alt="Foto Rahmat Lestari" />
-                      <div><div class="person__name">Rahmat Lestari</div><div class="person__sub mono">3203350811170238</div></div>
-                    </div>
-                  </td>
-                  <td class="text-nowrap text-muted-2">12 Mei 2026</td>
-                  <td>Perekaman KTP elektronik</td>
-                  <td><span class="badge-soft is-pending">Diproses</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/012/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=12"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="13" aria-label="Pilih surat 470/013/DS/2026" /></td>
-                  <td class="text-muted-2">13</td>
-                  <td class="mono">470/013/DS/2026</td>
-                  <td>Surat Keterangan Kelahiran</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>DN</text></svg>" alt="Foto Dedi Nugroho" />
-                      <div><div class="person__name">Dedi Nugroho</div><div class="person__sub mono">3203371001040252</div></div>
-                    </div>
-                  </td>
-                  <td class="text-nowrap text-muted-2">13 Jun 2026</td>
-                  <td>Pengurusan akta kelahiran</td>
-                  <td><span class="badge-soft is-pending">Diproses</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/013/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=13"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="14" aria-label="Pilih surat 470/014/DS/2026" /></td>
-                  <td class="text-muted-2">14</td>
-                  <td class="mono">470/014/DS/2026</td>
-                  <td>Surat Keterangan Kematian</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>IS</text></svg>" alt="Foto Indah Setiawan" />
-                      <div><div class="person__name">Indah Setiawan</div><div class="person__sub mono">3203421506710287</div></div>
-                    </div>
-                  </td>
-                  <td class="text-nowrap text-muted-2">14 Jul 2026</td>
-                  <td>Pengurusan akta kematian</td>
-                  <td><span class="badge-soft is-moved">Menunggu</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/014/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=14"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
-                </tr>
-                <tr>
-                  <td class="col-check"><input class="form-check-input" type="checkbox" name="pilih[]" value="15" aria-label="Pilih surat 470/015/DS/2026" /></td>
-                  <td class="text-muted-2">15</td>
-                  <td class="mono">470/015/DS/2026</td>
-                  <td>Surat Keterangan Belum Menikah</td>
-                  <td>
-                    <div class="person">
-                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>RR</text></svg>" alt="Foto Ratna Rahayu" />
-                      <div><div class="person__name">Ratna Rahayu</div><div class="person__sub mono">3203441708550301</div></div>
-                    </div>
-                  </td>
-                  <td class="text-nowrap text-muted-2">15 Jan 2026</td>
-                  <td>Persyaratan pernikahan</td>
-                  <td><span class="badge-soft is-dead">Ditolak</span></td>
-                  <td class="text-end">
-                    <div class="dropdown">
-                      <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi surat 470/015/DS/2026"><i class="bi bi-three-dots-vertical"></i></button>
-                      <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#detailModal"><i class="bi bi-eye"></i> Rincian</a></li>
-                        <li><a class="dropdown-item" href="surat-form.html?id=15"><i class="bi bi-pencil"></i> Ubah</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-printer"></i> Cetak Surat</a></li>
-                        <li><a class="dropdown-item text-success" href="#"><i class="bi bi-check2-circle"></i> Setujui</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"><i class="bi bi-trash"></i> Hapus</a></li>
-                      </ul>
-                    </div>
-                  </td>
+                  <td><span class="text-soft">-</span></td>
+                  <td class="text-muted-2">Kelengkapan berkas</td>
+                  <td class="text-nowrap">H. Sudirman, S.Sos</td>
+                  <td class="text-nowrap text-muted-2">17 Jul 2026 10:43</td>
+                  <td class="text-nowrap">Siti Nurjanah</td>
+                  <td><span class="badge-soft is-active">Siap Cetak</span></td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div class="empty-state d-none" id="emptyState"><i class="bi bi-inbox"></i><p>Tidak ada surat yang cocok dengan filter.</p></div>
+
+          <!-- Empty state -->
+          <div class="empty-state d-none" id="emptyState">
+            <i class="bi bi-archive"></i>
+            <p>Tidak ada arsip surat yang cocok dengan filter.</p>
+          </div>
+
+          <!-- Pagination footer (statis — di Laravel gunakan $arsip->links()) -->
           <div class="table-foot">
             <div class="per-page">
               <span>Tampilkan</span>
-              <select class="form-select" name="per_page" aria-label="Data per halaman"><option>10</option><option selected>15</option><option>25</option><option>50</option></select>
-              <span class="d-none d-sm-inline">dari 1–15 · 18 data</span>
+              <select class="form-select" name="per_page" aria-label="Data per halaman">
+                <option selected>25</option>
+                <option>50</option>
+              </select>
+              <span class="d-none d-sm-inline">dari 1–10 · 10 arsip surat</span>
             </div>
-            <nav aria-label="Navigasi halaman"><ul class="pagination">
-              <li class="page-item disabled"><a class="page-link" href="#" tabindex="-1" aria-disabled="true"><i class="bi bi-chevron-left"></i></a></li>
-              <li class="page-item active" aria-current="page"><a class="page-link" href="?page=1">1</a></li>
-              <li class="page-item"><a class="page-link" href="?page=2">2</a></li>
-              <li class="page-item"><a class="page-link" href="?page=2"><i class="bi bi-chevron-right"></i></a></li>
-            </ul></nav>
+            <nav aria-label="Navigasi halaman">
+              <ul class="pagination">
+                <li class="page-item disabled"><a class="page-link" href="#" tabindex="-1" aria-disabled="true"><i class="bi bi-chevron-left"></i></a></li>
+                <li class="page-item active" aria-current="page"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item disabled"><a class="page-link" href="#" aria-disabled="true"><i class="bi bi-chevron-right"></i></a></li>
+              </ul>
+            </nav>
           </div>
         </div>
       </main>
 
-  <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <!-- ================= FOOTER ================= -->
+      <footer class="app-footer">
+        <span>© 2026 <strong class="text-dark">Smart Desa</strong>. Hak cipta dilindungi.</span>
+        <span class="d-none d-md-inline">
+          <a href="#">Privasi</a> <span class="dot-sep"></span>
+          <a href="#">Ketentuan</a> <span class="dot-sep"></span>
+          <a href="#">Bantuan</a>
+        </span>
+        <span>Versi 1.0.0</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL — Preview PDF Surat (contoh statis arsip #1; di Laravel dokumen
+       dirender dari route('surat.arsip.pdf', $id) — dompdf/browsershot).
+       Kerangka toolbar murni dekoratif (.pdf-toolbar); tombol cetak memicu
+       window.print() dan memakai aturan cetak A4 yang sama dengan
+       surat-cetak-editor.html (.letter-sheet, di-scope body:has(.letter-sheet)).
+       ==================================================================== -->
+  <div class="modal fade" id="pdfPreviewModal" tabindex="-1" aria-labelledby="pdfPreviewLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
       <div class="modal-content">
-        <div class="modal-header"><h5 class="modal-title d-flex align-items-center gap-2" id="detailLabel"><i class="bi bi-envelope-paper text-success"></i> Rincian Surat</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-        <div class="modal-body"><div class="row g-2">
-            <div class="col-sm-6"><div class="info-row py-2 border-0"><div><div class="info-row__label">No. Surat</div><div class="info-row__value mono">470/001/DS/2026</div></div></div></div>
-            <div class="col-sm-6"><div class="info-row py-2 border-0"><div><div class="info-row__label">Jenis Surat</div><div class="info-row__value ">Surat Keterangan Domisili</div></div></div></div>
-            <div class="col-sm-6"><div class="info-row py-2 border-0"><div><div class="info-row__label">NIK Pemohon</div><div class="info-row__value mono">3203010101230000</div></div></div></div>
-            <div class="col-sm-6"><div class="info-row py-2 border-0"><div><div class="info-row__label">Nama Pemohon</div><div class="info-row__value ">Budi Wulandari</div></div></div></div>
-            <div class="col-sm-6"><div class="info-row py-2 border-0"><div><div class="info-row__label">Tanggal</div><div class="info-row__value ">01 Jan 2026</div></div></div></div>
-            <div class="col-sm-6"><div class="info-row py-2 border-0"><div><div class="info-row__label">Penandatangan</div><div class="info-row__value ">Kepala Desa</div></div></div></div>
-            <div class="col-12"><div class="info-row py-2 border-0"><div><div class="info-row__label">Keperluan</div><div class="info-row__value">Keterangan tempat tinggal</div></div></div></div>
-            <div class="col-12"><div class="info-row py-2 border-0"><div><div class="info-row__label">Status</div><div class="info-row__value"><span class="badge-soft is-active">Selesai</span></div></div></div></div>
-        </div></div>
+        <div class="modal-header">
+          <h5 class="modal-title d-flex align-items-center gap-2" id="pdfPreviewLabel">
+            <i class="bi bi-file-earmark-pdf text-success"></i> Preview PDF Surat
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="pdf-viewer">
+            <div class="pdf-toolbar">
+              <button type="button" class="btn-icon" title="Menu"><i class="bi bi-list"></i></button>
+              <span class="page-indicator mono">1 / 1</span>
+              <span class="divider"></span>
+              <button type="button" class="btn-icon" title="Perkecil"><i class="bi bi-dash-lg"></i></button>
+              <button type="button" class="btn-icon" title="Perbesar"><i class="bi bi-plus-lg"></i></button>
+              <span class="divider"></span>
+              <button type="button" class="btn-icon" title="Sesuaikan halaman"><i class="bi bi-arrows-fullscreen"></i></button>
+              <button type="button" class="btn-icon" title="Putar halaman"><i class="bi bi-arrow-clockwise"></i></button>
+              <span class="spacer"></span>
+              <button type="button" class="btn-icon" title="Unduh PDF"><i class="bi bi-download"></i></button>
+              <button type="button" class="btn-icon js-print-pdf" title="Cetak"><i class="bi bi-printer"></i></button>
+              <button type="button" class="btn-icon" title="Opsi lain"><i class="bi bi-three-dots-vertical"></i></button>
+            </div>
+            <div class="pdf-canvas">
+              <article class="letter-sheet" aria-label="Preview PDF Surat Kuasa a.n. Budi Wulandari">
+                <header class="letter-sheet__kop">
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td style="width:90px;">
+                          <div class="letter-sheet__logo">LOGO</div>
+                        </td>
+                        <td>
+                          <div class="letter-sheet__kop-text">
+                            <p class="l1">PEMERINTAH KABUPATEN CIANJUR</p>
+                            <p class="l2">KECAMATAN SUKANAGARA</p>
+                            <p class="l3">DESA SUKAMAJU</p>
+                            <p class="l4">Jl. Raya Sukamaju No. 1 &middot; Kode Pos 43251</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <hr class="letter-sheet__rule" />
+                  <hr class="letter-sheet__rule letter-sheet__rule--thin" />
+                </header>
+
+                <div class="letter-sheet__title">
+                  <h3>Surat Kuasa</h3>
+                  <p>Nomor: S-47/014/VII/2026</p>
+                </div>
+
+                <div class="letter-sheet__body">
+                  <p>Yang bertanda tangan di bawah ini, Kepala Desa Sukamaju, Kecamatan Sukanagara,
+                    Kabupaten Cianjur, menerangkan bahwa:</p>
+
+                  <table class="letter-sheet__data">
+                    <tbody>
+                      <tr><td>Nama</td><td>:</td><td><strong>BUDI WULANDARI</strong></td></tr>
+                      <tr><td>NIK</td><td>:</td><td>3203010101230000</td></tr>
+                      <tr><td>Alamat</td><td>:</td><td>Dusun Melati, Desa Sukamaju</td></tr>
+                    </tbody>
+                  </table>
+
+                  <p>memberikan kuasa kepada pihak yang bersangkutan untuk melakukan
+                    <strong>pengambilan sertifikat tanah di Kantor Pertanahan</strong> atas nama pemberi
+                    kuasa. Segala risiko dan tanggung jawab atas pelaksanaan kuasa ini menjadi
+                    tanggung jawab penerima kuasa.</p>
+
+                  <p>Demikian surat kuasa ini dibuat dengan sebenarnya agar dapat dipergunakan
+                    sebagaimana mestinya.</p>
+                </div>
+
+                <table style="width:100%; border-collapse:collapse; margin-top:28px;">
+                  <tbody>
+                    <tr>
+                      <td style="width:55%;">&nbsp;</td>
+                      <td style="text-align:center;">
+                        <p style="margin:0;">Sukamaju, 20 Juli 2026</p>
+                        <p style="margin:0 0 72px;">Kepala Desa Sukamaju</p>
+                        <p style="margin:0;"><strong><u>H. Sudirman, S.Sos</u></strong></p>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <footer class="letter-sheet__foot">
+                  <span>3203072008</span>
+                  <span>S-47</span>
+                </footer>
+              </article>
+            </div>
+          </div>
+        </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Tutup</button>
-          <button type="button" class="btn btn-soft"><i class="bi bi-printer"></i> Cetak Surat</button>
-          <a class="btn btn-primary" href="surat-form.html?id=1"><i class="bi bi-pencil"></i> Ubah Data</a>
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal"><i class="bi bi-x-lg"></i> Tutup</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-      <div class="modal-body text-center p-4">
-        <div class="stat-card__icon tint-rose mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem;"><i class="bi bi-exclamation-triangle"></i></div>
-        <h5 class="mb-1" id="deleteLabel">Hapus permohonan surat?</h5>
-        <p class="text-muted-2 mb-4">Data yang dihapus tidak dapat dikembalikan.</p>
-        <!-- Laravel: <form method="POST" action="{{ route('surat.destroy',$id) }}"> @csrf @method('DELETE') -->
-        <form method="post" action="#" class="d-flex gap-2 justify-content-center">
-          <button type="button" class="btn btn-ghost px-4" data-bs-dismiss="modal">Batal</button>
-          <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash"></i> Hapus</button>
+  <!-- ====================================================================
+       MODAL — Upload PDF Surat (menggantikan file PDF hasil tanda tangan
+       elektronik; contoh statis arsip #1). Di Laravel:
+       <form method="POST" action="{{ route('surat.arsip.upload-pdf', $id) }}"
+             enctype="multipart/form-data"> @csrf @method('PUT')
+       ==================================================================== -->
+  <div class="modal fade" id="uploadPdfModal" tabindex="-1" aria-labelledby="uploadPdfLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title d-flex align-items-center gap-2" id="uploadPdfLabel">
+            <i class="bi bi-cloud-upload text-success"></i> Upload PDF Surat
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form method="post" action="#" enctype="multipart/form-data" novalidate>
+          <div class="modal-body">
+            <div class="table-wrap mb-3">
+              <table class="table table-def align-middle mb-0">
+                <tbody>
+                  <tr><th scope="row">Nama Penduduk</th><td class="sep">:</td><td>Budi Wulandari</td></tr>
+                  <tr><th scope="row">Jenis Surat</th><td class="sep">:</td><td>Surat Kuasa</td></tr>
+                  <tr><th scope="row">Nomor Surat</th><td class="sep">:</td><td class="mono">14</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <label class="form-label req" for="uploadPdfDisplay">Pilih File PDF</label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="uploadPdfDisplay"
+                     placeholder="Pilih File PDF" readonly required />
+              <button type="button" class="btn btn-soft" id="btnBrowsePdf">
+                <i class="bi bi-search"></i> Browse
+              </button>
+            </div>
+            <!-- Input file sesungguhnya (tersembunyi); dipicu oleh tombol Browse -->
+            <input type="file" id="uploadPdfInput" name="file_pdf" accept="application/pdf" class="d-none" />
+            <div class="invalid-feedback d-block d-none" id="uploadPdfError">Pilih berkas PDF terlebih dahulu.</div>
+            <div class="form-hint mt-2">
+              Format file PDF. Maksimal 10 MB. File yang diupload akan menggantikan file sebelumnya.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal"><i class="bi bi-x-lg"></i> Batal</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Simpan</button>
+          </div>
         </form>
       </div>
-    </div></div>
-  </div>
-
-      <footer class="app-footer">
-        <span>© 2026 <strong class="text-dark">Smart Desa</strong>. Hak cipta dilindungi.</span>
-        <span class="d-none d-md-inline"><a href="#">Privasi</a> <span class="dot-sep"></span> <a href="#">Ketentuan</a> <span class="dot-sep"></span> <a href="#">Bantuan</a></span>
-        <span>Versi 1.0.0</span>
-      </footer>
     </div>
   </div>
+
+  <!-- ====================================================================
+       MODAL — Statistik Surat Keluar (bar chart statis per jenis surat)
+       ==================================================================== -->
+  <div class="modal fade" id="statistikModal" tabindex="-1" aria-labelledby="statistikLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title d-flex align-items-center gap-2" id="statistikLabel">
+            <i class="bi bi-pie-chart text-success"></i> Statistik Surat Keluar
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted-2 small mb-3">Jumlah surat diterbitkan per jenis &middot; Juli 2026</p>
+          <div class="bar-chart" role="img" aria-label="Statistik surat keluar per jenis surat bulan Juli 2026">
+            <div class="bar-chart__col">
+              <div class="bar-chart__bar" style="height:100%" title="Keterangan Usaha: 2"></div>
+              <div class="bar-chart__label">Usaha</div>
+            </div>
+            <div class="bar-chart__col">
+              <div class="bar-chart__bar" style="height:100%" title="Keterangan Domisili: 2"></div>
+              <div class="bar-chart__label">Domisili</div>
+            </div>
+            <div class="bar-chart__col">
+              <div class="bar-chart__bar" style="height:50%" title="Surat Kuasa: 1"></div>
+              <div class="bar-chart__label">Surat Kuasa</div>
+            </div>
+            <div class="bar-chart__col">
+              <div class="bar-chart__bar" style="height:50%" title="Keterangan Kematian: 1"></div>
+              <div class="bar-chart__label">Kematian</div>
+            </div>
+            <div class="bar-chart__col">
+              <div class="bar-chart__bar" style="height:50%" title="Keterangan Beda Identitas: 1"></div>
+              <div class="bar-chart__label">Beda Identitas</div>
+            </div>
+          </div>
+          <p class="text-muted-2 small text-center mt-3 mb-0">+3 jenis surat lainnya (masing-masing 1 surat)</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL — Konfirmasi Hapus Arsip
+       Di Laravel: <form method="POST" action="{{ route('surat.arsip.destroy', $id) }}">
+       @csrf @method('DELETE')
+       ==================================================================== -->
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <div class="stat-card__icon tint-rose mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem;">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <h5 class="mb-1" id="deleteLabel">Hapus Arsip Surat?</h5>
+          <p class="text-muted-2 mb-4">Surat akan dihapus permanen dari arsip dan tidak dapat dikembalikan.</p>
+          <form method="post" action="#" class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn btn-ghost px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash"></i> Hapus</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap + shared layout -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="assets/js/layout.js"></script>
-  <script src="assets/js/list-ux.js"></script>
+  <script src="assets/js/surat.js"></script>
 </body>
 </html>

@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="id">
+<!-- ==========================================================================
+     Smart Desa — Permohonan Surat (Layanan Surat)
+     Pola OpenSID "Daftar Permohonan Surat": antrean permohonan surat dari
+     warga (layanan mandiri) yang diproses admin desa.
+     Data dummy: assets/data/surat-permohonan.json. Siap dikonversi ke Blade
+     (route surat.permohonan.*).
+     ========================================================================== -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Desa — Permohonan Surat" />
+  <title>Smart Desa — Permohonan Surat</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+  <div class="app" id="app">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
+        <div class="sidebar__brand-text">
+          <strong>Smart Desa</strong>
+          <small>Sistem Informasi Desa</small>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <ul class="list-unstyled m-0">
+          <li class="sidebar__section-label">Utama</li>
+          <li class="sidebar__item">
+            <a href="index.html" class="sidebar__link">
+              <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Beranda</span>
+            </a>
+          </li>
+
+          <li class="sidebar__section-label">Layanan</li>
+          <li class="sidebar__item">
+            <a href="#popMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="popMenu">
+              <i class="bi bi-people-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Kependudukan</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="popMenu">
+              <li class="sidebar__item"><a href="penduduk.html" class="sidebar__link"><span class="sidebar__link-text">Data Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kartu-keluarga.html" class="sidebar__link"><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
+              <li class="sidebar__item"><a href="mutasi.html" class="sidebar__link"><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kelahiran.html" class="sidebar__link"><span class="sidebar__link-text">Kelahiran</span></a></li>
+              <li class="sidebar__item"><a href="kematian.html" class="sidebar__link"><span class="sidebar__link-text">Kematian</span></a></li>
+              <li class="sidebar__item"><a href="calon-pemilih.html" class="sidebar__link"><span class="sidebar__link-text">Calon Pemilih</span></a></li>
+            </ul>
+          </li>
+
+          <!-- Grup LAYANAN SURAT (pola OpenSID) -->
+          <li class="sidebar__item">
+            <a href="#suratMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="true" aria-controls="suratMenu">
+              <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Layanan Surat</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse show" id="suratMenu">
+              <li class="sidebar__item"><a href="surat-pengaturan.html" class="sidebar__link"><span class="sidebar__link-text">Pengaturan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat-cetak.html" class="sidebar__link"><span class="sidebar__link-text">Cetak Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat-permohonan.html" class="sidebar__link active" aria-current="page"><span class="sidebar__link-text">Permohonan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat.html" class="sidebar__link"><span class="sidebar__link-text">Arsip Layanan</span></a></li>
+              <li class="sidebar__item"><a href="surat-persyaratan.html" class="sidebar__link"><span class="sidebar__link-text">Daftar Persyaratan</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item">
+            <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="infoMenu">
+              <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Info Desa</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="infoMenu">
+              <li class="sidebar__item"><a href="identitas-desa.html" class="sidebar__link"><span class="sidebar__link-text">Identitas Desa</span></a></li>
+              <li class="sidebar__item"><a href="wilayah.html" class="sidebar__link"><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
+              <li class="sidebar__item"><a href="pemerintah-desa.html" class="sidebar__link"><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
+              <li class="sidebar__item"><a href="jabatan.html" class="sidebar__link"><span class="sidebar__link-text">Jabatan</span></a></li>
+            </ul>
+          </li>
+
+          <!-- Grup APLIKASI WEB (pengaturan web publik) -->
+          <li class="sidebar__item">
+            <a href="#webMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="webMenu">
+              <i class="bi bi-globe2" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Aplikasi Web</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="webMenu">
+              <li class="sidebar__item"><a href="artikel.html" class="sidebar__link"><span class="sidebar__link-text">Artikel</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Widget</span></a></li>
+              <li class="sidebar__item"><a href="artikel-kategori.html" class="sidebar__link"><span class="sidebar__link-text">Kategori</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Menu</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sinergi Program</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Komentar</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Galeri</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Tema</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Media Sosial</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Slider</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Teks Berjalan</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengunjung</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengaturan</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Laporan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-pie-chart-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Statistik</span>
+            </a>
+          </li>
+
+          <li class="sidebar__section-label">Sistem</li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-gear-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaturan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengguna</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Profil</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar__foot">
+        <div class="sidebar__promo">
+          <i class="bi bi-life-preserver" aria-hidden="true"></i>
+          <p>Butuh bantuan mengelola data desa Anda?</p>
+          <button class="btn btn-light btn-sm w-100 fw-semibold" type="button">Pusat Bantuan</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" tabindex="-1" aria-hidden="true"></div>
+
+    <!-- ================= MAIN ================= -->
+    <div class="app__main">
+
+      <!-- ================= TOP NAVBAR ================= -->
+      <header class="topbar">
+        <button class="topbar__toggle" id="sidebarToggle" type="button"
+                aria-label="Alihkan sidebar" aria-controls="sidebar">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+
+        <div class="topbar__breadcrumb d-none d-md-block">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted-2">Beranda</a></li>
+              <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-muted-2">Layanan Surat</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Permohonan Surat</li>
+            </ol>
+          </nav>
+        </div>
+
+        <div class="topbar__search d-none d-sm-block ms-auto">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" class="form-control" placeholder="Cari penduduk, surat, NIK…" aria-label="Pencarian" />
+        </div>
+
+        <div class="d-flex align-items-center gap-2 ms-auto ms-sm-0">
+          <div class="topbar__date">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <span id="currentDate">Memuat…</span>
+          </div>
+
+          <div class="dropdown">
+            <button class="topbar__icon-btn" type="button" id="notifBtn"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                    aria-expanded="false" aria-label="Notifikasi">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="topbar__badge" aria-hidden="true">4</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 320px;" aria-labelledby="notifBtn">
+              <div class="d-flex align-items-center justify-content-between px-2 py-1">
+                <strong class="small">Notifikasi</strong>
+                <a href="#" class="small text-decoration-none">Tandai dibaca</a>
+              </div>
+              <div class="dropdown-divider"></div>
+              <div id="notifList"></div>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item text-center small text-primary fw-semibold">Lihat semua notifikasi</a>
+            </div>
+          </div>
+
+          <div class="dropdown">
+            <button class="topbar__user" type="button" id="userBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu pengguna">
+              <img class="topbar__avatar"
+                   src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>"
+                   alt="Foto Andi Baso" />
+              <div class="topbar__user-meta d-none d-lg-block">
+                <strong>Andi Baso</strong>
+                <small>Admin Desa</small>
+              </div>
+              <i class="bi bi-chevron-down d-none d-lg-block text-soft small" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 240px;" aria-labelledby="userBtn">
+              <div class="px-2 py-2">
+                <strong class="d-block small">Andi Baso</strong>
+                <small class="text-muted-2">andi.baso@desa.go.id</small>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profil Saya</a>
+              <a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Pengaturan Akun</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= CONTENT ================= -->
+      <main class="app__content animate-in">
+
+        <!-- Header -->
+        <div class="page-head">
+          <div>
+            <h1>Permohonan <span>Surat</span></h1>
+            <p>Kelola permohonan surat yang dikirim warga melalui layanan mandiri.</p>
+          </div>
+          <a href="surat-cetak.html" class="btn btn-ghost d-inline-flex align-items-center gap-2">
+            <i class="bi bi-file-earmark-plus"></i> Cetak Surat Manual
+          </a>
+        </div>
+
+        <!-- ===== MINI STATS (statis dari agregat surat-permohonan.json) ===== -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-rose"><i class="bi bi-exclamation-circle"></i></span>
+              <div>
+                <div class="stat-chip__value">2</div>
+                <div class="stat-chip__label">Belum Lengkap</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-amber"><i class="bi bi-search"></i></span>
+              <div>
+                <div class="stat-chip__value">2</div>
+                <div class="stat-chip__label">Sedang Diperiksa</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-purple"><i class="bi bi-vector-pen"></i></span>
+              <div>
+                <div class="stat-chip__value">1</div>
+                <div class="stat-chip__label">Menunggu TTD</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-cyan"><i class="bi bi-bell"></i></span>
+              <div>
+                <div class="stat-chip__value">2</div>
+                <div class="stat-chip__label">Siap Diambil</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-green"><i class="bi bi-check-circle-fill"></i></span>
+              <div>
+                <div class="stat-chip__value">2</div>
+                <div class="stat-chip__label">Sudah Diambil</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-gray"><i class="bi bi-x-circle"></i></span>
+              <div>
+                <div class="stat-chip__value">1</div>
+                <div class="stat-chip__label">Dibatalkan</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== FILTER PANEL (GET → di-handle Laravel) ===== -->
+        <form class="card filter-panel mb-3" method="get" action="surat-permohonan.html">
+          <div class="card-header">
+            <h2 class="card-title"><i class="bi bi-funnel-fill text-success me-1"></i> Filter Data</h2>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-4 col-lg-3">
+                <label class="form-label" for="fStatus">Pilih Status</label>
+                <select class="form-select" id="fStatus" name="status">
+                  <option value="">Pilih Status</option>
+                  <!-- @selected(request('status')=='Belum Lengkap') -->
+                  <option>Belum Lengkap</option>
+                  <option>Sedang Diperiksa</option>
+                  <option>Menunggu Tandatangan</option>
+                  <option>Siap Diambil</option>
+                  <option>Sudah Diambil</option>
+                  <option>Dibatalkan</option>
+                </select>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="submit">
+                <i class="bi bi-search"></i> Terapkan Filter
+              </button>
+              <a class="btn btn-ghost d-inline-flex align-items-center gap-2" href="surat-permohonan.html">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+              </a>
+            </div>
+          </div>
+        </form>
+
+        <!-- ===== TABLE CARD ===== -->
+        <div class="card">
+          <div class="card-header flex-column align-items-stretch">
+            <div class="table-toolbar">
+              <form class="search-inline" method="get" action="surat-permohonan.html" role="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" class="form-control" name="q"
+                       placeholder="Cari nama, NIK, atau jenis surat…" aria-label="Cari di tabel" />
+              </form>
+              <div class="d-flex align-items-center gap-2">
+                <span class="text-muted-2 small d-none d-md-inline">10 permohonan</span>
+                <a class="btn btn-ghost btn-sm d-inline-flex align-items-center gap-1" href="surat-permohonan.html">
+                  <i class="bi bi-arrow-clockwise"></i> <span class="d-none d-sm-inline">Muat ulang</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Baris statis dari assets/data/surat-permohonan.json.
+               Di Laravel: @foreach ($permohonan as $p) … @endforeach
+               Tombol Aksi mengikuti status: Menunggu → Proses (modal),
+               Diproses → Sudah Diambil (modal selesaikan), Selesai → label saja,
+               Ditolak → Lihat Alasan (modal). -->
+          <div class="table-wrap">
+            <table class="table align-middle mb-0" id="permohonanTable">
+              <thead>
+                <tr>
+                  <th scope="col">No</th>
+                  <th scope="col">Aksi</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=no_antrean&dir=asc">No Antrean <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=nik&dir=asc">NIK <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=nama_penduduk&dir=asc">Nama Penduduk <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">No HP Aktif</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=jenis_surat&dir=asc">Jenis Surat <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">Keterangan</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=tanggal_kirim&dir=desc">Tanggal Kirim <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                </tr>
+              </thead>
+              <!-- Status disampaikan lewat pil aksi berwarna (.status-pill), bukan kolom
+                   terpisah — pil yang bisa diklik (Sedang Diperiksa/Menunggu
+                   Tandatangan/Siap Diambil) membawa ke langkah berikutnya; pil statis
+                   (Belum Lengkap/Sudah Diambil/Dibatalkan) hanya menampilkan status. -->
+              <tbody id="permohonanBody">
+                <tr>
+                  <td class="text-muted-2">1</td>
+                  <td class="text-nowrap">
+                    <span class="status-pill is-active is-static"><i class="bi bi-check-circle-fill"></i> Sudah Diambil</span>
+                  </td>
+                  <td><span class="text-soft">-</span></td>
+                  <td class="mono">7602140301980002</td>
+                  <td class="fw-semibold">I Kadek Murjana</td>
+                  <td class="mono">08223456789</td>
+                  <td>Keterangan Domisili Usaha</td>
+                  <td class="text-muted-2">Pindah penduduk</td>
+                  <td class="text-nowrap text-muted-2">06 Jul 2026 16:20</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">2</td>
+                  <td class="text-nowrap">
+                    <span class="status-pill is-active is-static"><i class="bi bi-check-circle-fill"></i> Sudah Diambil</span>
+                  </td>
+                  <td><span class="text-soft">-</span></td>
+                  <td class="mono">7605083010880001</td>
+                  <td class="fw-semibold">Arman</td>
+                  <td class="mono">08124444444</td>
+                  <td>Keterangan Usaha</td>
+                  <td class="text-muted-2">Tolong buatkan surat keterangan usaha</td>
+                  <td class="text-nowrap text-muted-2">06 Jul 2026 16:19</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">3</td>
+                  <td class="text-nowrap">
+                    <button type="button" class="status-pill is-info" data-bs-toggle="modal" data-bs-target="#selesaikanModal">
+                      <i class="bi bi-bell"></i> Siap Diambil
+                    </button>
+                  </td>
+                  <td class="mono">A-014</td>
+                  <td class="mono">3203050505990028</td>
+                  <td class="fw-semibold">Dedi Nugroho</td>
+                  <td class="mono">08120000548</td>
+                  <td>Surat Keterangan Domisili</td>
+                  <td class="text-muted-2">Persyaratan administrasi pembukaan rekening bank</td>
+                  <td class="text-nowrap text-muted-2">18 Jul 2026 09:12</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">4</td>
+                  <td class="text-nowrap">
+                    <span class="status-pill is-dead is-static" title="Surat pengantar RT/RW belum dilampirkan.">
+                      <i class="bi bi-exclamation-circle"></i> Belum Lengkap
+                    </span>
+                  </td>
+                  <td class="mono">A-015</td>
+                  <td class="mono">3203040404040021</td>
+                  <td class="fw-semibold">Rina Halimah</td>
+                  <td class="mono">08120000411</td>
+                  <td>Surat Keterangan Tidak Mampu (SKTM)</td>
+                  <td class="text-muted-2">
+                    Untuk pengajuan beasiswa anak
+                    <div class="text-danger small mt-1"><i class="bi bi-info-circle"></i> Surat pengantar RT/RW belum dilampirkan.</div>
+                  </td>
+                  <td class="text-nowrap text-muted-2">18 Jul 2026 10:41</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">5</td>
+                  <td class="text-nowrap">
+                    <a href="surat-cetak-form.html?id=4&amp;nik=3203070707850042" class="status-pill is-pending">
+                      <i class="bi bi-search"></i> Sedang Diperiksa
+                    </a>
+                  </td>
+                  <td class="mono">A-016</td>
+                  <td class="mono">3203070707850042</td>
+                  <td class="fw-semibold">Bambang Permana</td>
+                  <td class="mono">08120000742</td>
+                  <td>Surat Keterangan Usaha</td>
+                  <td class="text-muted-2">Syarat pengajuan kredit usaha rakyat</td>
+                  <td class="text-nowrap text-muted-2">19 Jul 2026 08:05</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">6</td>
+                  <td class="text-nowrap">
+                    <span class="status-pill is-inactive is-static" title="Dibatalkan atas permintaan pemohon.">
+                      <i class="bi bi-x-circle"></i> Dibatalkan
+                    </span>
+                  </td>
+                  <td class="mono">A-013</td>
+                  <td class="mono">3203030303110014</td>
+                  <td class="fw-semibold">Rahmat Lestari</td>
+                  <td class="mono">08120000314</td>
+                  <td>Keterangan Pengantar SKCK</td>
+                  <td class="text-muted-2">
+                    Melamar pekerjaan
+                    <div class="text-muted-2 small mt-1 fst-italic">Dibatalkan atas permintaan pemohon.</div>
+                  </td>
+                  <td class="text-nowrap text-muted-2">17 Jul 2026 14:30</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">7</td>
+                  <td class="text-nowrap">
+                    <button type="button" class="status-pill is-info" data-bs-toggle="modal" data-bs-target="#selesaikanModal">
+                      <i class="bi bi-bell"></i> Siap Diambil
+                    </button>
+                  </td>
+                  <td class="mono">A-012</td>
+                  <td class="mono">3203080808780049</td>
+                  <td class="fw-semibold">Yuni Kusuma</td>
+                  <td class="mono">08120000849</td>
+                  <td>Keterangan Beda Identitas</td>
+                  <td class="text-muted-2">Perbedaan nama pada ijazah dan KTP</td>
+                  <td class="text-nowrap text-muted-2">16 Jul 2026 11:22</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">8</td>
+                  <td class="text-nowrap">
+                    <a href="surat-cetak-form.html?id=6&amp;nik=3203020202170007" class="status-pill is-pending">
+                      <i class="bi bi-search"></i> Sedang Diperiksa
+                    </a>
+                  </td>
+                  <td class="mono">A-017</td>
+                  <td class="mono">3203020202170007</td>
+                  <td class="fw-semibold">Dewi Aminah</td>
+                  <td class="mono">08120000217</td>
+                  <td>Keterangan Lahir</td>
+                  <td class="text-muted-2">Pengurusan akta kelahiran anak kedua</td>
+                  <td class="text-nowrap text-muted-2">19 Jul 2026 15:50</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">9</td>
+                  <td class="text-nowrap">
+                    <button type="button" class="status-pill is-purple" data-bs-toggle="modal" data-bs-target="#tandatanganModal">
+                      <i class="bi bi-vector-pen"></i> Menunggu Tandatangan
+                    </button>
+                  </td>
+                  <td class="mono">A-011</td>
+                  <td class="mono">3203090909710056</td>
+                  <td class="fw-semibold">Rizki Wijaya</td>
+                  <td class="mono">08120000956</td>
+                  <td>Keterangan Pindah Penduduk</td>
+                  <td class="text-muted-2">Pindah domisili ke Kabupaten Bandung</td>
+                  <td class="text-nowrap text-muted-2">15 Jul 2026 09:00</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">10</td>
+                  <td class="text-nowrap">
+                    <span class="status-pill is-dead is-static" title="Data pada Kartu Keluarga belum sesuai, harap perbarui KK terlebih dahulu.">
+                      <i class="bi bi-exclamation-circle"></i> Belum Lengkap
+                    </span>
+                  </td>
+                  <td class="mono">A-018</td>
+                  <td class="mono">3203101010630063</td>
+                  <td class="fw-semibold">Indah Setiawan</td>
+                  <td class="mono">08120000063</td>
+                  <td>Biodata Penduduk</td>
+                  <td class="text-muted-2">
+                    Untuk lampiran pendaftaran sekolah
+                    <div class="text-danger small mt-1"><i class="bi bi-info-circle"></i> Data pada KK belum sesuai, harap diperbarui.</div>
+                  </td>
+                  <td class="text-nowrap text-muted-2">14 Jul 2026 13:12</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty state -->
+          <div class="empty-state d-none" id="emptyState">
+            <i class="bi bi-inbox"></i>
+            <p>Tidak ada permohonan surat yang cocok dengan filter.</p>
+          </div>
+
+          <!-- Pagination footer (statis — di Laravel gunakan $permohonan->links()) -->
+          <div class="table-foot">
+            <div class="per-page">
+              <span>Tampilkan</span>
+              <select class="form-select" name="per_page" aria-label="Data per halaman">
+                <option selected>25</option>
+                <option>50</option>
+              </select>
+              <span class="d-none d-sm-inline">dari 1–10 · 10 permohonan</span>
+            </div>
+            <nav aria-label="Navigasi halaman">
+              <ul class="pagination">
+                <li class="page-item disabled"><a class="page-link" href="#" tabindex="-1" aria-disabled="true"><i class="bi bi-chevron-left"></i></a></li>
+                <li class="page-item active" aria-current="page"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item disabled"><a class="page-link" href="#" aria-disabled="true"><i class="bi bi-chevron-right"></i></a></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </main>
+
+      <!-- ================= FOOTER ================= -->
+      <footer class="app-footer">
+        <span>© 2026 <strong class="text-dark">Smart Desa</strong>. Hak cipta dilindungi.</span>
+        <span class="d-none d-md-inline">
+          <a href="#">Privasi</a> <span class="dot-sep"></span>
+          <a href="#">Ketentuan</a> <span class="dot-sep"></span>
+          <a href="#">Bantuan</a>
+        </span>
+        <span>Versi 1.0.0</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL — Tandai Sudah Diambil
+       Di Laravel: <form method="POST" action="{{ route('surat.permohonan.selesai', $id) }}">
+       @csrf @method('PUT')
+       ==================================================================== -->
+  <div class="modal fade" id="selesaikanModal" tabindex="-1" aria-labelledby="selesaikanLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <div class="stat-card__icon tint-green mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem;">
+            <i class="bi bi-check2-circle"></i>
+          </div>
+          <h5 class="mb-1" id="selesaikanLabel">Tandai Sudah Diambil?</h5>
+          <p class="text-muted-2 mb-4">Surat dianggap telah dicetak dan diserahkan kepada pemohon.</p>
+          <form method="post" action="#" class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn btn-ghost px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2"></i> Ya, Sudah Diambil</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL — Tandatangani Surat (Menunggu Tandatangan → Siap Diambil)
+       Di Laravel: <form method="POST" action="{{ route('surat.permohonan.tandatangan', $id) }}">
+       @csrf @method('PUT')
+       ==================================================================== -->
+  <div class="modal fade" id="tandatanganModal" tabindex="-1" aria-labelledby="tandatanganLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <div class="stat-card__icon tint-purple mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem;">
+            <i class="bi bi-vector-pen"></i>
+          </div>
+          <h5 class="mb-1" id="tandatanganLabel">Tandai Sudah Ditandatangani?</h5>
+          <p class="text-muted-2 mb-4">Surat akan berpindah ke status <strong>Siap Diambil</strong> dan pemohon dapat diberi tahu.</p>
+          <form method="post" action="#" class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn btn-ghost px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2"></i> Ya, Sudah Ditandatangani</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap + shared layout -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

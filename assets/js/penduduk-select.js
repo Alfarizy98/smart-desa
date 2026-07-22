@@ -10,19 +10,25 @@
      .init(el)      → inisialisasi satu <select> (dipakai untuk baris dinamis)
      .initAll(ctx)  → inisialisasi semua di dalam ctx (default: document)
 
-   Prototipe statis: opsi penduduk dirender sebagai <option> (spt Blade @foreach).
-   Di Laravel, ganti opsi statis dgn remote load (autocomplete):
-     load: (q, cb) => fetch(`/api/penduduk?q=${encodeURIComponent(q)}`)
-                        .then(r => r.json()).then(cb).catch(() => cb()),
+   Dua mode:
+   1) Autocomplete remote (DISARANKAN) — set data-url pada <select>. Opsi diambil
+      on-demand dari server saat mengetik (mis. data-url="/penduduk/cari").
+      Server balikkan JSON [{nik, text}]. Opsi terpilih (mode ubah) tetap
+      dirender sebagai <option> agar labelnya tampil tanpa fetch.
+   2) Statis — tanpa data-url, memakai <option> yang sudah dirender (fallback).
    ========================================================================== */
 (function () {
   "use strict";
 
   function config(el) {
-    return {
+    var url = el.dataset.url;
+
+    var base = {
       placeholder: el.dataset.placeholder || "Cari & pilih penduduk…",
+      valueField: "nik",
+      labelField: "text",
       searchField: ["text"],      // teks opsi = "NAMA - NIK" → cari nama & NIK
-      maxOptions: 200,
+      maxOptions: 50,
       // Catatan: JANGAN pakai allowEmptyOption:true — itu membuat <option value="">
       // dianggap item terpilih (kosong) sehingga placeholder tak muncul.
       render: {
@@ -30,6 +36,23 @@
           '<div class="option text-muted-2 px-3 py-2">Penduduk tidak ditemukan</div>',
       },
     };
+
+    // Mode autocomplete remote: fetch ke server saat mengetik / fokus.
+    if (url) {
+      base.preload = "focus";           // tampilkan sebagian daftar saat fokus
+      base.loadThrottle = 300;
+      base.load = function (query, callback) {
+        var sep = url.indexOf("?") >= 0 ? "&" : "?";
+        fetch(url + sep + "q=" + encodeURIComponent(query), {
+          headers: { Accept: "application/json" },
+        })
+          .then((r) => r.json())
+          .then(callback)
+          .catch(() => callback());
+      };
+    }
+
+    return base;
   }
 
   /** Inisialisasi satu <select>. Aman dipanggil ulang (dilewati jika sudah aktif). */

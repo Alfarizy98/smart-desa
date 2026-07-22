@@ -57,8 +57,6 @@ class KeluargaController extends Controller
         return view('kartu-keluarga.show', [
             'keluarga' => $kartuKeluarga->load('kepala', 'wilayahRt.parent.parent', 'anggota'),
             'referensi' => Referensi::opsi(['shdk']),
-            // penduduk yang belum punya KK (kandidat anggota baru)
-            'warga' => Penduduk::whereNull('keluarga_id')->whereNotNull('nik')->orderBy('nama')->get(['nik', 'nama']),
             'activeKey' => 'kartu-keluarga',
         ]);
     }
@@ -140,7 +138,6 @@ class KeluargaController extends Controller
             'keluarga' => $keluarga,
             'referensi' => Referensi::opsi(['shdk']),
             'dusunList' => Wilayah::daftarDusun(tanpaLuarDesa: true),
-            'warga' => Penduduk::whereNotNull('nik')->orderBy('nama')->get(['nik', 'nama']),
             'activeKey' => 'kartu-keluarga',
         ]);
     }
