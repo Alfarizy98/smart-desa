@@ -69,6 +69,26 @@ manual setelah `.segmented`. `name` array (`anggota[][nik]`) TIDAK diberi ferr.
 Section "Alamat & Domisili" (dusun, rw, rt, alamat, status_penduduk, status_dasar)
 = semua wajib di kedua modul.
 
+## Field tanggal — komponen `<x-datepicker>` (Tempus Dominus)
+
+Semua field tanggal pakai **Tempus Dominus** (BUKAN `<input type="date">`). Komponen
+`resources/views/components/datepicker.blade.php`:
+`<x-datepicker id="fmDob" name="tanggal_lahir" :value="$tgl('tanggal_lahir')" pesan="Tanggal lahir tidak valid." />`
+- Format nilai `yyyy-MM-dd` (ISO) → validasi Laravel `date`/`before_or_equal:today` &
+  prefill `->format('Y-m-d')` TANPA perubahan. Locale kalender `id`, date-only (clock off).
+- **GOTCHA (pola resmi Bootstrap)**: input di dalam `.input-group` → grup berkelas
+  `has-validation` DAN `<x-ferr>` (`.invalid-feedback`) diletakkan sebagai anak
+  TERAKHIR DI DALAM grup (bukan setelahnya). Ini 2 hal sekaligus: (a) input & ikon
+  MENYATU (sudut kanan input rata) — kalau `has-validation` tapi feedback di LUAR grup,
+  input malah terpisah dari ikon (gap); (b) feedback tampil karena jadi sibling langsung
+  `.is-invalid`. Sudah ditangani komponen `<x-datepicker>`/`<x-timepicker>`.
+- Field jam pakai **`<x-timepicker>`** (Tempus Dominus mode jam-saja, format `HH:mm`
+  24-jam, ikon `bi bi-clock`): `<x-timepicker id="fmWaktuLahir" name="waktu_lahir" :value="..." />`.
+  Cocok dgn validasi `date_format:H:i`. Prefill: `substr($model->kolom, 0, 5)` (buang detik).
+- Library di `layouts/app.blade.php` (global): CSS TD + Popper + TD JS + `datepicker.js`
+  (versi: tempus-dominus@6.7.7, @popperjs/core@2.11.8 — samakan dgn FE). `datepicker.js`
+  init semua `.js-datepicker`; disalin dari FE.
+
 ## Autocomplete penduduk (Tom Select remote) — WAJIB, jangan render semua opsi
 
 Dropdown pilih-penduduk (kepala KK, ayah/ibu, pemohon surat, ketua wilayah, anggota)
@@ -196,6 +216,28 @@ hapus + pagination bootstrap-5): `be/resources/views/penduduk/`.
   Ekspor Excel & PDF WAJIB memakai versi tersamar, BUKAN NIK asli. Uji: berkas ekspor
   0 kemunculan NIK 16-digit polos.
 
+## Baris dinamis (tabel anggota, dsb.) — indeks array WAJIB eksplisit
+
+Baris yang ditambah via JS dari `<template>` dgn `name="anggota[][nik]"` +
+`name="anggota[][shdk]"` → di PHP nik & shdk masuk indeks BERBEDA (`anggota[0][nik]`,
+`anggota[1][shdk]`) sehingga TIDAK berpasangan (shdk hilang → default). Perbaikan:
+JS memberi indeks eksplisit per baris saat clone — `anggota[]` → `anggota[N]`
+(lihat `kartu-keluarga-form.js addAnggotaRow`). Tanpa ini "tambah anggota" tampak
+jalan tapi data pasangan rusak. Uji server-side pairing (kirim `anggota[0][nik]` +
+`anggota[0][shdk]`, assert shdk tersimpan benar).
+
+**Dropdown penduduk anti-duplikat**: select `js-penduduk-select` ber-atribut
+`data-exclude-form` mengecualikan NIK yang sudah dipilih di select lain dalam form
+yang sama (kepala + anggota lain) — orang yang sama tak bisa dipilih dua kali
+(`penduduk-select.js`). Server tetap jadi jaring pengaman (Service skip kepala/dedup).
+
+**JANGAN pakai `tanpa_kk=1` untuk "Tambah Anggota"**: dengan data seed semua
+penduduk SUDAH punya KK, `tanpa_kk` → dropdown KOSONG → fitur tampak rusak
+("tidak bisa tambah"). Pakai `exclude_kk=<id>` (endpoint `penduduk.cari`) yang
+menampilkan semua penduduk KECUALI anggota KK ini; yang dari KK lain akan DIPINDAH
+(Service tautkan + catat log). `tanpa_kk` hanya cocok kalau memang ada penduduk
+tak ber-KK (mis. bayi baru).
+
 ## Jebakan yang SUDAH pernah terjadi (jangan diulang)
 
 1. **Link relatif `.html` di Blade** → `/penduduk/penduduk.html` cocok ke route
@@ -213,6 +255,14 @@ hapus + pagination bootstrap-5): `be/resources/views/penduduk/`.
    jalankan seluruh suite, bukan hanya test modul baru.
 6. **Nama duplikat di data dummy itu wajar** (mis. 3 orang "Ratih Hidayat" ber-NIK
    beda) — jangan "memperbaiki" hasil pencarian yang sebenarnya benar.
+6b. **Vocab enum bisa beda antar-JSON untuk konsep sama.** `kelahiran.json.penolong`
+   = [Dokter, Bidan, Perawat, Dukun Bayi] TAPI referensi `penolong_kelahiran`
+   (dipakai penduduk) = [Dokter, Bidan/Perawat, Dukun, ...]. Validasi
+   `exists:referensi` lintas-modul bisa menolak nilai yang sah. Solusi: modul yang
+   punya vocab sendiri pakai const model + `Rule::in(Model::KONST)` (lihat
+   `Kelahiran::PENOLONG`), JANGAN paksakan ke referensi modul lain. Gejala di test:
+   store gagal → `assertRedirect` gagal → error samar "Call to a member function
+   all() on array" (Laravel merender pesan session errors).
 7. **JS UX prototipe FE mencegat submit** — blok berkomentar "DEMO STATIS ...
    HAPUS blok ini di Laravel" memanggil `e.preventDefault()` SETELAH validasi lolos,
    sehingga form di browser "tidak terjadi apa-apa" (curl/test tetap lolos karena

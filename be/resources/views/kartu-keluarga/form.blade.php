@@ -108,7 +108,7 @@
                       <label class="form-label req" for="fmNikKepala">NIK / Nama Kepala Keluarga</label>
                       @php $kepalaNik = old('nik_kepala', $kepala?->nik); @endphp
                       <select class="form-select js-penduduk-select @error('nik_kepala') is-invalid @enderror" id="fmNikKepala" name="nik_kepala"
-                              data-url="{{ route('penduduk.cari') }}" data-placeholder="Ketik nama atau NIK…" required>
+                              data-url="{{ route('penduduk.cari') }}" data-exclude-form data-placeholder="Ketik nama atau NIK…" required>
                         <option value=""></option>
                         @if ($kepalaNik)
                           <option value="{{ $kepalaNik }}" selected>{{ $kepala?->nama ? $kepala->nama.' - '.$kepalaNik : $kepalaNik }}</option>
@@ -218,7 +218,7 @@
     <tr>
       <td>
         <select class="form-select form-select-sm js-penduduk-select" name="anggota[][nik]"
-                data-url="{{ route('penduduk.cari') }}" data-placeholder="Ketik nama atau NIK…">
+                data-url="{{ route('penduduk.cari') }}" data-exclude-form data-placeholder="Ketik nama atau NIK…">
           <option value=""></option>
         </select>
       </td>

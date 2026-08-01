@@ -162,7 +162,7 @@
             <div class="mb-3">
               <label class="form-label req" for="amNik">Penduduk</label>
               <select class="form-select js-penduduk-select" id="amNik" name="nik"
-                      data-url="{{ route('penduduk.cari', ['tanpa_kk' => 1]) }}" data-placeholder="Ketik nama atau NIK…" required>
+                      data-url="{{ route('penduduk.cari', ['exclude_kk' => $kk->id]) }}" data-placeholder="Ketik nama atau NIK…" required>
                 <option value=""></option>
               </select>
             </div>

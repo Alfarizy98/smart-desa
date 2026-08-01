@@ -59,9 +59,9 @@
             <ul class="sidebar__submenu collapse show" id="popMenu">
               <li class="sidebar__item"><a href="{{ route('penduduk.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'penduduk') active @endif" @if(($activeKey ?? '') === 'penduduk') aria-current="page" @endif><span class="sidebar__link-text">Data Penduduk</span></a></li>
               <li class="sidebar__item"><a href="{{ route('kartu-keluarga.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kartu-keluarga') active @endif" @if(($activeKey ?? '') === 'kartu-keluarga') aria-current="page" @endif><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Kelahiran</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Kematian</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('mutasi.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'mutasi') active @endif" @if(($activeKey ?? '') === 'mutasi') aria-current="page" @endif><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('kelahiran.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kelahiran') active @endif" @if(($activeKey ?? '') === 'kelahiran') aria-current="page" @endif><span class="sidebar__link-text">Kelahiran</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('kematian.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kematian') active @endif" @if(($activeKey ?? '') === 'kematian') aria-current="page" @endif><span class="sidebar__link-text">Kematian</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Calon Pemilih</span></a></li>
             </ul>
           </li>

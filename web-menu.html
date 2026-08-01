@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+<!-- ==========================================================================
+     Smart Desa — Menu Navbar (Aplikasi Web)
+     Pola OpenSID "Menu": atur menu navigasi web publik desa (2 tingkat —
+     menu utama & submenu dropdown). Tambah/Ubah/Hapus memakai modal (popup),
+     tanpa halaman form terpisah — pola sama seperti Kategori Artikel.
+     Data dummy: assets/data/web-menu.json. Siap dikonversi ke Blade
+     (route web.menu.*).
+     ========================================================================== -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Desa — Menu Navbar Web Desa" />
+  <title>Smart Desa — Menu Navbar</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+  <div class="app" id="app">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
+        <div class="sidebar__brand-text">
+          <strong>Smart Desa</strong>
+          <small>Sistem Informasi Desa</small>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <ul class="list-unstyled m-0">
+          <li class="sidebar__section-label">Utama</li>
+          <li class="sidebar__item">
+            <a href="index.html" class="sidebar__link">
+              <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Beranda</span>
+            </a>
+          </li>
+
+          <li class="sidebar__section-label">Layanan</li>
+          <li class="sidebar__item">
+            <a href="#popMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="popMenu">
+              <i class="bi bi-people-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Kependudukan</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="popMenu">
+              <li class="sidebar__item"><a href="penduduk.html" class="sidebar__link"><span class="sidebar__link-text">Data Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kartu-keluarga.html" class="sidebar__link"><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
+              <li class="sidebar__item"><a href="mutasi.html" class="sidebar__link"><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kelahiran.html" class="sidebar__link"><span class="sidebar__link-text">Kelahiran</span></a></li>
+              <li class="sidebar__item"><a href="kematian.html" class="sidebar__link"><span class="sidebar__link-text">Kematian</span></a></li>
+              <li class="sidebar__item"><a href="calon-pemilih.html" class="sidebar__link"><span class="sidebar__link-text">Calon Pemilih</span></a></li>
+            </ul>
+          </li>
+
+          <!-- Grup LAYANAN SURAT (pola OpenSID) -->
+          <li class="sidebar__item">
+            <a href="#suratMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="suratMenu">
+              <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Layanan Surat</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="suratMenu">
+              <li class="sidebar__item"><a href="surat-pengaturan.html" class="sidebar__link"><span class="sidebar__link-text">Pengaturan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat-cetak.html" class="sidebar__link"><span class="sidebar__link-text">Cetak Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat-permohonan.html" class="sidebar__link"><span class="sidebar__link-text">Permohonan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat.html" class="sidebar__link"><span class="sidebar__link-text">Arsip Layanan</span></a></li>
+              <li class="sidebar__item"><a href="surat-persyaratan.html" class="sidebar__link"><span class="sidebar__link-text">Daftar Persyaratan</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item">
+            <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="infoMenu">
+              <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Info Desa</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="infoMenu">
+              <li class="sidebar__item"><a href="identitas-desa.html" class="sidebar__link"><span class="sidebar__link-text">Identitas Desa</span></a></li>
+              <li class="sidebar__item"><a href="wilayah.html" class="sidebar__link"><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
+              <li class="sidebar__item"><a href="pemerintah-desa.html" class="sidebar__link"><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
+              <li class="sidebar__item"><a href="jabatan.html" class="sidebar__link"><span class="sidebar__link-text">Jabatan</span></a></li>
+            </ul>
+          </li>
+
+          <!-- Grup APLIKASI WEB (pengaturan web publik) -->
+          <li class="sidebar__item">
+            <a href="#webMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="true" aria-controls="webMenu">
+              <i class="bi bi-globe2" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Aplikasi Web</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse show" id="webMenu">
+              <li class="sidebar__item"><a href="artikel.html" class="sidebar__link"><span class="sidebar__link-text">Artikel</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Widget</span></a></li>
+              <li class="sidebar__item"><a href="artikel-kategori.html" class="sidebar__link"><span class="sidebar__link-text">Kategori</span></a></li>
+              <li class="sidebar__item"><a href="web-menu.html" class="sidebar__link active" aria-current="page"><span class="sidebar__link-text">Menu</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sinergi Program</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Komentar</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Galeri</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Tema</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Media Sosial</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Slider</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Teks Berjalan</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengunjung</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengaturan</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item">
+            <a href="pengaduan.html" class="sidebar__link">
+              <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaduan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="statistik.html" class="sidebar__link">
+              <i class="bi bi-pie-chart-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Statistik</span>
+            </a>
+          </li>
+
+          <li class="sidebar__section-label">Sistem</li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-gear-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaturan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#userMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="userMenu">
+              <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengguna</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="userMenu">
+              <li class="sidebar__item"><a href="pengguna.html" class="sidebar__link"><span class="sidebar__link-text">Daftar Pengguna</span></a></li>
+              <li class="sidebar__item"><a href="hak-akses.html" class="sidebar__link"><span class="sidebar__link-text">Hak Akses</span></a></li>
+            </ul>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Profil</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar__foot">
+        <div class="sidebar__promo">
+          <i class="bi bi-life-preserver" aria-hidden="true"></i>
+          <p>Butuh bantuan mengelola data desa Anda?</p>
+          <button class="btn btn-light btn-sm w-100 fw-semibold" type="button">Pusat Bantuan</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" tabindex="-1" aria-hidden="true"></div>
+
+    <!-- ================= MAIN ================= -->
+    <div class="app__main">
+
+      <!-- ================= TOP NAVBAR ================= -->
+      <header class="topbar">
+        <button class="topbar__toggle" id="sidebarToggle" type="button"
+                aria-label="Alihkan sidebar" aria-controls="sidebar">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+
+        <div class="topbar__breadcrumb d-none d-md-block">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted-2">Beranda</a></li>
+              <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-muted-2">Aplikasi Web</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Menu</li>
+            </ol>
+          </nav>
+        </div>
+
+        <div class="topbar__search d-none d-sm-block ms-auto">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" class="form-control" placeholder="Cari penduduk, surat, NIK…" aria-label="Pencarian" />
+        </div>
+
+        <div class="d-flex align-items-center gap-2 ms-auto ms-sm-0">
+          <div class="topbar__date">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <span id="currentDate">Memuat…</span>
+          </div>
+
+          <div class="dropdown">
+            <button class="topbar__icon-btn" type="button" id="notifBtn"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                    aria-expanded="false" aria-label="Notifikasi">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="topbar__badge" aria-hidden="true">4</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 320px;" aria-labelledby="notifBtn">
+              <div class="d-flex align-items-center justify-content-between px-2 py-1">
+                <strong class="small">Notifikasi</strong>
+                <a href="#" class="small text-decoration-none">Tandai dibaca</a>
+              </div>
+              <div class="dropdown-divider"></div>
+              <div id="notifList"></div>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item text-center small text-primary fw-semibold">Lihat semua notifikasi</a>
+            </div>
+          </div>
+
+          <div class="dropdown">
+            <button class="topbar__user" type="button" id="userBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu pengguna">
+              <img class="topbar__avatar"
+                   src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>"
+                   alt="Foto Andi Baso" />
+              <div class="topbar__user-meta d-none d-lg-block">
+                <strong>Andi Baso</strong>
+                <small>Admin Desa</small>
+              </div>
+              <i class="bi bi-chevron-down d-none d-lg-block text-soft small" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 240px;" aria-labelledby="userBtn">
+              <div class="px-2 py-2">
+                <strong class="d-block small">Andi Baso</strong>
+                <small class="text-muted-2">andi.baso@desa.go.id</small>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profil Saya</a>
+              <a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Pengaturan Akun</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= CONTENT ================= -->
+      <main class="app__content animate-in">
+
+        <!-- Header -->
+        <div class="page-head">
+          <div>
+            <h1>Menu <span>Navbar</span></h1>
+            <p>Atur menu navigasi yang tampil di web publik Desa Sukamaju.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <!-- Blade: href="{{ url('/') }}" target="_blank" -->
+            <button class="btn btn-ghost d-inline-flex align-items-center gap-2" type="button">
+              <i class="bi bi-box-arrow-up-right"></i> Lihat Web
+            </button>
+            <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button"
+                    data-bs-toggle="modal" data-bs-target="#addMenuModal">
+              <i class="bi bi-plus-lg"></i> Tambah Menu
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== MINI STATS (statis dari agregat web-menu.json) ===== -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-green"><i class="bi bi-list-nested"></i></span>
+              <div>
+                <div class="stat-chip__value">11</div>
+                <div class="stat-chip__label">Total Menu</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-blue"><i class="bi bi-menu-button-wide"></i></span>
+              <div>
+                <div class="stat-chip__value">6</div>
+                <div class="stat-chip__label">Menu Utama</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-purple"><i class="bi bi-arrow-return-right"></i></span>
+              <div>
+                <div class="stat-chip__value">5</div>
+                <div class="stat-chip__label">Submenu</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-amber"><i class="bi bi-slash-circle"></i></span>
+              <div>
+                <div class="stat-chip__value">1</div>
+                <div class="stat-chip__label">Nonaktif</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== TABLE CARD ===== -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i class="bi bi-list-nested text-success me-1"></i> Susunan Menu</h2>
+            <span class="text-muted-2 small">Urutan tampil sesuai daftar di bawah</span>
+          </div>
+
+          <!-- Baris statis dari assets/data/web-menu.json, submenu ditampilkan menjorok
+               di bawah induknya. Di Laravel: @foreach ($menuUtama as $m) … lalu
+               @foreach ($m->submenu as $s) … @endforeach @endforeach -->
+          <div class="table-wrap">
+            <table class="table align-middle mb-0" id="menuTable">
+              <thead>
+                <tr>
+                  <th scope="col">No</th>
+                  <th scope="col">Aksi</th>
+                  <th scope="col">Judul Menu</th>
+                  <th scope="col">Tipe Tautan</th>
+                  <th scope="col">Tujuan</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="menuBody">
+                <tr>
+                  <td class="text-muted-2">1</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost is-disabled" title="Naikkan urutan" aria-label="Naikkan urutan Beranda"><i class="bi bi-arrow-up text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Turunkan urutan" aria-label="Turunkan urutan Beranda"><i class="bi bi-arrow-down text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu Beranda" data-bs-toggle="modal" data-bs-target="#editMenuModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost is-disabled" title="Menu tetap, tidak dapat dihapus" aria-label="Hapus menu Beranda (dinonaktifkan)"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold"><i class="bi bi-house-door text-muted-2 me-1"></i> Beranda</td>
+                  <td><span class="badge-soft is-active">Beranda</span></td>
+                  <td class="mono text-muted-2">/</td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">2</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Naikkan urutan" aria-label="Naikkan urutan Profil Desa"><i class="bi bi-arrow-up text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Turunkan urutan" aria-label="Turunkan urutan Profil Desa"><i class="bi bi-arrow-down text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu Profil Desa" data-bs-toggle="modal" data-bs-target="#editMenuModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus menu Profil Desa" data-bs-toggle="modal" data-bs-target="#deleteMenuModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Profil Desa</td>
+                  <td><span class="badge-soft is-moved">Halaman Statis</span></td>
+                  <td class="mono text-muted-2">/halaman/profil-desa</td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">3</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost is-disabled" title="Naikkan urutan" aria-label="Naikkan urutan Sejarah Desa"><i class="bi bi-arrow-up text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Turunkan urutan" aria-label="Turunkan urutan Sejarah Desa"><i class="bi bi-arrow-down text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu Sejarah Desa" data-bs-toggle="modal" data-bs-target="#editMenuModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus menu Sejarah Desa" data-bs-toggle="modal" data-bs-target="#deleteMenuModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td class="ps-4 text-muted-2"><i class="bi bi-arrow-return-right me-1"></i> Sejarah Desa</td>
+                  <td><span class="badge-soft is-moved">Halaman Statis</span></td>
+                  <td class="mono text-muted-2">/halaman/sejarah-desa</td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">4</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Naikkan urutan" aria-label="Naikkan urutan Visi &amp; Misi"><i class="bi bi-arrow-up text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Turunkan urutan" aria-label="Turunkan urutan Visi &amp; Misi"><i class="bi bi-arrow-down text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu Visi &amp; Misi" data-bs-toggle="modal" data-bs-target="#editMenuModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus menu Visi &amp; Misi" data-bs-toggle="modal" data-bs-target="#deleteMenuModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td class="ps-4 text-muted-2"><i class="bi bi-arrow-return-right me-1"></i> Visi &amp; Misi</td>
+                  <td><span class="badge-soft is-moved">Halaman Statis</span></td>
+                  <td class="mono text-muted-2">/halaman/visi-misi</td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">5</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Naikkan urutan" aria-label="Naikkan urutan Struktur Organisasi"><i class="bi bi-arrow-up text-success"></i></button>
+                      <button type="button" class="btn btn-ghost is-disabled" title="Turunkan urutan" aria-label="Turunkan urutan Struktur Organisasi"><i class="bi bi-arrow-down text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu Struktur Organisasi" data-bs-toggle="modal" data-bs-target="#editMenuModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus menu Struktur Organisasi" data-bs-toggle="modal" data-bs-target="#deleteMenuModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td class="ps-4 text-muted-2"><i class="bi bi-arrow-return-right me-1"></i> Struktur Organisasi</td>
+                  <td><span class="badge-soft is-moved">Halaman Statis</span></td>
+                  <td class="mono text-muted-2">/halaman/struktur-organisasi</td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">6</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Naikkan urutan" aria-label="Naikkan urutan Berita"><i class="bi bi-arrow-up text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Turunkan urutan" aria-label="Turunkan urutan Berita"><i class="bi bi-arrow-down text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu Berita" data-bs-toggle="modal" data-bs-target="#editMenuModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus menu Berita" data-bs-toggle="modal" data-bs-target="#deleteMenuModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Berita</td>
+                  <td><span class="badge-soft is-pending">Kategori Artikel</span></td>
+                  <td class="mono text-muted-2">/kategori/berita</td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">7</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Naikkan urutan" aria-label="Naikkan urutan Layanan"><i class="bi bi-arrow-up text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Turunkan urutan" aria-label="Turunkan urutan Layanan"><i class="bi bi-arrow-down text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu Layanan" data-bs-toggle="modal" data-bs-target="#editMenuModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus menu Layanan" data-bs-toggle="modal" data-bs-target="#deleteMenuModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Layanan</td>
+                  <td><span class="badge-soft is-moved">Halaman Statis</span></td>
+                  <td class="mono text-muted-2">/halaman/layanan</td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">8</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost is-disabled" title="Naikkan urutan" aria-label="Naikkan urutan Permohonan Surat Online"><i class="bi bi-arrow-up text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Turunkan urutan" aria-label="Turunkan urutan Permohonan Surat Online"><i class="bi bi-arrow-down text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu Permohonan Surat Online" data-bs-toggle="modal" data-bs-target="#editMenuModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus menu Permohonan Surat Online" data-bs-toggle="modal" data-bs-target="#deleteMenuModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td class="ps-4 text-muted-2"><i class="bi bi-arrow-return-right me-1"></i> Permohonan Surat Online <i class="bi bi-box-arrow-up-right text-soft small ms-1" title="Buka tab baru"></i></td>
+                  <td><span class="badge-soft is-dead">Tautan Luar</span></td>
+                  <td class="mono text-muted-2">layanan.sukamaju.desa.id/surat</td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">9</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Naikkan urutan" aria-label="Naikkan urutan Pengaduan Warga"><i class="bi bi-arrow-up text-success"></i></button>
+                      <button type="button" class="btn btn-ghost is-disabled" title="Turunkan urutan" aria-label="Turunkan urutan Pengaduan Warga"><i class="bi bi-arrow-down text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu Pengaduan Warga" data-bs-toggle="modal" data-bs-target="#editMenuModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus menu Pengaduan Warga" data-bs-toggle="modal" data-bs-target="#deleteMenuModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td class="ps-4 text-muted-2"><i class="bi bi-arrow-return-right me-1"></i> Pengaduan Warga <i class="bi bi-box-arrow-up-right text-soft small ms-1" title="Buka tab baru"></i></td>
+                  <td><span class="badge-soft is-dead">Tautan Luar</span></td>
+                  <td class="mono text-muted-2">lapor.go.id</td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">10</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Naikkan urutan" aria-label="Naikkan urutan Galeri"><i class="bi bi-arrow-up text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Turunkan urutan" aria-label="Turunkan urutan Galeri"><i class="bi bi-arrow-down text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu Galeri" data-bs-toggle="modal" data-bs-target="#editMenuModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus menu Galeri" data-bs-toggle="modal" data-bs-target="#deleteMenuModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td class="text-muted-2">Galeri</td>
+                  <td><span class="badge-soft is-moved">Halaman Statis</span></td>
+                  <td class="mono text-muted-2">/halaman/galeri</td>
+                  <td><span class="badge-soft is-inactive">Nonaktif</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">11</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Naikkan urutan" aria-label="Naikkan urutan Kontak"><i class="bi bi-arrow-up text-success"></i></button>
+                      <button type="button" class="btn btn-ghost is-disabled" title="Turunkan urutan" aria-label="Turunkan urutan Kontak"><i class="bi bi-arrow-down text-success"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu Kontak" data-bs-toggle="modal" data-bs-target="#editMenuModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus menu Kontak" data-bs-toggle="modal" data-bs-target="#deleteMenuModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td class="fw-semibold">Kontak</td>
+                  <td><span class="badge-soft is-moved">Halaman Statis</span></td>
+                  <td class="mono text-muted-2">/halaman/kontak</td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty state -->
+          <div class="empty-state d-none" id="emptyState">
+            <i class="bi bi-list-nested"></i>
+            <p>Belum ada menu. Klik "Tambah Menu" untuk membuat.</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- ================= FOOTER ================= -->
+      <footer class="app-footer">
+        <span>© 2026 <strong class="text-dark">Smart Desa</strong>. Hak cipta dilindungi.</span>
+        <span class="d-none d-md-inline">
+          <a href="#">Privasi</a> <span class="dot-sep"></span>
+          <a href="#">Ketentuan</a> <span class="dot-sep"></span>
+          <a href="#">Bantuan</a>
+        </span>
+        <span>Versi 1.0.0</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL — Tambah Menu
+       Di Laravel: <form method="POST" action="{{ route('web.menu.store') }}"> @csrf
+       ==================================================================== -->
+  <div class="modal fade" id="addMenuModal" tabindex="-1" aria-labelledby="addMenuLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title d-flex align-items-center gap-2" id="addMenuLabel">
+            <i class="bi bi-list-nested text-success"></i> Tambah Menu
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form method="post" action="#" novalidate>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label req" for="amJudul">Judul Menu</label>
+              <input type="text" class="form-control" id="amJudul" name="judul"
+                     placeholder="mis. Profil Desa" required />
+              <div class="invalid-feedback">Judul menu wajib diisi.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label req d-block">Tipe Tautan</label>
+              <div class="segmented flex-wrap" role="radiogroup" aria-label="Tipe tautan menu" id="amTipeGroup">
+                <input type="radio" name="tipe_tautan" id="amTipeBeranda" value="Beranda" />
+                <label for="amTipeBeranda"><i class="bi bi-house"></i> Beranda</label>
+                <input type="radio" name="tipe_tautan" id="amTipeHalaman" value="Halaman Statis" checked />
+                <label for="amTipeHalaman"><i class="bi bi-file-earmark-text"></i> Halaman</label>
+                <input type="radio" name="tipe_tautan" id="amTipeKategori" value="Kategori Artikel" />
+                <label for="amTipeKategori"><i class="bi bi-tag"></i> Kategori Artikel</label>
+                <input type="radio" name="tipe_tautan" id="amTipeLuar" value="Tautan Luar" />
+                <label for="amTipeLuar"><i class="bi bi-link-45deg"></i> Tautan Luar</label>
+              </div>
+            </div>
+
+            <!-- Target berbeda mengikuti Tipe Tautan (toggle via .cond-group) -->
+            <div class="cond-group show mb-3" id="amGrpHalaman">
+              <div class="w-100">
+                <label class="form-label req" for="amHalaman">Pilih Halaman</label>
+                <select class="form-select" id="amHalaman" name="halaman_id">
+                  <option value="/halaman/profil-desa">Profil Desa</option>
+                  <option value="/halaman/sejarah-desa">Sejarah Desa</option>
+                  <option value="/halaman/visi-misi">Visi &amp; Misi</option>
+                  <option value="/halaman/struktur-organisasi">Struktur Organisasi</option>
+                  <option value="/halaman/layanan">Layanan</option>
+                  <option value="/halaman/galeri">Galeri</option>
+                  <option value="/halaman/kontak">Kontak</option>
+                </select>
+              </div>
+            </div>
+            <div class="cond-group mb-3" id="amGrpKategori">
+              <div class="w-100">
+                <label class="form-label req" for="amKategori">Pilih Kategori Artikel</label>
+                <!-- Opsi = artikel-kategori.json berstatus Aktif -->
+                <select class="form-select" id="amKategori" name="kategori_slug">
+                  <option value="/kategori/berita">Berita</option>
+                  <option value="/kategori/pengumuman">Pengumuman</option>
+                  <option value="/kategori/kegiatan">Kegiatan</option>
+                </select>
+              </div>
+            </div>
+            <div class="cond-group mb-3" id="amGrpLuar">
+              <div class="w-100">
+                <label class="form-label req" for="amUrl">URL Tujuan</label>
+                <input type="text" class="form-control" id="amUrl" name="url_luar"
+                       placeholder="https://…" />
+                <div class="form-check mt-2">
+                  <input class="form-check-input" type="checkbox" id="amTabBaru" name="buka_tab_baru" value="1" checked />
+                  <label class="form-check-label small" for="amTabBaru">Buka di tab baru</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="amInduk">Menu Induk</label>
+              <select class="form-select" id="amInduk" name="induk_id">
+                <option value="">— Tidak ada (Menu Utama) —</option>
+                <option value="2">Profil Desa</option>
+                <option value="6">Berita</option>
+                <option value="7">Layanan</option>
+                <option value="10">Galeri</option>
+                <option value="11">Kontak</option>
+              </select>
+              <div class="form-hint">Pilih menu induk agar tampil sebagai submenu (dropdown).</div>
+            </div>
+
+            <div class="mb-1">
+              <label class="form-label req d-block">Status</label>
+              <div class="segmented" role="radiogroup" aria-label="Status menu">
+                <input type="radio" name="status" id="amStAktif" value="Aktif" checked />
+                <label for="amStAktif"><i class="bi bi-check-circle"></i> Aktif</label>
+                <input type="radio" name="status" id="amStNonaktif" value="Nonaktif" />
+                <label for="amStNonaktif"><i class="bi bi-slash-circle"></i> Nonaktif</label>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan Menu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL — Ubah Menu (contoh statis menu #2 "Profil Desa"; di Laravel
+       modal diisi per-baris: render server-side atau AJAX show)
+       <form method="POST" action="{{ route('web.menu.update', $id) }}"> @csrf @method('PUT')
+       ==================================================================== -->
+  <div class="modal fade" id="editMenuModal" tabindex="-1" aria-labelledby="editMenuLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title d-flex align-items-center gap-2" id="editMenuLabel">
+            <i class="bi bi-pencil text-success"></i> Ubah Menu
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form method="post" action="#" novalidate>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label req" for="emJudul">Judul Menu</label>
+              <input type="text" class="form-control" id="emJudul" name="judul" value="Profil Desa" required />
+              <div class="invalid-feedback">Judul menu wajib diisi.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label req d-block">Tipe Tautan</label>
+              <div class="segmented flex-wrap" role="radiogroup" aria-label="Tipe tautan menu" id="emTipeGroup">
+                <input type="radio" name="tipe_tautan" id="emTipeBeranda" value="Beranda" />
+                <label for="emTipeBeranda"><i class="bi bi-house"></i> Beranda</label>
+                <input type="radio" name="tipe_tautan" id="emTipeHalaman" value="Halaman Statis" checked />
+                <label for="emTipeHalaman"><i class="bi bi-file-earmark-text"></i> Halaman</label>
+                <input type="radio" name="tipe_tautan" id="emTipeKategori" value="Kategori Artikel" />
+                <label for="emTipeKategori"><i class="bi bi-tag"></i> Kategori Artikel</label>
+                <input type="radio" name="tipe_tautan" id="emTipeLuar" value="Tautan Luar" />
+                <label for="emTipeLuar"><i class="bi bi-link-45deg"></i> Tautan Luar</label>
+              </div>
+            </div>
+
+            <div class="cond-group show mb-3" id="emGrpHalaman">
+              <div class="w-100">
+                <label class="form-label req" for="emHalaman">Pilih Halaman</label>
+                <select class="form-select" id="emHalaman" name="halaman_id">
+                  <option value="/halaman/profil-desa" selected>Profil Desa</option>
+                  <option value="/halaman/sejarah-desa">Sejarah Desa</option>
+                  <option value="/halaman/visi-misi">Visi &amp; Misi</option>
+                  <option value="/halaman/struktur-organisasi">Struktur Organisasi</option>
+                  <option value="/halaman/layanan">Layanan</option>
+                  <option value="/halaman/galeri">Galeri</option>
+                  <option value="/halaman/kontak">Kontak</option>
+                </select>
+              </div>
+            </div>
+            <div class="cond-group mb-3" id="emGrpKategori">
+              <div class="w-100">
+                <label class="form-label req" for="emKategori">Pilih Kategori Artikel</label>
+                <select class="form-select" id="emKategori" name="kategori_slug">
+                  <option value="/kategori/berita">Berita</option>
+                  <option value="/kategori/pengumuman">Pengumuman</option>
+                  <option value="/kategori/kegiatan">Kegiatan</option>
+                </select>
+              </div>
+            </div>
+            <div class="cond-group mb-3" id="emGrpLuar">
+              <div class="w-100">
+                <label class="form-label req" for="emUrl">URL Tujuan</label>
+                <input type="text" class="form-control" id="emUrl" name="url_luar" placeholder="https://…" />
+                <div class="form-check mt-2">
+                  <input class="form-check-input" type="checkbox" id="emTabBaru" name="buka_tab_baru" value="1" checked />
+                  <label class="form-check-label small" for="emTabBaru">Buka di tab baru</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="emInduk">Menu Induk</label>
+              <select class="form-select" id="emInduk" name="induk_id">
+                <option value="" selected>— Tidak ada (Menu Utama) —</option>
+                <option value="6">Berita</option>
+                <option value="7">Layanan</option>
+                <option value="10">Galeri</option>
+                <option value="11">Kontak</option>
+              </select>
+              <div class="form-hint">Pilih menu induk agar tampil sebagai submenu (dropdown).</div>
+            </div>
+
+            <div class="mb-1">
+              <label class="form-label req d-block">Status</label>
+              <!-- Blade: @checked($menu->status === 'Aktif') dst. -->
+              <div class="segmented" role="radiogroup" aria-label="Status menu">
+                <input type="radio" name="status" id="emStAktif" value="Aktif" checked />
+                <label for="emStAktif"><i class="bi bi-check-circle"></i> Aktif</label>
+                <input type="radio" name="status" id="emStNonaktif" value="Nonaktif" />
+                <label for="emStNonaktif"><i class="bi bi-slash-circle"></i> Nonaktif</label>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Perbarui Menu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL — Konfirmasi Hapus Menu
+       Di Laravel: <form method="POST" action="{{ route('web.menu.destroy', $id) }}">
+       @csrf @method('DELETE')
+       ==================================================================== -->
+  <div class="modal fade" id="deleteMenuModal" tabindex="-1" aria-labelledby="deleteMenuLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <div class="stat-card__icon tint-rose mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem;">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <h5 class="mb-1" id="deleteMenuLabel">Hapus Menu?</h5>
+          <p class="text-muted-2 mb-4">Submenu di bawahnya (jika ada) akan ikut terhapus dari navigasi web.</p>
+          <form method="post" action="#" class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn btn-ghost px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash"></i> Hapus</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap + shared layout + UX kecil (field kondisional, reset modal) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/web-menu.js"></script>
+</body>
+</html>

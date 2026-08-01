@@ -199,7 +199,8 @@
                     </div>
                     <div class="col-md-4">
                       <label class="form-label" for="fmWaktuLahir">Waktu / Jam Lahir</label>
-                      <input type="time" class="form-control @error('waktu_lahir') is-invalid @enderror" id="fmWaktuLahir" name="waktu_lahir" value="{{ old('waktu_lahir', substr($penduduk->waktu_lahir ?? '', 0, 5)) }}" />
+                      <x-timepicker id="fmWaktuLahir" name="waktu_lahir"
+                                    :value="old('waktu_lahir', substr($penduduk->waktu_lahir ?? '', 0, 5))" pesan="Jam lahir tidak valid (format 24 jam)." />
                     </div>
                     <div class="col-md-4">
                       <label class="form-label" for="fmTempatDilahirkan">Tempat Dilahirkan</label>

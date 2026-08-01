@@ -95,6 +95,41 @@ class KeluargaTest extends TestCase
         $this->assertSame('001', $kk->rt);
     }
 
+    public function test_store_menautkan_anggota_dengan_shdk_benar(): void
+    {
+        $kepala = $this->penduduk('3203110101110001', ['nama' => 'Sang Kepala']);
+        $anak = $this->penduduk('3203220202220002', ['nama' => 'Si Anak']);
+        $istri = $this->penduduk('3203330303330003', ['nama' => 'Sang Istri']);
+
+        $this->post(route('kartu-keluarga.store'), $this->dataValid([
+            'nik_kepala' => $kepala->nik,
+            // pasangan nik+shdk berindeks eksplisit (spt dikirim JS setelah perbaikan)
+            'anggota' => [
+                ['nik' => $anak->nik, 'shdk' => 'Anak'],
+                ['nik' => $istri->nik, 'shdk' => 'Istri'],
+            ],
+        ]))->assertRedirect(route('kartu-keluarga.index'));
+
+        $this->assertSame('Kepala Keluarga', $kepala->fresh()->shdk);
+        $this->assertSame('Anak', $anak->fresh()->shdk);   // BUKAN default Famili Lain
+        $this->assertSame('Istri', $istri->fresh()->shdk);
+    }
+
+    public function test_anggota_yang_juga_kepala_tidak_diduplikasi(): void
+    {
+        $kepala = $this->penduduk('3203110101110001', ['nama' => 'Sang Kepala']);
+
+        // kepala ikut dikirim sbg anggota → harus diabaikan (tetap 1 kepala)
+        $this->post(route('kartu-keluarga.store'), $this->dataValid([
+            'nik_kepala' => $kepala->nik,
+            'anggota' => [['nik' => $kepala->nik, 'shdk' => 'Anak']],
+        ]))->assertRedirect(route('kartu-keluarga.index'));
+
+        $kk = Keluarga::where('no_kk', '3203990000000001')->first();
+        $this->assertSame(1, $kk->anggota()->count());
+        $this->assertSame('Kepala Keluarga', $kepala->fresh()->shdk);
+    }
+
     public function test_store_menolak_no_kk_bukan_16_digit(): void
     {
         $this->penduduk('3203110101110001');
@@ -134,6 +169,23 @@ class KeluargaTest extends TestCase
 
         $this->assertSame('Mampu', $kk->fresh()->kelas_sosial);
         $this->assertSame('Arsip', $kk->fresh()->status);
+    }
+
+    public function test_update_menambah_anggota_baru_dgn_shdk_benar(): void
+    {
+        $kk = $this->keluargaLengkap();
+        $baru = $this->penduduk('3203660606660006', ['nama' => 'Anggota Update']);
+        $jumlahAwal = $kk->anggota()->count();
+
+        $this->put(route('kartu-keluarga.update', $kk), $this->dataValid([
+            'no_kk' => $kk->no_kk,
+            'nik_kepala' => $kk->kepala->nik,
+            'anggota' => [['nik' => $baru->nik, 'shdk' => 'Cucu']],
+        ]))->assertRedirect(route('kartu-keluarga.index'));
+
+        $this->assertSame($kk->id, $baru->fresh()->keluarga_id);
+        $this->assertSame('Cucu', $baru->fresh()->shdk);
+        $this->assertSame($jumlahAwal + 1, $kk->fresh()->anggota()->count());
     }
 
     public function test_update_menolak_no_kk_milik_kk_lain(): void

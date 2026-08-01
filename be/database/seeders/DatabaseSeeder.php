@@ -27,6 +27,9 @@ class DatabaseSeeder extends Seeder
             WilayahSeeder::class,
             PendudukSeeder::class,
             KeluargaSeeder::class,
+            MutasiSeeder::class,
+            KelahiranSeeder::class,
+            KematianSeeder::class,
         ]);
     }
 }

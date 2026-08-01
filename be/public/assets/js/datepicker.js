@@ -1,12 +1,13 @@
 /* ==========================================================================
    Smart Desa — Village Information System
-   datepicker.js · Inisialisasi Tempus Dominus untuk semua field tanggal.
+   datepicker.js · Inisialisasi Tempus Dominus untuk field tanggal & waktu.
 
-   Menginisialisasi setiap `.js-datepicker` (pola input-group resmi Tempus
-   Dominus: wrapper + input teks + tombol kalender, lihat referensi docs)
-   menjadi date picker. Format nilai tetap `yyyy-MM-dd` (sama seperti
-   <input type="date"> native sebelumnya) agar kompatibel dengan validasi
-   tanggal Laravel; kalender ditampilkan berbahasa Indonesia.
+   Menginisialisasi setiap `.js-datepicker` / `.js-timepicker` (pola input-group
+   resmi Tempus Dominus: wrapper + input teks + tombol ikon, lihat referensi
+   docs) menjadi date/time picker. Format nilai tetap `yyyy-MM-dd` (tanggal)
+   atau `HH:mm` (waktu) — sama seperti <input type="date"> / type="time">
+   native sebelumnya — agar kompatibel dengan validasi Laravel; kalender/jam
+   ditampilkan berbahasa Indonesia.
 
    Reusable lintas semua halaman form — cukup sertakan Popper + Tempus
    Dominus (CDN) lalu skrip ini setelah bootstrap.bundle.
@@ -40,6 +41,33 @@
           components: { clock: false },
           icons,
           buttons: { today: true, clear: true, close: true },
+        },
+      });
+    });
+
+    document.querySelectorAll(".js-timepicker").forEach((el) => {
+      new window.tempusDominus.TempusDominus(el, {
+        localization: {
+          locale: "id",
+          format: "HH:mm",
+          hourCycle: "h23",
+        },
+        display: {
+          theme: "light",
+          components: {
+            calendar: false,
+            date: false,
+            month: false,
+            year: false,
+            decades: false,
+            clock: true,
+            hours: true,
+            minutes: true,
+            seconds: false,
+            useTwentyfourHour: true,
+          },
+          icons,
+          buttons: { today: false, clear: true, close: true },
         },
       });
     });

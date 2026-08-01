@@ -9,7 +9,8 @@
      2. Scrollspy navigasi bagian
      3. Slug otomatis dari judul (berhenti jika slug diubah manual)
      4. Pratinjau gambar sampul
-     5. Validasi sisi klien
+     5. Editor TinyMCE Community untuk isi artikel (self-hosted CDN, MIT)
+     6. Validasi sisi klien
    ========================================================================== */
 (function () {
   "use strict";
@@ -91,12 +92,39 @@
     });
 
     /* ====================================================================
-       5. VALIDASI SISI KLIEN
+       5. EDITOR TinyMCE Community (self-hosted via CDN, lisensi MIT) untuk
+          isi artikel. Nilai dikirim sebagai isi <textarea name="isi"> biasa
+          (tinymce.triggerSave() menyalin konten editor ke textarea saat
+          submit) — di Laravel form POST natif ke controller tanpa perubahan.
+       ==================================================================== */
+    if (typeof window.tinymce !== "undefined") {
+      window.tinymce.init({
+        selector: "#fmIsi",
+        height: 420,
+        menubar: false,
+        plugins: "advlist lists link image table code",
+        toolbar:
+          "undo redo | blocks | bold italic underline | " +
+          "alignleft aligncenter alignright alignjustify | bullist numlist | " +
+          "link image table | code",
+        branding: true,
+        promotion: false,
+        toolbar_mode: "wrap",
+        license_key: "gpl",
+        content_style: "body { font-family: Inter, Arial, sans-serif; font-size: 15px; }",
+      });
+    }
+
+    /* ====================================================================
+       6. VALIDASI SISI KLIEN
        Catatan: di Laravel, form submit natif ke controller (validasi server
        via FormRequest). Di preview statis kita cegah submit & tampilkan pesan.
+       Textarea #fmIsi disembunyikan TinyMCE sehingga `required` HTML5 tidak
+       bisa diandalkan — isi editor dicek manual lewat API TinyMCE.
        ==================================================================== */
     const form = $("#artikelForm");
     const statusMsg = $("#statusMsg");
+    const isiError = $("#isiError");
 
     slug && slug.addEventListener("input", () => slug.setCustomValidity(""));
 
@@ -104,11 +132,23 @@
       // Slug: huruf kecil, angka, tanda hubung
       if (slug) slug.setCustomValidity(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.value.trim()) ? "" : "invalid");
 
-      if (!form.checkValidity()) {
+      // Sinkronkan konten TinyMCE ke textarea, lalu cek kosong/tidaknya
+      const isiEditor = window.tinymce && window.tinymce.get("fmIsi");
+      if (isiEditor) window.tinymce.triggerSave();
+      const isiKosong = isiEditor ? isiEditor.getContent({ format: "text" }).trim() === "" : false;
+      isiError && isiError.classList.toggle("d-block", isiKosong);
+      isiError && isiError.classList.toggle("d-none", !isiKosong);
+
+      if (!form.checkValidity() || isiKosong) {
         e.preventDefault();
         form.classList.add("was-validated");
         const firstInvalid = form.querySelector(":invalid");
-        if (firstInvalid) firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (isiKosong && isiEditor) {
+          document.getElementById("fmIsi-tinymce") &&
+            document.getElementById("fmIsi-tinymce").scrollIntoView({ behavior: "smooth", block: "center" });
+        } else if (firstInvalid) {
+          firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         return;
       }
 
@@ -121,11 +161,14 @@
       form.classList.add("was-validated");
     });
 
-    // Reset: bersihkan validasi & slug otomatis
+    // Reset: bersihkan validasi, slug otomatis, dan isi editor
     form && form.addEventListener("reset", () => {
       setTimeout(() => {
         form.classList.remove("was-validated");
         slugManual = false;
+        isiError && isiError.classList.add("d-none");
+        const isiEditor = window.tinymce && window.tinymce.get("fmIsi");
+        if (isiEditor) isiEditor.setContent("");
         if (statusMsg) statusMsg.innerHTML = '<i class="bi bi-info-circle"></i> Tanda <span class="text-danger fw-bold">*</span> wajib diisi.';
       }, 0);
     });

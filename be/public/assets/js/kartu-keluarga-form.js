@@ -46,9 +46,17 @@
     const tpl = $("#anggotaRowTpl");
     const btnAdd = $("#btnAddAnggota");
 
+    // Indeks eksplisit per baris: `anggota[][nik]` → `anggota[N][nik]` agar
+    // nik & shdk PASANGAN di array PHP (tanpa ini keduanya masuk indeks berbeda).
+    let anggotaIdx = 0;
+
     function addAnggotaRow() {
       if (!tpl || !anggotaBody) return null;
       const row = tpl.content.firstElementChild.cloneNode(true);
+      const i = anggotaIdx++;
+      row.querySelectorAll('[name^="anggota[]"]').forEach((el) => {
+        el.name = el.name.replace("anggota[]", "anggota[" + i + "]");
+      });
       anggotaBody.appendChild(row);
       const sel = row.querySelector("select.js-penduduk-select");
       if (sel && window.SDPendudukSelect) window.SDPendudukSelect.init(sel);

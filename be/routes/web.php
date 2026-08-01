@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\KelahiranController;
 use App\Http\Controllers\KeluargaController;
+use App\Http\Controllers\KematianController;
+use App\Http\Controllers\MutasiController;
 use App\Http\Controllers\PendudukController;
 use Illuminate\Support\Facades\Route;
 
@@ -32,3 +35,12 @@ Route::prefix('kartu-keluarga/{kartuKeluarga}/anggota')->name('kartu-keluarga.an
 
 Route::resource('kartu-keluarga', KeluargaController::class)
     ->parameters(['kartu-keluarga' => 'kartuKeluarga']);
+
+/* ---------------------------------------------------------- Mutasi Penduduk */
+Route::resource('mutasi', MutasiController::class)->except(['show']);
+
+/* --------------------------------------------------------------- Kelahiran */
+Route::resource('kelahiran', KelahiranController::class)->except(['show']);
+
+/* ---------------------------------------------------------------- Kematian */
+Route::resource('kematian', KematianController::class)->except(['show']);

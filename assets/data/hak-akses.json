@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "nama": "Super Admin",
+    "deskripsi": "Akses penuh ke seluruh modul aplikasi, termasuk pengaturan hak akses dan pengguna.",
+    "jumlah_pengguna": 1,
+    "status": "Aktif"
+  },
+  {
+    "id": 2,
+    "nama": "Kepala Desa",
+    "deskripsi": "Menyetujui dan menandatangani surat, melihat seluruh data dan laporan desa.",
+    "jumlah_pengguna": 1,
+    "status": "Aktif"
+  },
+  {
+    "id": 3,
+    "nama": "Sekretaris Desa",
+    "deskripsi": "Mengelola data kependudukan, layanan surat, dan konten web desa.",
+    "jumlah_pengguna": 1,
+    "status": "Aktif"
+  },
+  {
+    "id": 4,
+    "nama": "Operator Desa",
+    "deskripsi": "Entri data harian: penduduk, kartu keluarga, surat, dan artikel web.",
+    "jumlah_pengguna": 3,
+    "status": "Aktif"
+  },
+  {
+    "id": 5,
+    "nama": "Kepala Dusun",
+    "deskripsi": "Melihat dan memverifikasi data penduduk di wilayah dusunnya sendiri.",
+    "jumlah_pengguna": 4,
+    "status": "Aktif"
+  },
+  {
+    "id": 6,
+    "nama": "Tamu (Lihat Saja)",
+    "deskripsi": "Akses lihat-saja untuk keperluan audit dan pemantauan, tanpa hak ubah.",
+    "jumlah_pengguna": 0,
+    "status": "Nonaktif"
+  }
+]

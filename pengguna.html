@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="id">
+<!-- ==========================================================================
+     Smart Desa — Daftar Pengguna (Pengguna)
+     Pola OpenSID "Pengguna": daftar akun aplikasi beserta hak aksesnya.
+     Tambah/Ubah/Reset Kata Sandi/Hapus memakai modal (popup).
+     Data dummy: assets/data/pengguna.json. Siap dikonversi ke Blade
+     (route pengguna.*).
+     ========================================================================== -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Desa — Daftar Pengguna" />
+  <title>Smart Desa — Daftar Pengguna</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+  <div class="app" id="app">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
+        <div class="sidebar__brand-text">
+          <strong>Smart Desa</strong>
+          <small>Sistem Informasi Desa</small>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <ul class="list-unstyled m-0">
+          <li class="sidebar__section-label">Utama</li>
+          <li class="sidebar__item">
+            <a href="index.html" class="sidebar__link">
+              <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Beranda</span>
+            </a>
+          </li>
+
+          <li class="sidebar__section-label">Layanan</li>
+          <li class="sidebar__item">
+            <a href="#popMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="popMenu">
+              <i class="bi bi-people-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Kependudukan</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="popMenu">
+              <li class="sidebar__item"><a href="penduduk.html" class="sidebar__link"><span class="sidebar__link-text">Data Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kartu-keluarga.html" class="sidebar__link"><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
+              <li class="sidebar__item"><a href="mutasi.html" class="sidebar__link"><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kelahiran.html" class="sidebar__link"><span class="sidebar__link-text">Kelahiran</span></a></li>
+              <li class="sidebar__item"><a href="kematian.html" class="sidebar__link"><span class="sidebar__link-text">Kematian</span></a></li>
+              <li class="sidebar__item"><a href="calon-pemilih.html" class="sidebar__link"><span class="sidebar__link-text">Calon Pemilih</span></a></li>
+            </ul>
+          </li>
+
+          <!-- Grup LAYANAN SURAT (pola OpenSID) -->
+          <li class="sidebar__item">
+            <a href="#suratMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="suratMenu">
+              <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Layanan Surat</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="suratMenu">
+              <li class="sidebar__item"><a href="surat-pengaturan.html" class="sidebar__link"><span class="sidebar__link-text">Pengaturan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat-cetak.html" class="sidebar__link"><span class="sidebar__link-text">Cetak Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat-permohonan.html" class="sidebar__link"><span class="sidebar__link-text">Permohonan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat.html" class="sidebar__link"><span class="sidebar__link-text">Arsip Layanan</span></a></li>
+              <li class="sidebar__item"><a href="surat-persyaratan.html" class="sidebar__link"><span class="sidebar__link-text">Daftar Persyaratan</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item">
+            <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="infoMenu">
+              <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Info Desa</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="infoMenu">
+              <li class="sidebar__item"><a href="identitas-desa.html" class="sidebar__link"><span class="sidebar__link-text">Identitas Desa</span></a></li>
+              <li class="sidebar__item"><a href="wilayah.html" class="sidebar__link"><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
+              <li class="sidebar__item"><a href="pemerintah-desa.html" class="sidebar__link"><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
+              <li class="sidebar__item"><a href="jabatan.html" class="sidebar__link"><span class="sidebar__link-text">Jabatan</span></a></li>
+            </ul>
+          </li>
+
+          <!-- Grup APLIKASI WEB (pengaturan web publik) -->
+          <li class="sidebar__item">
+            <a href="#webMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="webMenu">
+              <i class="bi bi-globe2" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Aplikasi Web</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="webMenu">
+              <li class="sidebar__item"><a href="artikel.html" class="sidebar__link"><span class="sidebar__link-text">Artikel</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Widget</span></a></li>
+              <li class="sidebar__item"><a href="artikel-kategori.html" class="sidebar__link"><span class="sidebar__link-text">Kategori</span></a></li>
+              <li class="sidebar__item"><a href="web-menu.html" class="sidebar__link"><span class="sidebar__link-text">Menu</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sinergi Program</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Komentar</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Galeri</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Tema</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Media Sosial</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Slider</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Teks Berjalan</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengunjung</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengaturan</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item">
+            <a href="pengaduan.html" class="sidebar__link">
+              <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaduan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="statistik.html" class="sidebar__link">
+              <i class="bi bi-pie-chart-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Statistik</span>
+            </a>
+          </li>
+
+          <li class="sidebar__section-label">Sistem</li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-gear-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaturan</span>
+            </a>
+          </li>
+          <!-- Grup PENGGUNA (Daftar Pengguna + Hak Akses) -->
+          <li class="sidebar__item">
+            <a href="#userMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="true" aria-controls="userMenu">
+              <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengguna</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse show" id="userMenu">
+              <li class="sidebar__item"><a href="pengguna.html" class="sidebar__link active" aria-current="page"><span class="sidebar__link-text">Daftar Pengguna</span></a></li>
+              <li class="sidebar__item"><a href="hak-akses.html" class="sidebar__link"><span class="sidebar__link-text">Hak Akses</span></a></li>
+            </ul>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Profil</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar__foot">
+        <div class="sidebar__promo">
+          <i class="bi bi-life-preserver" aria-hidden="true"></i>
+          <p>Butuh bantuan mengelola data desa Anda?</p>
+          <button class="btn btn-light btn-sm w-100 fw-semibold" type="button">Pusat Bantuan</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" tabindex="-1" aria-hidden="true"></div>
+
+    <!-- ================= MAIN ================= -->
+    <div class="app__main">
+
+      <!-- ================= TOP NAVBAR ================= -->
+      <header class="topbar">
+        <button class="topbar__toggle" id="sidebarToggle" type="button"
+                aria-label="Alihkan sidebar" aria-controls="sidebar">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+
+        <div class="topbar__breadcrumb d-none d-md-block">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted-2">Beranda</a></li>
+              <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-muted-2">Pengguna</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Daftar Pengguna</li>
+            </ol>
+          </nav>
+        </div>
+
+        <div class="topbar__search d-none d-sm-block ms-auto">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" class="form-control" placeholder="Cari penduduk, surat, NIK…" aria-label="Pencarian" />
+        </div>
+
+        <div class="d-flex align-items-center gap-2 ms-auto ms-sm-0">
+          <div class="topbar__date">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <span id="currentDate">Memuat…</span>
+          </div>
+
+          <div class="dropdown">
+            <button class="topbar__icon-btn" type="button" id="notifBtn"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                    aria-expanded="false" aria-label="Notifikasi">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="topbar__badge" aria-hidden="true">4</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 320px;" aria-labelledby="notifBtn">
+              <div class="d-flex align-items-center justify-content-between px-2 py-1">
+                <strong class="small">Notifikasi</strong>
+                <a href="#" class="small text-decoration-none">Tandai dibaca</a>
+              </div>
+              <div class="dropdown-divider"></div>
+              <div id="notifList"></div>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item text-center small text-primary fw-semibold">Lihat semua notifikasi</a>
+            </div>
+          </div>
+
+          <div class="dropdown">
+            <button class="topbar__user" type="button" id="userBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu pengguna">
+              <img class="topbar__avatar"
+                   src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>"
+                   alt="Foto Andi Baso" />
+              <div class="topbar__user-meta d-none d-lg-block">
+                <strong>Andi Baso</strong>
+                <small>Admin Desa</small>
+              </div>
+              <i class="bi bi-chevron-down d-none d-lg-block text-soft small" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 240px;" aria-labelledby="userBtn">
+              <div class="px-2 py-2">
+                <strong class="d-block small">Andi Baso</strong>
+                <small class="text-muted-2">andi.baso@desa.go.id</small>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profil Saya</a>
+              <a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Pengaturan Akun</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= CONTENT ================= -->
+      <main class="app__content animate-in">
+
+        <!-- Header -->
+        <div class="page-head">
+          <div>
+            <h1>Daftar <span>Pengguna</span></h1>
+            <p>Kelola akun pengguna aplikasi Smart Desa beserta hak aksesnya.</p>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="hak-akses.html" class="btn btn-ghost d-inline-flex align-items-center gap-2">
+              <i class="bi bi-shield-lock"></i> Hak Akses
+            </a>
+            <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button"
+                    data-bs-toggle="modal" data-bs-target="#addUserModal">
+              <i class="bi bi-person-plus"></i> Tambah Pengguna
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== MINI STATS (statis dari agregat pengguna.json) ===== -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-green"><i class="bi bi-people-fill"></i></span>
+              <div>
+                <div class="stat-chip__value">10</div>
+                <div class="stat-chip__label">Total Pengguna</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-blue"><i class="bi bi-check-circle-fill"></i></span>
+              <div>
+                <div class="stat-chip__value">9</div>
+                <div class="stat-chip__label">Aktif</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-amber"><i class="bi bi-slash-circle"></i></span>
+              <div>
+                <div class="stat-chip__value">1</div>
+                <div class="stat-chip__label">Nonaktif</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="stat-chip">
+              <span class="stat-chip__icon tint-purple"><i class="bi bi-box-arrow-in-right"></i></span>
+              <div>
+                <div class="stat-chip__value">2</div>
+                <div class="stat-chip__label">Login Hari Ini</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== FILTER PANEL (GET → di-handle Laravel) ===== -->
+        <form class="card filter-panel mb-3" method="get" action="pengguna.html">
+          <div class="card-header">
+            <h2 class="card-title"><i class="bi bi-funnel-fill text-success me-1"></i> Filter Data</h2>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-12 col-md-4 col-lg-3">
+                <label class="form-label" for="fHak">Hak Akses</label>
+                <select class="form-select" id="fHak" name="hak_akses">
+                  <option value="">Semua</option>
+                  <!-- @selected(request('hak_akses')=='Super Admin') -->
+                  <option>Super Admin</option>
+                  <option>Kepala Desa</option>
+                  <option>Sekretaris Desa</option>
+                  <option>Operator Desa</option>
+                  <option>Kepala Dusun</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-4 col-lg-3">
+                <label class="form-label" for="fStatus">Status</label>
+                <select class="form-select" id="fStatus" name="status">
+                  <option value="">Semua</option>
+                  <option>Aktif</option>
+                  <option>Nonaktif</option>
+                </select>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="submit">
+                <i class="bi bi-search"></i> Terapkan Filter
+              </button>
+              <a class="btn btn-ghost d-inline-flex align-items-center gap-2" href="pengguna.html">
+                <i class="bi bi-arrow-counterclockwise"></i> Reset
+              </a>
+            </div>
+          </div>
+        </form>
+
+        <!-- ===== TABLE CARD ===== -->
+        <div class="card">
+          <div class="card-header flex-column align-items-stretch">
+            <div class="table-toolbar">
+              <form class="search-inline" method="get" action="pengguna.html" role="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" class="form-control" name="q"
+                       placeholder="Cari nama, username, atau email…" aria-label="Cari di tabel" />
+              </form>
+              <div class="d-flex align-items-center gap-2">
+                <span class="text-muted-2 small d-none d-md-inline">10 pengguna</span>
+                <a class="btn btn-ghost btn-sm d-inline-flex align-items-center gap-1" href="pengguna.html">
+                  <i class="bi bi-arrow-clockwise"></i> <span class="d-none d-sm-inline">Muat ulang</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Baris statis dari assets/data/pengguna.json.
+               Di Laravel: @foreach ($pengguna as $u) … @endforeach -->
+          <div class="table-wrap">
+            <table class="table align-middle mb-0" id="penggunaTable">
+              <thead>
+                <tr>
+                  <th scope="col">No</th>
+                  <th scope="col">Aksi</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=nama&dir=asc">Pengguna <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Hak Akses</th>
+                  <th scope="col">Status</th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="?sort=login_terakhir&dir=desc">Login Terakhir <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                </tr>
+              </thead>
+              <tbody id="penggunaBody">
+                <tr>
+                  <td class="text-muted-2">1</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah pengguna Andi Baso" data-bs-toggle="modal" data-bs-target="#editUserModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Reset Kata Sandi" aria-label="Reset kata sandi Andi Baso" data-bs-toggle="modal" data-bs-target="#resetPassModal"><i class="bi bi-key text-info"></i></button>
+                      <button type="button" class="btn btn-ghost is-disabled" title="Akun sendiri, tidak dapat dihapus" aria-label="Hapus pengguna Andi Baso (dinonaktifkan)"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="person">
+                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>" alt="Foto Andi Baso" />
+                      <div>
+                        <div class="person__name">Andi Baso</div>
+                        <div class="person__sub">@andi.baso</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-nowrap">andi.baso@desa.go.id</td>
+                  <td><span class="badge-soft is-dead">Super Admin</span></td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                  <td class="text-nowrap text-muted-2">23 Jul 2026 08:12</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">2</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah pengguna H. Sudirman" data-bs-toggle="modal" data-bs-target="#editUserModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Reset Kata Sandi" aria-label="Reset kata sandi H. Sudirman" data-bs-toggle="modal" data-bs-target="#resetPassModal"><i class="bi bi-key text-info"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus pengguna H. Sudirman" data-bs-toggle="modal" data-bs-target="#deleteUserModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="person">
+                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>HS</text></svg>" alt="Foto H. Sudirman" />
+                      <div>
+                        <div class="person__name">H. Sudirman, S.Sos</div>
+                        <div class="person__sub">@sudirman</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-nowrap">kades@desa.go.id</td>
+                  <td><span class="badge-soft is-active">Kepala Desa</span></td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                  <td class="text-nowrap text-muted-2">22 Jul 2026 16:40</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">3</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah pengguna Ujang Suherman" data-bs-toggle="modal" data-bs-target="#editUserModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Reset Kata Sandi" aria-label="Reset kata sandi Ujang Suherman" data-bs-toggle="modal" data-bs-target="#resetPassModal"><i class="bi bi-key text-info"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus pengguna Ujang Suherman" data-bs-toggle="modal" data-bs-target="#deleteUserModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="person">
+                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>US</text></svg>" alt="Foto Ujang Suherman" />
+                      <div>
+                        <div class="person__name">Ujang Suherman</div>
+                        <div class="person__sub">@ujang.suherman</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-nowrap">sekdes@desa.go.id</td>
+                  <td><span class="badge-soft is-moved">Sekretaris Desa</span></td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                  <td class="text-nowrap text-muted-2">23 Jul 2026 07:55</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">4</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah pengguna Siti Nurjanah" data-bs-toggle="modal" data-bs-target="#editUserModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Reset Kata Sandi" aria-label="Reset kata sandi Siti Nurjanah" data-bs-toggle="modal" data-bs-target="#resetPassModal"><i class="bi bi-key text-info"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus pengguna Siti Nurjanah" data-bs-toggle="modal" data-bs-target="#deleteUserModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="person">
+                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>SN</text></svg>" alt="Foto Siti Nurjanah" />
+                      <div>
+                        <div class="person__name">Siti Nurjanah</div>
+                        <div class="person__sub">@siti.nurjanah</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-nowrap">siti.nurjanah@desa.go.id</td>
+                  <td><span class="badge-soft is-pending">Operator Desa</span></td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                  <td class="text-nowrap text-muted-2">22 Jul 2026 14:20</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">5</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah pengguna Eka Yulianti" data-bs-toggle="modal" data-bs-target="#editUserModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Reset Kata Sandi" aria-label="Reset kata sandi Eka Yulianti" data-bs-toggle="modal" data-bs-target="#resetPassModal"><i class="bi bi-key text-info"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus pengguna Eka Yulianti" data-bs-toggle="modal" data-bs-target="#deleteUserModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="person">
+                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>EY</text></svg>" alt="Foto Eka Yulianti" />
+                      <div>
+                        <div class="person__name">Eka Yulianti</div>
+                        <div class="person__sub">@eka.yulianti</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-nowrap">eka.yulianti@desa.go.id</td>
+                  <td><span class="badge-soft is-pending">Operator Desa</span></td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                  <td class="text-nowrap text-muted-2">21 Jul 2026 09:30</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">6</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah pengguna Rahmat Hidayat" data-bs-toggle="modal" data-bs-target="#editUserModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Reset Kata Sandi" aria-label="Reset kata sandi Rahmat Hidayat" data-bs-toggle="modal" data-bs-target="#resetPassModal"><i class="bi bi-key text-info"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus pengguna Rahmat Hidayat" data-bs-toggle="modal" data-bs-target="#deleteUserModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="person">
+                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>RH</text></svg>" alt="Foto Rahmat Hidayat" />
+                      <div>
+                        <div class="person__name">Rahmat Hidayat</div>
+                        <div class="person__sub">@rahmat.hidayat</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-nowrap">rahmat.hidayat@desa.go.id</td>
+                  <td><span class="badge-soft is-pending">Operator Desa</span></td>
+                  <td><span class="badge-soft is-inactive">Nonaktif</span></td>
+                  <td class="text-nowrap text-muted-2">02 Jun 2026 11:00</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">7</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah pengguna Asep Sunarya" data-bs-toggle="modal" data-bs-target="#editUserModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Reset Kata Sandi" aria-label="Reset kata sandi Asep Sunarya" data-bs-toggle="modal" data-bs-target="#resetPassModal"><i class="bi bi-key text-info"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus pengguna Asep Sunarya" data-bs-toggle="modal" data-bs-target="#deleteUserModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="person">
+                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AS</text></svg>" alt="Foto Asep Sunarya" />
+                      <div>
+                        <div class="person__name">Asep Sunarya</div>
+                        <div class="person__sub">@asep.sunarya</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-nowrap">kadus.melati@desa.go.id</td>
+                  <td><span class="badge-soft is-inactive">Kepala Dusun</span></td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                  <td class="text-nowrap text-muted-2">20 Jul 2026 19:05</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">8</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah pengguna Ujang Solihin" data-bs-toggle="modal" data-bs-target="#editUserModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Reset Kata Sandi" aria-label="Reset kata sandi Ujang Solihin" data-bs-toggle="modal" data-bs-target="#resetPassModal"><i class="bi bi-key text-info"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus pengguna Ujang Solihin" data-bs-toggle="modal" data-bs-target="#deleteUserModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="person">
+                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>US</text></svg>" alt="Foto Ujang Solihin" />
+                      <div>
+                        <div class="person__name">Ujang Solihin</div>
+                        <div class="person__sub">@ujang.solihin</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-nowrap">kadus.kenanga@desa.go.id</td>
+                  <td><span class="badge-soft is-inactive">Kepala Dusun</span></td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                  <td class="text-nowrap text-muted-2">19 Jul 2026 10:12</td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">9</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah pengguna Dadang Supriatna" data-bs-toggle="modal" data-bs-target="#editUserModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Reset Kata Sandi" aria-label="Reset kata sandi Dadang Supriatna" data-bs-toggle="modal" data-bs-target="#resetPassModal"><i class="bi bi-key text-info"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus pengguna Dadang Supriatna" data-bs-toggle="modal" data-bs-target="#deleteUserModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="person">
+                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>DS</text></svg>" alt="Foto Dadang Supriatna" />
+                      <div>
+                        <div class="person__name">Dadang Supriatna</div>
+                        <div class="person__sub">@dadang.supriatna</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-nowrap">kadus.mawar@desa.go.id</td>
+                  <td><span class="badge-soft is-inactive">Kepala Dusun</span></td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                  <td class="text-nowrap"><span class="text-soft">Belum pernah masuk</span></td>
+                </tr>
+                <tr>
+                  <td class="text-muted-2">10</td>
+                  <td class="text-nowrap">
+                    <div class="row-actions">
+                      <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah pengguna Endang Kusnadi" data-bs-toggle="modal" data-bs-target="#editUserModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Reset Kata Sandi" aria-label="Reset kata sandi Endang Kusnadi" data-bs-toggle="modal" data-bs-target="#resetPassModal"><i class="bi bi-key text-info"></i></button>
+                      <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus pengguna Endang Kusnadi" data-bs-toggle="modal" data-bs-target="#deleteUserModal"><i class="bi bi-trash text-danger"></i></button>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="person">
+                      <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>EK</text></svg>" alt="Foto Endang Kusnadi" />
+                      <div>
+                        <div class="person__name">Endang Kusnadi</div>
+                        <div class="person__sub">@endang.kusnadi</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="text-nowrap">kadus.cempaka@desa.go.id</td>
+                  <td><span class="badge-soft is-inactive">Kepala Dusun</span></td>
+                  <td><span class="badge-soft is-active">Aktif</span></td>
+                  <td class="text-nowrap text-muted-2">18 Jul 2026 08:47</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty state -->
+          <div class="empty-state d-none" id="emptyState">
+            <i class="bi bi-people"></i>
+            <p>Tidak ada pengguna yang cocok dengan filter.</p>
+          </div>
+
+          <!-- Pagination footer (statis — di Laravel gunakan $pengguna->links()) -->
+          <div class="table-foot">
+            <div class="per-page">
+              <span>Tampilkan</span>
+              <select class="form-select" name="per_page" aria-label="Data per halaman">
+                <option selected>25</option>
+                <option>50</option>
+              </select>
+              <span class="d-none d-sm-inline">dari 1–10 · 10 pengguna</span>
+            </div>
+            <nav aria-label="Navigasi halaman">
+              <ul class="pagination">
+                <li class="page-item disabled"><a class="page-link" href="#" tabindex="-1" aria-disabled="true"><i class="bi bi-chevron-left"></i></a></li>
+                <li class="page-item active" aria-current="page"><a class="page-link" href="?page=1">1</a></li>
+                <li class="page-item disabled"><a class="page-link" href="#" aria-disabled="true"><i class="bi bi-chevron-right"></i></a></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </main>
+
+      <!-- ================= FOOTER ================= -->
+      <footer class="app-footer">
+        <span>© 2026 <strong class="text-dark">Smart Desa</strong>. Hak cipta dilindungi.</span>
+        <span class="d-none d-md-inline">
+          <a href="#">Privasi</a> <span class="dot-sep"></span>
+          <a href="#">Ketentuan</a> <span class="dot-sep"></span>
+          <a href="#">Bantuan</a>
+        </span>
+        <span>Versi 1.0.0</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL — Tambah Pengguna
+       Di Laravel: <form method="POST" action="{{ route('pengguna.store') }}"> @csrf
+       ==================================================================== -->
+  <div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title d-flex align-items-center gap-2" id="addUserLabel">
+            <i class="bi bi-person-plus text-success"></i> Tambah Pengguna
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form method="post" action="#" novalidate>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label req" for="amNama">Nama Lengkap</label>
+              <input type="text" class="form-control" id="amNama" name="nama" placeholder="mis. Siti Nurjanah" required />
+              <div class="invalid-feedback">Nama lengkap wajib diisi.</div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label req" for="amUsername">Username</label>
+                <input type="text" class="form-control" id="amUsername" name="username"
+                       placeholder="mis. siti.nurjanah" required />
+                <div class="invalid-feedback">Username wajib diisi.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label req" for="amEmail">Email</label>
+                <input type="email" class="form-control" id="amEmail" name="email"
+                       placeholder="nama@desa.go.id" required />
+                <div class="invalid-feedback">Masukkan email yang valid.</div>
+              </div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label req" for="amPass">Kata Sandi</label>
+                <input type="password" class="form-control" id="amPass" name="password"
+                       minlength="8" required />
+                <div class="invalid-feedback">Minimal 8 karakter.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label req" for="amPassConfirm">Konfirmasi Kata Sandi</label>
+                <input type="password" class="form-control" id="amPassConfirm" name="password_confirmation" required />
+                <div class="invalid-feedback">Konfirmasi tidak cocok.</div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label req" for="amHak">Hak Akses</label>
+              <!-- Opsi = hak-akses.json berstatus Aktif -->
+              <select class="form-select" id="amHak" name="hak_akses_id" required>
+                <option value="" selected disabled>- Pilih Hak Akses -</option>
+                <option>Super Admin</option>
+                <option>Kepala Desa</option>
+                <option>Sekretaris Desa</option>
+                <option>Operator Desa</option>
+                <option>Kepala Dusun</option>
+              </select>
+              <div class="invalid-feedback">Pilih hak akses.</div>
+            </div>
+            <div class="mb-1">
+              <label class="form-label req d-block">Status</label>
+              <div class="segmented" role="radiogroup" aria-label="Status pengguna">
+                <input type="radio" name="status" id="amStAktif" value="Aktif" checked />
+                <label for="amStAktif"><i class="bi bi-check-circle"></i> Aktif</label>
+                <input type="radio" name="status" id="amStNonaktif" value="Nonaktif" />
+                <label for="amStNonaktif"><i class="bi bi-slash-circle"></i> Nonaktif</label>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan Pengguna</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL — Ubah Pengguna (contoh statis "Siti Nurjanah"; di Laravel modal
+       diisi per-baris; kata sandi dikosongkan & opsional saat mode ubah)
+       <form method="POST" action="{{ route('pengguna.update', $id) }}"> @csrf @method('PUT')
+       ==================================================================== -->
+  <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title d-flex align-items-center gap-2" id="editUserLabel">
+            <i class="bi bi-pencil text-success"></i> Ubah Pengguna
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form method="post" action="#" novalidate>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label req" for="emNama">Nama Lengkap</label>
+              <input type="text" class="form-control" id="emNama" name="nama" value="Siti Nurjanah" required />
+              <div class="invalid-feedback">Nama lengkap wajib diisi.</div>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label req" for="emUsername">Username</label>
+                <input type="text" class="form-control" id="emUsername" name="username" value="siti.nurjanah" required />
+                <div class="invalid-feedback">Username wajib diisi.</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label req" for="emEmail">Email</label>
+                <input type="email" class="form-control" id="emEmail" name="email" value="siti.nurjanah@desa.go.id" required />
+                <div class="invalid-feedback">Masukkan email yang valid.</div>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="emHak">Hak Akses</label>
+              <select class="form-select" id="emHak" name="hak_akses_id">
+                <option>Super Admin</option>
+                <option selected>Operator Desa</option>
+                <option>Kepala Desa</option>
+                <option>Sekretaris Desa</option>
+                <option>Kepala Dusun</option>
+              </select>
+            </div>
+            <div class="mb-1">
+              <label class="form-label req d-block">Status</label>
+              <!-- Blade: @checked($user->status === 'Aktif') dst. -->
+              <div class="segmented" role="radiogroup" aria-label="Status pengguna">
+                <input type="radio" name="status" id="emStAktif" value="Aktif" checked />
+                <label for="emStAktif"><i class="bi bi-check-circle"></i> Aktif</label>
+                <input type="radio" name="status" id="emStNonaktif" value="Nonaktif" />
+                <label for="emStNonaktif"><i class="bi bi-slash-circle"></i> Nonaktif</label>
+              </div>
+            </div>
+            <div class="form-hint mt-3"><i class="bi bi-info-circle"></i> Untuk mengganti kata sandi, gunakan aksi "Reset Kata Sandi" pada tabel.</div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Perbarui Pengguna</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL — Reset Kata Sandi
+       Di Laravel: <form method="POST" action="{{ route('pengguna.reset-password', $id) }}">
+       @csrf @method('PUT')
+       ==================================================================== -->
+  <div class="modal fade" id="resetPassModal" tabindex="-1" aria-labelledby="resetPassLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title d-flex align-items-center gap-2" id="resetPassLabel">
+            <i class="bi bi-key text-success"></i> Reset Kata Sandi
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form method="post" action="#" novalidate>
+          <div class="modal-body">
+            <p class="text-muted-2 mb-3">Kata sandi baru untuk pengguna ini. Pengguna disarankan menggantinya setelah masuk.</p>
+            <div class="mb-3">
+              <label class="form-label req" for="rpPass">Kata Sandi Baru</label>
+              <input type="password" class="form-control" id="rpPass" name="password" minlength="8" required />
+              <div class="invalid-feedback">Minimal 8 karakter.</div>
+            </div>
+            <div class="mb-1">
+              <label class="form-label req" for="rpPassConfirm">Konfirmasi Kata Sandi</label>
+              <input type="password" class="form-control" id="rpPassConfirm" name="password_confirmation" required />
+              <div class="invalid-feedback">Konfirmasi tidak cocok.</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-key"></i> Reset Kata Sandi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL — Konfirmasi Hapus Pengguna
+       Di Laravel: <form method="POST" action="{{ route('pengguna.destroy', $id) }}">
+       @csrf @method('DELETE')
+       ==================================================================== -->
+  <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center p-4">
+          <div class="stat-card__icon tint-rose mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem;">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <h5 class="mb-1" id="deleteUserLabel">Hapus Pengguna?</h5>
+          <p class="text-muted-2 mb-4">Akun tidak akan bisa lagi digunakan untuk masuk ke aplikasi.</p>
+          <form method="post" action="#" class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn btn-ghost px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash"></i> Hapus</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap + shared layout + UX kecil (validasi konfirmasi kata sandi) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/layout.js"></script>
+  <script src="assets/js/pengguna.js"></script>
+</body>
+</html>

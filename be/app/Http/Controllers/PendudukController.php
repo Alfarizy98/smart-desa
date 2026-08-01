@@ -21,7 +21,10 @@ class PendudukController extends Controller
 
     /**
      * Endpoint autocomplete penduduk (dipakai Tom Select js-penduduk-select).
-     * ?q=kata · ?tanpa_kk=1 (hanya penduduk yang belum punya KK).
+     * ?q=kata
+     * ?tanpa_kk=1       → hanya penduduk yang belum punya KK.
+     * ?exclude_kk=<id>  → semua penduduk KECUALI yang sudah anggota KK itu
+     *                     (untuk "Tambah Anggota"; yg dari KK lain akan dipindah).
      */
     public function cari(Request $request): JsonResponse
     {
@@ -30,6 +33,8 @@ class PendudukController extends Controller
         $items = Penduduk::query()
             ->whereNotNull('nik')
             ->when($request->boolean('tanpa_kk'), fn ($x) => $x->whereNull('keluarga_id'))
+            ->when($request->integer('exclude_kk'), fn ($x, $id) => $x->where(
+                fn ($w) => $w->whereNull('keluarga_id')->orWhere('keluarga_id', '!=', $id)))
             ->when($q, fn ($x) => $x->where(fn ($w) => $w
                 ->where('nama', 'like', "%{$q}%")
                 ->orWhere('nik', 'like', "%{$q}%")))

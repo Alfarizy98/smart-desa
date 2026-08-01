@@ -1904,8 +1904,10 @@ button.status-pill { cursor: pointer; font-family: inherit; }
    28. TEMPUS DOMINUS DATEPICKER (selaraskan dengan design system)
    Menimpa aksen biru bawaan Tempus Dominus dengan hijau brand Smart Desa.
    ========================================================================== */
-.js-datepicker .input-group-text { cursor: pointer; background: var(--sd-surface-2); }
-.js-datepicker .input-group-text:hover { background: var(--sd-primary-soft); color: var(--sd-primary); }
+.js-datepicker .input-group-text,
+.js-timepicker .input-group-text { cursor: pointer; background: var(--sd-surface-2); }
+.js-datepicker .input-group-text:hover,
+.js-timepicker .input-group-text:hover { background: var(--sd-primary-soft); color: var(--sd-primary); }
 
 /* Tempus Dominus v6.7 men-hardcode warna aksen biru (#0d6efd) di CSS-nya
    (tanpa custom property), jadi harus ditimpa langsung per kontainer sel
@@ -1918,7 +1920,11 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 .tempus-dominus-widget.light .date-container-days div:not(.no-highlight).active,
 .tempus-dominus-widget.light .date-container-months div:not(.no-highlight).active,
 .tempus-dominus-widget.light .date-container-years div:not(.no-highlight).active,
-.tempus-dominus-widget.light .date-container-decades div:not(.no-highlight).active {
+.tempus-dominus-widget.light .date-container-decades div:not(.no-highlight).active,
+.tempus-dominus-widget.light .time-container-clock div:not(.no-highlight).active,
+.tempus-dominus-widget.light .time-container-hour div:not(.no-highlight).active,
+.tempus-dominus-widget.light .time-container-minute div:not(.no-highlight).active,
+.tempus-dominus-widget.light .time-container-second div:not(.no-highlight).active {
   background-color: var(--sd-primary) !important;
 }
 .tempus-dominus-widget.light .date-container-days div:not(.no-highlight).today:before,
@@ -1933,3 +1939,18 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 .tempus-dominus-widget .close {
   color: var(--sd-primary);
 }
+
+/* ==========================================================================
+   29. MATRIKS IZIN HAK AKSES (hak-akses.html: tabel checkbox per modul)
+   ========================================================================== */
+.perm-table th, .perm-table td { font-size: .82rem; padding: .5rem .65rem; }
+.perm-table tr.perm-group td {
+  background: var(--sd-surface-2);
+  font-weight: 700;
+  font-size: .72rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--sd-text-muted);
+  padding: .4rem .65rem;
+}
+.perm-table .form-check-input { cursor: pointer; }

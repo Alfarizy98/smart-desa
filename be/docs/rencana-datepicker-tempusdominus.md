@@ -1,8 +1,6 @@
 # Rencana: Konversi Field Tanggal ke Tempus Dominus (sisi BE)
 
-> Status: **MENUNGGU FE SELESAI**. FE sudah mulai (markup input-group + `assets/js/datepicker.js`),
-> tapi CDN library belum ditambahkan ke HTML mana pun → FE belum final.
-> Eksekusi BE baru dijalankan setelah FE menandai selesai.
+> Status: **SELESAI** (2026-07-22). 6 field dikonversi ke <x-datepicker>, library di layout, 38/38 test hijau, verifikasi browser OK.
 
 ## Keputusan FE yang sudah pasti (dari `assets/js/datepicker.js`)
 

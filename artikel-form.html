@@ -104,7 +104,7 @@
               <li class="sidebar__item"><a href="artikel.html" class="sidebar__link active" aria-current="page"><span class="sidebar__link-text">Artikel</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Widget</span></a></li>
               <li class="sidebar__item"><a href="artikel-kategori.html" class="sidebar__link"><span class="sidebar__link-text">Kategori</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Menu</span></a></li>
+              <li class="sidebar__item"><a href="web-menu.html" class="sidebar__link"><span class="sidebar__link-text">Menu</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sinergi Program</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Komentar</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Galeri</span></a></li>
@@ -118,13 +118,13 @@
           </li>
 
           <li class="sidebar__item">
-            <a href="#" class="sidebar__link">
-              <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
-              <span class="sidebar__link-text">Laporan</span>
+            <a href="pengaduan.html" class="sidebar__link">
+              <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaduan</span>
             </a>
           </li>
           <li class="sidebar__item">
-            <a href="#" class="sidebar__link">
+            <a href="statistik.html" class="sidebar__link">
               <i class="bi bi-pie-chart-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Statistik</span>
             </a>
@@ -138,10 +138,16 @@
             </a>
           </li>
           <li class="sidebar__item">
-            <a href="#" class="sidebar__link">
+            <a href="#userMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="userMenu">
               <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Pengguna</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
             </a>
+            <ul class="sidebar__submenu collapse" id="userMenu">
+              <li class="sidebar__item"><a href="pengguna.html" class="sidebar__link"><span class="sidebar__link-text">Daftar Pengguna</span></a></li>
+              <li class="sidebar__item"><a href="hak-akses.html" class="sidebar__link"><span class="sidebar__link-text">Hak Akses</span></a></li>
+            </ul>
           </li>
           <li class="sidebar__item">
             <a href="#" class="sidebar__link">
@@ -380,11 +386,12 @@
                     </div>
                     <div class="col-12">
                       <label class="form-label req" for="fmIsi">Isi Artikel</label>
-                      <!-- Di Laravel: ganti textarea ini dengan editor WYSIWYG
-                           (mis. Trix / TinyMCE / CKEditor) yang menyimpan HTML ke kolom `isi`. -->
-                      <textarea class="form-control" id="fmIsi" name="isi" rows="12"
+                      <!-- Editor TinyMCE Community (self-hosted via CDN, lisensi MIT) — nilai
+                           HTML disimpan lewat textarea ini saat form disubmit (tinymce.triggerSave()).
+                           Di Laravel: kolom `isi` menyimpan HTML apa adanya (sanitasi via HTMLPurifier). -->
+                      <textarea id="fmIsi" name="isi" rows="12"
                                 placeholder="Tulis isi artikel di sini…" required></textarea>
-                      <div class="invalid-feedback">Isi artikel wajib diisi.</div>
+                      <div class="invalid-feedback" id="isiError">Isi artikel wajib diisi.</div>
                     </div>
                   </div>
                 </div>
@@ -426,6 +433,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.7/dist/js/tempus-dominus.min.js"></script>
   <script src="assets/js/datepicker.js"></script>
   <script src="assets/js/layout.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tinymce@6.8.5/tinymce.min.js"></script>
   <script src="assets/js/artikel-form.js"></script>
 </body>
 </html>

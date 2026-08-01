@@ -1,0 +1,280 @@
+[
+  {
+    "id": 1,
+    "kode_tiket": "PGD-2026-001",
+    "anonim": false,
+    "nama_pelapor": "Siti Aminah",
+    "nik_pelapor": "3201014503920001",
+    "kontak": "081234500001",
+    "kategori": "Infrastruktur",
+    "dusun": "Dusun Melati",
+    "judul": "Jalan Rusak di RT 03 Dusun Melati",
+    "isi": "Jalan utama menuju RT 03 berlubang cukup dalam dan membahayakan pengendara motor, terutama saat malam hari karena tidak ada penerangan jalan.",
+    "lokasi": "Jalan Melati Raya, RT 03/RW 01, Dusun Melati",
+    "lampiran": "jalan-rusak-melati.jpg",
+    "tanggal_lapor": "2026-07-10",
+    "status": "Diproses",
+    "tanggapan": [
+      {
+        "tanggal": "2026-07-11",
+        "oleh": "Admin Desa",
+        "isi": "Laporan diterima, akan dikoordinasikan dengan Dinas Pekerjaan Umum untuk survei lapangan."
+      },
+      {
+        "tanggal": "2026-07-14",
+        "oleh": "Admin Desa",
+        "isi": "Tim Dinas PU sudah melakukan peninjauan lokasi, perbaikan dijadwalkan minggu depan."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "kode_tiket": "PGD-2026-002",
+    "anonim": true,
+    "nama_pelapor": null,
+    "nik_pelapor": null,
+    "kontak": null,
+    "kategori": "Keamanan & Ketertiban",
+    "dusun": "Dusun Kenanga",
+    "judul": "Balap Liar Malam Hari di Dusun Kenanga",
+    "isi": "Sering terjadi balap liar sepeda motor tiap malam minggu di jalan poros Dusun Kenanga, sangat mengganggu dan membahayakan warga sekitar.",
+    "lokasi": "Jalan Poros Dusun Kenanga",
+    "lampiran": null,
+    "tanggal_lapor": "2026-07-12",
+    "status": "Baru",
+    "tanggapan": []
+  },
+  {
+    "id": 3,
+    "kode_tiket": "PGD-2026-003",
+    "anonim": false,
+    "nama_pelapor": "Budi Santoso",
+    "nik_pelapor": "3201012208880002",
+    "kontak": "081234500003",
+    "kategori": "Pelayanan Publik",
+    "dusun": "Dusun Mawar",
+    "judul": "Pelayanan Surat Lambat di Kantor Desa",
+    "isi": "Pengajuan surat keterangan usaha sudah lebih dari 2 minggu belum selesai tanpa ada kabar dari petugas.",
+    "lokasi": "Kantor Desa",
+    "lampiran": null,
+    "tanggal_lapor": "2026-06-28",
+    "status": "Selesai",
+    "tanggapan": [
+      {
+        "tanggal": "2026-06-29",
+        "oleh": "Admin Desa",
+        "isi": "Mohon maaf atas keterlambatan, kami cek status permohonan Bapak."
+      },
+      {
+        "tanggal": "2026-07-01",
+        "oleh": "Admin Desa",
+        "isi": "Surat sudah selesai dan dapat diambil di kantor desa."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "kode_tiket": "PGD-2026-004",
+    "anonim": false,
+    "nama_pelapor": "Dewi Lestari",
+    "nik_pelapor": "3201015512950003",
+    "kontak": "081234500004",
+    "kategori": "Lingkungan",
+    "dusun": "Dusun Cempaka",
+    "judul": "Tumpukan Sampah di Pinggir Sungai",
+    "isi": "Warga membuang sampah rumah tangga di pinggir sungai Dusun Cempaka sehingga menimbulkan bau dan mencemari aliran air.",
+    "lokasi": "Bantaran Sungai, Dusun Cempaka",
+    "lampiran": "sampah-sungai-cempaka.jpg",
+    "tanggal_lapor": "2026-07-15",
+    "status": "Diproses",
+    "tanggapan": [
+      {
+        "tanggal": "2026-07-16",
+        "oleh": "Admin Desa",
+        "isi": "Akan dikoordinasikan dengan petugas kebersihan untuk pembersihan dan pemasangan larangan buang sampah."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "kode_tiket": "PGD-2026-005",
+    "anonim": true,
+    "nama_pelapor": null,
+    "nik_pelapor": null,
+    "kontak": "081234500005",
+    "kategori": "Sosial & Kemasyarakatan",
+    "dusun": "Dusun Melati",
+    "judul": "Bantuan Sosial Tidak Tepat Sasaran",
+    "isi": "Penerima bantuan sembako di Dusun Melati beberapa merupakan keluarga mampu, sementara ada warga miskin yang belum terdata.",
+    "lokasi": "Dusun Melati",
+    "lampiran": null,
+    "tanggal_lapor": "2026-07-08",
+    "status": "Ditolak",
+    "tanggapan": [
+      {
+        "tanggal": "2026-07-09",
+        "oleh": "Admin Desa",
+        "isi": "Data penerima bantuan sudah sesuai hasil musyawarah desa dan verifikasi RT/RW. Terima kasih atas masukannya."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "kode_tiket": "PGD-2026-006",
+    "anonim": false,
+    "nama_pelapor": "Agus Pratama",
+    "nik_pelapor": "3201010101800004",
+    "kontak": "081234500006",
+    "kategori": "Infrastruktur",
+    "dusun": "Dusun Mawar",
+    "judul": "Lampu Penerangan Jalan Mati Total",
+    "isi": "Lampu jalan di sepanjang gang RT 05 Dusun Mawar sudah mati sekitar 2 bulan, warga khawatir dengan keamanan malam hari.",
+    "lokasi": "Gang RT 05, Dusun Mawar",
+    "lampiran": null,
+    "tanggal_lapor": "2026-07-05",
+    "status": "Selesai",
+    "tanggapan": [
+      {
+        "tanggal": "2026-07-06",
+        "oleh": "Admin Desa",
+        "isi": "Laporan diterima, akan diperbaiki oleh petugas listrik desa."
+      },
+      {
+        "tanggal": "2026-07-13",
+        "oleh": "Admin Desa",
+        "isi": "Lampu jalan sudah diperbaiki dan menyala normal."
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "kode_tiket": "PGD-2026-007",
+    "anonim": false,
+    "nama_pelapor": "Nur Halimah",
+    "nik_pelapor": "3201016003010005",
+    "kontak": "081234500007",
+    "kategori": "Lingkungan",
+    "dusun": "Dusun Kenanga",
+    "judul": "Pohon Tumbang Menutup Jalan",
+    "isi": "Pohon besar tumbang akibat angin kencang semalam dan menutup akses jalan utama Dusun Kenanga.",
+    "lokasi": "Jalan Utama Dusun Kenanga",
+    "lampiran": "pohon-tumbang-kenanga.jpg",
+    "tanggal_lapor": "2026-07-19",
+    "status": "Baru",
+    "tanggapan": []
+  },
+  {
+    "id": 8,
+    "kode_tiket": "PGD-2026-008",
+    "anonim": false,
+    "nama_pelapor": "Rahmat Hidayat",
+    "nik_pelapor": "3201011712760006",
+    "kontak": "081234500008",
+    "kategori": "Keamanan & Ketertiban",
+    "dusun": "Dusun Cempaka",
+    "judul": "Poskamling Tidak Aktif",
+    "isi": "Kegiatan ronda malam di Dusun Cempaka sudah lama tidak berjalan, poskamling dibiarkan kosong.",
+    "lokasi": "Poskamling Dusun Cempaka",
+    "lampiran": null,
+    "tanggal_lapor": "2026-07-02",
+    "status": "Diproses",
+    "tanggapan": [
+      {
+        "tanggal": "2026-07-03",
+        "oleh": "Admin Desa",
+        "isi": "Akan dikoordinasikan dengan Kepala Dusun untuk mengaktifkan kembali jadwal ronda."
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "kode_tiket": "PGD-2026-009",
+    "anonim": true,
+    "nama_pelapor": null,
+    "nik_pelapor": null,
+    "kontak": null,
+    "kategori": "Pelayanan Publik",
+    "dusun": "Dusun Mawar",
+    "judul": "Petugas Kurang Ramah Saat Pelayanan",
+    "isi": "Salah satu petugas di kantor desa kurang ramah saat melayani warga yang mengurus dokumen kependudukan.",
+    "lokasi": "Kantor Desa",
+    "lampiran": null,
+    "tanggal_lapor": "2026-06-20",
+    "status": "Ditolak",
+    "tanggapan": [
+      {
+        "tanggal": "2026-06-22",
+        "oleh": "Admin Desa",
+        "isi": "Terima kasih atas masukannya, akan menjadi evaluasi internal untuk peningkatan pelayanan."
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "kode_tiket": "PGD-2026-010",
+    "anonim": false,
+    "nama_pelapor": "Yuni Kusuma",
+    "nik_pelapor": "3203080808780049",
+    "kontak": "081234500010",
+    "kategori": "Sosial & Kemasyarakatan",
+    "dusun": "Dusun Melati",
+    "judul": "Usulan Kegiatan Karang Taruna",
+    "isi": "Warga mengusulkan diaktifkannya kembali kegiatan karang taruna untuk pemuda di Dusun Melati yang sudah vakum sejak tahun lalu.",
+    "lokasi": "Dusun Melati",
+    "lampiran": null,
+    "tanggal_lapor": "2026-07-17",
+    "status": "Baru",
+    "tanggapan": []
+  },
+  {
+    "id": 11,
+    "kode_tiket": "PGD-2026-011",
+    "anonim": false,
+    "nama_pelapor": "Dedi Nugroho",
+    "nik_pelapor": "3203050505990028",
+    "kontak": "081234500011",
+    "kategori": "Infrastruktur",
+    "dusun": "Dusun Cempaka",
+    "judul": "Saluran Irigasi Tersumbat",
+    "isi": "Saluran irigasi sawah warga tersumbat sedimen sehingga air tidak mengalir lancar ke lahan pertanian.",
+    "lokasi": "Area Persawahan, Dusun Cempaka",
+    "lampiran": "irigasi-cempaka.jpg",
+    "tanggal_lapor": "2026-06-30",
+    "status": "Selesai",
+    "tanggapan": [
+      {
+        "tanggal": "2026-07-01",
+        "oleh": "Admin Desa",
+        "isi": "Akan dikerahkan gotong royong warga untuk pembersihan saluran."
+      },
+      {
+        "tanggal": "2026-07-07",
+        "oleh": "Admin Desa",
+        "isi": "Saluran irigasi sudah dibersihkan dan air kembali mengalir normal."
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "kode_tiket": "PGD-2026-012",
+    "anonim": false,
+    "nama_pelapor": "Rina Halimah",
+    "nik_pelapor": "3203040404040021",
+    "kontak": "081234500012",
+    "kategori": "Lainnya",
+    "dusun": "Dusun Kenanga",
+    "judul": "Usulan Perbaikan Papan Nama Jalan",
+    "isi": "Beberapa papan nama jalan di Dusun Kenanga sudah pudar dan sulit dibaca, mohon dapat diperbarui.",
+    "lokasi": "Dusun Kenanga",
+    "lampiran": null,
+    "tanggal_lapor": "2026-07-13",
+    "status": "Diproses",
+    "tanggapan": [
+      {
+        "tanggal": "2026-07-14",
+        "oleh": "Admin Desa",
+        "isi": "Usulan dicatat, akan dianggarkan pada perbaikan sarana desa berikutnya."
+      }
+    ]
+  }
+]

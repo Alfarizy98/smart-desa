@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- ==========================================================================
+     Smart Desa — Village Information System (Sistem Informasi Desa)
+     Original modern admin dashboard · Bootstrap 5.3 + Bootstrap Icons
+     Vanilla JS only · Light mode · Dummy data
+     ========================================================================== -->
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Smart Desa — Statistik Indeks Desa Membangun (IDM)" />
+  <title>Smart Desa — Statistik IDM</title>
+
+  <!-- Google font (optional, graceful fallback to system-ui) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Custom stylesheet (kept separate from Bootstrap) -->
+  <link href="assets/css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+  <div class="app" id="app">
+
+    <!-- ====================================================================
+         SIDEBAR (fixed desktop / off-canvas drawer on mobile)
+         ==================================================================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <!-- Brand -->
+      <div class="sidebar__brand">
+        <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
+        <div class="sidebar__brand-text">
+          <strong>Smart Desa</strong>
+          <small>Sistem Informasi Desa</small>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="sidebar__nav">
+        <ul class="list-unstyled m-0">
+          <!-- Utama -->
+          <li class="sidebar__section-label">Utama</li>
+          <li class="sidebar__item">
+            <a href="index.html" class="sidebar__link">
+              <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Beranda</span>
+            </a>
+          </li>
+
+          <!-- Kependudukan (collapsible group) -->
+          <li class="sidebar__section-label">Layanan</li>
+          <li class="sidebar__item">
+            <a href="#popMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="true" aria-controls="popMenu">
+              <i class="bi bi-people-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Kependudukan</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse show" id="popMenu">
+              <li class="sidebar__item"><a href="penduduk.html" class="sidebar__link"><span class="sidebar__link-text">Data Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kartu-keluarga.html" class="sidebar__link"><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
+              <li class="sidebar__item"><a href="mutasi.html" class="sidebar__link"><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
+              <li class="sidebar__item"><a href="kelahiran.html" class="sidebar__link"><span class="sidebar__link-text">Kelahiran</span></a></li>
+              <li class="sidebar__item"><a href="kematian.html" class="sidebar__link"><span class="sidebar__link-text">Kematian</span></a></li>
+              <li class="sidebar__item"><a href="calon-pemilih.html" class="sidebar__link"><span class="sidebar__link-text">Calon Pemilih</span></a></li>
+            </ul>
+          </li>
+
+          <!-- Administrasi (collapsible group) -->
+          <!-- Grup LAYANAN SURAT (pola OpenSID) -->
+          <li class="sidebar__item">
+            <a href="#suratMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="suratMenu">
+              <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Layanan Surat</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="suratMenu">
+              <li class="sidebar__item"><a href="surat-pengaturan.html" class="sidebar__link"><span class="sidebar__link-text">Pengaturan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat-cetak.html" class="sidebar__link"><span class="sidebar__link-text">Cetak Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat-permohonan.html" class="sidebar__link"><span class="sidebar__link-text">Permohonan Surat</span></a></li>
+              <li class="sidebar__item"><a href="surat.html" class="sidebar__link"><span class="sidebar__link-text">Arsip Layanan</span></a></li>
+              <li class="sidebar__item"><a href="surat-persyaratan.html" class="sidebar__link"><span class="sidebar__link-text">Daftar Persyaratan</span></a></li>
+            </ul>
+          </li>
+
+                    <li class="sidebar__item">
+            <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="infoMenu">
+              <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Info Desa</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="infoMenu">
+              <li class="sidebar__item"><a href="identitas-desa.html" class="sidebar__link"><span class="sidebar__link-text">Identitas Desa</span></a></li>
+              <li class="sidebar__item"><a href="wilayah.html" class="sidebar__link"><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
+              <li class="sidebar__item"><a href="pemerintah-desa.html" class="sidebar__link"><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
+              <li class="sidebar__item"><a href="jabatan.html" class="sidebar__link"><span class="sidebar__link-text">Jabatan</span></a></li>
+            </ul>
+          </li>
+          <!-- Grup APLIKASI WEB (pengaturan web publik) -->
+          <li class="sidebar__item">
+            <a href="#webMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="webMenu">
+              <i class="bi bi-globe2" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Aplikasi Web</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="webMenu">
+              <li class="sidebar__item"><a href="artikel.html" class="sidebar__link"><span class="sidebar__link-text">Artikel</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Widget</span></a></li>
+              <li class="sidebar__item"><a href="artikel-kategori.html" class="sidebar__link"><span class="sidebar__link-text">Kategori</span></a></li>
+              <li class="sidebar__item"><a href="web-menu.html" class="sidebar__link"><span class="sidebar__link-text">Menu</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sinergi Program</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Komentar</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Galeri</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Tema</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Media Sosial</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Slider</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Teks Berjalan</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengunjung</span></a></li>
+              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengaturan</span></a></li>
+            </ul>
+          </li>
+
+          <li class="sidebar__item">
+            <a href="pengaduan.html" class="sidebar__link">
+              <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaduan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="statistik.html" class="sidebar__link active" aria-current="page">
+              <i class="bi bi-pie-chart-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Statistik</span>
+            </a>
+          </li>
+
+          <!-- Sistem -->
+          <li class="sidebar__section-label">Sistem</li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-gear-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaturan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
+            <a href="#userMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="false" aria-controls="userMenu">
+              <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengguna</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse" id="userMenu">
+              <li class="sidebar__item"><a href="pengguna.html" class="sidebar__link"><span class="sidebar__link-text">Daftar Pengguna</span></a></li>
+              <li class="sidebar__item"><a href="hak-akses.html" class="sidebar__link"><span class="sidebar__link-text">Hak Akses</span></a></li>
+            </ul>
+          </li>
+          <li class="sidebar__item">
+            <a href="#" class="sidebar__link">
+              <i class="bi bi-person-circle" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Profil</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Sidebar footer promo -->
+      <div class="sidebar__foot">
+        <div class="sidebar__promo">
+          <i class="bi bi-life-preserver" aria-hidden="true"></i>
+          <p>Butuh bantuan mengelola data desa Anda?</p>
+          <button class="btn btn-light btn-sm w-100 fw-semibold" type="button">Pusat Bantuan</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Backdrop for mobile drawer -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" tabindex="-1" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         MAIN AREA
+         ==================================================================== -->
+    <div class="app__main">
+
+      <!-- ================= TOP NAVBAR ================= -->
+      <header class="topbar">
+        <!-- Sidebar toggle -->
+        <button class="topbar__toggle" id="sidebarToggle" type="button"
+                aria-label="Toggle sidebar" aria-controls="sidebar">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+
+        <!-- Breadcrumb -->
+        <div class="topbar__breadcrumb d-none d-md-block">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted-2">Beranda</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Statistik</li>
+            </ol>
+          </nav>
+        </div>
+
+        <!-- Search -->
+        <div class="topbar__search d-none d-sm-block ms-auto">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" class="form-control" placeholder="Cari penduduk, surat, NIK…"
+                 aria-label="Pencarian" />
+        </div>
+
+        <!-- Right cluster -->
+        <div class="d-flex align-items-center gap-2 ms-auto ms-sm-0">
+          <!-- Current date -->
+          <div class="topbar__date">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <span id="currentDate">Memuat…</span>
+          </div>
+
+          <!-- Notifications dropdown -->
+          <div class="dropdown">
+            <button class="topbar__icon-btn" type="button" id="notifBtn"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside"
+                    aria-expanded="false" aria-label="Notifikasi">
+              <i class="bi bi-bell" aria-hidden="true"></i>
+              <span class="topbar__badge" aria-hidden="true">4</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 320px;" aria-labelledby="notifBtn">
+              <div class="d-flex align-items-center justify-content-between px-2 py-1">
+                <strong class="small">Notifikasi</strong>
+                <a href="#" class="small text-decoration-none">Tandai dibaca</a>
+              </div>
+              <div class="dropdown-divider"></div>
+              <!-- JS injects notification items here -->
+              <div id="notifList"></div>
+              <div class="dropdown-divider"></div>
+              <a href="#" class="dropdown-item text-center small text-primary fw-semibold">Lihat semua notifikasi</a>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <button class="topbar__icon-btn d-none d-sm-grid" type="button" aria-label="Pesan">
+            <i class="bi bi-chat-dots" aria-hidden="true"></i>
+            <span class="topbar__badge" aria-hidden="true">2</span>
+          </button>
+
+          <!-- User dropdown -->
+          <div class="dropdown">
+            <button class="topbar__user" type="button" id="userBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu pengguna">
+              <img class="topbar__avatar"
+                   src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>"
+                   alt="Andi Baso avatar" />
+              <div class="topbar__user-meta d-none d-lg-block">
+                <strong>Andi Baso</strong>
+                <small>Admin Desa</small>
+              </div>
+              <i class="bi bi-chevron-down d-none d-lg-block text-soft small" aria-hidden="true"></i>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" style="width: 240px;" aria-labelledby="userBtn">
+              <div class="px-2 py-2">
+                <strong class="d-block small">Andi Baso</strong>
+                <small class="text-muted-2">andi.baso@desa.go.id</small>
+              </div>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profil Saya</a>
+              <a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Pengaturan Akun</a>
+              <a class="dropdown-item" href="#"><i class="bi bi-shield-check"></i> Privasi</a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item text-danger" href="login.html"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= CONTENT ================= -->
+      <main class="app__content animate-in" id="mainContent">
+
+        <!-- Page head -->
+        <div class="page-head">
+          <div>
+            <h1>Statistik <span>Indeks Desa Membangun</span></h1>
+            <p>Rumusan IDM Desa <strong id="idmVillageName">–</strong>. Sumber langsung: <span class="mono">idm.kemendesa.go.id</span></p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-ghost d-none d-sm-inline-flex align-items-center gap-2" type="button" id="idmReloadBtn">
+              <i class="bi bi-arrow-clockwise"></i> Muat Ulang
+            </button>
+            <div class="input-group" style="width: auto;">
+              <span class="input-group-text"><i class="bi bi-calendar-range"></i></span>
+              <!-- JS mengisi opsi tahun -->
+              <select class="form-select" id="idmYearSelect" aria-label="Pilih tahun data IDM"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status pemuatan API (ditampilkan JS bila fetch gagal/CORS/format tak dikenal) -->
+        <div class="alert alert-warning d-none align-items-center gap-2 mb-4" id="idmApiAlert" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span id="idmApiAlertText">Gagal memuat data dari API IDM.</span>
+        </div>
+
+        <!-- ===== STAT CARDS ===== -->
+        <div class="row g-3 mb-4">
+          <!-- Skor IDM keseluruhan -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-card__top">
+                <div class="stat-card__icon tint-green"><i class="bi bi-award-fill"></i></div>
+                <div class="dropdown">
+                  <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Card options">
+                    <i class="bi bi-three-dots"></i>
+                  </button>
+                  <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-eye"></i> Lihat rumusan</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="bi bi-download"></i> Ekspor</a></li>
+                  </ul>
+                </div>
+              </div>
+              <p class="stat-card__label">Skor IDM</p>
+              <div class="stat-card__value" id="idmScoreValue">0,0000</div>
+              <div>
+                <span class="badge-soft is-active" id="idmStatusBadge">Memuat…</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- IKS -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-card__top">
+                <div class="stat-card__icon tint-blue"><i class="bi bi-people-fill"></i></div>
+              </div>
+              <p class="stat-card__label">IKS · Ketahanan Sosial</p>
+              <div class="stat-card__value" id="iksScoreValue">0,0000</div>
+              <div>
+                <span class="badge-soft is-info" id="iksStatusBadge">Memuat…</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- IKE -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-card__top">
+                <div class="stat-card__icon tint-amber"><i class="bi bi-graph-up-arrow"></i></div>
+              </div>
+              <p class="stat-card__label">IKE · Ketahanan Ekonomi</p>
+              <div class="stat-card__value" id="ikeScoreValue">0,0000</div>
+              <div>
+                <span class="badge-soft is-info" id="ikeStatusBadge">Memuat…</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- IKL -->
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card">
+              <div class="stat-card__top">
+                <div class="stat-card__icon tint-cyan"><i class="bi bi-tree-fill"></i></div>
+              </div>
+              <p class="stat-card__label">IKL · Ketahanan Lingkungan</p>
+              <div class="stat-card__value" id="iklScoreValue">0,0000</div>
+              <div>
+                <span class="badge-soft is-info" id="iklStatusBadge">Memuat…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== CHARTS ROW ===== -->
+        <div class="row g-3 mb-4">
+          <!-- Capaian skor IDM (donut) -->
+          <div class="col-12 col-lg-4">
+            <div class="card h-100">
+              <div class="card-header">
+                <h2 class="card-title">Capaian Skor IDM</h2>
+                <span class="badge-soft is-active" id="idmDonutBadge">Memuat…</span>
+              </div>
+              <div class="card-body">
+                <div class="donut" id="idmDonut" style="--p:0; --c1: var(--sd-primary); --c2: var(--sd-surface-2);" role="img"
+                     aria-label="Capaian skor IDM terhadap skor maksimal 1,0">
+                  <div class="donut__center">
+                    <strong id="idmDonutValue">0,0000</strong>
+                    <small>Skor IDM</small>
+                  </div>
+                </div>
+                <div class="mt-2">
+                  <div class="info-row">
+                    <span class="info-row__icon tint-amber"><i class="bi bi-flag-fill"></i></span>
+                    <div>
+                      <div class="info-row__label">Target Status Berikutnya</div>
+                      <div class="info-row__value" id="idmTargetStatus">–</div>
+                    </div>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-row__icon tint-blue"><i class="bi bi-bullseye"></i></span>
+                    <div>
+                      <div class="info-row__label">Skor Minimal Target</div>
+                      <div class="info-row__value mono" id="idmSkorMinimal">–</div>
+                    </div>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-row__icon tint-purple"><i class="bi bi-graph-up"></i></span>
+                    <div>
+                      <div class="info-row__label">Kekurangan Skor</div>
+                      <div class="info-row__value mono" id="idmKekurangan">–</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tren skor IDM per tahun (bar chart) -->
+          <div class="col-12 col-lg-8">
+            <div class="card h-100">
+              <div class="card-header">
+                <h2 class="card-title">Tren Skor IDM per Tahun</h2>
+                <span class="small text-muted-2 mono" id="idmTrendKode">–</span>
+              </div>
+              <div class="card-body">
+                <!-- JS merender batang per tahun -->
+                <div class="bar-chart" id="idmTrendChart" role="img" aria-label="Tren skor IDM per tahun"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== BREAKDOWN DIMENSI SUB-INDEKS ===== -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-lg-4">
+            <div class="card h-100">
+              <div class="card-header">
+                <h2 class="card-title">Indikator IKS</h2>
+                <span class="badge-soft is-info" id="iksDimBadge">Memuat…</span>
+              </div>
+              <div class="card-body" id="iksDimensiChart" style="max-height:420px; overflow-y:auto;">
+                <!-- JS merender meter per indikator -->
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-4">
+            <div class="card h-100">
+              <div class="card-header">
+                <h2 class="card-title">Indikator IKE</h2>
+                <span class="badge-soft is-info" id="ikeDimBadge">Memuat…</span>
+              </div>
+              <div class="card-body" id="ikeDimensiChart" style="max-height:420px; overflow-y:auto;">
+                <!-- JS merender meter per indikator -->
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-lg-4">
+            <div class="card h-100">
+              <div class="card-header">
+                <h2 class="card-title">Indikator IKL</h2>
+                <span class="badge-soft is-info" id="iklDimBadge">Memuat…</span>
+              </div>
+              <div class="card-body" id="iklDimensiChart" style="max-height:420px; overflow-y:auto;">
+                <!-- JS merender meter per indikator -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== INFO GRID ===== -->
+        <div class="row g-3">
+
+          <!-- Left column -->
+          <div class="col-12 col-xl-8">
+
+            <!-- Tentang IDM -->
+            <div class="card mb-3">
+              <div class="card-header">
+                <h2 class="card-title">Tentang Indeks Desa Membangun (IDM)</h2>
+              </div>
+              <div class="card-body">
+                <p class="text-muted-2 mb-3">IDM mengukur status kemandirian desa melalui tiga indeks ketahanan yang dirumuskan Kementerian Desa, Pembangunan Daerah Tertinggal, dan Transmigrasi (Kemendesa PDTT). Skor akhir adalah rata-rata dari ketiga sub-indeks berikut.</p>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <div class="info-row align-items-start">
+                      <span class="info-row__icon tint-blue"><i class="bi bi-people-fill"></i></span>
+                      <div>
+                        <div class="info-row__label">IKS</div>
+                        <div class="info-row__value fw-normal" style="font-size:.8rem;">Pendidikan, kesehatan, modal sosial, permukiman.</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="info-row align-items-start">
+                      <span class="info-row__icon tint-amber"><i class="bi bi-graph-up-arrow"></i></span>
+                      <div>
+                        <div class="info-row__label">IKE</div>
+                        <div class="info-row__value fw-normal" style="font-size:.8rem;">Produksi, distribusi/logistik, lembaga keuangan, keterbukaan wilayah.</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-4">
+                    <div class="info-row align-items-start">
+                      <span class="info-row__icon tint-cyan"><i class="bi bi-tree-fill"></i></span>
+                      <div>
+                        <div class="info-row__label">IKL</div>
+                        <div class="info-row__value fw-normal" style="font-size:.8rem;">Kualitas lingkungan, potensi & tanggap bencana.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Klasifikasi status -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Klasifikasi Status Perkembangan Desa</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="table align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Status</th>
+                      <th scope="col">Rentang Skor IDM</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="badge-soft is-dead">Sangat Tertinggal</span></td><td class="mono">≤ 0,4907</td></tr>
+                    <tr><td><span class="badge-soft is-pending">Tertinggal</span></td><td class="mono">0,4907 – 0,5989</td></tr>
+                    <tr><td><span class="badge-soft is-info">Berkembang</span></td><td class="mono">0,5989 – 0,7072</td></tr>
+                    <tr><td><span class="badge-soft is-moved">Maju</span></td><td class="mono">0,7072 – 0,8155</td></tr>
+                    <tr><td><span class="badge-soft is-active">Mandiri</span></td><td class="mono">&gt; 0,8155</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right panel -->
+          <div class="col-12 col-xl-4">
+
+            <!-- Informasi Desa -->
+            <div class="card mb-3">
+              <div class="card-header">
+                <h2 class="card-title">Informasi Desa</h2>
+              </div>
+              <div class="card-body py-1">
+                <div class="info-row">
+                  <span class="info-row__icon tint-green"><i class="bi bi-geo-alt-fill"></i></span>
+                  <div>
+                    <div class="info-row__label">Nama Desa</div>
+                    <div class="info-row__value" id="idmInfoDesa">–</div>
+                  </div>
+                </div>
+                <div class="info-row">
+                  <span class="info-row__icon tint-blue"><i class="bi bi-signpost-split-fill"></i></span>
+                  <div>
+                    <div class="info-row__label">Kecamatan</div>
+                    <div class="info-row__value" id="idmInfoKecamatan">–</div>
+                  </div>
+                </div>
+                <div class="info-row">
+                  <span class="info-row__icon tint-purple"><i class="bi bi-signpost-2-fill"></i></span>
+                  <div>
+                    <div class="info-row__label">Kabupaten / Provinsi</div>
+                    <div class="info-row__value" id="idmInfoKabupaten">–</div>
+                  </div>
+                </div>
+                <div class="info-row">
+                  <span class="info-row__icon tint-amber"><i class="bi bi-upc-scan"></i></span>
+                  <div>
+                    <div class="info-row__label">Kode Desa</div>
+                    <div class="info-row__value mono" id="idmInfoKode">–</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sumber Data -->
+            <div class="card mb-3">
+              <div class="card-header">
+                <h2 class="card-title">Sumber Data</h2>
+              </div>
+              <div class="card-body">
+                <p class="text-muted-2 small mb-3">Diambil langsung (live) dari API Kemendesa PDTT: <span class="mono">idm.kemendesa.go.id/open/api/desa/rumusan/{kode_desa}/{tahun}</span>.</p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="small text-muted-2">Kode Desa</span>
+                  <strong class="small mono" id="idmKodeDesa">–</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                  <span class="small text-muted-2">Terakhir dimuat</span>
+                  <strong class="small" id="idmUpdatedDate">–</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Respons API (mentah) -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Respons API (Mentah)</h2>
+                <span class="badge-soft is-info" id="idmRawStatus">Memuat…</span>
+              </div>
+              <div class="card-body">
+                <pre class="mono small mb-0" id="idmRawJson" style="max-height:280px; overflow:auto; white-space:pre-wrap; word-break:break-word;">Memuat data dari API…</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ================= FOOTER ================= -->
+      <footer class="app-footer">
+        <span>© 2026 <strong class="text-dark">Smart Desa</strong>. Hak cipta dilindungi.</span>
+        <span class="d-none d-md-inline">
+          <a href="#">Privasi</a> <span class="dot-sep"></span>
+          <a href="#">Ketentuan</a> <span class="dot-sep"></span>
+          <a href="#">Bantuan</a>
+        </span>
+        <span>Versi 1.0.0</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5.3 JS bundle (includes Popper) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Shared layout (sidebar, date, notifications, utils) -->
+  <script src="assets/js/layout.js"></script>
+  <!-- Statistik (IDM) page logic -->
+  <script src="assets/js/statistik.js"></script>
+</body>
+</html>

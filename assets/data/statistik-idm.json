@@ -1,0 +1,392 @@
+[
+  {
+    "tahun": 2020,
+    "kode_desa": "7606012004",
+    "nama_desa": "Sukamaju",
+    "nama_kecamatan": "Cikalong",
+    "nama_kabupaten": "Tasikmalaya",
+    "nama_provinsi": "Jawa Barat",
+    "skor_idm": 0.6568,
+    "status_idm": "Berkembang",
+    "peringkat_nasional": 24500,
+    "peringkat_provinsi": 1240,
+    "sub_indeks": {
+      "iks": {
+        "skor": 0.6812,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Pendidikan",
+            "skor": 0.6877
+          },
+          {
+            "label": "Kesehatan",
+            "skor": 0.7276
+          },
+          {
+            "label": "Modal Sosial",
+            "skor": 0.6435
+          },
+          {
+            "label": "Permukiman",
+            "skor": 0.6802
+          }
+        ]
+      },
+      "ike": {
+        "skor": 0.6203,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Keragaman Produksi",
+            "skor": 0.6017
+          },
+          {
+            "label": "Akses Distribusi/Logistik",
+            "skor": 0.6371
+          },
+          {
+            "label": "Akses Lembaga Keuangan",
+            "skor": 0.5777
+          },
+          {
+            "label": "Keterbukaan Wilayah",
+            "skor": 0.6898
+          }
+        ]
+      },
+      "ikl": {
+        "skor": 0.669,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Kualitas Lingkungan",
+            "skor": 0.6992
+          },
+          {
+            "label": "Potensi Rawan Bencana",
+            "skor": 0.6082
+          },
+          {
+            "label": "Tanggap Bencana",
+            "skor": 0.7224
+          }
+        ]
+      }
+    },
+    "sumber": "Kemendesa PDTT — Indeks Desa Membangun (data dummy, format mengikuti idm.kemendesa.go.id)",
+    "diperbarui": "2020-11-30"
+  },
+  {
+    "tahun": 2021,
+    "kode_desa": "7606012004",
+    "nama_desa": "Sukamaju",
+    "nama_kecamatan": "Cikalong",
+    "nama_kabupaten": "Tasikmalaya",
+    "nama_provinsi": "Jawa Barat",
+    "skor_idm": 0.6677,
+    "status_idm": "Berkembang",
+    "peringkat_nasional": 23650,
+    "peringkat_provinsi": 1195,
+    "sub_indeks": {
+      "iks": {
+        "skor": 0.6944,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Pendidikan",
+            "skor": 0.7068
+          },
+          {
+            "label": "Kesehatan",
+            "skor": 0.746
+          },
+          {
+            "label": "Modal Sosial",
+            "skor": 0.6583
+          },
+          {
+            "label": "Permukiman",
+            "skor": 0.6935
+          }
+        ]
+      },
+      "ike": {
+        "skor": 0.6355,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Keragaman Produksi",
+            "skor": 0.6206
+          },
+          {
+            "label": "Akses Distribusi/Logistik",
+            "skor": 0.6549
+          },
+          {
+            "label": "Akses Lembaga Keuangan",
+            "skor": 0.5919
+          },
+          {
+            "label": "Keterbukaan Wilayah",
+            "skor": 0.7045
+          }
+        ]
+      },
+      "ikl": {
+        "skor": 0.6733,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Kualitas Lingkungan",
+            "skor": 0.7062
+          },
+          {
+            "label": "Potensi Rawan Bencana",
+            "skor": 0.6124
+          },
+          {
+            "label": "Tanggap Bencana",
+            "skor": 0.7251
+          }
+        ]
+      }
+    },
+    "sumber": "Kemendesa PDTT — Indeks Desa Membangun (data dummy, format mengikuti idm.kemendesa.go.id)",
+    "diperbarui": "2021-11-30"
+  },
+  {
+    "tahun": 2022,
+    "kode_desa": "7606012004",
+    "nama_desa": "Sukamaju",
+    "nama_kecamatan": "Cikalong",
+    "nama_kabupaten": "Tasikmalaya",
+    "nama_provinsi": "Jawa Barat",
+    "skor_idm": 0.6813,
+    "status_idm": "Berkembang",
+    "peringkat_nasional": 22800,
+    "peringkat_provinsi": 1150,
+    "sub_indeks": {
+      "iks": {
+        "skor": 0.7088,
+        "status": "Maju",
+        "dimensi": [
+          {
+            "label": "Pendidikan",
+            "skor": 0.7256
+          },
+          {
+            "label": "Kesehatan",
+            "skor": 0.7637
+          },
+          {
+            "label": "Modal Sosial",
+            "skor": 0.672
+          },
+          {
+            "label": "Permukiman",
+            "skor": 0.7057
+          }
+        ]
+      },
+      "ike": {
+        "skor": 0.654,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Keragaman Produksi",
+            "skor": 0.6407
+          },
+          {
+            "label": "Akses Distribusi/Logistik",
+            "skor": 0.6739
+          },
+          {
+            "label": "Akses Lembaga Keuangan",
+            "skor": 0.6068
+          },
+          {
+            "label": "Keterbukaan Wilayah",
+            "skor": 0.7208
+          }
+        ]
+      },
+      "ikl": {
+        "skor": 0.6811,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Kualitas Lingkungan",
+            "skor": 0.7146
+          },
+          {
+            "label": "Potensi Rawan Bencana",
+            "skor": 0.6175
+          },
+          {
+            "label": "Tanggap Bencana",
+            "skor": 0.7296
+          }
+        ]
+      }
+    },
+    "sumber": "Kemendesa PDTT — Indeks Desa Membangun (data dummy, format mengikuti idm.kemendesa.go.id)",
+    "diperbarui": "2022-11-30"
+  },
+  {
+    "tahun": 2023,
+    "kode_desa": "7606012004",
+    "nama_desa": "Sukamaju",
+    "nama_kecamatan": "Cikalong",
+    "nama_kabupaten": "Tasikmalaya",
+    "nama_provinsi": "Jawa Barat",
+    "skor_idm": 0.6951,
+    "status_idm": "Berkembang",
+    "peringkat_nasional": 21950,
+    "peringkat_provinsi": 1105,
+    "sub_indeks": {
+      "iks": {
+        "skor": 0.7215,
+        "status": "Maju",
+        "dimensi": [
+          {
+            "label": "Pendidikan",
+            "skor": 0.7409
+          },
+          {
+            "label": "Kesehatan",
+            "skor": 0.7775
+          },
+          {
+            "label": "Modal Sosial",
+            "skor": 0.682
+          },
+          {
+            "label": "Permukiman",
+            "skor": 0.7143
+          }
+        ]
+      },
+      "ike": {
+        "skor": 0.6702,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Keragaman Produksi",
+            "skor": 0.6566
+          },
+          {
+            "label": "Akses Distribusi/Logistik",
+            "skor": 0.6884
+          },
+          {
+            "label": "Akses Lembaga Keuangan",
+            "skor": 0.6176
+          },
+          {
+            "label": "Keterbukaan Wilayah",
+            "skor": 0.7329
+          }
+        ]
+      },
+      "ikl": {
+        "skor": 0.6935,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Kualitas Lingkungan",
+            "skor": 0.7255
+          },
+          {
+            "label": "Potensi Rawan Bencana",
+            "skor": 0.6247
+          },
+          {
+            "label": "Tanggap Bencana",
+            "skor": 0.7373
+          }
+        ]
+      }
+    },
+    "sumber": "Kemendesa PDTT — Indeks Desa Membangun (data dummy, format mengikuti idm.kemendesa.go.id)",
+    "diperbarui": "2023-11-30"
+  },
+  {
+    "tahun": 2024,
+    "kode_desa": "7606012004",
+    "nama_desa": "Sukamaju",
+    "nama_kecamatan": "Cikalong",
+    "nama_kabupaten": "Tasikmalaya",
+    "nama_provinsi": "Jawa Barat",
+    "skor_idm": 0.7099,
+    "status_idm": "Maju",
+    "peringkat_nasional": 21100,
+    "peringkat_provinsi": 1060,
+    "sub_indeks": {
+      "iks": {
+        "skor": 0.7361,
+        "status": "Maju",
+        "dimensi": [
+          {
+            "label": "Pendidikan",
+            "skor": 0.756
+          },
+          {
+            "label": "Kesehatan",
+            "skor": 0.7911
+          },
+          {
+            "label": "Modal Sosial",
+            "skor": 0.6916
+          },
+          {
+            "label": "Permukiman",
+            "skor": 0.7231
+          }
+        ]
+      },
+      "ike": {
+        "skor": 0.6889,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Keragaman Produksi",
+            "skor": 0.6726
+          },
+          {
+            "label": "Akses Distribusi/Logistik",
+            "skor": 0.7033
+          },
+          {
+            "label": "Akses Lembaga Keuangan",
+            "skor": 0.6291
+          },
+          {
+            "label": "Keterbukaan Wilayah",
+            "skor": 0.7468
+          }
+        ]
+      },
+      "ikl": {
+        "skor": 0.7048,
+        "status": "Berkembang",
+        "dimensi": [
+          {
+            "label": "Kualitas Lingkungan",
+            "skor": 0.7333
+          },
+          {
+            "label": "Potensi Rawan Bencana",
+            "skor": 0.6293
+          },
+          {
+            "label": "Tanggap Bencana",
+            "skor": 0.7428
+          }
+        ]
+      }
+    },
+    "sumber": "Kemendesa PDTT — Indeks Desa Membangun (data dummy, format mengikuti idm.kemendesa.go.id)",
+    "diperbarui": "2024-11-30"
+  }
+]
