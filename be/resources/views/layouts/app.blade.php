@@ -68,16 +68,28 @@
             </ul>
           </li>
 
+          <!-- Grup LAYANAN SURAT (pola OpenSID) — menu lain menyusul tiap langkah modul Surat -->
+          @php
+            $suratAktif = in_array($activeKey ?? '', ['jenis-surat'], true);
+            $menuSurat = [
+                ['jenis-surat', 'jenis-surat.index', 'Pengaturan Surat'],
+                [null, null, 'Cetak Surat'],
+                [null, null, 'Permohonan Surat'],
+                [null, null, 'Arsip Layanan'],
+                [null, null, 'Daftar Persyaratan'],
+            ];
+          @endphp
           <li class="sidebar__item">
-            <a href="#admMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
-               aria-expanded="false" aria-controls="admMenu">
-              <i class="bi bi-file-earmark-text-fill" aria-hidden="true"></i>
-              <span class="sidebar__link-text">Administrasi</span>
+            <a href="#suratMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="{{ $suratAktif ? 'true' : 'false' }}" aria-controls="suratMenu">
+              <i class="bi bi-envelope-paper-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Layanan Surat</span>
               <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
             </a>
-            <ul class="sidebar__submenu collapse" id="admMenu">
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Surat Menyurat</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Sertifikat</span></a></li>
+            <ul class="sidebar__submenu collapse @if($suratAktif) show @endif" id="suratMenu">
+              @foreach ($menuSurat as [$key, $rute, $label])
+                <li class="sidebar__item"><a href="{{ $rute ? route($rute) : '#' }}" class="sidebar__link @if($key && ($activeKey ?? '') === $key) active @endif" @if($key && ($activeKey ?? '') === $key) aria-current="page" @endif><span class="sidebar__link-text">{{ $label }}</span></a></li>
+              @endforeach
             </ul>
           </li>
 
@@ -182,6 +194,7 @@
                     'kelahiran' => ['Kependudukan', 'Kelahiran'],
                     'kematian' => ['Kependudukan', 'Kematian'],
                     'identitas-desa' => ['Info Desa', 'Identitas Desa'],
+                    'jenis-surat' => ['Layanan Surat', 'Pengaturan Surat'],
                 ];
                 [$crumbGrup, $crumbHalaman] = $crumbs[$activeKey ?? ''] ?? [null, null];
               @endphp
@@ -299,6 +312,25 @@
   <script src="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.7/dist/js/tempus-dominus.min.js"></script>
   <script src="{{ asset('assets/js/datepicker.js') }}"></script>
   <script src="{{ asset('assets/js/layout.js') }}"></script>
+  <style>.app.is-collapsed .sidebar__segera { display: none; }</style>
+  <script>
+    /* Menu sidebar yang halamannya BELUM dibangun di Laravel (href="#") → tanda "Segera"
+       + popup saat diklik, supaya tidak terkesan rusak. Hilang sendiri begitu href diisi route. */
+    document.querySelectorAll('.sidebar a.sidebar__link[href="#"]:not([data-bs-toggle])').forEach((a) => {
+      const teks = a.querySelector('.sidebar__link-text');
+      if (teks) teks.insertAdjacentHTML('afterend', '<span class="badge-soft is-inactive ms-auto sidebar__segera" style="font-size:.65rem">Segera</span>');
+      a.setAttribute('aria-disabled', 'true');
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.SD.alert({
+          title: 'Belum tersedia',
+          message: 'Halaman ini sedang dibangun dan akan segera hadir.',
+          detail: (teks || a).textContent.trim(),
+          icon: 'bi-hourglass-split', tint: 'tint-amber', confirmText: 'Mengerti', confirmClass: 'btn-primary',
+        });
+      });
+    });
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
   @stack('scripts')
   {{-- Paling akhir: setelah skrip halaman (opsi/nilai sudah final) --}}

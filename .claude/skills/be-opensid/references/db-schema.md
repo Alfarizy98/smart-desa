@@ -76,6 +76,13 @@ tanggal, keperluan, penandatangan, status, keterangan)` + snapshot `nik_pemohon,
 nama_pemohon`. `no_surat` NULL sampai disetujui (lihat penomoran di opensid-flow.md).
 Tambah tabel `surat_counter (tahun UNIQUE, nomor_terakhir)` untuk nomor urut per tahun.
 
+## jenis_surat  (12 record — surat-jenis.json)
+✅ SUDAH ADA. `(id, nama UNIQUE, kode_klasifikasi, lampiran JSON array, masa_berlaku NULL
+('-' di JSON = NULL), sumber enum Sistem|Kustom, aktif, favorit, boleh_non_warga,
+template_html LONGTEXT NULL)`. Sistem = hanya-baca (403); ubah via Duplikat → Kustom.
+Template memakai kode `[kode]` (daftar: `App\Support\KodeIsian`). Stats pakai alias
+`jml_*` (lihat jebakan 17).
+
 ## jabatan  (12 record — master)
 Kolom JSON apa adanya; `jabatan_atasan` (nama) → HAPUS, pakai `jabatan_atasan_id`
 self-FK. `jml_pegawai` → HAPUS (withCount dari pemerintah_desa).

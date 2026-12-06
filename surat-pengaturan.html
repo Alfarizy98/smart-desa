@@ -375,12 +375,18 @@
           <div class="bulk-bar" id="bulkBar">
             <span class="bulk-bar__count"><span id="bulkCount">0</span> surat dipilih</span>
             <div class="d-flex flex-wrap gap-2">
-              <button class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1" type="button">
-                <i class="bi bi-slash-circle"></i> Nonaktifkan Terpilih
-              </button>
-              <button class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1" type="button">
-                <i class="bi bi-trash"></i> Hapus Terpilih
-              </button>
+              <!-- Laravel: action route('jenis-surat.nonaktif-terpilih') @method('PUT') / route('jenis-surat.destroy-terpilih') @method('DELETE');
+                   id terpilih disalin JS sbg ids[]. data-demo = prototipe (tidak dikirim). -->
+              <form method="post" action="#" class="js-bulk-form" data-confirm="Nonaktifkan jenis surat terpilih?" data-demo>
+                <button class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1" type="submit">
+                  <i class="bi bi-slash-circle"></i> Nonaktifkan Terpilih
+                </button>
+              </form>
+              <form method="post" action="#" class="js-bulk-form" data-confirm="Hapus jenis surat terpilih?" data-danger data-demo>
+                <button class="btn btn-outline-danger btn-sm d-inline-flex align-items-center gap-1" type="submit">
+                  <i class="bi bi-trash"></i> Hapus Terpilih
+                </button>
+              </form>
             </div>
           </div>
 
@@ -411,7 +417,7 @@
                   <td class="text-muted-2">1</td>
                   <td class="text-nowrap">
                     <div class="row-actions">
-                      <button class="btn btn-ghost" type="button" title="Lihat template" aria-label="Lihat template Biodata Penduduk"><i class="bi bi-eye text-info"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Lihat template" aria-label="Lihat template Biodata Penduduk"><i class="bi bi-eye text-info"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat Biodata Penduduk"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus dari favorit" aria-label="Hapus Biodata Penduduk dari favorit"><i class="bi bi-star-fill text-warning"></i></button>
                     </div>
@@ -428,6 +434,7 @@
                   <td class="text-nowrap">
                     <div class="row-actions">
                       <button class="btn btn-ghost" type="button" title="Ubah" aria-label="Ubah Surat Keterangan Domisili" data-bs-toggle="modal" data-bs-target="#editSuratModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Ubah template" aria-label="Ubah template Surat Keterangan Domisili"><i class="bi bi-file-earmark-code text-primary"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat Surat Keterangan Domisili"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus dari favorit" aria-label="Hapus Surat Keterangan Domisili dari favorit"><i class="bi bi-star-fill text-warning"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus" aria-label="Hapus Surat Keterangan Domisili" data-bs-toggle="modal" data-bs-target="#deleteSuratModal"><i class="bi bi-trash text-danger"></i></button>
@@ -445,6 +452,7 @@
                   <td class="text-nowrap">
                     <div class="row-actions">
                       <button class="btn btn-ghost" type="button" title="Ubah" aria-label="Ubah SKTM" data-bs-toggle="modal" data-bs-target="#editSuratModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Ubah template" aria-label="Ubah template SKTM"><i class="bi bi-file-earmark-code text-primary"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat SKTM"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus dari favorit" aria-label="Hapus SKTM dari favorit"><i class="bi bi-star-fill text-warning"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus" aria-label="Hapus SKTM" data-bs-toggle="modal" data-bs-target="#deleteSuratModal"><i class="bi bi-trash text-danger"></i></button>
@@ -462,6 +470,7 @@
                   <td class="text-nowrap">
                     <div class="row-actions">
                       <button class="btn btn-ghost" type="button" title="Ubah" aria-label="Ubah Surat Keterangan Usaha" data-bs-toggle="modal" data-bs-target="#editSuratModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Ubah template" aria-label="Ubah template Surat Keterangan Usaha"><i class="bi bi-file-earmark-code text-primary"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat Surat Keterangan Usaha"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus dari favorit" aria-label="Hapus Surat Keterangan Usaha dari favorit"><i class="bi bi-star-fill text-warning"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus" aria-label="Hapus Surat Keterangan Usaha" data-bs-toggle="modal" data-bs-target="#deleteSuratModal"><i class="bi bi-trash text-danger"></i></button>
@@ -479,6 +488,7 @@
                   <td class="text-nowrap">
                     <div class="row-actions">
                       <button class="btn btn-ghost" type="button" title="Ubah" aria-label="Ubah Keterangan Kematian" data-bs-toggle="modal" data-bs-target="#editSuratModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Ubah template" aria-label="Ubah template Keterangan Kematian"><i class="bi bi-file-earmark-code text-primary"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat Keterangan Kematian"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Kematian favorit"><i class="bi bi-star text-muted-2"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus" aria-label="Hapus Keterangan Kematian" data-bs-toggle="modal" data-bs-target="#deleteSuratModal"><i class="bi bi-trash text-danger"></i></button>
@@ -496,6 +506,7 @@
                   <td class="text-nowrap">
                     <div class="row-actions">
                       <button class="btn btn-ghost" type="button" title="Ubah" aria-label="Ubah Keterangan Lahir" data-bs-toggle="modal" data-bs-target="#editSuratModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Ubah template" aria-label="Ubah template Keterangan Lahir"><i class="bi bi-file-earmark-code text-primary"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat Keterangan Lahir"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Lahir favorit"><i class="bi bi-star text-muted-2"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus" aria-label="Hapus Keterangan Lahir" data-bs-toggle="modal" data-bs-target="#deleteSuratModal"><i class="bi bi-trash text-danger"></i></button>
@@ -513,6 +524,7 @@
                   <td class="text-nowrap">
                     <div class="row-actions">
                       <button class="btn btn-ghost" type="button" title="Ubah" aria-label="Ubah Keterangan Pengantar SKCK" data-bs-toggle="modal" data-bs-target="#editSuratModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Ubah template" aria-label="Ubah template Keterangan Pengantar SKCK"><i class="bi bi-file-earmark-code text-primary"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat Keterangan Pengantar SKCK"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Pengantar SKCK favorit"><i class="bi bi-star text-muted-2"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus" aria-label="Hapus Keterangan Pengantar SKCK" data-bs-toggle="modal" data-bs-target="#deleteSuratModal"><i class="bi bi-trash text-danger"></i></button>
@@ -530,6 +542,7 @@
                   <td class="text-nowrap">
                     <div class="row-actions">
                       <button class="btn btn-ghost" type="button" title="Ubah" aria-label="Ubah Keterangan Pindah Penduduk" data-bs-toggle="modal" data-bs-target="#editSuratModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Ubah template" aria-label="Ubah template Keterangan Pindah Penduduk"><i class="bi bi-file-earmark-code text-primary"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat Keterangan Pindah Penduduk"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Pindah Penduduk favorit"><i class="bi bi-star text-muted-2"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus" aria-label="Hapus Keterangan Pindah Penduduk" data-bs-toggle="modal" data-bs-target="#deleteSuratModal"><i class="bi bi-trash text-danger"></i></button>
@@ -547,6 +560,7 @@
                   <td class="text-nowrap">
                     <div class="row-actions">
                       <button class="btn btn-ghost" type="button" title="Ubah" aria-label="Ubah Keterangan Kepemilikan Tanah" data-bs-toggle="modal" data-bs-target="#editSuratModal"><i class="bi bi-pencil text-warning"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Ubah template" aria-label="Ubah template Keterangan Kepemilikan Tanah"><i class="bi bi-file-earmark-code text-primary"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat Keterangan Kepemilikan Tanah"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Kepemilikan Tanah favorit"><i class="bi bi-star text-muted-2"></i></button>
                       <button class="btn btn-ghost" type="button" title="Hapus" aria-label="Hapus Keterangan Kepemilikan Tanah" data-bs-toggle="modal" data-bs-target="#deleteSuratModal"><i class="bi bi-trash text-danger"></i></button>
@@ -563,7 +577,7 @@
                   <td class="text-muted-2">10</td>
                   <td class="text-nowrap">
                     <div class="row-actions">
-                      <button class="btn btn-ghost" type="button" title="Lihat template" aria-label="Lihat template Keterangan Beda Identitas"><i class="bi bi-eye text-info"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Lihat template" aria-label="Lihat template Keterangan Beda Identitas"><i class="bi bi-eye text-info"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat Keterangan Beda Identitas"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Beda Identitas favorit"><i class="bi bi-star text-muted-2"></i></button>
                     </div>
@@ -579,7 +593,7 @@
                   <td class="text-muted-2">11</td>
                   <td class="text-nowrap">
                     <div class="row-actions">
-                      <button class="btn btn-ghost" type="button" title="Lihat template" aria-label="Lihat template Keterangan Beda Identitas KIS"><i class="bi bi-eye text-info"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Lihat template" aria-label="Lihat template Keterangan Beda Identitas KIS"><i class="bi bi-eye text-info"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat Keterangan Beda Identitas KIS"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Jadikan favorit" aria-label="Jadikan Keterangan Beda Identitas KIS favorit"><i class="bi bi-star text-muted-2"></i></button>
                     </div>
@@ -595,7 +609,7 @@
                   <td class="text-muted-2">12</td>
                   <td class="text-nowrap">
                     <div class="row-actions">
-                      <button class="btn btn-ghost" type="button" title="Lihat template" aria-label="Lihat template Pengantar Permohonan KTP"><i class="bi bi-eye text-info"></i></button>
+                      <a class="btn btn-ghost" href="surat-template.html" title="Lihat template" aria-label="Lihat template Pengantar Permohonan KTP"><i class="bi bi-eye text-info"></i></a>
                       <button class="btn btn-ghost" type="button" title="Duplikat" aria-label="Duplikat Pengantar Permohonan KTP"><i class="bi bi-copy text-success"></i></button>
                       <button class="btn btn-ghost" type="button" title="Jadikan favorit" aria-label="Jadikan Pengantar Permohonan KTP favorit"><i class="bi bi-star text-muted-2"></i></button>
                     </div>
@@ -665,7 +679,7 @@
           </h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
-        <form method="post" action="#" novalidate>
+        <form method="post" action="#" novalidate class="js-jenis-form" data-mode="add" data-demo>
           <div class="modal-body">
             <div class="mb-3">
               <label class="form-label req" for="amNama">Nama Surat</label>
@@ -731,7 +745,7 @@
           </h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
-        <form method="post" action="#" novalidate>
+        <form method="post" action="#" novalidate class="js-jenis-form" data-mode="edit" data-demo>
           <div class="modal-body">
             <div class="mb-3">
               <label class="form-label req" for="emNama">Nama Surat</label>

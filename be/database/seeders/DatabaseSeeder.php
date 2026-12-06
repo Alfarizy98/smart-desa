@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             MutasiSeeder::class,
             KelahiranSeeder::class,
             KematianSeeder::class,
+            JenisSuratSeeder::class,
         ]);
     }
 }

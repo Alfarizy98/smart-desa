@@ -229,7 +229,12 @@ perlu diubah lewat **global scope**.
 1. ✅ **SELESAI 2026-12-06** — `identitas_desa` (tabel + seeder + halaman pengaturan
    `identitas-desa`; baca via `IdentitasDesa::ambil()`) (belum ada tabelnya — dibutuhkan kode isian `desa`; saat ini masih
    baca JSON). Buat tabel + seeder dari identitas-desa.json dulu.
-2. `jenis_surat` + template (CRUD `surat-pengaturan`) + editor template TinyMCE.
+2. ✅ **SELESAI 2026-12-06** — `jenis_surat` + template (CRUD `jenis-surat`, halaman
+   `jenis-surat.template` dgn TinyMCE 6 CDN + menu "Kode Isian" + panel kode terpakai).
+   Sumber Sistem = hanya-baca (403 ubah/hapus/template; Duplikat → Kustom nonaktif).
+   Daftar kode sementara = konstanta `App\Support\KodeIsian::SISTEM` (langkah 3 → tabel).
+   Seeder: 12 jenis dari surat-jenis.json + 4 template contoh (`seeders/data/template-surat/`).
+   Menu sidebar grup baru "Layanan Surat" (menggantikan "Administrasi").
 3. `kode_isian` registry (sistem+kustom) + endpoint fetch + `SuratMerge` engine
    (resolve penduduk/desa/konteks/manual).
 4. Alur cetak 3 langkah (pilih → form+isian manual → editor merge) → arsip `surat` →

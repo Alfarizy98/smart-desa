@@ -308,6 +308,17 @@ tak ber-KK (mis. bayi baru).
     `IdentitasDesa::ambil()` + assertion `assertIsArray(Cache::get(...))` di test.
 15. **Breadcrumb topbar** dibangun dari `$activeKey` (peta `$crumbs` di
     `layouts/app.blade.php`) — modul baru WAJIB menambah entrinya, selain menu sidebar.
+16. **`@json([...])` dengan literal array di atribut HTML pecah** (Blade memecah argumen
+    di koma). Di atribut pakai `data-x="{{ json_encode([...]) }}"`; `@json($var)` aman.
+17. **Alias kolom agregat ≠ nama kolom ber-cast** — `selectRaw('sum(aktif=1) aktif')`
+    ikut di-cast `bool` → angka jadi 1. Pakai alias `jml_aktif`, dst.
+18. **Modal form (tambah/ubah di modal)**: form `.js-jenis-form` + hidden `_modal`
+    (`add`/`edit`) & `_id`; saat error server Blade beri `data-auto-open` pada modal yg
+    cocok (`old('_modal')`), JS membukanya SETELAH popup `#sdServerErrors` ditutup
+    (`hidden.bs.modal`, once) — jangan dibuka bersamaan (popup tertumpuk). Rujukan:
+    `jenis-surat/index.blade.php` + `surat-pengaturan.js`.
+19. **TinyMCE + formGuard**: submit natif formGuard tidak memicu sinkronisasi TinyMCE →
+    WAJIB `beforeValidate() { tinymce.triggerSave() }`. Rujukan: `surat-template.js`.
 
 ## Warga vs non-warga (`status_warga` + `WargaScope`) — WAJIB dipahami tiap modul
 - `Penduduk::query()`/relasi = **warga saja** (global scope). Statistik, KK, wilayah,

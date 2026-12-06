@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\IdentitasDesaController;
+use App\Http\Controllers\JenisSuratController;
 use App\Http\Controllers\KelahiranController;
 use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\KematianController;
@@ -50,3 +51,17 @@ Route::resource('kematian', KematianController::class)->except(['show']);
 // Satu baris (pengaturan) → cukup tampil form + simpan.
 Route::get('identitas-desa', [IdentitasDesaController::class, 'edit'])->name('identitas-desa.edit');
 Route::put('identitas-desa', [IdentitasDesaController::class, 'update'])->name('identitas-desa.update');
+
+/* ------------------------------------- Layanan Surat: Pengaturan (jenis surat) */
+// Aksi massal didaftarkan sebelum pola {jenisSurat}
+Route::prefix('jenis-surat')->name('jenis-surat.')->controller(JenisSuratController::class)->group(function () {
+    Route::put('terpilih/nonaktif', 'nonaktifTerpilih')->name('nonaktif-terpilih');
+    Route::delete('terpilih', 'destroyTerpilih')->name('destroy-terpilih');
+    Route::get('{jenisSurat}/template', 'template')->name('template');
+    Route::put('{jenisSurat}/template', 'simpanTemplate')->name('template.update');
+    Route::post('{jenisSurat}/duplikat', 'duplikat')->name('duplikat');
+    Route::post('{jenisSurat}/favorit', 'favorit')->name('favorit');
+});
+Route::resource('jenis-surat', JenisSuratController::class)
+    ->only(['index', 'store', 'update', 'destroy'])
+    ->parameters(['jenis-surat' => 'jenisSurat']);
