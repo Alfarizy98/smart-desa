@@ -153,4 +153,19 @@ class MutasiTest extends TestCase
         $this->post(route('mutasi.store'), $this->dataValid(['jenis_mutasi' => 'Kelahiran']))
             ->assertSessionHasErrors('jenis_mutasi');
     }
+
+    public function test_store_gagal_sistem_rollback_dan_flash_gagal(): void
+    {
+        $p = $this->penduduk('3203110101110001');
+        // Gagal saat menulis log → perubahan status_dasar harus ikut dibatalkan
+        \App\Models\LogPenduduk::creating(fn () => throw new \RuntimeException('DB down'));
+
+        $this->from(route('mutasi.create'))
+            ->post(route('mutasi.store'), $this->dataValid(['nik' => $p->nik, 'nama' => $p->nama]))
+            ->assertRedirect(route('mutasi.create'))
+            ->assertSessionHas('gagal');
+
+        $this->assertDatabaseCount('mutasi', 0);
+        $this->assertSame('hidup', $p->fresh()->status_dasar);
+    }
 }

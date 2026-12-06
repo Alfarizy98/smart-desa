@@ -310,24 +310,23 @@ Elemen dinamis: `SDSelect.initAll(elemenBaru)`.
 ## Popup konfirmasi & error saat simpan (WAJIB semua modul)
 - **Klien**: `<modul>-form.js` memanggil `window.SD.formGuard(form, { entity, isEdit:
   location.pathname.endsWith("/edit"), beforeValidate, detail })` — TANPA `demo`.
-  Jangan tulis handler `submit` sendiri.
+  Jangan tulis handler `submit` sendiri. Form generik (`#dataForm` + `form-ux.js`) sudah
+  memanggil formGuard otomatis (entity dari `data-entity`, ubah = ada `@method('PUT')` /
+  `data-mode="edit"`, ringkasan = input `nama*` wajib + NIK).
 - **Server → popup**: layout merender `<script type="application/json" id="sdServerErrors">`
   bila `$errors->any()` atau `session('gagal')`; `layout.js` menampilkannya via `SD.alert`.
   Tidak perlu kode per view (alert `$errors` lama di view boleh tetap ada).
-- **Controller**:
+- **Controller** — pakai helper base `Controller::simpanAman()`:
   ```php
-  private function simpan(Model $m, XRequest $request): ?RedirectResponse
+  public function store(XRequest $request): RedirectResponse
   {
-      try {
-          DB::transaction(fn () => $this->simpanData($m, $request));
-      } catch (Throwable $e) {
-          report($e);
-          return back()->withInput()->with('gagal', 'Data … gagal disimpan karena kesalahan sistem. …');
-      }
-      return null;
+      $x = $this->simpanAman(fn () => $this->service->buat($request->validated()), 'mutasi');
+      return redirect()->route('x.index')->with('sukses', '…');
   }
-  // store/update: if ($gagal = $this->simpan(...)) return $gagal;
+  // Tanpa service: $this->simpanAman(fn () => DB::transaction(fn () => …), 'penduduk');
   ```
+  `simpanAman` meneruskan ValidationException/HttpException apa adanya; exception lain →
+  `report()` + `HttpResponseException(back()->withInput()->with('gagal', …))`.
 - Blade: **jangan** tulis `@json([...])` multi-baris (Blade gagal parse) — siapkan array
   di `@php` lalu `@json($var)`.
 

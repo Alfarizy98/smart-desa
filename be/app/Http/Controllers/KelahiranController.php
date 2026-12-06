@@ -43,7 +43,7 @@ class KelahiranController extends Controller
 
     public function store(KelahiranRequest $request): RedirectResponse
     {
-        $kelahiran = $this->service->buat($request->validated());
+        $kelahiran = $this->simpanAman(fn () => $this->service->buat($request->validated()), 'kelahiran');
 
         return redirect()->route('kelahiran.index')
             ->with('sukses', "Kelahiran {$kelahiran->nama_anak} dicatat & bayi terdaftar sebagai penduduk.");
@@ -56,7 +56,7 @@ class KelahiranController extends Controller
 
     public function update(KelahiranRequest $request, Kelahiran $kelahiran): RedirectResponse
     {
-        $this->service->perbarui($kelahiran, $request->validated());
+        $this->simpanAman(fn () => $this->service->perbarui($kelahiran, $request->validated()), 'kelahiran');
 
         return redirect()->route('kelahiran.index')
             ->with('sukses', "Data kelahiran {$kelahiran->nama_anak} berhasil diperbarui.");

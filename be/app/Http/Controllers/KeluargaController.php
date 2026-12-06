@@ -46,7 +46,7 @@ class KeluargaController extends Controller
 
     public function store(KeluargaRequest $request): RedirectResponse
     {
-        $keluarga = $this->service->buat($request->validated());
+        $keluarga = $this->simpanAman(fn () => $this->service->buat($request->validated()), 'kartu keluarga');
 
         return redirect()->route('kartu-keluarga.index')
             ->with('sukses', "Kartu Keluarga {$keluarga->no_kk} berhasil ditambahkan.");
@@ -68,7 +68,7 @@ class KeluargaController extends Controller
 
     public function update(KeluargaRequest $request, Keluarga $kartuKeluarga): RedirectResponse
     {
-        $this->service->perbarui($kartuKeluarga, $request->validated());
+        $this->simpanAman(fn () => $this->service->perbarui($kartuKeluarga, $request->validated()), 'kartu keluarga');
 
         return redirect()->route('kartu-keluarga.index')
             ->with('sukses', "Kartu Keluarga {$kartuKeluarga->no_kk} berhasil diperbarui.");

@@ -43,7 +43,7 @@ class MutasiController extends Controller
 
     public function store(MutasiRequest $request): RedirectResponse
     {
-        $mutasi = $this->service->buat($request->validated());
+        $mutasi = $this->simpanAman(fn () => $this->service->buat($request->validated()), 'mutasi');
 
         return redirect()->route('mutasi.index')
             ->with('sukses', "Mutasi {$mutasi->jenis_mutasi} atas nama {$mutasi->nama} berhasil dicatat.");
@@ -56,7 +56,7 @@ class MutasiController extends Controller
 
     public function update(MutasiRequest $request, Mutasi $mutasi): RedirectResponse
     {
-        $this->service->perbarui($mutasi, $request->validated());
+        $this->simpanAman(fn () => $this->service->perbarui($mutasi, $request->validated()), 'mutasi');
 
         return redirect()->route('mutasi.index')
             ->with('sukses', "Data mutasi atas nama {$mutasi->nama} berhasil diperbarui.");

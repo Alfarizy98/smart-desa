@@ -52,9 +52,11 @@ input = nama kolom DB, setiap `assets/data/<modul>.json` = bahan seeder, setiap
      konfirmasi → POST natif.
    - Error server tampil sebagai popup **otomatis** dari `layouts/app.blade.php`
      (`#sdServerErrors`): validasi FormRequest (`$errors`) dan flash `'gagal'`.
-   - Controller store/update: simpan dalam `DB::transaction` + `try/catch (Throwable)` →
-     `report($e)` + `back()->withInput()->with('gagal', '<pesan ramah>')`. Jangan biarkan
-     error sistem jadi halaman 500. Pola: `PendudukController::simpan()`.
+   - Controller store/update: bungkus panggilan service dengan helper base
+     `$this->simpanAman(fn () => $this->service->buat(...), '<entitas>')` (di
+     `Controller.php`): error sistem → `report()` + kembali ke form dengan flash `'gagal'`;
+     ValidationException tetap jadi error validasi. Rollback = `DB::transaction` di service.
+     Jangan biarkan error sistem jadi halaman 500.
 
 ## Anatomi setiap modul (Laravel)
 
@@ -104,7 +106,8 @@ tests/Feature/<Modul>Test.php               # happy path + aturan bisnis kunci
 - [ ] **Popup simpan**: form pakai `SD.formGuard`; store/update ber-`try/catch` + flash
       `'gagal'`; feature test: error validasi → halaman form memuat `id="sdServerErrors"`,
       dan kegagalan sistem → redirect back + `assertSessionHas('gagal')` + data tidak tersimpan
-      (contoh: `PendudukTest::test_store_gagal_sistem_rollback_dan_flash_gagal`).
+      (contoh: `MutasiTest::test_store_gagal_sistem_rollback_dan_flash_gagal` — lempar
+      exception dari `LogPenduduk::creating` lalu pastikan status_dasar ikut ter-rollback).
 - [ ] Feature test modul ini hijau — dan **seluruh suite** `php artisan test` tetap hijau
       (route berubah bisa mematahkan test lama, mis. redirect `/`).
 

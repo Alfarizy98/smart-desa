@@ -43,7 +43,7 @@ class KematianController extends Controller
 
     public function store(KematianRequest $request): RedirectResponse
     {
-        $hasil = $this->service->buat($request->validated());
+        $hasil = $this->simpanAman(fn () => $this->service->buat($request->validated()), 'kematian');
         $kematian = $hasil['kematian'];
 
         $pesan = "Kematian atas nama {$kematian->nama} dicatat; status penduduk menjadi meninggal.";
@@ -61,7 +61,7 @@ class KematianController extends Controller
 
     public function update(KematianRequest $request, Kematian $kematian): RedirectResponse
     {
-        $this->service->perbarui($kematian, $request->validated());
+        $this->simpanAman(fn () => $this->service->perbarui($kematian, $request->validated()), 'kematian');
 
         return redirect()->route('kematian.index')
             ->with('sukses', "Data kematian atas nama {$kematian->nama} berhasil diperbarui.");

@@ -144,4 +144,27 @@ class KematianTest extends TestCase
         $this->get(route('kematian.index', ['sebab' => 'Usia Tua']))
             ->assertSee('Mati Tua')->assertDontSee('Mati Sakit');
     }
+
+    public function test_store_gagal_sistem_rollback_dan_flash_gagal(): void
+    {
+        $p = $this->penduduk('3203110101110001');
+        \App\Models\LogPenduduk::creating(fn () => throw new \RuntimeException('DB down'));
+
+        $this->from(route('kematian.create'))
+            ->post(route('kematian.store'), $this->dataValid(['nik' => $p->nik]))
+            ->assertRedirect(route('kematian.create'))
+            ->assertSessionHas('gagal');
+
+        $this->assertDatabaseCount('kematian', 0);
+        $this->assertSame('hidup', $p->fresh()->status_dasar);
+    }
+
+    public function test_error_validasi_tampil_sebagai_popup_di_form(): void
+    {
+        $this->from(route('kematian.create'))
+            ->followingRedirects()
+            ->post(route('kematian.store'), $this->dataValid(['nik' => '3203999999999999']))
+            ->assertOk()
+            ->assertSee('id="sdServerErrors"', false);
+    }
 }

@@ -288,4 +288,17 @@ class KeluargaTest extends TestCase
             $this->assertDatabaseHas('penduduk', ['id' => $id, 'keluarga_id' => null]);
         }
     }
+
+    public function test_store_gagal_sistem_kembali_ke_form_dengan_flash_gagal(): void
+    {
+        $this->penduduk('3203110101110001');
+        Keluarga::saving(fn () => throw new \RuntimeException('DB down'));
+
+        $this->from(route('kartu-keluarga.create'))
+            ->post(route('kartu-keluarga.store'), $this->dataValid())
+            ->assertRedirect(route('kartu-keluarga.create'))
+            ->assertSessionHas('gagal');
+
+        $this->assertDatabaseCount('keluarga', 0);
+    }
 }

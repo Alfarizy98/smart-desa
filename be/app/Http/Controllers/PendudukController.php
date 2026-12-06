@@ -13,7 +13,6 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
-use Throwable;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -76,9 +75,7 @@ class PendudukController extends Controller
     public function store(PendudukRequest $request): RedirectResponse
     {
         $penduduk = new Penduduk;
-        if ($gagal = $this->simpan($penduduk, $request)) {
-            return $gagal;
-        }
+        $this->simpan($penduduk, $request);
 
         return redirect()->route('penduduk.index')
             ->with('sukses', "Data penduduk {$penduduk->nama} berhasil ditambahkan.");
@@ -106,9 +103,7 @@ class PendudukController extends Controller
 
     public function update(PendudukRequest $request, Penduduk $penduduk): RedirectResponse
     {
-        if ($gagal = $this->simpan($penduduk, $request)) {
-            return $gagal;
-        }
+        $this->simpan($penduduk, $request);
 
         return redirect()->route('penduduk.index')
             ->with('sukses', "Data penduduk {$penduduk->nama} berhasil diperbarui.");
@@ -190,21 +185,12 @@ class PendudukController extends Controller
      * redirect balik (input dipertahankan + flash 'gagal' → popup error di
      * layout) bila terjadi kesalahan tak terduga (DB, upload, dsb.).
      */
-    private function simpan(Penduduk $penduduk, PendudukRequest $request): ?RedirectResponse
+    private function simpan(Penduduk $penduduk, PendudukRequest $request): void
     {
-        try {
-            DB::transaction(fn () => $this->simpanData($penduduk, $request));
-        } catch (Throwable $e) {
-            report($e);
-
-            return back()->withInput()->with(
-                'gagal',
-                'Data penduduk gagal disimpan karena kesalahan sistem. Silakan coba lagi; '
-                .'bila masih gagal, hubungi admin.'
-            );
-        }
-
-        return null;
+        $this->simpanAman(
+            fn () => DB::transaction(fn () => $this->simpanData($penduduk, $request)),
+            'penduduk'
+        );
     }
 
     private function simpanData(Penduduk $penduduk, PendudukRequest $request): void

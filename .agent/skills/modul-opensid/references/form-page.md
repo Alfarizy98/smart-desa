@@ -80,5 +80,9 @@ window.SD.formGuard($("#dataForm"), {
   Pastikan setiap field wajib punya label yang jelas.
 - Popup lain: `SD.confirm({title, message, detail, confirmText, confirmClass})` → Promise<boolean>,
   `SD.alert({title, message, items})`. Jangan `window.confirm/alert`.
-- Contoh lengkap: `assets/js/penduduk-form.js` bagian 5.
+- Form generik `#dataForm` + `form-ux.js` **sudah** memakai formGuard: cukup set
+  `data-entity="Mutasi"` (judul popup), `data-mode="edit"` untuk halaman pengaturan yang
+  selalu ubah, NIK ber-class `js-nik`, nama dengan `name^="nama"` + `required` (ringkasan).
+- Contoh lengkap form khusus: `assets/js/penduduk-form.js` bagian 5,
+  `assets/js/kartu-keluarga-form.js` bagian 4.
 

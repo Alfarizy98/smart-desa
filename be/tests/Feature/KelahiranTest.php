@@ -142,4 +142,19 @@ class KelahiranTest extends TestCase
         $this->get(route('kelahiran.index', ['jenis_kelamin' => 'P']))
             ->assertSee('Bayi P')->assertDontSee('Bayi L');
     }
+
+    public function test_store_gagal_sistem_rollback_dan_flash_gagal(): void
+    {
+        $this->ibuBerKk();
+        $sebelum = Penduduk::count();
+        \App\Models\LogPenduduk::creating(fn () => throw new \RuntimeException('DB down'));
+
+        $this->from(route('kelahiran.create'))
+            ->post(route('kelahiran.store'), $this->dataValid())
+            ->assertRedirect(route('kelahiran.create'))
+            ->assertSessionHas('gagal');
+
+        $this->assertDatabaseCount('kelahiran', 0);
+        $this->assertSame($sebelum, Penduduk::count()); // bayi tidak jadi dibuat
+    }
 }

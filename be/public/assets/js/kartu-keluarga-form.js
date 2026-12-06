@@ -106,21 +106,25 @@
     // fmNikKepala kini <select> penduduk (required) → cukup checkValidity, tanpa cek digit.
     noKK && noKK.addEventListener("input", () => noKK.setCustomValidity(""));
 
-    form && form.addEventListener("submit", (e) => {
-      if (noKK) noKK.setCustomValidity(digits16(noKK.value) ? "" : "invalid");
-      const sexOk = validSex();
-      if (sexError) sexError.classList.toggle("d-none", sexOk);
-
-      if (!form.checkValidity() || !sexOk) {
-        e.preventDefault();
-        form.classList.add("was-validated");
-        const firstInvalid = form.querySelector(":invalid") || (!sexOk ? $("#fmSexL") : null);
-        if (firstInvalid) firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-
-      // Valid → biarkan form POST natif ke controller Laravel (blok demo statis dihapus)
-      if (statusMsg) statusMsg.innerHTML = '<i class="bi bi-hourglass-split"></i> Menyimpan…';
+    // Popup simpan WAJIB (SD.formGuard): validasi → popup error / konfirmasi → kirim.
+    window.SD.formGuard(form, {
+      entity: "kartu keluarga",
+      isEdit: !!id || !!(form && form.querySelector('input[name="_method"]')),
+      beforeValidate() {
+        if (noKK) noKK.setCustomValidity(digits16(noKK.value) ? "" : "No. KK harus 16 digit angka");
+        if (sexError) sexError.classList.toggle("d-none", validSex());
+      },
+      extraCheck() {
+        const tertangkap = $('input[name="jenis_kelamin_kepala"][required]');
+        return !validSex() && !tertangkap ? ["Jenis Kelamin Kepala Keluarga"] : [];
+      },
+      detail() {
+        const kepala = $("#fmNikKepala");
+        const ts = kepala && kepala.tomselect;
+        const opt = ts && ts.getValue() ? ts.getItem(ts.getValue()) : null;
+        const nama = opt ? opt.textContent.trim() : "";
+        return [noKK && noKK.value.trim() ? "No. KK " + noKK.value.trim() : "", nama].filter(Boolean).join(" — ");
+      },
     });
 
     form && form.addEventListener("reset", () => {
