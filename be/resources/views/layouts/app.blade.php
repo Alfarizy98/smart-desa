@@ -258,6 +258,25 @@
        membuat stacking context yang menjebak modal di bawah backdrop --}}
   @stack('modals')
 
+  {{-- Error server → popup otomatis (SD.alert di layout.js). Berlaku semua modul:
+       validasi FormRequest ($errors) & flash 'gagal' dari controller. --}}
+  @php
+    $sdServerError = null;
+    if ($errors->any()) {
+        $sdServerError = [
+            'title' => 'Data gagal disimpan',
+            'message' => 'Periksa kembali isian berikut:',
+            'items' => $errors->all(),
+            'confirmText' => 'Periksa isian',
+        ];
+    } elseif (session('gagal')) {
+        $sdServerError = ['title' => 'Terjadi kesalahan', 'message' => session('gagal')];
+    }
+  @endphp
+  @if ($sdServerError)
+    <script type="application/json" id="sdServerErrors">@json($sdServerError)</script>
+  @endif
+
   <!-- Bootstrap + shared layout + UX kecil (pemilihan baris / bulk bar) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Popper + Tempus Dominus + init date picker (urutan wajib; sebelum script form) -->

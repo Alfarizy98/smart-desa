@@ -46,9 +46,39 @@ Salin pola `penduduk-form.js`. Tangani **hanya**:
 3. **Field kondisional** → toggle `.cond-group.show` (sinkronkan sekali saat load agar
    mode Ubah yang sudah terisi tampil benar).
 4. **Pratinjau foto** via `URL.createObjectURL` (+ batas ukuran).
-5. **Validasi klien**: NIK 16 digit, radio wajib, `checkValidity()`; jika valid, di preview
-   statis `preventDefault` + tampilkan pesan sukses — **beri komentar** agar blok ini
-   dihapus di Laravel supaya form POST natif ke controller.
+5. **Simpan = `SD.formGuard` (WAJIB, lihat "Popup simpan" di bawah)**: validasi klien
+   (NIK 16 digit, radio wajib, `checkValidity()`) → popup error / popup konfirmasi.
+   Di preview statis isi opsi `demo` (pesan sukses, form tidak dikirim) — **beri komentar**
+   agar `demo` dihapus di Laravel supaya form POST natif ke controller.
 6. **Reset** → bersihkan `was-validated` & sinkronkan ulang kondisional.
 
 Jangan menambah logika penyimpanan/pengambilan data di JS.
+
+## Popup simpan (WAJIB setiap modul)
+
+Setiap form tambah/ubah memakai `SD.formGuard` dari `layout.js` (popup bergaya modal hapus,
+CSS `.sd-dialog` di `style.css`). Alurnya:
+
+1. Klik Simpan → validasi klien. Gagal → **popup error** "Data belum lengkap" + daftar label
+   field yang salah → tombol "Periksa isian" menggulir ke field pertama.
+2. Lolos → **popup konfirmasi** ("Simpan <entity> baru?" / "Simpan perubahan <entity>?")
+   + ringkasan data (mis. "Nama — NIK"). "Periksa lagi" = batal, "Ya, simpan" = kirim.
+3. Dikirim → tombol submit disabled + spinner "Menyimpan…" (cegah dobel kirim).
+
+```js
+window.SD.formGuard($("#dataForm"), {
+  entity: "data kelahiran",                        // dipakai di judul popup
+  isEdit: !!new URLSearchParams(location.search).get("id"),  // BE: location.pathname.endsWith("/edit")
+  beforeValidate() { /* setCustomValidity, toggle pesan radio, dsb. */ },
+  extraCheck() { return []; },                     // label field tak valid di luar HTML5
+  detail() { return `${nama} — ${nik}`; },         // ringkasan di popup konfirmasi
+  demo() { /* HANYA HTML statis — HAPUS di Laravel */ },
+});
+```
+
+- Label di daftar error diambil dari `<label for>`; radio/checkbox dari `.form-label` grupnya.
+  Pastikan setiap field wajib punya label yang jelas.
+- Popup lain: `SD.confirm({title, message, detail, confirmText, confirmClass})` → Promise<boolean>,
+  `SD.alert({title, message, items})`. Jangan `window.confirm/alert`.
+- Contoh lengkap: `assets/js/penduduk-form.js` bagian 5.
+

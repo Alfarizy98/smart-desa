@@ -1,0 +1,100 @@
+# Skema DB — diturunkan dari assets/data/*.json FE
+
+Kolom snake_case JSON = kolom tabel. Di bawah hanya dicatat PERBEDAAN terhadap JSON:
+FK pengganti denormalisasi, kolom turunan yang dihapus, index, dan tipe penting.
+Semua tabel: `id` BIGINT PK, `timestamps`; tanggal `DATE` (ISO), uang/nilai `DECIMAL`.
+
+## referensi
+`(id, kategori, kode?, nama, urutan?)` — isi dari `referensi.json` (24 kategori:
+agama, pendidikan, pekerjaan, status_kawin, shdk, status_penduduk, status_dasar,
+golongan_darah, kewarganegaraan, jenis_surat, penandatangan, status_surat,
+jenis_mutasi, alasan_mutasi, cacat, sakit_menahun, cara_kb, ktp_el, asuransi,
+jenis_kelahiran, tempat_dilahirkan, penolong_kelahiran, suku, dusun*).
+Unique `(kategori, nama)`.
+*dusun dipakai untuk seeding `wilayah`, setelah itu sumber kebenaran = tabel wilayah.
+
+## wilayah  (dari wilayah-dusun/rw/rt.json — self-referencing)
+`(id, level ENUM[dusun,rw,rt], nama, parent_id FK→wilayah, ketua_id FK→penduduk NULL,
+urutan, locked BOOL)` — baris "LUAR DESA" `locked=true`.
+Kolom `kk, jumlah, laki, perempuan` di JSON = **agregat, JANGAN dibuat kolom**.
+Index `(level, parent_id)`.
+
+## penduduk  (48 record — pusat, 60 field paritas OpenSID)
+Sudah termasuk field OpenSID: `tag_id_card, ktp_el, suku, waktu_lahir,
+jenis_kelahiran, tempat_dilahirkan, penolong_kelahiran, berat_lahir DECIMAL(4,1),
+panjang_lahir SMALLINT, tanggal_cerai, negara_asal, tanggal_akhir_paspor,
+tanggal_akhir_kitas, hamil, jenis_asuransi, no_asuransi, bpjs_ketenagakerjaan,
+telegram, foto`. Semua kolom `penduduk.json` KECUALI:
+- `umur` → HAPUS (hitung dari `tanggal_lahir`, accessor/Carbon).
+- `dusun, rw, rt` → ganti `wilayah_id` FK→wilayah(level=rt).
+- `no_kk`, `kepala_keluarga` → ganti `keluarga_id` FK→keluarga (nullable saat seeding
+  tahap penduduk; diisi saat seeding keluarga).
+- `nik_ayah/nama_ayah, nik_ibu/nama_ibu` → PERTAHANKAN (snapshot, ortu bisa non-warga)
+  + tambah `ayah_id, ibu_id` FK→penduduk NULL.
+- Tambah: `foto` NULL, `status_dasar` default 'hidup'.
+Unique `nik`. Index: `keluarga_id, wilayah_id, status_dasar, jenis_kelamin`.
+Enum-like (agama, pendidikan_kk, pekerjaan, status_kawin, shdk, dst) → VARCHAR +
+validasi `Rule::exists('referensi',...)` (bukan ENUM MySQL, agar mudah tambah nilai).
+
+## keluarga  (dari kartu-keluarga.json)
+`(id, no_kk UNIQUE 16, wilayah_id FK, alamat, kelas_sosial, tanggal_terbit, status)`.
+- `nik_kepala, kepala_keluarga, jenis_kelamin_kepala, jumlah_anggota` → HAPUS
+  (turunan: anggota ber-`shdk='Kepala Keluarga'`; hitung via relasi/withCount).
+- `anggota[]` di JSON → BUKAN tabel; anggota = `penduduk.keluarga_id` + `penduduk.shdk`.
+  Saat seeding: set `keluarga_id` penduduk dari `anggota[].nik`.
+
+## log_penduduk  (baru — tidak ada di JSON, WAJIB dibuat)
+`(id, penduduk_id FK, peristiwa ENUM[lahir,mati,pindah_keluar,pindah_masuk,hilang,
+ubah_data], tanggal, ref_type?, ref_id?, keterangan, user_id FK→users)`.
+Index `(penduduk_id, peristiwa, tanggal)`.
+
+## kelahiran  (14 record)
+Kolom JSON, dengan: `nik_anak/nama_anak` → `anak_id` FK→penduduk (bayi dibuat saat
+peristiwa; saat seeding, lookup nik_anak). `nik_ayah/nama_ayah, nik_ibu/nama_ibu` →
+snapshot + `ayah_id, ibu_id` FK NULL. `dusun` → via wilayah bayi (hapus kolom).
+`berat_kg` DECIMAL(4,1), `panjang_cm` SMALLINT, `jam_lahir` TIME.
+
+## kematian  (12 record)
+`penduduk_id` FK (dari `nik`); snapshot `nama, nik` PERTAHANKAN (baris historis bisa
+merujuk penduduk lama). `tempat_lahir, tanggal_lahir, jenis_kelamin, umur, dusun` →
+HAPUS (ambil dari relasi; umur saat wafat = hitung `tanggal_mati - tanggal_lahir`).
+Kolom: `no_surat, tanggal_mati, sebab, tempat_mati, penyebab_detail, pelapor, status`.
+
+## mutasi  (10 record)
+`penduduk_id` FK NULL (Pindah Masuk bisa dibuat sebelum penduduk ter-record →
+Service mengisi setelah insert penduduk). Kolom: `jenis_mutasi, tanggal, asal,
+tujuan, alasan, no_surat, keterangan, status` + snapshot `nik, nama`.
+`dusun, jenis_kelamin` → dari relasi.
+
+## surat  (18 record)
+`(id, no_surat NULL UNIQUE, jenis_surat_id FK→referensi, penduduk_id FK (pemohon),
+tanggal, keperluan, penandatangan, status, keterangan)` + snapshot `nik_pemohon,
+nama_pemohon`. `no_surat` NULL sampai disetujui (lihat penomoran di opensid-flow.md).
+Tambah tabel `surat_counter (tahun UNIQUE, nomor_terakhir)` untuk nomor urut per tahun.
+
+## jabatan  (12 record — master)
+Kolom JSON apa adanya; `jabatan_atasan` (nama) → HAPUS, pakai `jabatan_atasan_id`
+self-FK. `jml_pegawai` → HAPUS (withCount dari pemerintah_desa).
+
+## pemerintah_desa  (12 record)
+Kolom JSON, dengan: `jabatan` (nama) → `jabatan_id` FK→jabatan;
+`nik` → tambah `penduduk_id` FK NULL (perangkat biasanya warga); `pendidikan, agama,
+jenis_kelamin, tempat/tanggal_lahir` boleh snapshot (perangkat bisa non-warga).
+`atasan_id` self-FK NULL (untuk bagan). `foto` path storage.
+
+## identitas_desa  (single row — pola settings)
+Semua field `identitas-desa.json` sebagai kolom, 1 baris. `logo` path storage.
+Model helper `IdentitasDesa::get()` (cache).
+
+## users  (baru)
+`(id, name, username UNIQUE, password, role ENUM[admin,operator], penduduk_id NULL)`.
+
+## Tanpa tabel (laporan turunan)
+`calon-pemilih.json`, agregat `wilayah-*.json` (kk/laki/perempuan), statistik →
+query dari penduduk/log (lihat opensid-flow.md §7).
+
+## Urutan migration (karena FK)
+`users → referensi → wilayah → keluarga → penduduk → log_penduduk → kelahiran →
+kematian → mutasi → surat(+counter) → jabatan → pemerintah_desa → identitas_desa`.
+Catatan siklus FK `keluarga ↔ penduduk`: buat `keluarga` dulu TANPA constraint ke
+penduduk (tak ada kolom kepala), lalu `penduduk.keluarga_id` FK → aman, tak ada siklus.

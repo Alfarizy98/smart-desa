@@ -107,9 +107,9 @@
     });
 
     /* ====================================================================
-       5. VALIDASI SISI KLIEN
-       Catatan: di Laravel, form submit natif ke controller (validasi server
-       via FormRequest). Di preview statis kita cegah submit & tampilkan pesan.
+       5. SIMPAN: validasi → popup error / popup konfirmasi (SD.formGuard)
+       Lolos konfirmasi → form POST natif ke controller (validasi server via
+       FormRequest; error server tampil sbg popup otomatis dari layout).
        ==================================================================== */
     const form = $("#pendudukForm");
     const nik = $("#fmNik");
@@ -122,27 +122,18 @@
 
     nik && nik.addEventListener("input", () => nik.setCustomValidity(""));
 
-    form && form.addEventListener("submit", (e) => {
-      // Validasi NIK 16 digit (jika diisi wajib benar)
-      if (nik) nik.setCustomValidity(/^\d{16}$/.test(nik.value.trim()) ? "" : "invalid");
-
-      // Validasi jenis kelamin (radio)
-      const sexOk = validSex();
-      if (sexError) sexError.classList.toggle("d-none", sexOk);
-
-      if (!form.checkValidity() || !sexOk) {
-        e.preventDefault();
-        form.classList.add("was-validated");
-        // Fokus & scroll ke field pertama yang invalid
-        const firstInvalid = form.querySelector(":invalid") || (!sexOk ? $("#fmSexL") : null);
-        if (firstInvalid) firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-
-      // Valid → biarkan form POST natif ke controller Laravel (blok demo statis dihapus)
-      if (statusMsg) {
-        statusMsg.innerHTML = '<i class="bi bi-hourglass-split"></i> Menyimpan…';
-      }
+    window.SD.formGuard(form, {
+      entity: "data penduduk",
+      isEdit: location.pathname.endsWith("/edit"),
+      beforeValidate() {
+        // NIK wajib 16 digit angka
+        if (nik) nik.setCustomValidity(/^\d{16}$/.test(nik.value.trim()) ? "" : "NIK harus 16 digit angka");
+        if (sexError) sexError.classList.toggle("d-none", validSex());
+      },
+      detail() {
+        const nama = ($("#fmName") || {}).value || "";
+        return [nama.trim(), nik && nik.value.trim()].filter(Boolean).join(" — ");
+      },
     });
 
     // Reset: bersihkan validasi & kondisional

@@ -2076,3 +2076,33 @@ button.status-pill { cursor: pointer; font-family: inherit; }
   padding: .4rem .65rem;
 }
 .perm-table .form-check-input { cursor: pointer; }
+
+/* ==========================================================================
+   Dialog konfirmasi / pesan (SD.confirm & SD.alert di layout.js)
+   ========================================================================== */
+.sd-dialog .modal-dialog { max-width: 440px; }
+.sd-dialog__icon { width: 60px; height: 60px; font-size: 1.8rem; }
+.sd-dialog__detail {
+  margin-top: .85rem;
+  padding: .6rem .85rem;
+  background: var(--sd-surface-2);
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius-sm);
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--sd-heading);
+  word-break: break-word;
+}
+.sd-dialog__list {
+  margin: .85rem 0 0;
+  padding: .65rem .85rem .65rem 2rem;
+  max-height: 220px;
+  overflow-y: auto;
+  text-align: left;
+  font-size: .82rem;
+  color: #b02a37;
+  background: #fdf1f2;
+  border: 1px solid #f6d3d7;
+  border-radius: var(--sd-radius-sm);
+}
+.sd-dialog__list li + li { margin-top: .2rem; }

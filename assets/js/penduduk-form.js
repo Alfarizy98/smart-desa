@@ -111,9 +111,8 @@
     });
 
     /* ====================================================================
-       5. VALIDASI SISI KLIEN
-       Catatan: di Laravel, form submit natif ke controller (validasi server
-       via FormRequest). Di preview statis kita cegah submit & tampilkan pesan.
+       5. SIMPAN: validasi → popup error / popup konfirmasi (SD.formGuard)
+       Di Laravel: HAPUS opsi `demo` agar form POST natif ke controller.
        ==================================================================== */
     const form = $("#pendudukForm");
     const nik = $("#fmNik");
@@ -126,30 +125,24 @@
 
     nik && nik.addEventListener("input", () => nik.setCustomValidity(""));
 
-    form && form.addEventListener("submit", (e) => {
-      // Validasi NIK 16 digit (jika diisi wajib benar)
-      if (nik) nik.setCustomValidity(/^\d{16}$/.test(nik.value.trim()) ? "" : "invalid");
-
-      // Validasi jenis kelamin (radio)
-      const sexOk = validSex();
-      if (sexError) sexError.classList.toggle("d-none", sexOk);
-
-      if (!form.checkValidity() || !sexOk) {
-        e.preventDefault();
-        form.classList.add("was-validated");
-        // Fokus & scroll ke field pertama yang invalid
-        const firstInvalid = form.querySelector(":invalid") || (!sexOk ? $("#fmSexL") : null);
-        if (firstInvalid) firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-
-      /* -- DEMO STATIS: cegah navigasi & tampilkan sukses --
-         HAPUS blok ini di Laravel agar form POST natif ke controller. */
-      e.preventDefault();
-      if (statusMsg) {
-        statusMsg.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> Data valid — siap dikirim ke server (demo, tidak tersimpan).';
-      }
-      form.classList.add("was-validated");
+    window.SD.formGuard(form, {
+      entity: "data penduduk",
+      isEdit: !!new URLSearchParams(location.search).get("id"),
+      beforeValidate() {
+        // NIK wajib 16 digit angka
+        if (nik) nik.setCustomValidity(/^\d{16}$/.test(nik.value.trim()) ? "" : "NIK harus 16 digit angka");
+        if (sexError) sexError.classList.toggle("d-none", validSex());
+      },
+      detail() {
+        const nama = ($("#fmName") || {}).value || "";
+        return [nama.trim(), nik && nik.value.trim()].filter(Boolean).join(" — ");
+      },
+      /* -- DEMO STATIS (HAPUS di Laravel) -- */
+      demo() {
+        if (statusMsg) {
+          statusMsg.innerHTML = '<i class="bi bi-check-circle-fill text-success"></i> Data tersimpan (demo, tidak dikirim ke server).';
+        }
+      },
     });
 
     // Reset: bersihkan validasi & kondisional

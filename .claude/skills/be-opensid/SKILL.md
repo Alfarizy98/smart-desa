@@ -47,6 +47,14 @@ input = nama kolom DB, setiap `assets/data/<modul>.json` = bahan seeder, setiap
    16 digit, tanggal ISO, nilai enum harus ada di tabel referensi.
 8. **Laporan turunan tidak punya tabel.** Statistik, calon pemilih, agregat wilayah =
    query dari `penduduk`/relasi (bukan tabel tersendiri).
+9. **Popup konfirmasi & error WAJIB di setiap simpan/ubah** (permintaan user, semua modul):
+   - JS form: `SD.formGuard` (tanpa opsi `demo`) → popup error validasi klien / popup
+     konfirmasi → POST natif.
+   - Error server tampil sebagai popup **otomatis** dari `layouts/app.blade.php`
+     (`#sdServerErrors`): validasi FormRequest (`$errors`) dan flash `'gagal'`.
+   - Controller store/update: simpan dalam `DB::transaction` + `try/catch (Throwable)` →
+     `report($e)` + `back()->withInput()->with('gagal', '<pesan ramah>')`. Jangan biarkan
+     error sistem jadi halaman 500. Pola: `PendudukController::simpan()`.
 
 ## Anatomi setiap modul (Laravel)
 
@@ -93,6 +101,10 @@ tests/Feature/<Modul>Test.php               # happy path + aturan bisnis kunci
 - [ ] FormRequest menolak: NIK ≠ 16 digit, nilai di luar referensi, tanggal masa depan (lahir/mati).
 - [ ] Controller resource (+ Service bila efek samping multi-tabel, dalam transaction).
 - [ ] Blade index + form = tampilan identik dgn HTML statis (class & struktur tidak berubah).
+- [ ] **Popup simpan**: form pakai `SD.formGuard`; store/update ber-`try/catch` + flash
+      `'gagal'`; feature test: error validasi → halaman form memuat `id="sdServerErrors"`,
+      dan kegagalan sistem → redirect back + `assertSessionHas('gagal')` + data tidak tersimpan
+      (contoh: `PendudukTest::test_store_gagal_sistem_rollback_dan_flash_gagal`).
 - [ ] Feature test modul ini hijau — dan **seluruh suite** `php artisan test` tetap hijau
       (route berubah bisa mematahkan test lama, mis. redirect `/`).
 

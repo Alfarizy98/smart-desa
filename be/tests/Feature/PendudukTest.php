@@ -136,6 +136,30 @@ class PendudukTest extends TestCase
             ->assertSessionHasErrors('nik');
     }
 
+    public function test_error_validasi_tampil_sebagai_popup_di_form(): void
+    {
+        $this->from(route('penduduk.create'))
+            ->followingRedirects()
+            ->post(route('penduduk.store'), $this->dataValid(['nik' => '12345']))
+            ->assertOk()
+            ->assertSee('id="sdServerErrors"', false)
+            ->assertSee('Data gagal disimpan');
+    }
+
+    public function test_store_gagal_sistem_rollback_dan_flash_gagal(): void
+    {
+        Penduduk::saving(fn () => throw new \RuntimeException('DB down'));
+
+        $this->from(route('penduduk.create'))
+            ->post(route('penduduk.store'), $this->dataValid(['rt' => '009']))
+            ->assertRedirect(route('penduduk.create'))
+            ->assertSessionHas('gagal');
+
+        $this->assertDatabaseCount('penduduk', 0);
+        // Transaksi: node RT baru yang sempat dibuat ikut dibatalkan
+        $this->assertNull(Wilayah::cariRt('Dusun Melati', '001', '009'));
+    }
+
     public function test_update_mengubah_data(): void
     {
         $p = $this->buatPenduduk();

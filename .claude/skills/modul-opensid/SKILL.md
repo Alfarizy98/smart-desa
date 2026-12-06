@@ -1,4 +1,3 @@
-
 ---
 name: modul-opensid
 description: Scaffold a new Smart Desa admin module (halaman list + form) mengacu pada struktur OpenSID. Gunakan saat user minta "buat modul <X>" (mis. Kartu Keluarga, Mutasi, Kelahiran, Kematian, Surat, Bantuan, Inventaris) atau menambah halaman list/tabel + form create/edit ke proyek Smart Desa. Menjaga konsistensi design system (Bootstrap 5.3, Bootstrap Icons, vanilla JS, hijau #198754) dan arsitektur statis-HTML + JSON yang siap dikonversi ke Laravel Blade.
@@ -30,6 +29,12 @@ UI premium/minimalis, **HTML statis** (siap jadi Blade), **data dummy di JSON**
    komponen baru, tambahkan section bernomor + berkomentar di `style.css` (jangan inline).
 7. **Bahasa Indonesia** untuk semua teks yang tampil ke pengguna.
 8. **Aksesibilitas**: `aria-label`, label terhubung `for`/`id`, fokus keyboard, ikon `aria-hidden`.
+9. **Popup konfirmasi & error WAJIB di setiap form simpan/ubah** (permintaan user, berlaku
+   semua modul): submit form → `SD.formGuard(form, {...})` dari `layout.js`. Data tidak
+   lengkap → popup error berisi daftar field; lengkap → popup konfirmasi ("Simpan … baru?" /
+   "Simpan perubahan …?") baru kemudian dikirim. **Jangan** pakai `confirm()`/`alert()`
+   bawaan browser, dan jangan bikin handler submit sendiri. Popup lain (hapus, dsb.):
+   `SD.confirm()` / `SD.alert()`. Rincian: `references/form-page.md` → "Popup simpan".
 
 ## Anatomi setiap modul
 
@@ -84,6 +89,8 @@ komponen siap pakai** (`stat-card`, `stat-chip`, `badge-soft.is-*`, `filter-pane
 - [ ] `assets/data/<modul>.json` valid, field snake_case, cocok dgn opsi filter & tabel.
 - [ ] `<modul>.html`: baris statis, filter GET, sort link, pagination statis, modal hapus POST.
 - [ ] `<modul>-form.html`: section + scrollspy, semua input `name`, `method="post"`, field wajib bertanda `*`.
+- [ ] **Form memakai `SD.formGuard`**: dicoba di browser → submit kosong memunculkan popup
+      "Data belum lengkap" (daftar field benar), submit lengkap memunculkan popup konfirmasi.
 - [ ] JS hanya UX; tidak me-render/memfilter data. Lulus `node --check`.
 - [ ] Menu sidebar aktif benar; tombol Tambah/Ubah tertaut.
 - [ ] Komentar petunjuk Blade tersemat di titik dinamis.

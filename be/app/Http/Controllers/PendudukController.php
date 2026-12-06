@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -74,7 +76,9 @@ class PendudukController extends Controller
     public function store(PendudukRequest $request): RedirectResponse
     {
         $penduduk = new Penduduk;
-        $this->simpan($penduduk, $request);
+        if ($gagal = $this->simpan($penduduk, $request)) {
+            return $gagal;
+        }
 
         return redirect()->route('penduduk.index')
             ->with('sukses', "Data penduduk {$penduduk->nama} berhasil ditambahkan.");
@@ -102,7 +106,9 @@ class PendudukController extends Controller
 
     public function update(PendudukRequest $request, Penduduk $penduduk): RedirectResponse
     {
-        $this->simpan($penduduk, $request);
+        if ($gagal = $this->simpan($penduduk, $request)) {
+            return $gagal;
+        }
 
         return redirect()->route('penduduk.index')
             ->with('sukses', "Data penduduk {$penduduk->nama} berhasil diperbarui.");
@@ -179,7 +185,29 @@ class PendudukController extends Controller
         ]);
     }
 
-    private function simpan(Penduduk $penduduk, PendudukRequest $request): void
+    /**
+     * Simpan penduduk dalam transaksi. Mengembalikan null bila sukses, atau
+     * redirect balik (input dipertahankan + flash 'gagal' → popup error di
+     * layout) bila terjadi kesalahan tak terduga (DB, upload, dsb.).
+     */
+    private function simpan(Penduduk $penduduk, PendudukRequest $request): ?RedirectResponse
+    {
+        try {
+            DB::transaction(fn () => $this->simpanData($penduduk, $request));
+        } catch (Throwable $e) {
+            report($e);
+
+            return back()->withInput()->with(
+                'gagal',
+                'Data penduduk gagal disimpan karena kesalahan sistem. Silakan coba lagi; '
+                .'bila masih gagal, hubungi admin.'
+            );
+        }
+
+        return null;
+    }
+
+    private function simpanData(Penduduk $penduduk, PendudukRequest $request): void
     {
         $data = collect($request->validated())
             ->except(['dusun', 'rw', 'rt', 'foto'])
