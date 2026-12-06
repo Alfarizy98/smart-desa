@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\JenisSuratRequest;
 use App\Models\IdentitasDesa;
 use App\Models\JenisSurat;
-use App\Support\KodeIsian;
+use App\Models\Penduduk;
+use App\Support\KodeIsianRegistry;
+use App\Support\SuratMerge;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -73,7 +76,7 @@ class JenisSuratController extends Controller
     {
         return view('jenis-surat.template', [
             'jenis' => $jenisSurat,
-            'kodeIsian' => KodeIsian::untukEditor(),
+            'kodeIsian' => KodeIsianRegistry::untukEditor(),
             'activeKey' => 'jenis-surat',
         ]);
     }
@@ -91,6 +94,29 @@ class JenisSuratController extends Controller
 
         return redirect()->route('jenis-surat.template', $jenisSurat)
             ->with('sukses', "Template {$jenisSurat->nama} disimpan.");
+    }
+
+    /**
+     * Pratinjau template dengan data nyata (SuratMerge): isi editor saat ini +
+     * pemohon contoh (opsional). Kode yang konteksnya belum ada (nomor surat,
+     * keperluan, isian manual) tetap tampil sebagai [kode].
+     */
+    public function pratinjau(Request $request, JenisSurat $jenisSurat): JsonResponse
+    {
+        $data = $request->validate([
+            'template_html' => ['nullable', 'string', 'max:1000000'],
+            'nik' => ['nullable', 'digits:16'],
+        ]);
+        $pemohon = ($data['nik'] ?? null)
+            ? Penduduk::semua()->where('nik', $data['nik'])->first()
+            : null;
+
+        return response()->json([
+            'html' => (new SuratMerge)->gabung($data['template_html'] ?? $jenisSurat->template_html, array_filter([
+                'jenis' => $jenisSurat,
+                'penduduk' => $pemohon,
+            ])),
+        ]);
     }
 
     /* ------------------------------------------------------ aksi baris */

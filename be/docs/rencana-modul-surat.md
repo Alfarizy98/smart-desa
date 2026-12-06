@@ -235,8 +235,14 @@ perlu diubah lewat **global scope**.
    Daftar kode sementara = konstanta `App\Support\KodeIsian::SISTEM` (langkah 3 → tabel).
    Seeder: 12 jenis dari surat-jenis.json + 4 template contoh (`seeders/data/template-surat/`).
    Menu sidebar grup baru "Layanan Surat" (menggantikan "Administrasi").
-3. `kode_isian` registry (sistem+kustom) + endpoint fetch + `SuratMerge` engine
-   (resolve penduduk/desa/konteks/manual).
+3. ✅ **SELESAI 2026-12-06** — `kode_isian` (tabel kustom: tipe penduduk|desa|manual,
+   `sumber_field` dari whitelist `KodeIsian::SUMBER_*`) + `App\Support\KodeIsianRegistry`
+   (sistem + kustom, `untukEditor()`, `kodeDalam()`, `manualDalam()` → input dinamis
+   form cetak langkah 4) + `App\Support\SuratMerge::gabung($html, $konteks)` +
+   endpoint `kode-isian.daftar` (JSON) + halaman `kode-isian.index` (CRUD modal) +
+   pratinjau template dgn pemohon contoh (`jenis-surat.pratinjau`).
+   Aturan merge: teks di-escape, kosong → "-", konteks tak diberikan / kode tak
+   dikenal → `[kode]` dibiarkan. Seeder: 3 kode manual Surat Usaha + 2 contoh.
 4. Alur cetak 3 langkah (pilih → form+isian manual → editor merge) → arsip `surat` →
    browser print + unduh PDF (dompdf).
 5. Arsip `surat.index` (list+filter+stats+counter nomor).

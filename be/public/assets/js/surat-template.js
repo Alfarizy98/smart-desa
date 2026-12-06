@@ -8,7 +8,13 @@
       (Laravel: App\Support\KodeIsian::untukEditor()).
    2. Panel samping: daftar kode (klik = sisipkan) + "Kode di Template" — kode
       yang dipakai; kuning = di luar daftar sistem (nanti: kode kustom).
-   3. Pratinjau: salin isi editor ke .print-sheet lalu window.print().
+   3. Pratinjau (.js-pratinjau) → modal #pratinjauModal:
+      - Laravel: form[data-pratinjau-url] → POST isi editor + NIK pemohon contoh
+        (#pratinjauNik) → JSON {html} hasil App\Support\SuratMerge.
+      - Prototipe statis (tanpa URL): isi editor apa adanya.
+      Tombol Cetak (.js-print-surat) di modal → tutup modal → salin hasil
+      pratinjau ke .print-sheet → window.print() (modal ditutup dulu agar
+      lembar tidak tercetak dua kali).
    4. Simpan WAJIB lewat SD.formGuard (popup error / konfirmasi). TinyMCE
       disalin ke <textarea> via triggerSave() SEBELUM validasi — submit natif
       dari formGuard tidak memicu event submit yang biasa dipakai TinyMCE.
@@ -108,14 +114,59 @@
     }
 
     /* -- 3. Pratinjau -- */
+    const modalEl = $("#pratinjauModal");
+    const isiPratinjau = $("#pratinjauIsi");
+    let hasilPratinjau = null; // HTML hasil merge terakhir (untuk dicetak)
+
     function syncPrintSheet() {
       const sheet = $("#printSheet");
       const ed = editor();
-      if (sheet && ed) sheet.innerHTML = ed.getContent();
+      if (sheet && ed) sheet.innerHTML = hasilPratinjau !== null ? hasilPratinjau : ed.getContent();
     }
-    document.querySelectorAll(".js-print-surat").forEach((b) =>
-      b.addEventListener("click", () => { syncPrintSheet(); window.print(); }));
     window.addEventListener("beforeprint", syncPrintSheet);
+
+    async function ambilPratinjau() {
+      const ed = editor();
+      const html = ed ? ed.getContent() : textarea.value;
+      const url = form && form.dataset.pratinjauUrl;
+      if (!url) return html; // prototipe statis
+      const data = new FormData();
+      data.append("_token", ($('input[name="_token"]', form) || {}).value || "");
+      data.append("template_html", html);
+      const nik = $("#pratinjauNik");
+      if (nik && nik.value) data.append("nik", nik.value);
+      const res = await fetch(url, { method: "POST", body: data, headers: { Accept: "application/json" } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return (await res.json()).html;
+    }
+
+    document.querySelectorAll(".js-pratinjau").forEach((b) => b.addEventListener("click", async () => {
+      const label = b.innerHTML;
+      b.disabled = true;
+      b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Memuat…';
+      try {
+        hasilPratinjau = await ambilPratinjau();
+        if (isiPratinjau) isiPratinjau.innerHTML = hasilPratinjau;
+        if (modalEl && window.bootstrap) window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        else { syncPrintSheet(); window.print(); }
+      } catch (err) {
+        window.SD.alert({ title: "Pratinjau gagal", message: "Template tidak dapat diproses. Coba lagi beberapa saat.", detail: String(err.message || err) });
+      } finally {
+        b.disabled = false;
+        b.innerHTML = label;
+      }
+    }));
+
+    document.querySelectorAll(".js-print-surat").forEach((b) => b.addEventListener("click", () => {
+      const cetak = () => { syncPrintSheet(); window.print(); };
+      if (modalEl && modalEl.classList.contains("show") && window.bootstrap) {
+        modalEl.addEventListener("hidden.bs.modal", cetak, { once: true });
+        window.bootstrap.Modal.getInstance(modalEl).hide();
+      } else {
+        hasilPratinjau = null; // cetak langsung dari editor
+        cetak();
+      }
+    }));
 
     /* -- 4. Simpan -- */
     if (form && !readonly) {

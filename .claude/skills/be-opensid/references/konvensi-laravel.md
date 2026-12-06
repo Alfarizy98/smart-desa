@@ -319,6 +319,23 @@ tak ber-KK (mis. bayi baru).
     `jenis-surat/index.blade.php` + `surat-pengaturan.js`.
 19. **TinyMCE + formGuard**: submit natif formGuard tidak memicu sinkronisasi TinyMCE →
     WAJIB `beforeValidate() { tinymce.triggerSave() }`. Rujukan: `surat-template.js`.
+20. **`old()` berisi input ASLI, bukan hasil `prepareForValidation()->merge()`** — isi
+    ulang field form pakai nama field di form (mis. `old('sumber_desa')`), bukan nama
+    kolom hasil merge (`sumber_field`). Rujukan: `kode-isian/index.blade.php`.
+21. **Label popup formGuard untuk `<select>` Tom Select**: Tom Select memindah
+    `label[for]` ke input buatannya → `fieldLabel` mencari `.form-label` di wadah
+    `.mb-3`/`.col-*`. Bungkus field di wadah itu, jangan `.mb-1` (popup jadi "sumber_desa").
+22. **Field bergantung pilihan (tipe → dropdown sumber)**: field yang tidak berlaku
+    di-`disabled` (tidak divalidasi formGuard & tidak dikirim) + `hidden`; yang aktif
+    `required`. Tom Select: `ts.disable()/enable()`. Rujukan: `surat-kode-isian.js`.
+
+## Mesin surat (`SuratMerge`) — pakai, jangan tulis ulang
+
+`(new SuratMerge)->gabung($html, ['jenis' => $jenis, 'penduduk' => $p, 'nomor_surat' => ..,
+'tanggal' => .., 'keperluan' => .., 'penandatangan' => ['nama'=>..,'jabatan'=>..],
+'manual' => [kode => nilai]])`. Satu jalur warga & non-warga. Teks di-escape (hanya
+`[logo]` HTML); kosong → "-"; konteks tak diberikan / kode tak dikenal → `[kode]`
+dibiarkan. Kode manual yg dipakai template: `KodeIsianRegistry::manualDalam($html)`.
 
 ## Warga vs non-warga (`status_warga` + `WargaScope`) — WAJIB dipahami tiap modul
 - `Penduduk::query()`/relasi = **warga saja** (global scope). Statistik, KK, wilayah,

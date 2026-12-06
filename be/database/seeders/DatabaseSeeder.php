@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
             KelahiranSeeder::class,
             KematianSeeder::class,
             JenisSuratSeeder::class,
+            KodeIsianSeeder::class,
         ]);
     }
 }

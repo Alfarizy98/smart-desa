@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Jenis surat + template HTML berisi [kode_isian] (lihat App\Support\KodeIsian).
+ * Jenis surat + template HTML berisi [kode_isian] (lihat App\Support\KodeIsianRegistry & SuratMerge).
  * Sistem = bawaan: tidak boleh diubah/dihapus (hanya lihat & duplikat).
  */
 class JenisSurat extends Model

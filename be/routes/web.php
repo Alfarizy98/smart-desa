@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\IdentitasDesaController;
 use App\Http\Controllers\JenisSuratController;
+use App\Http\Controllers\KodeIsianController;
 use App\Http\Controllers\KelahiranController;
 use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\KematianController;
@@ -61,7 +62,14 @@ Route::prefix('jenis-surat')->name('jenis-surat.')->controller(JenisSuratControl
     Route::put('{jenisSurat}/template', 'simpanTemplate')->name('template.update');
     Route::post('{jenisSurat}/duplikat', 'duplikat')->name('duplikat');
     Route::post('{jenisSurat}/favorit', 'favorit')->name('favorit');
+    Route::post('{jenisSurat}/pratinjau', 'pratinjau')->name('pratinjau');
 });
 Route::resource('jenis-surat', JenisSuratController::class)
     ->only(['index', 'store', 'update', 'destroy'])
     ->parameters(['jenis-surat' => 'jenisSurat']);
+
+/* ------------------------------- Layanan Surat: kode isian kustom template */
+Route::get('kode-isian/daftar', [KodeIsianController::class, 'daftar'])->name('kode-isian.daftar');
+Route::resource('kode-isian', KodeIsianController::class)
+    ->only(['index', 'store', 'update', 'destroy'])
+    ->parameters(['kode-isian' => 'kodeIsian']);

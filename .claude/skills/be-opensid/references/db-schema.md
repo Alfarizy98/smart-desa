@@ -83,6 +83,13 @@ template_html LONGTEXT NULL)`. Sistem = hanya-baca (403); ubah via Duplikat → 
 Template memakai kode `[kode]` (daftar: `App\Support\KodeIsian`). Stats pakai alias
 `jml_*` (lihat jebakan 17).
 
+## kode_isian  (5 record contoh — KodeIsianSeeder)
+✅ SUDAH ADA. `(id, kode UNIQUE [a-z][a-z0-9_]*, keterangan, tipe enum penduduk|desa|manual,
+sumber_field NULL)`. `sumber_field` WAJIB dari whitelist `KodeIsian::SUMBER_PENDUDUK` /
+`SUMBER_DESA` (bukan kolom bebas). Kode sistem TIDAK di tabel — konstanta
+`App\Support\KodeIsianRegistry::SISTEM`; kode kustom tak boleh bentrok dengannya.
+Merge: `App\Support\SuratMerge`.
+
 ## jabatan  (12 record — master)
 Kolom JSON apa adanya; `jabatan_atasan` (nama) → HAPUS, pakai `jabatan_atasan_id`
 self-FK. `jml_pegawai` → HAPUS (withCount dari pemerintah_desa).
