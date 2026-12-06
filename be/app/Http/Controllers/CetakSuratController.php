@@ -1,0 +1,135 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\CetakSuratRequest;
+use App\Models\IdentitasDesa;
+use App\Models\JenisSurat;
+use App\Models\Penduduk;
+use App\Services\SuratService;
+use App\Support\KodeIsianRegistry;
+use App\Support\NomorSurat;
+use App\Support\SuratMerge;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+/**
+ * Alur cetak surat 3 langkah (pola OpenSID):
+ *   1. index  — pilih jenis surat (aktif & bertemplate)
+ *   2. form   — nomor, pemohon, keperluan, penanda tangan, isian manual → draf di session
+ *   3. editor — template sudah di-merge (SuratMerge), bisa disunting → terbit (arsip)
+ */
+class CetakSuratController extends Controller
+{
+    public function __construct(private SuratService $service) {}
+
+    private function kunciDraf(JenisSurat $jenis): string
+    {
+        return "cetak_surat.{$jenis->id}";
+    }
+
+    public function index(Request $request): View
+    {
+        $basis = JenisSurat::where('aktif', true);
+
+        return view('cetak-surat.index', [
+            'jenis' => (clone $basis)->filter($request->only('q'))
+                ->urut($request->query('sort'), $request->query('dir'))
+                ->paginate(25)->withQueryString(),
+            'semua' => (clone $basis)->orderBy('nama')->get(['id', 'nama']),
+            'identitasDesa' => IdentitasDesa::ambil(),
+            'activeKey' => 'cetak-surat',
+        ]);
+    }
+
+    public function form(Request $request, JenisSurat $jenisSurat): View
+    {
+        $this->pastikanBisaDicetak($jenisSurat);
+        $draf = $request->session()->get($this->kunciDraf($jenisSurat), []);
+        $tahun = (int) now()->year;
+        $pemohonId = old('penduduk_id', $draf['penduduk_id'] ?? null);
+
+        return view('cetak-surat.form', [
+            'jenis' => $jenisSurat,
+            'draf' => $draf,
+            'nomorBerikutnya' => $this->service->nomorBerikutnya($tahun),
+            'contohNomor' => NomorSurat::format($jenisSurat->kode_klasifikasi, $this->service->nomorBerikutnya($tahun), $tahun),
+            'pemohon' => $pemohonId ? Penduduk::semua()->find($pemohonId) : null,
+            'manual' => KodeIsianRegistry::manualDalam($jenisSurat->template_html),
+            'penandatangan' => CetakSuratRequest::penandatangan(),
+            'activeKey' => 'cetak-surat',
+        ]);
+    }
+
+    public function simpanDraf(CetakSuratRequest $request, JenisSurat $jenisSurat): RedirectResponse
+    {
+        $this->pastikanBisaDicetak($jenisSurat);
+        $request->session()->put($this->kunciDraf($jenisSurat), $request->draf());
+
+        return redirect()->route('cetak-surat.editor', $jenisSurat);
+    }
+
+    public function editor(Request $request, JenisSurat $jenisSurat): View|RedirectResponse
+    {
+        $this->pastikanBisaDicetak($jenisSurat);
+        $draf = $request->session()->get($this->kunciDraf($jenisSurat));
+        if (! $draf) {
+            return redirect()->route('cetak-surat.form', $jenisSurat)
+                ->with('gagal', 'Isi data surat terlebih dahulu sebelum membuka editor.');
+        }
+        $tanggal = Carbon::parse($draf['tanggal_surat']);
+        $pemohon = Penduduk::semua()->find($draf['penduduk_id']);
+
+        $isi = old('isi_html') ?? (new SuratMerge)->gabung($jenisSurat->template_html, [
+            'jenis' => $jenisSurat,
+            'penduduk' => $pemohon,
+            'nomor_surat' => NomorSurat::format($jenisSurat->kode_klasifikasi, $draf['nomor_urut'], $tanggal->year),
+            'tanggal' => $tanggal,
+            'keperluan' => $draf['keperluan'],
+            'penandatangan' => $draf['penandatangan'],
+            'manual' => $draf['manual'],
+        ]);
+
+        return view('cetak-surat.editor', [
+            'jenis' => $jenisSurat,
+            'draf' => $draf,
+            'pemohon' => $pemohon,
+            'noSurat' => NomorSurat::format($jenisSurat->kode_klasifikasi, $draf['nomor_urut'], $tanggal->year),
+            'isi' => $isi,
+            'activeKey' => 'cetak-surat',
+        ]);
+    }
+
+    public function terbit(Request $request, JenisSurat $jenisSurat): RedirectResponse
+    {
+        $this->pastikanBisaDicetak($jenisSurat);
+        $draf = $request->session()->get($this->kunciDraf($jenisSurat));
+        if (! $draf) {
+            return redirect()->route('cetak-surat.form', $jenisSurat)
+                ->with('gagal', 'Draf surat tidak ditemukan (sesi berakhir). Isi ulang data surat.');
+        }
+        $data = $request->validate(
+            ['isi_html' => ['required', 'string', 'max:1000000']],
+            ['isi_html.required' => 'Isi surat masih kosong.'],
+        );
+
+        try {
+            $surat = $this->simpanAman(fn () => $this->service->terbitkan($jenisSurat, $draf, $data['isi_html']), 'surat');
+        } catch (ValidationException $e) {
+            // Nomor keburu dipakai operator lain → kembali ke form untuk ganti nomor
+            return redirect()->route('cetak-surat.form', $jenisSurat)->withErrors($e->errors());
+        }
+        $request->session()->forget($this->kunciDraf($jenisSurat));
+
+        return redirect()->route('surat.show', $surat)->with('sukses', "Surat {$surat->no_surat} diterbitkan dan tersimpan di arsip.");
+    }
+
+    private function pastikanBisaDicetak(JenisSurat $jenis): void
+    {
+        abort_unless($jenis->aktif, 404, 'Jenis surat ini nonaktif.');
+        abort_unless($jenis->template_html, 404, 'Template jenis surat ini belum disusun.');
+    }
+}

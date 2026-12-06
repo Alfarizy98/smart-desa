@@ -64,19 +64,45 @@ npx serve .        # atau: php -S localhost:3000
 | Modul | Prototipe FE | Backend Laravel |
 |---|---|---|
 | Beranda (dashboard) | ✅ `index.html` | — |
-| Data Penduduk | ✅ list + form + detail | ✅ CRUD (`/penduduk`) + seeder |
-| Kartu Keluarga | ✅ list + form + detail | ⏳ |
-| Mutasi Penduduk (pindah masuk/keluar) | ✅ list + form | ⏳ |
-| Kelahiran | ✅ list + form | ⏳ |
-| Kematian | ✅ list + form | ⏳ |
+| Data Penduduk (warga + non-warga) | ✅ list + form + detail | ✅ CRUD (`/penduduk`) + seeder, status warga/non-warga |
+| Kartu Keluarga | ✅ list + form + detail | ✅ CRUD (`/kartu-keluarga`) |
+| Mutasi Penduduk (pindah masuk/keluar) | ✅ list + form | ✅ CRUD (`/mutasi`) |
+| Kelahiran | ✅ list + form | ✅ CRUD (`/kelahiran`) |
+| Kematian | ✅ list + form | ✅ CRUD (`/kematian`) |
 | Calon Pemilih (laporan turunan) | ✅ | ⏳ |
-| Surat Menyurat | ✅ list + form | ⏳ |
+| Layanan Surat | ✅ 10 halaman | 🚧 langkah 0–4 dari 8 selesai (lihat di bawah) |
 | Artikel + Kategori | ✅ | ⏳ |
 | Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ⏳ (model `Wilayah` + seeder ada) |
-| Identitas Desa | ✅ settings form | ⏳ |
+| Identitas Desa | ✅ settings form | ✅ (`/identitas-desa`) |
 | Pemerintah Desa (+ bagan organisasi) | ✅ | ⏳ |
 | Jabatan (master) | ✅ | ⏳ |
 | Login & halaman error (403/404/500/503) | ✅ | ⏳ (auth menyusul) |
+
+Semua form simpan memakai popup konfirmasi & popup error (`SD.formGuard`).
+Menu sidebar yang halamannya belum dibangun di Laravel bertanda **"Segera"**.
+
+### Progres modul Layanan Surat
+
+Rencana lengkap: [`be/docs/rencana-modul-surat.md`](be/docs/rencana-modul-surat.md).
+
+| # | Langkah | Status | Hasil |
+|---|---|---|---|
+| 0 | Penduduk non-warga (`status_warga` + `WargaScope`) | ✅ | Non-warga di tabel `penduduk`, tombol "Jadikan Warga" |
+| 1 | Identitas desa (tabel + halaman) | ✅ | `/identitas-desa` |
+| 2 | Jenis surat + editor template TinyMCE | ✅ | `/jenis-surat` (Pengaturan Surat) |
+| 3 | Kode isian kustom + mesin `SuratMerge` | ✅ | `/kode-isian`, pratinjau template dgn pemohon contoh |
+| 4 | Alur cetak 3 langkah → arsip + cetak/PDF | ✅ | `/surat/cetak` → `/surat/{id}` (+ `/pdf`) |
+| 5 | Arsip Layanan (list + filter + stats) + seeder `surat.json` | ⏭️ **berikutnya** | `surat.index` |
+| 6 | Permohonan surat warga | ⏳ | |
+| 7 | Pengaturan umum (kop surat) + daftar persyaratan | ⏳ | |
+| 8 | Test akhir + verifikasi hidup seluruh modul | ⏳ | |
+
+Catatan untuk langkah berikutnya:
+- Penanda tangan surat sementara diambil dari Identitas Desa (kades/sekdes) —
+  ganti ke tabel `pemerintah_desa` saat modul Pemerintah Desa dibangun.
+- Jenis di `surat.json` (mis. "Surat Pengantar KTP", "Surat Keterangan Kelahiran")
+  tidak semuanya sama dengan nama di `surat-jenis.json` — seeder arsip perlu
+  memetakan nama, sisanya `jenis_surat_id` NULL (nama tetap tersimpan di `nama_surat`).
 
 `Referensi` (lookup agama, pendidikan, SHDK, dsb.) sudah tersedia di backend
 (model + seeder dari `referensi.json`).

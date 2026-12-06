@@ -25,7 +25,7 @@
 
     var base = {
       placeholder: el.dataset.placeholder || "Cari & pilih penduduk…",
-      valueField: "nik",
+      valueField: el.dataset.valueField || "nik", // data-value-field="id" → kirim penduduk_id
       labelField: "text",
       searchField: ["text"],      // teks opsi = "NAMA - NIK" → cari nama & NIK
       maxOptions: 50,
@@ -63,7 +63,8 @@
           .then(function (items) {
             if (el.dataset.excludeForm !== undefined && Array.isArray(items)) {
               var dipakai = nikTerpakai();
-              items = items.filter(function (it) { return !dipakai[it.nik]; });
+              var vf = el.dataset.valueField || "nik";
+              items = items.filter(function (it) { return !dipakai[it[vf]]; });
             }
             callback(items);
           })

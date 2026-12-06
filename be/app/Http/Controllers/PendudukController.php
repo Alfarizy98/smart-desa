@@ -49,8 +49,9 @@ class PendudukController extends Controller
             default => Penduduk::query(),
         };
 
+        // tanpa_nik=1: non-warga boleh belum ber-NIK (pemohon surat memakai id)
         $items = $basis
-            ->whereNotNull('nik')
+            ->when(! $request->boolean('tanpa_nik'), fn ($x) => $x->whereNotNull('nik'))
             ->when($request->boolean('tanpa_kk'), fn ($x) => $x->whereNull('keluarga_id'))
             ->when($request->integer('exclude_kk'), fn ($x, $id) => $x->where(
                 fn ($w) => $w->whereNull('keluarga_id')->orWhere('keluarga_id', '!=', $id)))
@@ -59,8 +60,12 @@ class PendudukController extends Controller
                 ->orWhere('nik', 'like', "%{$q}%")))
             ->orderBy('nama')
             ->limit(25)
-            ->get(['nik', 'nama'])
-            ->map(fn ($p) => ['nik' => $p->nik, 'text' => "{$p->nama} - {$p->nik}"]);
+            ->get(['id', 'nik', 'nama', 'status_warga'])
+            ->map(fn ($p) => [
+                'id' => $p->id,
+                'nik' => $p->nik,
+                'text' => $p->nama.' - '.($p->nik ?? 'tanpa NIK').($p->isNonWarga() ? ' (non-warga)' : ''),
+            ]);
 
         return response()->json($items);
     }

@@ -243,8 +243,19 @@ perlu diubah lewat **global scope**.
    pratinjau template dgn pemohon contoh (`jenis-surat.pratinjau`).
    Aturan merge: teks di-escape, kosong → "-", konteks tak diberikan / kode tak
    dikenal → `[kode]` dibiarkan. Seeder: 3 kode manual Surat Usaha + 2 contoh.
-4. Alur cetak 3 langkah (pilih → form+isian manual → editor merge) → arsip `surat` →
-   browser print + unduh PDF (dompdf).
+4. ✅ **SELESAI 2026-12-06** — Alur cetak 3 langkah `cetak-surat.*`
+   (index pilih jenis aktif+bertemplate → form: nomor/tanggal/pemohon/keperluan/ttd +
+   input dinamis kode manual → draf di session `cetak_surat.{jenis}` → editor TinyMCE
+   berisi hasil SuratMerge → terbit) → tabel `surat` + `surat_counter` (SuratService,
+   lockForUpdate) → `surat.show` (cetak browser) + `surat.pdf` (dompdf, Helvetica).
+   Catatan implementasi:
+   - Nomor `KLASIFIKASI/NNN/DS/TAHUN`, NNN urut per TAHUN lintas jenis (bisa diubah
+     operator; bentrok ditolak di form & saat terbit → kembali ke form).
+   - Pemohon = `penduduk_id` (autocomplete `data-value-field="id"`; non-warga tanpa NIK
+     ikut via `tanpa_nik=1` hanya bila `boleh_non_warga`).
+   - Penanda tangan sementara dari Identitas Desa (kades / sekdes) — ganti ke
+     `pemerintah_desa` saat modul itu dibangun.
+   - Seeder arsip dari surat.json → langkah 5.
 5. Arsip `surat.index` (list+filter+stats+counter nomor).
 6. Permohonan warga (`permohonan_surat` + form).
 7. Pengaturan umum (kop surat, TinyMCE) + Daftar persyaratan.

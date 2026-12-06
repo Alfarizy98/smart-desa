@@ -25,7 +25,7 @@
 
     var base = {
       placeholder: el.dataset.placeholder || "Cari & pilih penduduk…",
-      valueField: "nik",
+      valueField: el.dataset.valueField || "nik", // data-value-field="id" → kirim penduduk_id
       labelField: "text",
       searchField: ["text"],      // teks opsi = "NAMA - NIK" → cari nama & NIK
       maxOptions: 50,
@@ -37,6 +37,19 @@
       },
     };
 
+    // Kumpulkan NIK yang sudah dipilih di <select.js-penduduk-select> LAIN dalam
+    // form yang sama (mis. kepala + anggota lain) — untuk dropdown ber-atribut
+    // data-exclude-form, agar orang yang sama tidak bisa dipilih dua kali.
+    function nikTerpakai() {
+      var form = el.closest("form");
+      var dipakai = {};
+      if (!form) return dipakai;
+      form.querySelectorAll("select.js-penduduk-select").forEach(function (s) {
+        if (s !== el && s.value) dipakai[s.value] = true;
+      });
+      return dipakai;
+    }
+
     // Mode autocomplete remote: fetch ke server saat mengetik / fokus.
     if (url) {
       base.preload = "focus";           // tampilkan sebagian daftar saat fokus
@@ -47,7 +60,14 @@
           headers: { Accept: "application/json" },
         })
           .then((r) => r.json())
-          .then(callback)
+          .then(function (items) {
+            if (el.dataset.excludeForm !== undefined && Array.isArray(items)) {
+              var dipakai = nikTerpakai();
+              var vf = el.dataset.valueField || "nik";
+              items = items.filter(function (it) { return !dipakai[it[vf]]; });
+            }
+            callback(items);
+          })
           .catch(() => callback());
       };
     }

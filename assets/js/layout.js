@@ -219,6 +219,9 @@
        beforeValidate()  hook sebelum checkValidity (mis. setCustomValidity)
        extraCheck()  → array label field tidak valid di luar HTML5 (mis. radio)
        detail()      → teks ringkas data (mis. "Nama — NIK") di popup konfirmasi
+       confirm       false = lewati popup konfirmasi (form langkah antara yang
+                     TIDAK menyimpan, mis. cetak surat langkah 2 → editor).
+                     Popup error validasi tetap tampil.
        demo(form)    HANYA prototipe HTML statis: dipanggil setelah konfirmasi,
                      form TIDAK dikirim. Di Laravel jangan diisi → submit natif.
      ------------------------------------------------------------------------ */
@@ -266,7 +269,8 @@
         return;
       }
 
-      const yes = await confirmDialog({
+      // confirm:false → langkah antara yang belum menyimpan (mis. "Lanjut" ke editor)
+      const yes = opt.confirm === false || await confirmDialog({
         title: opt.isEdit ? `Simpan perubahan ${entity}?` : `Simpan ${entity} baru?`,
         message: opt.isEdit
           ? "Perubahan akan menggantikan data sebelumnya."

@@ -2,8 +2,8 @@
    Smart Desa — Village Information System
    surat-cetak.js · UX-only untuk halaman daftar Cetak Surat.
 
-   Halaman statis (siap Blade). File ini hanya menangani dropdown pencarian
-   judul surat (Tom Select) → navigasi ke form buat surat.
+   File SAMA untuk prototipe HTML & Laravel. Dropdown pencarian judul surat
+   (Tom Select) → navigasi ke form buat surat.
    ========================================================================== */
 (function () {
   "use strict";
@@ -17,7 +17,8 @@
       searchField: ["text"],
       maxOptions: 100,
       onChange: (value) => {
-        if (value) window.location.href = "surat-cetak-form.html?id=" + value;
+        // Laravel: value = URL form (route cetak-surat.form). Statis: value = id.
+        if (value) window.location.href = /^\d+$/.test(value) ? "surat-cetak-form.html?id=" + value : value;
       },
     });
   });

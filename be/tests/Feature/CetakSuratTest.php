@@ -1,0 +1,198 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\JenisSurat;
+use App\Models\Penduduk;
+use App\Models\Surat;
+use App\Models\Wilayah;
+use Database\Seeders\IdentitasDesaSeeder;
+use Database\Seeders\JenisSuratSeeder;
+use Database\Seeders\KodeIsianSeeder;
+use Database\Seeders\ReferensiSeeder;
+use Database\Seeders\WilayahSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class CetakSuratTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private JenisSurat $usaha;
+
+    private JenisSurat $sktm;
+
+    private Penduduk $warga;
+
+    private Penduduk $nonWarga;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([ReferensiSeeder::class, IdentitasDesaSeeder::class, WilayahSeeder::class,
+            JenisSuratSeeder::class, KodeIsianSeeder::class]);
+
+        $this->usaha = JenisSurat::where('nama', 'Surat Keterangan Usaha')->firstOrFail();   // boleh non-warga
+        $this->sktm = JenisSurat::where('nama', 'Surat Keterangan Tidak Mampu (SKTM)')->firstOrFail(); // warga saja
+        $this->warga = Penduduk::create([
+            'nama' => 'Siti Aminah', 'nik' => '3203010101900002', 'jenis_kelamin' => 'P',
+            'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-01-01', 'agama' => 'Islam',
+            'pekerjaan' => 'Wiraswasta', 'alamat' => 'Jl. Melati 5',
+            'wilayah_id' => Wilayah::cariRt('Dusun Melati', '001', '001')?->id,
+        ]);
+        $this->nonWarga = Penduduk::create([
+            'nama' => 'Budi Luar', 'status_warga' => Penduduk::NON_WARGA, 'alamat' => 'Bandung',
+        ]);
+    }
+
+    private function draf(array $ubah = []): array
+    {
+        return array_merge([
+            'nomor_urut' => 1,
+            'tanggal_surat' => '2026-12-06',
+            'penduduk_id' => $this->warga->id,
+            'keperluan' => 'Pengajuan kredit usaha',
+            'ttd' => 'kades',
+            'manual' => ['nama_usaha' => 'Warung Berkah', 'jenis_usaha' => 'Sembako', 'alamat_usaha' => 'Jl. Kenanga 23'],
+        ], $ubah);
+    }
+
+    /** Langkah 2 → 3 → terbit, kembalikan surat terbit. */
+    private function terbitkan(JenisSurat $jenis, array $draf, string $isi = '<p>Isi akhir</p>'): Surat
+    {
+        $this->post(route('cetak-surat.draf', $jenis), $draf)->assertRedirect(route('cetak-surat.editor', $jenis));
+        $this->post(route('cetak-surat.terbit', $jenis), ['isi_html' => $isi])->assertRedirect();
+
+        return Surat::latest('id')->firstOrFail();
+    }
+
+    public function test_daftar_hanya_jenis_aktif_dan_tanpa_template_diarahkan_ke_editor_template(): void
+    {
+        $this->get(route('cetak-surat.index'))
+            ->assertOk()
+            ->assertSee(route('cetak-surat.form', $this->usaha))
+            ->assertSee('Susun Template')                                   // aktif tanpa template
+            ->assertDontSee('Keterangan Kepemilikan Tanah');                // nonaktif
+
+        $tanpaTemplate = JenisSurat::where('aktif', true)->whereNull('template_html')->first();
+        $this->get(route('cetak-surat.form', $tanpaTemplate))->assertNotFound();
+    }
+
+    public function test_form_menampilkan_nomor_berikutnya_dan_isian_manual_dari_template(): void
+    {
+        $this->get(route('cetak-surat.form', $this->usaha))
+            ->assertOk()
+            ->assertSee('value="1"', false)
+            ->assertSee('name="manual[nama_usaha]"', false)
+            ->assertSee('name="manual[alamat_usaha]"', false)
+            ->assertSee('H. Sudirman, S.Sos');
+
+        // SKTM tidak punya kode manual
+        $this->get(route('cetak-surat.form', $this->sktm))->assertOk()->assertDontSee('name="manual[', false);
+    }
+
+    public function test_draf_menolak_isian_kosong_dan_manual_wajib(): void
+    {
+        $this->post(route('cetak-surat.draf', $this->usaha), $this->draf([
+            'nomor_urut' => '', 'penduduk_id' => 999999, 'keperluan' => '', 'ttd' => 'camat',
+            'manual' => ['nama_usaha' => ''],
+        ]))->assertSessionHasErrors(['nomor_urut', 'penduduk_id', 'keperluan', 'ttd', 'manual.nama_usaha', 'manual.jenis_usaha']);
+    }
+
+    public function test_jenis_khusus_warga_menolak_pemohon_non_warga(): void
+    {
+        $this->post(route('cetak-surat.draf', $this->sktm), $this->draf(['penduduk_id' => $this->nonWarga->id]))
+            ->assertSessionHasErrors(['penduduk_id' => 'Surat Keterangan Tidak Mampu (SKTM) hanya untuk warga desa; pemohon ini non-warga.']);
+
+        // Usaha boleh non-warga
+        $this->post(route('cetak-surat.draf', $this->usaha), $this->draf(['penduduk_id' => $this->nonWarga->id]))
+            ->assertSessionDoesntHaveErrors();
+    }
+
+    public function test_editor_menampilkan_hasil_merge(): void
+    {
+        $this->post(route('cetak-surat.draf', $this->usaha), $this->draf());
+
+        $this->get(route('cetak-surat.editor', $this->usaha))
+            ->assertOk()
+            ->assertSee('S-24/001/DS/2026')
+            ->assertSee('Siti Aminah')
+            ->assertSee('Warung Berkah')
+            ->assertSee('Pengajuan kredit usaha')
+            ->assertDontSee('[nama_pemohon]')
+            ->assertDontSee('[nama_usaha]');
+    }
+
+    public function test_editor_tanpa_draf_kembali_ke_form(): void
+    {
+        $this->get(route('cetak-surat.editor', $this->usaha))
+            ->assertRedirect(route('cetak-surat.form', $this->usaha))
+            ->assertSessionHas('gagal');
+    }
+
+    public function test_terbit_menyimpan_arsip_snapshot_dan_counter(): void
+    {
+        $s = $this->terbitkan($this->usaha, $this->draf(['penduduk_id' => $this->nonWarga->id, 'ttd' => 'sekdes']));
+
+        $this->assertSame('S-24/001/DS/2026', $s->no_surat);
+        $this->assertSame('Budi Luar', $s->nama_pemohon);
+        $this->assertNull($s->nik_pemohon);
+        $this->assertSame('Surat Keterangan Usaha', $s->nama_surat);
+        $this->assertSame('Sekretaris Desa', $s->jabatan_penandatangan);
+        $this->assertSame('Warung Berkah', $s->isian_manual['nama_usaha']);
+        $this->assertSame('<p>Isi akhir</p>', $s->isi_html);
+        $this->assertSame(1, (int) DB::table('surat_counter')->where('tahun', 2026)->value('nomor_terakhir'));
+        $this->assertNull(session('cetak_surat.'.$this->usaha->id)); // draf dibersihkan
+
+        // Nomor berikutnya (lintas jenis) = 2
+        $this->get(route('cetak-surat.form', $this->sktm))->assertSee('value="2"', false);
+    }
+
+    public function test_nomor_terpakai_ditolak_di_form_maupun_saat_terbit(): void
+    {
+        $this->terbitkan($this->usaha, $this->draf());
+
+        // Di form
+        $this->post(route('cetak-surat.draf', $this->sktm), $this->draf(['manual' => []]))
+            ->assertSessionHasErrors('nomor_urut');
+
+        // Balapan: draf dibuat sebelum nomor dipakai operator lain
+        $this->post(route('cetak-surat.draf', $this->sktm), $this->draf(['nomor_urut' => 5, 'manual' => []]));
+        Surat::create(['nama_surat' => 'Lain', 'nama_pemohon' => 'X', 'tanggal' => '2026-12-06', 'tahun' => 2026, 'nomor_urut' => 5]);
+
+        $this->post(route('cetak-surat.terbit', $this->sktm), ['isi_html' => '<p>x</p>'])
+            ->assertRedirect(route('cetak-surat.form', $this->sktm))
+            ->assertSessionHasErrors('nomor_urut');
+        $this->assertSame(2, Surat::count());
+    }
+
+    public function test_terbit_menolak_isi_kosong_dan_gagal_sistem_rollback(): void
+    {
+        $this->post(route('cetak-surat.draf', $this->usaha), $this->draf());
+        $this->from(route('cetak-surat.editor', $this->usaha))
+            ->post(route('cetak-surat.terbit', $this->usaha), ['isi_html' => ''])
+            ->assertSessionHasErrors('isi_html');
+
+        Surat::creating(fn () => throw new \RuntimeException('DB down'));
+        $this->from(route('cetak-surat.editor', $this->usaha))
+            ->post(route('cetak-surat.terbit', $this->usaha), ['isi_html' => '<p>x</p>'])
+            ->assertRedirect(route('cetak-surat.editor', $this->usaha))
+            ->assertSessionHas('gagal');
+
+        $this->assertSame(0, Surat::count());
+        $this->assertSame(0, (int) DB::table('surat_counter')->where('tahun', 2026)->value('nomor_terakhir')); // ikut rollback
+    }
+
+    public function test_halaman_surat_dan_unduh_pdf(): void
+    {
+        $s = $this->terbitkan($this->usaha, $this->draf(), '<p>Isi <strong>surat</strong> final</p>');
+
+        $this->get(route('surat.show', $s))
+            ->assertOk()->assertSee('S-24/001/DS/2026')->assertSee('<strong>surat</strong>', false);
+
+        $this->get(route('surat.pdf', $s))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+    }
+}

@@ -100,8 +100,12 @@ class KodeIsianRegistry
     {
         $kode = self::kodeDalam($html);
 
-        return $kode
-            ? KodeIsian::where('tipe', KodeIsian::MANUAL)->whereIn('kode', $kode)->orderBy('kode')->get()
-            : new Collection;
+        if (! $kode) {
+            return new Collection;
+        }
+        $urutan = array_flip($kode); // urut kemunculan di template = urutan input di form
+
+        return KodeIsian::where('tipe', KodeIsian::MANUAL)->whereIn('kode', $kode)->get()
+            ->sortBy(fn (KodeIsian $k) => $urutan[$k->kode])->values();
     }
 }

@@ -266,7 +266,7 @@
 
         <!-- Di Laravel: method="POST" action="{{ route('surat.cetak.simpan-draf', $jenis->id) }}" @csrf
              → simpan draf lalu redirect ke halaman editor surat. -->
-        <form id="buatSuratForm" method="post" action="#" novalidate>
+        <form id="buatSuratForm" method="post" action="#" novalidate data-demo>
 
           <!-- 1. NOMOR SURAT -->
           <section class="card form-section mb-3" id="sec-nomor">
@@ -274,7 +274,7 @@
               <span class="form-section__icon tint-green"><i class="bi bi-123"></i></span>
               <div class="form-section__meta">
                 <strong>Nomor Surat</strong>
-                <small>Urut otomatis per jenis surat &amp; tahun</small>
+                <small>Urut otomatis per tahun (semua jenis surat)</small>
               </div>
             </div>
             <div class="card-body">
@@ -294,8 +294,8 @@
                 </div>
               </div>
               <div class="form-hint mt-2">
-                Format nomor surat: <code class="mono">S-09/015/VII/2026</code> ·
-                Terakhir untuk jenis surat ini: <strong>014</strong> (12 Jul 2026)
+                Format nomor surat: <code class="mono">S-09/015/DS/2026</code> ·
+                Nomor berikutnya tahun 2026: <strong>015</strong>
               </div>
             </div>
           </section>

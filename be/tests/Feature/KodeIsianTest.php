@@ -97,7 +97,7 @@ class KodeIsianTest extends TestCase
         $this->assertSame('Kustom', $daftar->firstWhere('kode', 'nama_usaha')['kelompok']);
 
         $usaha = JenisSurat::where('nama', 'Surat Keterangan Usaha')->first();
-        $this->assertSame(['alamat_usaha', 'jenis_usaha', 'nama_usaha'],
+        $this->assertSame(['nama_usaha', 'jenis_usaha', 'alamat_usaha'], // urut kemunculan di template
             KodeIsianRegistry::manualDalam($usaha->template_html)->pluck('kode')->all());
     }
 

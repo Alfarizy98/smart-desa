@@ -329,6 +329,16 @@ tak ber-KK (mis. bayi baru).
     di-`disabled` (tidak divalidasi formGuard & tidak dikirim) + `hidden`; yang aktif
     `required`. Tom Select: `ts.disable()/enable()`. Rujukan: `surat-kode-isian.js`.
 
+23. **Form langkah antara (tidak menyimpan)** — mis. cetak surat langkah 2 → editor:
+    `SD.formGuard(form, { confirm: false })` → popup error tetap, tanpa popup konfirmasi.
+    Konfirmasi simpan ditaruh di langkah yang benar-benar menyimpan.
+24. **Autocomplete penduduk ber-id**: `data-value-field="id"` (kirim `penduduk_id`) +
+    `penduduk.cari?status_warga=semua&tanpa_nik=1` bila non-warga tanpa NIK boleh
+    dipilih. JSON `cari` = `[{id, nik, text}]`; label non-warga berakhiran "(non-warga)".
+25. **PDF dompdf**: pakai font inti `Helvetica` (tidak di-embed → file KB, bukan MB) dan
+    ganti URL `asset('storage')` → `storage_path('app/public')` untuk gambar.
+    Rujukan: `surat/pdf.blade.php`, `SuratController@pdf`.
+
 ## Mesin surat (`SuratMerge`) — pakai, jangan tulis ulang
 
 `(new SuratMerge)->gabung($html, ['jenis' => $jenis, 'penduduk' => $p, 'nomor_surat' => ..,

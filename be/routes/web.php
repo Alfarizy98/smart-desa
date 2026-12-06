@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CetakSuratController;
 use App\Http\Controllers\IdentitasDesaController;
 use App\Http\Controllers\JenisSuratController;
 use App\Http\Controllers\KodeIsianController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\KematianController;
 use App\Http\Controllers\MutasiController;
 use App\Http\Controllers\PendudukController;
+use App\Http\Controllers\SuratController;
 use Illuminate\Support\Facades\Route;
 
 // Auth menyusul saat modul login/pengguna dibangun; sementara terbuka utk dev.
@@ -73,3 +75,14 @@ Route::get('kode-isian/daftar', [KodeIsianController::class, 'daftar'])->name('k
 Route::resource('kode-isian', KodeIsianController::class)
     ->only(['index', 'store', 'update', 'destroy'])
     ->parameters(['kode-isian' => 'kodeIsian']);
+
+/* ------------------------------------- Layanan Surat: cetak 3 langkah + arsip */
+Route::prefix('surat/cetak')->name('cetak-surat.')->controller(CetakSuratController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('{jenisSurat}', 'form')->name('form');
+    Route::post('{jenisSurat}', 'simpanDraf')->name('draf');
+    Route::get('{jenisSurat}/editor', 'editor')->name('editor');
+    Route::post('{jenisSurat}/terbit', 'terbit')->name('terbit');
+});
+Route::get('surat/{surat}', [SuratController::class, 'show'])->whereNumber('surat')->name('surat.show');
+Route::get('surat/{surat}/pdf', [SuratController::class, 'pdf'])->whereNumber('surat')->name('surat.pdf');
