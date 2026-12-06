@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Keluarga;
+use App\Models\Penduduk;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -27,7 +28,7 @@ class KeluargaRequest extends FormRequest
             'status' => ['required', Rule::in(['Aktif', 'Arsip'])],
 
             // Kepala keluarga (penduduk terdaftar)
-            'nik_kepala' => ['required', 'digits:16', 'exists:penduduk,nik'],
+            'nik_kepala' => ['required', 'digits:16', Penduduk::ruleNikWarga()],
 
             // Alamat
             'dusun' => ['required', Rule::exists('wilayah', 'nama')->where('level', 'dusun')],
@@ -37,7 +38,7 @@ class KeluargaRequest extends FormRequest
 
             // Anggota tambahan (opsional) — nik penduduk + SHDK
             'anggota' => ['nullable', 'array'],
-            'anggota.*.nik' => ['nullable', 'digits:16', 'exists:penduduk,nik'],
+            'anggota.*.nik' => ['nullable', 'digits:16', Penduduk::ruleNikWarga()],
             'anggota.*.shdk' => ['nullable', Rule::exists('referensi', 'nama')->where('kategori', 'shdk')],
         ];
     }

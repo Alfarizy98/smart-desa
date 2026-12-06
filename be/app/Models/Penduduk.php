@@ -2,11 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Scopes\WargaScope;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Warga & non-warga sama-sama di tabel ini, dibedakan `status_warga`.
+ * Global scope WargaScope → query default hanya warga (lihat Scopes/WargaScope).
+ */
+#[ScopedBy([WargaScope::class])]
 class Penduduk extends Model
 {
     protected $table = 'penduduk';
@@ -22,6 +29,42 @@ class Penduduk extends Model
         'tanggal_akhir_kitas' => 'date',
         'berat_lahir' => 'decimal:1',
     ];
+
+    public const WARGA = 'warga';
+
+    public const NON_WARGA = 'non_warga';
+
+    /** Label dusun untuk non-warga — sama dgn simpul wilayah terkunci "LUAR DESA". */
+    public const LUAR_DESA = 'LUAR DESA';
+
+    /** Query tanpa WargaScope: warga + non-warga (list, ekspor, route binding, surat). */
+    public static function semua(): Builder
+    {
+        return static::withoutGlobalScope(WargaScope::class);
+    }
+
+    /** Route {penduduk} harus bisa membuka non-warga juga (rincian/ubah/hapus). */
+    public function resolveRouteBindingQuery($query, $value, $field = null)
+    {
+        return parent::resolveRouteBindingQuery(
+            $query->withoutGlobalScope(WargaScope::class), $value, $field
+        );
+    }
+
+    /**
+     * Rule validasi "NIK milik WARGA terdaftar". Rule exists mentah tidak terkena
+     * WargaScope, jadi modul kependudukan (KK, kelahiran, kematian) memakai ini
+     * agar NIK non-warga ditolak.
+     */
+    public static function ruleNikWarga(): \Illuminate\Validation\Rules\Exists
+    {
+        return \Illuminate\Validation\Rule::exists('penduduk', 'nik')->where('status_warga', self::WARGA);
+    }
+
+    public function isNonWarga(): bool
+    {
+        return $this->status_warga === self::NON_WARGA;
+    }
 
     /** Whitelist kolom sortir dari header tabel FE (?sort=&dir=). */
     public const SORTABLE = ['nik', 'nama', 'umur'];
@@ -57,7 +100,21 @@ class Penduduk extends Model
 
     public function getDusunAttribute(): ?string
     {
+        if ($this->isNonWarga()) {
+            return self::LUAR_DESA;
+        }
+
         return $this->wilayahRt?->parent?->parent?->nama;
+    }
+
+    /** "Laki-laki" / "Perempuan" / "-" (non-warga boleh tanpa jenis kelamin). */
+    public function getJenisKelaminLabelAttribute(): string
+    {
+        return match ($this->jenis_kelamin) {
+            'L' => 'Laki-laki',
+            'P' => 'Perempuan',
+            default => '-',
+        };
     }
 
     public function getRwAttribute(): ?string
@@ -108,8 +165,11 @@ class Penduduk extends Model
                 ->where('nama', 'like', "%{$v}%")
                 ->orWhere('nik', 'like', "%{$v}%")
                 ->orWhere('no_kk', 'like', "%{$v}%")))
-            ->when($in['dusun'] ?? null, fn ($q, $v) => $q->whereHas(
-                'wilayahRt.parent.parent', fn ($q) => $q->where('nama', $v)))
+            ->when($in['status_warga'] ?? null, fn ($q, $v) => $q->where('status_warga', $v))
+            // "Luar Desa" ⇔ non-warga (+ warga yg memang tercatat di wilayah Luar Desa)
+            ->when($in['dusun'] ?? null, fn ($q, $v) => $q->where(fn ($q) => $q
+                ->whereHas('wilayahRt.parent.parent', fn ($q) => $q->where('nama', $v))
+                ->when(strtoupper($v) === self::LUAR_DESA, fn ($q) => $q->orWhere('status_warga', self::NON_WARGA))))
             ->when($in['rw'] ?? null, fn ($q, $v) => $q->whereHas(
                 'wilayahRt.parent', fn ($q) => $q->where('nama', $v)))
             ->when($in['rt'] ?? null, fn ($q, $v) => $q->whereHas(
@@ -167,6 +227,8 @@ class Penduduk extends Model
             'laki' => (int) $dasar->laki,
             'perempuan' => (int) $dasar->perempuan,
             'kepala_keluarga' => (int) $dasar->kepala_keluarga,
+            // Demografi di atas = warga saja (scope); non-warga dihitung terpisah
+            'non_warga' => static::semua()->where('status_warga', self::NON_WARGA)->count(),
         ];
     }
 }

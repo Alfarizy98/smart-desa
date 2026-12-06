@@ -7,6 +7,7 @@ use App\Http\Requests\PendudukRequest;
 use App\Models\Penduduk;
 use App\Models\Referensi;
 use App\Models\Wilayah;
+use App\Services\MutasiService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,18 +21,34 @@ class PendudukController extends Controller
 {
     private const PER_PAGE = [10, 15, 25, 50];
 
+    /** Kolom NOT NULL ber-default di tabel penduduk (boleh kosong untuk non-warga). */
+    private const KOLOM_BERDEFAULT = [
+        'ktp_el', 'jenis_kelahiran', 'status_kawin', 'shdk', 'kewarganegaraan',
+        'status_penduduk', 'status_dasar', 'cacat', 'sakit_menahun', 'akseptor_kb',
+        'jenis_asuransi',
+    ];
+
     /**
      * Endpoint autocomplete penduduk (dipakai Tom Select js-penduduk-select).
      * ?q=kata
      * ?tanpa_kk=1       → hanya penduduk yang belum punya KK.
      * ?exclude_kk=<id>  → semua penduduk KECUALI yang sudah anggota KK itu
      *                     (untuk "Tambah Anggota"; yg dari KK lain akan dipindah).
+     * ?status_warga=    → (kosong) warga saja [default, aman utk modul lama] |
+     *                     non_warga | semua (picker pemohon surat).
      */
     public function cari(Request $request): JsonResponse
     {
         $q = trim((string) $request->query('q'));
+        $status = $request->query('status_warga');
 
-        $items = Penduduk::query()
+        $basis = match ($status) {
+            'semua' => Penduduk::semua(),
+            Penduduk::NON_WARGA => Penduduk::semua()->where('status_warga', Penduduk::NON_WARGA),
+            default => Penduduk::query(),
+        };
+
+        $items = $basis
             ->whereNotNull('nik')
             ->when($request->boolean('tanpa_kk'), fn ($x) => $x->whereNull('keluarga_id'))
             ->when($request->integer('exclude_kk'), fn ($x, $id) => $x->where(
@@ -52,7 +69,8 @@ class PendudukController extends Controller
         $perPage = in_array((int) $request->query('per_page'), self::PER_PAGE, true)
             ? (int) $request->query('per_page') : 15;
 
-        $penduduk = Penduduk::with('wilayahRt.parent.parent')
+        // List MENAMPILKAN non-warga juga (filter status_warga / dusun "Luar Desa")
+        $penduduk = Penduduk::semua()->with('wilayahRt.parent.parent')
             ->filter($request->query())
             ->urut($request->query('sort'), $request->query('dir'))
             ->paginate($perPage)
@@ -130,7 +148,7 @@ class PendudukController extends Controller
 
     public function eksporPdf(Request $request): Response
     {
-        $penduduk = Penduduk::with('wilayahRt.parent.parent')
+        $penduduk = Penduduk::semua()->with('wilayahRt.parent.parent')
             ->filter($request->query())
             ->when($this->idsTerpilih($request), fn ($q, $ids) => $q->whereIn('id', $ids))
             ->urut($request->query('sort'), $request->query('dir'))
@@ -162,7 +180,7 @@ class PendudukController extends Controller
             'ids.*' => ['integer', 'exists:penduduk,id'],
         ])['ids'];
 
-        $jumlah = Penduduk::whereIn('id', $ids)->delete();
+        $jumlah = Penduduk::semua()->whereIn('id', $ids)->delete();
 
         return redirect()->route('penduduk.index')
             ->with('sukses', "{$jumlah} data penduduk terpilih dihapus.");
@@ -200,9 +218,22 @@ class PendudukController extends Controller
             ->map(fn ($v) => $v === '' ? null : $v)
             ->all();
 
-        $data['wilayah_id'] = Wilayah::resolveAtauBuatRt(
-            $request->input('dusun'), $request->input('rw'), $request->input('rt')
-        )?->id;
+        $jadiWarga = $penduduk->exists && $penduduk->isNonWarga() && ! $request->nonWarga();
+
+        if ($request->nonWarga()) {
+            // Non-warga tidak punya wilayah desa (dusun tampil "Luar Desa").
+            $data['wilayah_id'] = null;
+            // Kolom ber-default DB yg dikosongkan → biarkan default / nilai lama.
+            foreach (self::KOLOM_BERDEFAULT as $kolom) {
+                if (($data[$kolom] ?? null) === null) {
+                    unset($data[$kolom]);
+                }
+            }
+        } else {
+            $data['wilayah_id'] = Wilayah::resolveAtauBuatRt(
+                $request->input('dusun'), $request->input('rw'), $request->input('rt')
+            )?->id;
+        }
 
         // Tautkan relasi orang tua bila NIK-nya warga terdaftar (selain snapshot nik/nama)
         $data['ayah_id'] = Penduduk::where('nik', $data['nik_ayah'] ?? null)
@@ -215,5 +246,20 @@ class PendudukController extends Controller
         }
 
         $penduduk->fill($data)->save();
+
+        // "Jadikan Warga": catat sebagai peristiwa Pindah Masuk (status_dasar hidup
+        // + log pindah_masuk) lewat modul Mutasi — data & riwayat orangnya utuh.
+        if ($jadiWarga) {
+            app(MutasiService::class)->buat([
+                'nik' => $penduduk->nik,
+                'nama' => $penduduk->nama,
+                'jenis_kelamin' => $penduduk->jenis_kelamin,
+                'jenis_mutasi' => 'Pindah Masuk',
+                'tanggal' => now()->toDateString(),
+                'dusun' => $request->input('dusun'),
+                'asal' => $penduduk->alamat_sebelumnya ?: Penduduk::LUAR_DESA,
+                'keterangan' => 'Otomatis: non-warga dijadikan warga.',
+            ]);
+        }
     }
 }

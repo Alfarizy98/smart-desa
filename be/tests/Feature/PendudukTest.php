@@ -308,4 +308,133 @@ class PendudukTest extends TestCase
         $this->get(route('penduduk.index', ['sort' => 'drop table', 'dir' => 'x']))
             ->assertOk();
     }
+
+    /* ------------------------------------------------- warga vs non-warga */
+
+    private function buatNonWarga(array $ubah = []): Penduduk
+    {
+        return Penduduk::create(array_merge([
+            'nama' => 'Tamu Luar Desa',
+            'nik' => '3301010101900009',
+            'status_warga' => Penduduk::NON_WARGA,
+        ], $ubah));
+    }
+
+    public function test_scope_default_hanya_warga_tapi_list_menampilkan_non_warga(): void
+    {
+        $this->buatPenduduk(['nama' => 'Warga Asli']);
+        $this->buatNonWarga(['nama' => 'Tamu Luar']);
+
+        $this->assertSame(1, Penduduk::count());           // demografi: warga saja
+        $this->assertSame(2, Penduduk::semua()->count());
+        $this->assertSame(1, Penduduk::stats()['total']);
+        $this->assertSame(1, Penduduk::stats()['non_warga']);
+
+        $this->get(route('penduduk.index'))
+            ->assertOk()->assertSee('Warga Asli')->assertSee('Tamu Luar')->assertSee('Non-warga');
+
+        $this->get(route('penduduk.index', ['status_warga' => 'non_warga']))
+            ->assertOk()->assertSee('Tamu Luar')->assertDontSee('Warga Asli');
+
+        // Dusun "LUAR DESA" ⇔ non-warga
+        $this->get(route('penduduk.index', ['dusun' => 'LUAR DESA']))
+            ->assertOk()->assertSee('Tamu Luar')->assertDontSee('Warga Asli');
+    }
+
+    public function test_store_non_warga_cukup_nama(): void
+    {
+        $this->post(route('penduduk.store'), ['status_warga' => 'non_warga', 'nama' => 'Pemohon Luar'])
+            ->assertSessionDoesntHaveErrors()
+            ->assertRedirect(route('penduduk.index'));
+
+        $p = Penduduk::semua()->where('nama', 'Pemohon Luar')->first();
+        $this->assertNotNull($p);
+        $this->assertTrue($p->isNonWarga());
+        $this->assertNull($p->wilayah_id);
+        $this->assertSame(Penduduk::LUAR_DESA, $p->dusun);
+        $this->assertSame('hidup', $p->status_dasar);       // default DB
+        $this->assertNull(Penduduk::where('nama', 'Pemohon Luar')->first()); // tak masuk demografi
+    }
+
+    public function test_store_non_warga_tetap_menolak_nik_salah_format(): void
+    {
+        $this->post(route('penduduk.store'), ['status_warga' => 'non_warga', 'nama' => 'X', 'nik' => '123'])
+            ->assertSessionHasErrors('nik');
+    }
+
+    public function test_store_warga_tetap_wajib_lengkap(): void
+    {
+        $this->post(route('penduduk.store'), ['status_warga' => 'warga', 'nama' => 'Kurang Lengkap'])
+            ->assertSessionHasErrors(['jenis_kelamin', 'agama', 'dusun', 'rw', 'rt', 'alamat']);
+    }
+
+    public function test_halaman_rincian_dan_ubah_non_warga_bisa_dibuka(): void
+    {
+        $p = $this->buatNonWarga();
+
+        $this->get(route('penduduk.show', $p))->assertOk()->assertSee('Jadikan Warga');
+        $this->get(route('penduduk.edit', $p))->assertOk()->assertSee('Non-warga');
+    }
+
+    public function test_jadikan_warga_mencatat_mutasi_pindah_masuk(): void
+    {
+        $p = $this->buatNonWarga(['alamat_sebelumnya' => 'Desa Seberang']);
+
+        $this->put(route('penduduk.update', $p), $this->dataValid(['nik' => $p->nik, 'nama' => $p->nama]))
+            ->assertSessionDoesntHaveErrors()
+            ->assertRedirect(route('penduduk.index'));
+
+        $p->refresh();
+        $this->assertFalse($p->isNonWarga());
+        $this->assertSame('Dusun Melati', $p->dusun);
+        $this->assertDatabaseHas('mutasi', [
+            'penduduk_id' => $p->id, 'jenis_mutasi' => 'Pindah Masuk', 'asal' => 'Desa Seberang',
+        ]);
+        $this->assertDatabaseHas('log_penduduk', ['penduduk_id' => $p->id, 'peristiwa' => 'pindah_masuk']);
+    }
+
+    public function test_jadikan_warga_wajib_nik(): void
+    {
+        $p = $this->buatNonWarga(['nik' => null]);
+
+        $this->put(route('penduduk.update', $p), $this->dataValid(['nik' => '', 'nama' => $p->nama]))
+            ->assertSessionHasErrors('nik');
+        $this->assertTrue($p->fresh()->isNonWarga());
+    }
+
+    public function test_cari_default_warga_saja_dan_bisa_minta_non_warga(): void
+    {
+        $this->buatPenduduk(['nama' => 'Andi Warga']);
+        $this->buatNonWarga(['nama' => 'Andi Tamu']);
+
+        $nama = fn ($res) => collect($res->json())->pluck('text')->implode('|');
+
+        $default = $this->getJson(route('penduduk.cari', ['q' => 'Andi']));
+        $this->assertStringContainsString('Andi Warga', $nama($default));
+        $this->assertStringNotContainsString('Andi Tamu', $nama($default));
+
+        $non = $this->getJson(route('penduduk.cari', ['q' => 'Andi', 'status_warga' => 'non_warga']));
+        $this->assertStringContainsString('Andi Tamu', $nama($non));
+        $this->assertStringNotContainsString('Andi Warga', $nama($non));
+
+        $this->assertCount(2, $this->getJson(route('penduduk.cari', ['q' => 'Andi', 'status_warga' => 'semua']))->json());
+    }
+
+    public function test_modul_kependudukan_menolak_nik_non_warga(): void
+    {
+        $tamu = $this->buatNonWarga();
+
+        // Kematian & KK hanya untuk warga
+        $this->post(route('kematian.store'), ['nik' => $tamu->nik])->assertSessionHasErrors('nik');
+        $this->post(route('kartu-keluarga.store'), ['nik_kepala' => $tamu->nik])->assertSessionHasErrors('nik_kepala');
+    }
+
+    public function test_hapus_terpilih_ikut_menghapus_non_warga(): void
+    {
+        $tamu = $this->buatNonWarga();
+
+        $this->delete(route('penduduk.destroy-terpilih'), ['ids' => [$tamu->id]])
+            ->assertSessionHas('sukses', '1 data penduduk terpilih dihapus.');
+        $this->assertSame(0, Penduduk::semua()->count());
+    }
 }

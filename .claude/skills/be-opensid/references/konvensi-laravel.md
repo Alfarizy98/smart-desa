@@ -292,6 +292,29 @@ tak ber-KK (mis. bayi baru).
     Uji stacking via puppeteer: `document.elementFromPoint` di tengah tombol modal
     harus mengembalikan tombolnya, bukan `.modal-backdrop`.
 
+12. **Jangan campur `@php(...)` satu-baris dengan blok `@php … @endphp`** di view yang
+    sama — Blade salah memasangkan blok sehingga variabel di blok lain "Undefined"
+    (pernah: `$ayahNik` hilang di form penduduk). Selalu pakai blok `@php … @endphp`.
+13. **Dropdown tanpa opsi kosong mengarang data** — `<select>` tanpa `<option value="">`
+    otomatis terkirim dengan opsi pertama (mis. agama "Islam") walau operator tak memilih.
+    Field opsional/bercabang WAJIB punya opsi kosong; nilai lama yang tidak ada di daftar
+    (mis. dusun `LUAR DESA` di form warga) harus dirender sebagai kosong, bukan dibiarkan
+    browser memilih opsi pertama.
+
+## Warga vs non-warga (`status_warga` + `WargaScope`) — WAJIB dipahami tiap modul
+- `Penduduk::query()`/relasi = **warga saja** (global scope). Statistik, KK, wilayah,
+  calon pemilih, peristiwa → otomatis bersih dari non-warga; JANGAN ditambah filter manual.
+- Butuh non-warga juga → `Penduduk::semua()` (list & ekspor & hapus-terpilih Penduduk,
+  pemohon surat). Route `{penduduk}` sudah membuka keduanya (`resolveRouteBindingQuery`).
+- Rule validasi mentah (`exists:penduduk,nik`) **TIDAK** terkena scope → modul yang hanya
+  untuk warga pakai `Penduduk::ruleNikWarga()` (KK, kelahiran, kematian sudah).
+- Autocomplete `penduduk.cari`: default warga; `?status_warga=non_warga|semua` untuk surat.
+- Form Penduduk: radio `status_warga`; field `[data-wajib-warga]` wajib hanya bagi warga
+  (JS + `PendudukRequest` bercabang). "Jadikan Warga" (non-warga → warga) = simpan form
+  ubah dgn jenis Warga → otomatis Mutasi **Pindah Masuk** + log `pindah_masuk`; NIK wajib.
+- Test wajib bila modul baru menyentuh penduduk: non-warga tidak muncul/ditolak di tempat
+  yang hanya untuk warga (contoh: `PendudukTest::test_modul_kependudukan_menolak_nik_non_warga`).
+
 ## Testing minimum per modul
 
 1. `index` terfilter (1 filter utama + `q`) mengembalikan subset benar.

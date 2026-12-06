@@ -88,7 +88,7 @@ class KeluargaController extends Controller
     public function tambahAnggota(Request $request, Keluarga $kartuKeluarga): RedirectResponse
     {
         $data = $request->validate([
-            'nik' => ['required', 'digits:16', 'exists:penduduk,nik'],
+            'nik' => ['required', 'digits:16', Penduduk::ruleNikWarga()],
             'shdk' => ['required', 'exists:referensi,nama'],
         ]);
 

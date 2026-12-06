@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Kelahiran;
+use App\Models\Penduduk;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -35,9 +36,9 @@ class KelahiranRequest extends FormRequest
             'status' => ['required', Rule::in(['Tercatat', 'Proses'])],
 
             // Orang tua — ibu WAJIB penduduk terdaftar (bayi gabung KK ibu)
-            'nik_ibu' => ['required', 'digits:16', 'exists:penduduk,nik'],
+            'nik_ibu' => ['required', 'digits:16', Penduduk::ruleNikWarga()],
             'nama_ibu' => ['nullable', 'string', 'max:150'],
-            'nik_ayah' => ['nullable', 'digits:16', 'exists:penduduk,nik'],
+            'nik_ayah' => ['nullable', 'digits:16', Penduduk::ruleNikWarga()],
             'nama_ayah' => ['nullable', 'string', 'max:150'],
             'dusun' => ['required', Rule::exists('wilayah', 'nama')->where('level', 'dusun')],
         ];

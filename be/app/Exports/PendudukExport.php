@@ -22,7 +22,7 @@ class PendudukExport implements FromCollection, WithHeadings, WithMapping, Shoul
 
     public function collection(): Collection
     {
-        return Penduduk::with('wilayahRt.parent.parent')
+        return Penduduk::semua()->with('wilayahRt.parent.parent')
             ->filter($this->filter)
             ->when($this->ids, fn ($q) => $q->whereIn('id', $this->ids))
             ->urut($this->filter['sort'] ?? null, $this->filter['dir'] ?? null)

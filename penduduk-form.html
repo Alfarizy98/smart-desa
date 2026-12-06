@@ -306,6 +306,22 @@
                   </div>
 
                   <div class="row g-3">
+                    <!-- Jenis penduduk. Laravel: @checked(old('status_warga', $penduduk->status_warga) === …).
+                         Non-warga = orang luar desa (pemohon surat): cukup nama; field
+                         [data-wajib-warga] jadi opsional & wilayah desa disembunyikan (penduduk-form.js). -->
+                    <div class="col-12">
+                      <label class="form-label req d-block">Jenis Penduduk</label>
+                      <div class="segmented" role="radiogroup" aria-label="Jenis penduduk">
+                        <input type="radio" name="status_warga" id="fmStatusWarga" value="warga" required checked />
+                        <label for="fmStatusWarga"><i class="bi bi-house-check"></i> Warga Desa</label>
+                        <input type="radio" name="status_warga" id="fmStatusNonWarga" value="non_warga" />
+                        <label for="fmStatusNonWarga"><i class="bi bi-person-walking"></i> Non-warga</label>
+                      </div>
+                      <div class="form-hint" id="hintNonWarga">
+                        Non-warga = orang luar desa (mis. pemohon surat). Cukup isi nama; dusun otomatis <strong>Luar Desa</strong> dan tidak dihitung di statistik.
+                      </div>
+                    </div>
+
                     <div class="col-md-8">
                       <label class="form-label req" for="fmName">Nama Lengkap</label>
                       <input type="text" class="form-control" id="fmName" name="nama" placeholder="Sesuai KTP" required />
@@ -314,14 +330,14 @@
                     <div class="col-md-4">
                       <label class="form-label req" for="fmNik">NIK</label>
                       <input type="text" class="form-control mono" id="fmNik" name="nik" placeholder="16 digit angka"
-                             inputmode="numeric" maxlength="16" required />
-                      <div class="invalid-feedback">Pilih penduduk.</div>
+                             inputmode="numeric" maxlength="16" required data-wajib-warga />
+                      <div class="invalid-feedback">NIK wajib diisi, 16 digit angka.</div>
                     </div>
 
                     <div class="col-md-4">
                       <label class="form-label req d-block">Jenis Kelamin</label>
                       <div class="segmented" role="radiogroup" aria-label="Jenis kelamin">
-                        <input type="radio" name="jenis_kelamin" id="fmSexL" value="L" required />
+                        <input type="radio" name="jenis_kelamin" id="fmSexL" value="L" required data-wajib-warga />
                         <label for="fmSexL"><i class="bi bi-gender-male"></i> Laki-laki</label>
                         <input type="radio" name="jenis_kelamin" id="fmSexP" value="P" />
                         <label for="fmSexP"><i class="bi bi-gender-female"></i> Perempuan</label>
@@ -356,8 +372,9 @@
                       </select>
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label" for="fmAgama">Agama</label>
-                      <select class="form-select" id="fmAgama" name="agama">
+                      <label class="form-label req" for="fmAgama">Agama</label>
+                      <select class="form-select" id="fmAgama" name="agama" required data-wajib-warga>
+                        <option value="">- Pilih Agama -</option>
                         <option>Islam</option><option>Kristen</option><option>Katolik</option>
                         <option>Hindu</option><option>Buddha</option><option>Konghucu</option>
                       </select>
@@ -709,6 +726,7 @@
                     <div class="col-md-4">
                       <label class="form-label" for="fmPendidikan">Pendidikan dalam KK</label>
                       <select class="form-select" id="fmPendidikan" name="pendidikan_kk">
+                        <option value="">- Pilih -</option>
                         <option>Tidak/Belum Sekolah</option><option>SD/Sederajat</option>
                         <option>SMP/Sederajat</option><option>SMA/Sederajat</option>
                         <option>Diploma I/II</option><option>Diploma III</option>
@@ -718,6 +736,7 @@
                     <div class="col-md-4">
                       <label class="form-label" for="fmPendidikanTempuh">Pendidikan Sedang Ditempuh</label>
                       <select class="form-select" id="fmPendidikanTempuh" name="pendidikan_ditempuh">
+                        <option value="">- Pilih -</option>
                         <option>Tidak Sedang Sekolah</option><option>Tidak/Belum Sekolah</option>
                         <option>SD/Sederajat</option><option>SMP/Sederajat</option><option>SMA/Sederajat</option>
                         <option>Diploma I/II</option><option>Diploma III</option>
@@ -727,6 +746,7 @@
                     <div class="col-md-4">
                       <label class="form-label" for="fmPekerjaan">Pekerjaan</label>
                       <select class="form-select" id="fmPekerjaan" name="pekerjaan">
+                        <option value="">- Pilih -</option>
                         <option>Belum/Tidak Bekerja</option><option>Petani/Pekebun</option>
                         <option>Wiraswasta</option><option>PNS</option><option>Karyawan Swasta</option>
                         <option>Pelajar/Mahasiswa</option><option>Mengurus Rumah Tangga</option>
@@ -748,20 +768,23 @@
                 </div>
                 <div class="card-body">
                   <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="col-12 js-luar-desa d-none">
+                      <div class="form-hint"><i class="bi bi-geo"></i> Non-warga tidak punya wilayah desa — dusun tercatat <strong>Luar Desa</strong>. Alamat boleh diisi alamat asalnya.</div>
+                    </div>
+                    <div class="col-md-6 js-wilayah-warga">
                       <label class="form-label req" for="fmDusun">Dusun</label>
-                      <select class="form-select" id="fmDusun" name="dusun" required>
+                      <select class="form-select" id="fmDusun" name="dusun" required data-wajib-warga>
                         <option value="" selected disabled>- Pilih Dusun -</option>
                         <option>Dusun Melati</option><option>Dusun Kenanga</option>
                         <option>Dusun Mawar</option><option>Dusun Cempaka</option>
                       </select>
                       <div class="invalid-feedback">Pilih dusun.</div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 js-wilayah-warga">
                       <label class="form-label" for="fmRw">RW</label>
                       <input type="text" class="form-control" id="fmRw" name="rw" placeholder="001" maxlength="3" inputmode="numeric" />
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 js-wilayah-warga">
                       <label class="form-label" for="fmRt">RT</label>
                       <input type="text" class="form-control" id="fmRt" name="rt" placeholder="002" maxlength="3" inputmode="numeric" />
                     </div>

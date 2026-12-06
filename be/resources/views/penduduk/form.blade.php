@@ -6,6 +6,11 @@
   // Nilai field: old() menang, lalu model, lalu default
   $val = fn (string $f, $d = '') => old($f, $penduduk->getAttribute($f) ?? $d);
   $tgl = fn (string $f) => old($f, $penduduk->getAttribute($f)?->format('Y-m-d') ?? '');
+  // Jenis penduduk: tambah baru bisa dipra-pilih via ?status_warga=non_warga
+  $statusWarga = old('status_warga', request()->boolean('jadikan_warga')
+      ? 'warga' : ($penduduk->status_warga ?? request('status_warga', 'warga')));
+  // Nilai bawaan isian hanya untuk warga — non-warga dibiarkan kosong (jangan mengarang data)
+  $defWarga = fn (string $d) => $statusWarga === 'non_warga' ? '' : $d;
 @endphp
 
 @section('content')
@@ -81,6 +86,25 @@
                   </div>
 
                   <div class="row g-3">
+                    <div class="col-12">
+                      <label class="form-label req d-block">Jenis Penduduk</label>
+                      <div class="segmented" role="radiogroup" aria-label="Jenis penduduk">
+                        <input type="radio" name="status_warga" id="fmStatusWarga" value="warga" required @checked($statusWarga !== 'non_warga') />
+                        <label for="fmStatusWarga"><i class="bi bi-house-check"></i> Warga Desa</label>
+                        <input type="radio" name="status_warga" id="fmStatusNonWarga" value="non_warga" @checked($statusWarga === 'non_warga') />
+                        <label for="fmStatusNonWarga"><i class="bi bi-person-walking"></i> Non-warga</label>
+                      </div>
+                      <div class="form-hint" id="hintNonWarga">
+                        Non-warga = orang luar desa (mis. pemohon surat). Cukup isi nama; dusun otomatis <strong>Luar Desa</strong> dan tidak dihitung di statistik.
+                      </div>
+                      @if ($penduduk->exists && $penduduk->isNonWarga())
+                        <div class="form-hint text-success" id="hintJadiWarga">
+                          <i class="bi bi-arrow-up-circle"></i> Ganti ke <strong>Warga Desa</strong> untuk menjadikannya warga — NIK &amp; alamat wajib dilengkapi, dan otomatis tercatat sebagai <strong>Mutasi Pindah Masuk</strong>.
+                        </div>
+                      @endif
+                      <x-ferr for="status_warga" pesan="Pilih jenis penduduk." />
+                    </div>
+
                     <div class="col-md-8">
                       <label class="form-label req" for="fmName">Nama Lengkap</label>
                       <input type="text" class="form-control @error('nama') is-invalid @enderror" id="fmName" name="nama" placeholder="Sesuai KTP" required value="{{ $val('nama') }}" />
@@ -89,14 +113,14 @@
                     <div class="col-md-4">
                       <label class="form-label req" for="fmNik">NIK</label>
                       <input type="text" class="form-control mono @error('nik') is-invalid @enderror" id="fmNik" name="nik" placeholder="16 digit angka"
-                             inputmode="numeric" maxlength="16" required value="{{ $val('nik') }}" />
+                             inputmode="numeric" maxlength="16" required data-wajib-warga value="{{ $val('nik') }}" />
                       <x-ferr for="nik" pesan="NIK wajib diisi, 16 digit angka." />
                     </div>
 
                     <div class="col-md-4">
                       <label class="form-label req d-block">Jenis Kelamin</label>
                       <div class="segmented" role="radiogroup" aria-label="Jenis kelamin">
-                        <input type="radio" name="jenis_kelamin" id="fmSexL" value="L" required @checked($val('jenis_kelamin') === 'L') />
+                        <input type="radio" name="jenis_kelamin" id="fmSexL" value="L" required data-wajib-warga @checked($val('jenis_kelamin') === 'L') />
                         <label for="fmSexL"><i class="bi bi-gender-male"></i> Laki-laki</label>
                         <input type="radio" name="jenis_kelamin" id="fmSexP" value="P" @checked($val('jenis_kelamin') === 'P') />
                         <label for="fmSexP"><i class="bi bi-gender-female"></i> Perempuan</label>
@@ -130,8 +154,9 @@
 <x-ferr for="golongan_darah" pesan="Pilih golongan darah." />
                     </div>
                     <div class="col-md-4">
-                      <label class="form-label" for="fmAgama">Agama</label>
-                      <select class="form-select @error('agama') is-invalid @enderror" id="fmAgama" name="agama">
+                      <label class="form-label req" for="fmAgama">Agama</label>
+                      <select class="form-select @error('agama') is-invalid @enderror" id="fmAgama" name="agama" required data-wajib-warga>
+                        <option value="">- Pilih Agama -</option>
                         @foreach ($referensi['agama'] ?? [] as $v)
                           <option @selected($val('agama') === $v)>{{ $v }}</option>
                         @endforeach
@@ -416,8 +441,9 @@
                     <div class="col-md-4">
                       <label class="form-label" for="fmPendidikan">Pendidikan dalam KK</label>
                       <select class="form-select @error('pendidikan_kk') is-invalid @enderror" id="fmPendidikan" name="pendidikan_kk">
+                        <option value="">- Pilih -</option>
                         @foreach ($referensi['pendidikan'] ?? [] as $v)
-                          <option @selected($val('pendidikan_kk', 'Tidak/Belum Sekolah') === $v)>{{ $v }}</option>
+                          <option @selected($val('pendidikan_kk', $defWarga('Tidak/Belum Sekolah')) === $v)>{{ $v }}</option>
                         @endforeach
                       </select>
 <x-ferr for="pendidikan_kk" pesan="Pilih pendidikan dalam KK." />
@@ -425,6 +451,7 @@
                     <div class="col-md-4">
                       <label class="form-label" for="fmPendidikanTempuh">Pendidikan Sedang Ditempuh</label>
                       <select class="form-select @error('pendidikan_ditempuh') is-invalid @enderror" id="fmPendidikanTempuh" name="pendidikan_ditempuh">
+                        <option value="">- Pilih -</option>
                         <option @selected($val('pendidikan_ditempuh') === 'Tidak Sedang Sekolah')>Tidak Sedang Sekolah</option>
                         @foreach ($referensi['pendidikan'] ?? [] as $v)
                           <option @selected($val('pendidikan_ditempuh') === $v)>{{ $v }}</option>
@@ -435,8 +462,9 @@
                     <div class="col-md-4">
                       <label class="form-label" for="fmPekerjaan">Pekerjaan</label>
                       <select class="form-select @error('pekerjaan') is-invalid @enderror" id="fmPekerjaan" name="pekerjaan">
+                        <option value="">- Pilih -</option>
                         @foreach ($referensi['pekerjaan'] ?? [] as $v)
-                          <option @selected($val('pekerjaan', 'Belum/Tidak Bekerja') === $v)>{{ $v }}</option>
+                          <option @selected($val('pekerjaan', $defWarga('Belum/Tidak Bekerja')) === $v)>{{ $v }}</option>
                         @endforeach
                       </select>
 <x-ferr for="pekerjaan" pesan="Pilih pekerjaan." />
@@ -456,29 +484,32 @@
                 </div>
                 <div class="card-body">
                   <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="col-12 js-luar-desa d-none">
+                      <div class="form-hint"><i class="bi bi-geo"></i> Non-warga tidak punya wilayah desa — dusun tercatat <strong>Luar Desa</strong>. Alamat boleh diisi alamat asalnya.</div>
+                    </div>
+                    <div class="col-md-6 js-wilayah-warga">
                       <label class="form-label req" for="fmDusun">Dusun</label>
-                      <select class="form-select @error('dusun') is-invalid @enderror" id="fmDusun" name="dusun" required>
-                        <option value="" @selected(! old('dusun', $penduduk->dusun)) disabled>- Pilih Dusun -</option>
+                      <select class="form-select @error('dusun') is-invalid @enderror" id="fmDusun" name="dusun" required data-wajib-warga>
+                        <option value="" @selected(! old('dusun', $penduduk->isNonWarga() ? '' : $penduduk->dusun)) disabled>- Pilih Dusun -</option>
                         @foreach ($dusunList as $d)
-                          <option @selected(old('dusun', $penduduk->dusun) === $d)>{{ $d }}</option>
+                          <option @selected(old('dusun', $penduduk->isNonWarga() ? '' : $penduduk->dusun) === $d)>{{ $d }}</option>
                         @endforeach
                       </select>
                       <x-ferr for="dusun" pesan="Silakan pilih dusun." />
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 js-wilayah-warga">
                       <label class="form-label req" for="fmRw">RW</label>
-                      <input type="text" class="form-control @error('rw') is-invalid @enderror" id="fmRw" name="rw" placeholder="001" maxlength="3" inputmode="numeric" value="{{ old('rw', $penduduk->rw) }}" required />
+                      <input type="text" class="form-control @error('rw') is-invalid @enderror" id="fmRw" name="rw" placeholder="001" maxlength="3" inputmode="numeric" value="{{ old('rw', $penduduk->rw) }}" required data-wajib-warga />
                       <x-ferr for="rw" pesan="Nomor RW wajib diisi." />
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-3 js-wilayah-warga">
                       <label class="form-label req" for="fmRt">RT</label>
-                      <input type="text" class="form-control @error('rt') is-invalid @enderror" id="fmRt" name="rt" placeholder="002" maxlength="3" inputmode="numeric" value="{{ old('rt', $penduduk->rt) }}" required />
+                      <input type="text" class="form-control @error('rt') is-invalid @enderror" id="fmRt" name="rt" placeholder="002" maxlength="3" inputmode="numeric" value="{{ old('rt', $penduduk->rt) }}" required data-wajib-warga />
                       <x-ferr for="rt" pesan="Nomor RT wajib diisi." />
                     </div>
                     <div class="col-12">
                       <label class="form-label req" for="fmAddress">Alamat Sekarang</label>
-                      <textarea class="form-control @error('alamat') is-invalid @enderror" id="fmAddress" name="alamat" rows="2" placeholder="Jalan, No. rumah, dsb." required>{{ $val('alamat') }}</textarea>
+                      <textarea class="form-control @error('alamat') is-invalid @enderror" id="fmAddress" name="alamat" rows="2" placeholder="Jalan, No. rumah, dsb." required data-wajib-warga>{{ $val('alamat') }}</textarea>
 <x-ferr for="alamat" pesan="Alamat tempat tinggal wajib diisi." />
                     </div>
                     <div class="col-12">
@@ -488,7 +519,7 @@
                     </div>
                     <div class="col-md-6">
                       <label class="form-label req" for="fmStatusPend">Status Penduduk</label>
-                      <select class="form-select @error('status_penduduk') is-invalid @enderror" id="fmStatusPend" name="status_penduduk" required>
+                      <select class="form-select @error('status_penduduk') is-invalid @enderror" id="fmStatusPend" name="status_penduduk" required data-wajib-warga>
                         @foreach ($referensi['status_penduduk'] ?? [] as $v)
                           <option @selected($val('status_penduduk', 'Tetap') === $v)>{{ $v }}</option>
                         @endforeach
@@ -497,7 +528,7 @@
                     </div>
                     <div class="col-md-6">
                       <label class="form-label req" for="fmStatusDasar">Status Dasar</label>
-                      <select class="form-select @error('status_dasar') is-invalid @enderror" id="fmStatusDasar" name="status_dasar" required>
+                      <select class="form-select @error('status_dasar') is-invalid @enderror" id="fmStatusDasar" name="status_dasar" required data-wajib-warga>
                         @foreach ($referensi['status_dasar'] ?? [] as $v)
                           <option value="{{ $v }}" @selected($val('status_dasar', 'hidup') === $v)>{{ ucfirst($v) }}</option>
                         @endforeach

@@ -149,6 +149,14 @@ me-*resolve* tiap `[kode]` → nilai. **Rancangan mesin (server-side, `SuratMerg
 
 ## PRASYARAT: perubahan model Penduduk (dikerjakan SEBELUM modul surat)
 
+> **Status: SELESAI (2026-12-06).** Catatan implementasi yang berbeda dari rencana:
+> - Label dusun non-warga = `LUAR DESA` (mengikuti simpul wilayah terkunci yang sudah ada).
+> - "Jadikan Warga" = tombol di rincian → form ubah dgn jenis Warga terpilih
+>   (`?jadikan_warga=1`); saat disimpan otomatis membuat Mutasi Pindah Masuk
+>   (asal = alamat_sebelumnya / LUAR DESA). NIK wajib pada transisi ini.
+> - Modul KK/Kelahiran/Kematian menolak NIK non-warga (`Penduduk::ruleNikWarga()`).
+> - Hapus Mutasi otomatis itu TIDAK mengembalikan status ke non-warga (cukup status_dasar).
+
 Non-warga disimpan di tabel `penduduk` yang sama, hanya beda `status_warga`.
 Ini menyentuh model Penduduk (bukan cuma surat), tapi dibuat agar modul lama TIDAK
 perlu diubah lewat **global scope**.
@@ -213,7 +221,7 @@ perlu diubah lewat **global scope**.
 
 ## Urutan implementasi (semua dikerjakan; sekuens internal biar aman)
 
-0. **Perubahan model Penduduk** (prasyarat, lihat bagian di atas): kolom `status_warga`
+0. ✅ **SELESAI 2026-12-06** — **Perubahan model Penduduk** (prasyarat, lihat bagian di atas): kolom `status_warga`
    + global scope `WargaScope` + list penduduk opt-out & filter status/"Luar Desa" +
    accessor dusun "Luar Desa" + mode Non-warga di form (mandatory dilonggarkan) +
    param `status_warga` di `penduduk.cari` + aksi "Jadikan Warga". **Jalankan ulang

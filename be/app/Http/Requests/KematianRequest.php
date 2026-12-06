@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Kematian;
+use App\Models\Penduduk;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -22,9 +23,9 @@ class KematianRequest extends FormRequest
         // saat edit yang sudah berstatus 'mati').
         $nikRule = ['required', 'digits:16'];
         if ($kematian && $kematian->penduduk) {
-            $nikRule[] = 'exists:penduduk,nik';
+            $nikRule[] = Penduduk::ruleNikWarga();
         } else {
-            $nikRule[] = Rule::exists('penduduk', 'nik')->where('status_dasar', 'hidup');
+            $nikRule[] = Penduduk::ruleNikWarga()->where('status_dasar', 'hidup');
         }
 
         return [

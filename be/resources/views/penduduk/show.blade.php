@@ -17,7 +17,11 @@
         <div class="page-head">
           <div>
             <h1>Biodata <span>Penduduk</span></h1>
-            <p>NIK <strong class="mono">{{ $p->nik }}</strong> · <strong>{{ $p->nama }}</strong>.</p>
+            <p>NIK <strong class="mono">{{ $p->nik ?: '-' }}</strong> · <strong>{{ $p->nama }}</strong>.
+              @if ($p->isNonWarga())
+                <span class="badge-soft is-inactive" title="Orang luar desa — tidak dihitung di statistik">Non-warga · Luar Desa</span>
+              @endif
+            </p>
           </div>
           <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('penduduk.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2">
@@ -31,6 +35,12 @@
             <a href="{{ route('penduduk.edit', $p) }}" class="btn btn-soft d-inline-flex align-items-center gap-2">
               <i class="bi bi-pencil"></i> Ubah Data
             </a>
+            @if ($p->isNonWarga())
+              {{-- Jadikan Warga = form ubah dgn jenis "Warga" terpilih; simpan → Mutasi Pindah Masuk --}}
+              <a href="{{ route('penduduk.edit', [$p, 'jadikan_warga' => 1]) }}" class="btn btn-soft d-inline-flex align-items-center gap-2">
+                <i class="bi bi-house-check"></i> Jadikan Warga
+              </a>
+            @endif
             <button class="btn btn-primary d-inline-flex align-items-center gap-2 js-print-ektp" type="button">
               <i class="bi bi-printer"></i> Cetak e-KTP
             </button>
@@ -62,7 +72,7 @@
                 <dl class="ektp__fields">
                   <dt>Nama</dt><dd>{{ $p->nama }}</dd>
                   <dt>Tempat/Tgl Lahir</dt><dd>{{ $p->tempat_lahir }}, {{ $p->tanggal_lahir?->format('d-m-Y') }}</dd>
-                  <dt>Jenis Kelamin</dt><dd>{{ $p->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</dd>
+                  <dt>Jenis Kelamin</dt><dd>{{ $p->jenis_kelamin_label }}</dd>
                   <dt>Gol. Darah</dt><dd>{{ $p->golongan_darah ?: '-' }}</dd>
                   <dt>Alamat</dt><dd>{{ $p->alamat }}</dd>
                   <dt class="indent">RT/RW</dt><dd>{{ $p->rt }}/{{ $p->rw }}</dd>
@@ -114,7 +124,7 @@
                   </div>
                   <div class="bio-item">
                     <div class="bio-item__label">Jenis Kelamin</div>
-                    <div class="bio-item__value"><span class="gender-pill {{ strtolower($p->jenis_kelamin) }}">{{ $p->jenis_kelamin }}</span> {{ $p->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</div>
+                    <div class="bio-item__value">@if ($p->jenis_kelamin)<span class="gender-pill {{ strtolower($p->jenis_kelamin) }}">{{ $p->jenis_kelamin }}</span> @endif{{ $p->jenis_kelamin_label }}</div>
                   </div>
                   <div class="bio-item">
                     <div class="bio-item__label">Tempat, Tanggal Lahir</div>

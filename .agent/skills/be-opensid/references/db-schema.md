@@ -32,7 +32,11 @@ telegram, foto`. Semua kolom `penduduk.json` KECUALI:
 - `nik_ayah/nama_ayah, nik_ibu/nama_ibu` → PERTAHANKAN (snapshot, ortu bisa non-warga)
   + tambah `ayah_id, ibu_id` FK→penduduk NULL.
 - Tambah: `foto` NULL, `status_dasar` default 'hidup'.
-Unique `nik`. Index: `keluarga_id, wilayah_id, status_dasar, jenis_kelamin`.
+- **`status_warga` ENUM['warga','non_warga'] default 'warga'** (indexed) — non-warga
+  (orang luar desa, mis. pemohon surat) ada di tabel yang SAMA. Non-warga: `wilayah_id`
+  NULL, dusun tampil `LUAR DESA`, `jenis_kelamin`/`agama` boleh NULL. Global scope
+  `WargaScope` → query default warga saja (lihat konvensi-laravel.md "Warga vs non-warga").
+Unique `nik` (lintas warga/non-warga). Index: `keluarga_id, wilayah_id, status_dasar, jenis_kelamin, status_warga`.
 Enum-like (agama, pendidikan_kk, pekerjaan, status_kawin, shdk, dst) → VARCHAR +
 validasi `Rule::exists('referensi',...)` (bukan ENUM MySQL, agar mudah tambah nilai).
 

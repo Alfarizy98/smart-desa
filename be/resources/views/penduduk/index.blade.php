@@ -50,7 +50,7 @@
 
         <!-- ===== MINI STATS ===== -->
         <div class="row g-3 mb-4">
-          <div class="col-6 col-lg-3">
+          <div class="col-6 col-lg">
             <div class="stat-chip">
               <span class="stat-chip__icon tint-green"><i class="bi bi-people-fill"></i></span>
               <div>
@@ -59,7 +59,7 @@
               </div>
             </div>
           </div>
-          <div class="col-6 col-lg-3">
+          <div class="col-6 col-lg">
             <div class="stat-chip">
               <span class="stat-chip__icon tint-cyan"><i class="bi bi-gender-male"></i></span>
               <div>
@@ -68,7 +68,7 @@
               </div>
             </div>
           </div>
-          <div class="col-6 col-lg-3">
+          <div class="col-6 col-lg">
             <div class="stat-chip">
               <span class="stat-chip__icon tint-rose"><i class="bi bi-gender-female"></i></span>
               <div>
@@ -77,7 +77,7 @@
               </div>
             </div>
           </div>
-          <div class="col-6 col-lg-3">
+          <div class="col-6 col-lg">
             <div class="stat-chip">
               <span class="stat-chip__icon tint-amber"><i class="bi bi-house-heart-fill"></i></span>
               <div>
@@ -85,6 +85,16 @@
                 <div class="stat-chip__label">Kepala Keluarga</div>
               </div>
             </div>
+          </div>
+          <div class="col-6 col-lg">
+            <a class="stat-chip text-reset text-decoration-none" href="{{ route('penduduk.index', ['status_warga' => 'non_warga']) }}"
+               title="Orang luar desa (mis. pemohon surat) — tidak dihitung di statistik">
+              <span class="stat-chip__icon tint-purple"><i class="bi bi-person-walking"></i></span>
+              <div>
+                <div class="stat-chip__value" id="statNonWarga">{{ $stats['non_warga'] }}</div>
+                <div class="stat-chip__label">Non-warga</div>
+              </div>
+            </a>
           </div>
         </div>
 
@@ -147,9 +157,17 @@
             </div>
 
             <!-- Advanced filters (collapsible) -->
-            <div class="collapse @if(request()->hasAny(['agama','pendidikan','pekerjaan','status_kawin','status_penduduk','golongan_darah','kelompok_umur','kewarganegaraan'])) show @endif" id="advFilter">
+            <div class="collapse @if(request()->hasAny(['status_warga','agama','pendidikan','pekerjaan','status_kawin','status_penduduk','golongan_darah','kelompok_umur','kewarganegaraan'])) show @endif" id="advFilter">
               <hr class="my-3" />
               <div class="row g-3">
+                <div class="col-12 col-md-6 col-lg-3">
+                  <label class="form-label" for="fStatusWarga">Jenis Penduduk</label>
+                  <select class="form-select" id="fStatusWarga" name="status_warga">
+                    <option value="">Semua</option>
+                    <option value="warga" @selected(request('status_warga') === 'warga')>Warga Desa</option>
+                    <option value="non_warga" @selected(request('status_warga') === 'non_warga')>Non-warga</option>
+                  </select>
+                </div>
                 <div class="col-12 col-md-6 col-lg-3">
                   <label class="form-label" for="fAgama">Agama</label>
                   <select class="form-select" id="fAgama" name="agama">
@@ -306,19 +324,19 @@
                         <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>{{ $p->inisial }}</text></svg>" alt="Foto {{ $p->nama }}" />
                       @endif
                       <div>
-                        <div class="person__name">{{ $p->nama }} @if ($p->shdk === 'Kepala Keluarga')<span class="badge-soft is-active" title="Kepala Keluarga" style="padding:.1rem .4rem">KK</span>@endif</div>
+                        <div class="person__name">{{ $p->nama }} @if ($p->shdk === 'Kepala Keluarga' && ! $p->isNonWarga())<span class="badge-soft is-active" title="Kepala Keluarga" style="padding:.1rem .4rem">KK</span>@endif @if ($p->isNonWarga())<span class="badge-soft is-inactive" title="Non-warga (luar desa)" style="padding:.1rem .4rem">Non-warga</span>@endif</div>
                         <div class="person__sub mono">{{ $p->no_kk }}</div>
                       </div>
                     </div>
                   </td>
-                  <td><span class="gender-pill {{ strtolower($p->jenis_kelamin) }}">{{ $p->jenis_kelamin }}</span></td>
-                  <td class="text-nowrap">{{ $p->tempat_lahir }}, <span class="text-muted-2">{{ $p->tanggal_lahir?->translatedFormat('d M Y') }}</span></td>
-                  <td>{{ $p->umur }} th</td>
+                  <td>@if ($p->jenis_kelamin)<span class="gender-pill {{ strtolower($p->jenis_kelamin) }}">{{ $p->jenis_kelamin }}</span>@else<span class="text-muted-2">-</span>@endif</td>
+                  <td class="text-nowrap">{{ collect([$p->tempat_lahir, $p->tanggal_lahir?->translatedFormat('d M Y')])->filter()->join(', ') ?: '-' }}</td>
+                  <td>{{ $p->umur !== null ? $p->umur.' th' : '-' }}</td>
                   <td>{{ $p->agama }}</td>
                   <td>{{ $p->pendidikan_kk }}</td>
                   <td>{{ $p->pekerjaan }}</td>
                   <td>{{ $p->status_kawin }}</td>
-                  <td class="text-nowrap">{{ $p->dusun }} · RT {{ $p->rt }}/RW {{ $p->rw }}</td>
+                  <td class="text-nowrap">@if ($p->isNonWarga() || ! $p->rt){{ $p->dusun ?? '-' }}@else{{ $p->dusun }} · RT {{ $p->rt }}/RW {{ $p->rw }}@endif</td>
                   <td><span class="badge-soft {{ $badgeStatus[$p->status_dasar] ?? 'is-inactive' }}">{{ ucfirst($p->status_dasar) }}</span></td>
                   <td class="text-end">
                     <div class="dropdown">
