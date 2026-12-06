@@ -226,7 +226,8 @@ perlu diubah lewat **global scope**.
    accessor dusun "Luar Desa" + mode Non-warga di form (mandatory dilonggarkan) +
    param `status_warga` di `penduduk.cari` + aksi "Jadikan Warga". **Jalankan ulang
    SELURUH test suite** → pastikan modul lama tetap hijau (scope tidak merusak).
-1. `identitas_desa` (belum ada tabelnya — dibutuhkan kode isian `desa`; saat ini masih
+1. ✅ **SELESAI 2026-12-06** — `identitas_desa` (tabel + seeder + halaman pengaturan
+   `identitas-desa`; baca via `IdentitasDesa::ambil()`) (belum ada tabelnya — dibutuhkan kode isian `desa`; saat ini masih
    baca JSON). Buat tabel + seeder dari identitas-desa.json dulu.
 2. `jenis_surat` + template (CRUD `surat-pengaturan`) + editor template TinyMCE.
 3. `kode_isian` registry (sistem+kustom) + endpoint fetch + `SuratMerge` engine

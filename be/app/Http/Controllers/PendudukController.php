@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\PendudukExport;
 use App\Http\Requests\PendudukRequest;
+use App\Models\IdentitasDesa;
 use App\Models\Penduduk;
 use App\Models\Referensi;
 use App\Models\Wilayah;
@@ -101,11 +102,8 @@ class PendudukController extends Controller
 
     public function show(Penduduk $penduduk): View
     {
-        // Identitas desa (provinsi/kab/kec/desa utk e-KTP) — masih dari JSON
-        // seeder; ganti ke tabel identitas_desa saat modulnya dibangun.
-        $identitas = json_decode(
-            file_get_contents(database_path('seeders/data/identitas-desa.json')), true
-        );
+        // Identitas desa (provinsi/kab/kec/desa utk e-KTP) dari tabel identitas_desa
+        $identitas = IdentitasDesa::ambil();
 
         return view('penduduk.show', [
             'penduduk' => $penduduk->load('wilayahRt.parent.parent', 'ayah', 'ibu'),

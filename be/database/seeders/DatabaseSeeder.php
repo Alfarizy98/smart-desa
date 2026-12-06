@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             ReferensiSeeder::class,
+            IdentitasDesaSeeder::class,
             WilayahSeeder::class,
             PendudukSeeder::class,
             KeluargaSeeder::class,

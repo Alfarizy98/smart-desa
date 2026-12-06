@@ -82,13 +82,14 @@
           </li>
 
                     <li class="sidebar__item">
-            <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="infoMenu">
+            @php $infoAktif = in_array($activeKey ?? '', ['identitas-desa'], true); @endphp
+            <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="{{ $infoAktif ? 'true' : 'false' }}" aria-controls="infoMenu">
               <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Info Desa</span>
               <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
             </a>
-            <ul class="sidebar__submenu collapse" id="infoMenu">
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Identitas Desa</span></a></li>
+            <ul class="sidebar__submenu collapse @if($infoAktif) show @endif" id="infoMenu">
+              <li class="sidebar__item"><a href="{{ route('identitas-desa.edit') }}" class="sidebar__link @if(($activeKey ?? '') === 'identitas-desa') active @endif" @if(($activeKey ?? '') === 'identitas-desa') aria-current="page" @endif><span class="sidebar__link-text">Identitas Desa</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Jabatan</span></a></li>
@@ -172,8 +173,22 @@
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
               <li class="breadcrumb-item"><a href="{{ url('/') }}" class="text-decoration-none text-muted-2">Beranda</a></li>
-              <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-muted-2">Kependudukan</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Data Penduduk</li>
+              @php
+                // Breadcrumb dari menu aktif: activeKey → [grup, halaman]. Tambah entri tiap modul baru.
+                $crumbs = [
+                    'penduduk' => ['Kependudukan', 'Data Penduduk'],
+                    'kartu-keluarga' => ['Kependudukan', 'Kartu Keluarga'],
+                    'mutasi' => ['Kependudukan', 'Mutasi Penduduk'],
+                    'kelahiran' => ['Kependudukan', 'Kelahiran'],
+                    'kematian' => ['Kependudukan', 'Kematian'],
+                    'identitas-desa' => ['Info Desa', 'Identitas Desa'],
+                ];
+                [$crumbGrup, $crumbHalaman] = $crumbs[$activeKey ?? ''] ?? [null, null];
+              @endphp
+              @if ($crumbGrup)
+                <li class="breadcrumb-item"><span class="text-muted-2">{{ $crumbGrup }}</span></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ $crumbHalaman }}</li>
+              @endif
             </ol>
           </nav>
         </div>

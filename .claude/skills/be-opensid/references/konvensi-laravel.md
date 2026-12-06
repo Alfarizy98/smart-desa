@@ -301,6 +301,14 @@ tak ber-KK (mis. bayi baru).
     (mis. dusun `LUAR DESA` di form warga) harus dirender sebagai kosong, bukan dibiarkan
     browser memilih opsi pertama.
 
+14. **Jangan cache objek model** (`Cache::remember(..., fn () => Model::first())`) —
+    Laravel 13 `cache.serializable_classes=false` → di cache file/DB objek kembali
+    sebagai `__PHP_Incomplete_Class` (500). Test TIDAK menangkapnya (store `array`).
+    Cache `->getAttributes()` lalu `(new Model)->newFromBuilder($attr)`; lihat
+    `IdentitasDesa::ambil()` + assertion `assertIsArray(Cache::get(...))` di test.
+15. **Breadcrumb topbar** dibangun dari `$activeKey` (peta `$crumbs` di
+    `layouts/app.blade.php`) — modul baru WAJIB menambah entrinya, selain menu sidebar.
+
 ## Warga vs non-warga (`status_warga` + `WargaScope`) — WAJIB dipahami tiap modul
 - `Penduduk::query()`/relasi = **warga saja** (global scope). Statistik, KK, wilayah,
   calon pemilih, peristiwa → otomatis bersih dari non-warga; JANGAN ditambah filter manual.

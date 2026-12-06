@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\IdentitasDesaController;
 use App\Http\Controllers\KelahiranController;
 use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\KematianController;
@@ -44,3 +45,8 @@ Route::resource('kelahiran', KelahiranController::class)->except(['show']);
 
 /* ---------------------------------------------------------------- Kematian */
 Route::resource('kematian', KematianController::class)->except(['show']);
+
+/* ------------------------------------------------- Info Desa: Identitas Desa */
+// Satu baris (pengaturan) → cukup tampil form + simpan.
+Route::get('identitas-desa', [IdentitasDesaController::class, 'edit'])->name('identitas-desa.edit');
+Route::put('identitas-desa', [IdentitasDesaController::class, 'update'])->name('identitas-desa.update');

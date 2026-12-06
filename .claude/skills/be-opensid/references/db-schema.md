@@ -87,8 +87,11 @@ jenis_kelamin, tempat/tanggal_lahir` boleh snapshot (perangkat bisa non-warga).
 `atasan_id` self-FK NULL (untuk bagan). `foto` path storage.
 
 ## identitas_desa  (single row — pola settings)
-Semua field `identitas-desa.json` sebagai kolom, 1 baris. `logo` path storage.
-Model helper `IdentitasDesa::get()` (cache).
+✅ SUDAH ADA. Semua field `identitas-desa.json` sebagai kolom, 1 baris (`jenis` =
+sebutan desa: Desa/Kelurahan). `logo` = path disk public (`logo-desa/…`).
+Baca SELALU lewat `IdentitasDesa::ambil()` (cache, dibuang otomatis saat disimpan) —
+jangan baca JSON seeder lagi. Accessor: `sebutan_desa`, `logo_url`.
+Halaman: `identitas-desa.edit` / `identitas-desa.update` (GET/PUT, tanpa index).
 
 ## users  (baru)
 `(id, name, username UNIQUE, password, role ENUM[admin,operator], penduduk_id NULL)`.
