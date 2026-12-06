@@ -52,6 +52,9 @@
       anggotaBody.appendChild(row);
       const sel = row.querySelector("select.js-penduduk-select");
       if (sel && window.SDPendudukSelect) window.SDPendudukSelect.init(sel);
+      // SHDK & JK → dropdown kustom (select.js). Baris awal di-init otomatis
+      // oleh select.js saat load; baris tambahan perlu di-init manual.
+      if (window.SDSelect) window.SDSelect.initAll(row);
       return row;
     }
 

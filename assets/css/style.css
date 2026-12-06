@@ -1200,30 +1200,152 @@ button.status-pill { cursor: pointer; font-family: inherit; }
   border: 1px solid var(--sd-border);
 }
 
-/* Tom Select (searchable dropdown) — samakan dgn form-control/select project */
-.ts-wrapper.form-select { padding: 0; height: auto; }
-.ts-control {
-  border-radius: var(--sd-radius-sm);
-  border: 1px solid var(--sd-border-strong);
+/* ==========================================================================
+   Tom Select — dropdown kustom untuk <select class="form-select">
+   (select.js = semua select; penduduk-select.js = picker penduduk remote).
+   Wrapper .ts-wrapper.form-select memegang border/caret (spt form-select),
+   .ts-control di dalamnya transparan. Konfigurasi: lihat header select.js.
+   ========================================================================== */
+.ts-wrapper.form-select {
   min-height: 42px;
-  padding: .45rem .85rem;
-  font-size: .875rem;
+  height: auto;
+  padding: 0 !important;
+  background-color: var(--sd-surface);
+  border: 1px solid var(--sd-border-strong);
+  border-radius: var(--sd-radius-sm);
+  cursor: pointer;
+  transition: border-color .15s var(--sd-ease), box-shadow .15s var(--sd-ease);
 }
-.ts-wrapper.focus .ts-control {
+.ts-wrapper.form-select:not(.disabled):hover { border-color: #ced4da; }
+.ts-wrapper.form-select.focus {
   border-color: var(--sd-primary-soft-2);
   box-shadow: 0 0 0 4px rgba(var(--sd-primary-rgb), .1);
 }
-.ts-dropdown {
-  border-radius: var(--sd-radius-sm);
-  border: 1px solid var(--sd-border);
-  box-shadow: var(--sd-shadow);
-  margin-top: .25rem;
+/* Caret menghadap atas saat terbuka */
+.ts-wrapper.form-select.dropdown-active {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23198754' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 11 6-6 6 6'/%3e%3c/svg%3e");
 }
-.ts-dropdown .option { padding: .5rem .85rem; font-size: .875rem; border-radius: 8px; }
-.ts-dropdown .active { background: var(--sd-primary-soft); color: var(--sd-primary); }
-.ts-dropdown .ts-dropdown-content { padding: .25rem; }
-/* Varian kompak untuk baris tabel (mis. anggota keluarga) */
-.ts-wrapper.form-select-sm .ts-control { min-height: 34px; padding: .2rem .55rem; font-size: .8rem; }
+.ts-wrapper.form-select .ts-control,
+.plugin-dropdown_input.focus.dropdown-active .ts-control {
+  min-height: 40px;
+  padding: .45rem .85rem;
+  border: 0 !important;
+  border-radius: inherit;
+  background: transparent !important;
+  box-shadow: none;
+  font-size: .875rem;
+  color: var(--sd-text);
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.ts-wrapper.single .ts-control .item {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.ts-control > input::placeholder { color: var(--sd-text-soft); }
+/* Placeholder untuk select tanpa pencarian (lihat select.js onInitialize) */
+.ts-wrapper:not(.has-items) .ts-control[data-placeholder]::before {
+  content: attr(data-placeholder);
+  color: var(--sd-text-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Opsi kosong yang bisa dipilih (mis. "- Pilih -" non-disabled) tampil redup */
+.ts-wrapper.single .ts-control .item[data-value=""] { color: var(--sd-text-soft); }
+.ts-wrapper.form-select.disabled { background-color: var(--sd-surface-2); opacity: 1; cursor: not-allowed; }
+.ts-wrapper.form-select.disabled .ts-control { color: var(--sd-text-muted); }
+
+/* Panel dropdown (Tom Select menyalin class "form-select" ke panel ini → perlu
+   selector setara/lebih spesifik dari .form-select & konteks filter/per-page) */
+.ts-dropdown,
+.ts-dropdown.form-select,
+.filter-panel .ts-dropdown.form-select,
+.table-foot .per-page .ts-dropdown.form-select {
+  height: auto;
+  width: 100%;
+  z-index: 1060;               /* di atas modal (1055) bila dropdownParent=body */
+  margin-top: .35rem;
+  padding: 0;
+  overflow: hidden;
+  background: var(--sd-surface);
+  color: var(--sd-text);
+  font-size: .875rem;
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius-sm);
+  box-shadow: var(--sd-shadow-lg);
+  animation: sdSelectIn .14s var(--sd-ease);
+}
+@keyframes sdSelectIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.ts-dropdown .ts-dropdown-content { padding: .35rem; max-height: 264px; }
+.ts-dropdown .option {
+  position: relative;
+  padding: .5rem 2rem .5rem .75rem;
+  border-radius: 8px;
+  color: var(--sd-text);
+  line-height: 1.35;
+}
+.ts-dropdown .option + .option { margin-top: 1px; }
+.ts-dropdown .active { background: var(--sd-surface-2); color: var(--sd-heading); }
+.ts-dropdown .option.selected { background: var(--sd-primary-soft); color: var(--sd-primary); font-weight: 600; }
+.ts-dropdown .option.selected::after {
+  content: "\f633";            /* bi-check-lg */
+  font-family: "bootstrap-icons";
+  position: absolute; right: .7rem; top: 50%; transform: translateY(-50%);
+  font-weight: 400;
+}
+.ts-dropdown .highlight { background: rgba(var(--sd-primary-rgb), .16); color: inherit; border-radius: 3px; }
+.ts-dropdown .no-results { padding: .65rem .75rem; color: var(--sd-text-muted); font-size: .82rem; text-align: center; }
+.ts-dropdown .optgroup-header { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--sd-text-soft); padding: .5rem .75rem .25rem; }
+
+/* Kotak pencarian di dalam dropdown (plugin dropdown_input, data-search) */
+.plugin-dropdown_input .dropdown-input-wrap {
+  position: relative;
+  padding: .5rem .5rem .35rem;
+  border-bottom: 1px solid var(--sd-border);
+}
+.plugin-dropdown_input .dropdown-input-wrap::before {
+  content: "\f52a";            /* bi-search */
+  font-family: "bootstrap-icons";
+  position: absolute; left: 1.2rem; top: 50%; transform: translateY(-40%);
+  font-size: .8rem; color: var(--sd-text-soft); pointer-events: none;
+}
+.plugin-dropdown_input .dropdown-input,
+.plugin-dropdown_input.focus .ts-dropdown .dropdown-input {
+  width: 100%;
+  height: 36px;
+  padding: .35rem .75rem .35rem 2.1rem;
+  font-size: .85rem;
+  color: var(--sd-text);
+  background: var(--sd-surface-2);
+  border: 1px solid var(--sd-border);
+  border-radius: 8px;
+  box-shadow: none;
+  outline: 0;
+}
+.plugin-dropdown_input.focus .ts-dropdown .dropdown-input:focus {
+  background: var(--sd-surface);
+  border-color: var(--sd-primary-soft-2);
+  box-shadow: 0 0 0 3px rgba(var(--sd-primary-rgb), .1);
+}
+
+/* Tombol clear (data-clear) */
+.plugin-clear_button .clear-button { color: var(--sd-text-soft); font-size: 1.1rem; }
+.plugin-clear_button .clear-button:hover { color: var(--sd-accent-rose); }
+
+/* Varian kompak (baris tabel, mis. anggota keluarga) */
+.ts-wrapper.form-select-sm { min-height: 34px; border-radius: 8px; }
+.ts-wrapper.form-select-sm .ts-control { min-height: 32px; padding: .2rem .55rem; font-size: .8rem; }
+
+/* Konteks khusus */
+.filter-panel .ts-wrapper.form-select { height: auto; }
+.table-foot .per-page .ts-wrapper.form-select { width: auto; min-width: 78px; min-height: 38px; height: auto; padding: 0 !important; }
+.table-foot .per-page .ts-wrapper.form-select .ts-control { min-height: 36px; padding: .3rem .7rem; }
+.table-foot .per-page .ts-dropdown.form-select { min-width: 100%; }
+
+/* Validasi (form .was-validated / .is-invalid) */
+.was-validated select:invalid + .ts-wrapper.form-select,
+.ts-wrapper.form-select.is-invalid { border-color: var(--bs-form-invalid-border-color, #dc3545); }
+.was-validated select:invalid + .ts-wrapper.form-select.focus,
+.ts-wrapper.form-select.is-invalid.focus { box-shadow: 0 0 0 4px rgba(220, 53, 69, .12); }
 
 /* Swatch warna (mis. warna bagan jabatan) */
 .color-swatch {

@@ -2,10 +2,6 @@
 
 @section('title', 'Rincian KK '.$keluarga->no_kk.' — Smart Desa')
 
-@push('styles')
-  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet" />
-@endpush
-
 @php
   $kk = $keluarga;
   $kepala = $kk->kepala;
@@ -275,7 +271,6 @@
 @endpush
 
 @push('scripts')
-  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
   <script src="{{ asset('assets/js/penduduk-select.js') }}"></script>
   <script>
     // Simpan teks dasar tiap modal sebelum dimodifikasi
@@ -291,7 +286,11 @@
         var teks = modal.querySelector('[data-nama-target]');
         if (teks && btn.dataset.nama) teks.textContent = btn.dataset.nama + ' — ' + teks.dataset.base;
         var shdkSel = modal.querySelector('#usShdk');
-        if (shdkSel && btn.dataset.shdk) shdkSel.value = btn.dataset.shdk;
+        if (shdkSel && btn.dataset.shdk) {
+          // <select> memakai dropdown kustom (select.js) → set lewat Tom Select bila aktif
+          if (shdkSel.tomselect) shdkSel.tomselect.setValue(btn.dataset.shdk, true);
+          else shdkSel.value = btn.dataset.shdk;
+        }
       });
     });
   </script>

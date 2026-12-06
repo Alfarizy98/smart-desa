@@ -82,3 +82,12 @@ tambahkan section bernomor baru di `style.css`.
 - Glassmorphism hanya untuk komponen kecil (topbar, action bar, badge announcement).
 - Animasi hanya CSS transition; hormati `prefers-reduced-motion`.
 - Responsif 320px→desktop; sidebar jadi drawer < 992px (sudah ditangani `layout.js`).
+
+## Dropdown (`<select>`)
+Semua `<select class="form-select">` otomatis jadi dropdown kustom (Tom Select) lewat
+`assets/js/select.js` — **jangan** pakai select native. Tiap halaman ber-select wajib memuat
+`tom-select.bootstrap5.min.css` (sebelum style.css) + `tom-select.complete.min.js` + `select.js`
+(paling akhir sebelum `</body>`). Konfigurasi via atribut:
+`data-search="true|false"` (default otomatis bila opsi ≥ 8), `data-placeholder`, `data-clear="true"`,
+`data-native` (opt-out). `<option value="" disabled>` = placeholder; `<option value="">Semua</option>`
+= pilihan nyata. Baris/elemen dinamis: panggil `SDSelect.initAll(elemenBaru)`.

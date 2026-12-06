@@ -2,10 +2,6 @@
 
 @section('title', ($penduduk->exists ? 'Ubah' : 'Tambah').' Penduduk — Smart Desa')
 
-@push('styles')
-  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet" />
-@endpush
-
 @php
   // Nilai field: old() menang, lalu model, lalu default
   $val = fn (string $f, $d = '') => old($f, $penduduk->getAttribute($f) ?? $d);
@@ -642,6 +638,5 @@
 
 @push('scripts')
   <script src="{{ asset('assets/js/penduduk-form.js') }}"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
   <script src="{{ asset('assets/js/penduduk-select.js') }}"></script>
 @endpush

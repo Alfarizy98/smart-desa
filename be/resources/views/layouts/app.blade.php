@@ -19,6 +19,8 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <!-- Tempus Dominus (date picker) — samakan versi dgn FE -->
   <link href="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.7/dist/css/tempus-dominus.min.css" rel="stylesheet" />
+  {{-- Tom Select: dropdown kustom semua <select class="form-select"> (select.js) --}}
+  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet" />
   @stack('styles')
   <link href="{{ asset('assets/css/style.css') }}" rel="stylesheet" />
 </head>
@@ -263,6 +265,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.7/dist/js/tempus-dominus.min.js"></script>
   <script src="{{ asset('assets/js/datepicker.js') }}"></script>
   <script src="{{ asset('assets/js/layout.js') }}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
   @stack('scripts')
+  {{-- Paling akhir: setelah skrip halaman (opsi/nilai sudah final) --}}
+  <script src="{{ asset('assets/js/select.js') }}"></script>
 </body>
 </html>

@@ -298,3 +298,11 @@ tak ber-KK (mis. bayi baru).
 2. `store` valid → record bertambah + efek samping terjadi (cek tabel terdampak).
 3. `store` invalid (NIK 15 digit / enum liar / tanggal masa depan) → error validasi.
 4. Aturan bisnis kunci modul (dari opensid-flow.md), mis. nomor surat urut per tahun.
+
+## Dropdown kustom (`select.js`)
+`layouts/app.blade.php` sudah memuat Tom Select (CSS+JS) dan `assets/js/select.js` (paling akhir,
+setelah `@stack('scripts')`) → semua `<select class="form-select">` otomatis jadi dropdown kustom.
+**Jangan** push ulang CDN Tom Select di view; cukup push `penduduk-select.js` bila butuh picker penduduk.
+Konfigurasi via `data-search`, `data-placeholder`, `data-clear`, `data-native` (lihat header select.js).
+Mengubah nilai select dari JS: pakai `el.tomselect.setValue(v)` (bila ada), bukan `el.value = v`.
+Elemen dinamis: `SDSelect.initAll(elemenBaru)`.
