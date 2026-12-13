@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Jenis surat + template HTML berisi [kode_isian] (lihat App\Support\KodeIsianRegistry & SuratMerge).
@@ -82,5 +83,11 @@ class JenisSurat extends Model
             'nonaktif' => (int) $s->total - (int) $s->jml_aktif,
             'favorit' => (int) $s->jml_favorit,
         ];
+    }
+
+    /** Persyaratan dokumen jenis ini (Daftar Persyaratan). */
+    public function syarat(): BelongsToMany
+    {
+        return $this->belongsToMany(SyaratSurat::class, 'jenis_surat_syarat')->orderBy('kode');
     }
 }

@@ -53,6 +53,12 @@
                     </select>
                     <x-ferr for="jenis_surat_id" pesan="Pilih jenis surat." />
                   </div>
+                  <div class="col-12" id="syaratBox" hidden>
+                    <div class="form-label mb-1">Persyaratan Dokumen</div>
+                    <ul class="list-unstyled small mb-0" id="syaratList"></ul>
+                    <div class="form-hint">Periksa kelengkapan dokumen pemohon. Bila belum lengkap, tandai permohonan <em>Belum Lengkap</em> dari daftar permohonan.
+                      Atur di <a href="{{ route('persyaratan-surat.index') }}">Daftar Persyaratan</a>.</div>
+                  </div>
                   <div class="col-12"><label class="form-label req" for="fmKeperluan">Keperluan</label>
                     <input type="text" class="form-control @error('keperluan') is-invalid @enderror" id="fmKeperluan" name="keperluan"
                            value="{{ $val('keperluan') }}" placeholder="Tujuan penggunaan surat" maxlength="255" required />
@@ -99,6 +105,25 @@
 @endsection
 
 @push('scripts')
+  <script type="application/json" id="syaratData">@json($syaratPerJenis)</script>
+  <script>
+    // Checklist persyaratan mengikuti jenis surat terpilih (informasi saja, tidak disimpan)
+    document.addEventListener('DOMContentLoaded', function () {
+      var data = JSON.parse(document.getElementById('syaratData').textContent || '{}');
+      var sel = document.getElementById('fmJenis'), box = document.getElementById('syaratBox'), ul = document.getElementById('syaratList');
+      function render() {
+        var list = data[sel.value] || [];
+        box.hidden = !sel.value;
+        ul.innerHTML = list.length ? list.map(function (s) {
+          return '<li class="d-flex gap-2 py-1"><i class="bi ' + (s.wajib ? 'bi-check2-square text-success' : 'bi-square text-muted') + '"></i><span><strong>'
+            + window.SD.escapeHtml(s.nama) + '</strong> <span class="badge-soft ' + (s.wajib ? 'is-active' : 'is-inactive') + '">' + (s.wajib ? 'Wajib' : 'Opsional') + '</span>'
+            + (s.keterangan ? '<br><span class="text-muted-2">' + window.SD.escapeHtml(s.keterangan) + '</span>' : '') + '</span></li>';
+        }).join('') : '<li class="text-muted-2">Belum ada persyaratan untuk jenis surat ini.</li>';
+      }
+      sel.addEventListener('change', render);
+      render();
+    });
+  </script>
   <script src="{{ asset('assets/js/form-ux.js') }}"></script>
   <script src="{{ asset('assets/js/penduduk-select.js') }}"></script>
 @endpush

@@ -19,6 +19,12 @@
             <p>Kelola jenis dan template surat yang dilayani {{ $identitasDesa->sebutan_desa }} {{ $identitasDesa->nama_desa }}.</p>
           </div>
           <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-ghost d-inline-flex align-items-center gap-2" href="{{ route('persyaratan-surat.index') }}">
+              <i class="bi bi-file-earmark-check"></i> Persyaratan
+            </a>
+            <a class="btn btn-soft d-inline-flex align-items-center gap-2" href="{{ route('pengaturan-surat.edit') }}">
+              <i class="bi bi-gear"></i> Pengaturan
+            </a>
             <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button"
                     data-bs-toggle="modal" data-bs-target="#addSuratModal">
               <i class="bi bi-plus-lg"></i> Tambah Surat

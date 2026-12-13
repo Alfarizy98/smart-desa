@@ -43,10 +43,11 @@ class JenisSuratSeeder extends Seeder
     {
         $baca = fn (string $f) => trim(file_get_contents(database_path("seeders/data/template-surat/{$f}.html")));
 
+        // Kop & footer TIDAK disalin: dirujuk lewat kode isian → ikut Pengaturan Umum
         return strtr($baca($file), [
-            '{{KOP}}' => $baca('_kop'),
+            '{{KOP}}' => '[kop_surat]',
             '{{BIODATA}}' => $baca('_biodata'),
             '{{TTD}}' => $baca('_ttd'),
-        ]);
+        ])."\n[footer_surat]";
     }
 }

@@ -270,7 +270,15 @@ perlu diubah lewat **global scope**.
    Diambil → Sudah Diambil. Ubah/hapus hanya sebelum diproses (hapus juga saat Dibatalkan).
    Seeder: NIK luar → penduduk non-warga; JSON FE ditambah kolom `catatan`.
    Layanan mandiri warga/non-warga menyusul modul login.
-7. Pengaturan umum (kop surat, TinyMCE) + Daftar persyaratan.
+7. ✅ **SELESAI 2026-12-13** — Pengaturan umum `pengaturan-surat.*` (tab Header/Footer,
+   TinyMCE + menu Kode Isian + Salin Template/Kembalikan Standar; tabel satu baris
+   `pengaturan_surat`). Kop/footer dipakai lewat kode isian baru `[kop_surat]` /
+   `[footer_surat]` (SuratMerge menyisipkan template + min-height sebelum merge) →
+   template bawaan tidak lagi menyalin kop. Daftar persyaratan `persyaratan-surat.*`
+   (`syarat_surat` + pivot `jenis_surat_syarat`, modal tambah/ubah, hapus) + checklist
+   persyaratan di form permohonan sesuai jenis terpilih.
+   Catatan: template di surat-pengaturan-umum.json FE memakai kode gaya OpenSID
+   ([SEbutan_kabupaten] dst.) → seeder memakai template standar BE, hanya tinggi dari JSON.
 8. Feature test tiap bagian + verifikasi hidup (termasuk uji merge: `[kode]`→nilai benar,
    PDF ter-generate, print sheet sinkron).
 

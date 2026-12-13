@@ -91,6 +91,17 @@ Transisi = `PermohonanSurat::TRANSISI`; Sedang Diperiksa → Menunggu Tandatanga
 `SuratService::terbitkan()` (draf cetak membawa `permohonan_id`, permohonan di-lockForUpdate,
 set surat_id). Seeder: NIK tak dikenal → dibuat penduduk non-warga.
 
+## pengaturan_surat  (1 baris — `PengaturanSurat::ambil()`, di-cache)
+✅ SUDAH ADA. `(tinggi_header_cm, template_header, tinggi_footer_cm, template_footer)`.
+Template standar = `resources/surat/kop-standar.html` & `footer-standar.html`. Disisipkan ke
+surat lewat kode isian `[kop_surat]` / `[footer_surat]` (SuratMerge, sebelum merge kode lain).
+Template jenis surat seeder TIDAK menyalin kop lagi — memakai kedua kode ini.
+
+## syarat_surat + jenis_surat_syarat  (8 record — surat-persyaratan.json)
+✅ SUDAH ADA. `syarat_surat (kode UNIQUE PS-NN, nama, keterangan, wajib, aktif)` +
+pivot `jenis_surat_syarat (jenis_surat_id, syarat_surat_id)` cascade. Relasi
+`JenisSurat::syarat()`. Ditampilkan sbg checklist di form permohonan.
+
 ## jenis_surat  (12 record — surat-jenis.json)
 ✅ SUDAH ADA. `(id, nama UNIQUE, kode_klasifikasi, lampiran JSON array, masa_berlaku NULL
 ('-' di JSON = NULL), sumber enum Sistem|Kustom, aktif, favorit, boleh_non_warga,

@@ -6,6 +6,7 @@ use App\Models\IdentitasDesa;
 use App\Models\JenisSurat;
 use App\Models\KodeIsian;
 use App\Models\Penduduk;
+use App\Models\PengaturanSurat;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
@@ -50,6 +51,7 @@ class SuratMerge
 
     public function gabung(?string $html, array $konteks = []): string
     {
+        $html = $this->sisipkanKopFooter((string) $html);
         $nilai = null; // dibangun sekali, hanya bila ada kode di template
 
         return preg_replace_callback(KodeIsianRegistry::POLA, function (array $m) use (&$nilai, $konteks) {
@@ -63,6 +65,27 @@ class SuratMerge
 
             return $kustom ? ($this->nilaiKustom($kustom, $konteks) ?? $m[0]) : $m[0];
         }, (string) $html);
+    }
+
+    /**
+     * [kop_surat] / [footer_surat] → template header/footer dari Pengaturan Umum
+     * (dibungkus div setinggi minimal pengaturan). Kode isian di dalamnya ikut
+     * di-resolve oleh langkah merge berikutnya. Sekali saja (tidak rekursif).
+     */
+    private function sisipkanKopFooter(string $html): string
+    {
+        if (! preg_match('/\[(kop_surat|footer_surat)\]/i', $html)) {
+            return $html;
+        }
+        $p = PengaturanSurat::ambil();
+        $blok = [
+            'kop_surat' => '<div class="kop-surat" style="min-height:'.$p->tinggi_header_cm.'cm;">'
+                .preg_replace('/\[(kop_surat|footer_surat)\]/i', '', (string) $p->template_header).'</div>',
+            'footer_surat' => '<div class="footer-surat" style="min-height:'.$p->tinggi_footer_cm.'cm; margin-top:24px;">'
+                .preg_replace('/\[(kop_surat|footer_surat)\]/i', '', (string) $p->template_footer).'</div>',
+        ];
+
+        return preg_replace_callback('/\[(kop_surat|footer_surat)\]/i', fn ($m) => $blok[strtolower($m[1])], $html);
     }
 
     /** Peta kode sistem → HTML siap tempel (sudah di-escape). */

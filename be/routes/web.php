@@ -9,8 +9,10 @@ use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\KematianController;
 use App\Http\Controllers\MutasiController;
 use App\Http\Controllers\PendudukController;
+use App\Http\Controllers\PengaturanSuratController;
 use App\Http\Controllers\PermohonanSuratController;
 use App\Http\Controllers\SuratController;
+use App\Http\Controllers\SyaratSuratController;
 use Illuminate\Support\Facades\Route;
 
 // Auth menyusul saat modul login/pengguna dibangun; sementara terbuka utk dev.
@@ -102,3 +104,10 @@ Route::put('permohonan-surat/{permohonanSurat}/status', [PermohonanSuratControll
 Route::resource('permohonan-surat', PermohonanSuratController::class)
     ->except(['show'])
     ->parameters(['permohonan-surat' => 'permohonanSurat']);
+
+/* -------------------- Layanan Surat: pengaturan umum (kop/footer) + persyaratan */
+Route::get('pengaturan-surat', [PengaturanSuratController::class, 'edit'])->name('pengaturan-surat.edit');
+Route::put('pengaturan-surat', [PengaturanSuratController::class, 'update'])->name('pengaturan-surat.update');
+Route::resource('persyaratan-surat', SyaratSuratController::class)
+    ->only(['index', 'store', 'update', 'destroy'])
+    ->parameters(['persyaratan-surat' => 'syaratSurat']);

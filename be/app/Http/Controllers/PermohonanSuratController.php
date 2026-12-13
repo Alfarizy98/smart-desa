@@ -119,6 +119,12 @@ class PermohonanSuratController extends Controller
         return view('permohonan-surat.form', [
             'p' => $p,
             'jenisList' => JenisSurat::where('aktif', true)->orderBy('nama')->get(['id', 'nama', 'boleh_non_warga']),
+            // jenis id => persyaratan aktif (checklist info di form, berubah saat jenis dipilih)
+            'syaratPerJenis' => JenisSurat::where('aktif', true)
+                ->with(['syarat' => fn ($q) => $q->where('aktif', true)])->get()
+                ->mapWithKeys(fn ($j) => [$j->id => $j->syarat->map(fn ($s) => [
+                    'nama' => $s->nama, 'keterangan' => $s->keterangan, 'wajib' => $s->wajib,
+                ])->values()]),
             'pemohon' => $pemohonId ? Penduduk::semua()->find($pemohonId) : null,
             'activeKey' => 'permohonan-surat',
         ]);

@@ -31,6 +31,8 @@ class KodeIsianRegistry
             'jabatan_kades' => 'Jabatan penandatangan',
         ],
         'Surat' => [
+            'kop_surat' => 'Kop surat (header dari Pengaturan Umum)',
+            'footer_surat' => 'Footer surat (dari Pengaturan Umum)',
             'nama_surat' => 'Nama jenis surat',
             'nomor_surat' => 'Nomor surat',
             'kode_surat' => 'Kode / klasifikasi surat',
