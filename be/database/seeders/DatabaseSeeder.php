@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
             JenisSuratSeeder::class,
             KodeIsianSeeder::class,
             SuratSeeder::class,
+            PermohonanSuratSeeder::class,
         ]);
     }
 }

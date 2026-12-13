@@ -82,6 +82,15 @@ Hapus arsip TIDAK memundurkan counter.
 `surat_counter (tahun PK, nomor_terakhir)`. Terbit HANYA lewat `SuratService::terbitkan()`
 (transaction + lockForUpdate counter). Relasi `penduduk()` tanpa WargaScope.
 
+## permohonan_surat  (10 record — surat-permohonan.json, `PermohonanSuratSeeder`)
+✅ SUDAH ADA. `(id, no_antrean UNIQUE NULL [A-NNN], jenis_surat_id FK NULL, nama_surat snapshot,
+penduduk_id FK NULL (warga/non-warga), nik_pemohon + nama_pemohon snapshot, no_hp, keperluan,
+tanggal_kirim, status enum Belum Lengkap|Sedang Diperiksa|Menunggu Tandatangan|Siap Diambil|
+Sudah Diambil|Dibatalkan, catatan (alasan belum lengkap/batal), surat_id FK surat NULL)`.
+Transisi = `PermohonanSurat::TRANSISI`; Sedang Diperiksa → Menunggu Tandatangan HANYA lewat
+`SuratService::terbitkan()` (draf cetak membawa `permohonan_id`, permohonan di-lockForUpdate,
+set surat_id). Seeder: NIK tak dikenal → dibuat penduduk non-warga.
+
 ## jenis_surat  (12 record — surat-jenis.json)
 ✅ SUDAH ADA. `(id, nama UNIQUE, kode_klasifikasi, lampiran JSON array, masa_berlaku NULL
 ('-' di JSON = NULL), sumber enum Sistem|Kustom, aktif, favorit, boleh_non_warga,

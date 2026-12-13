@@ -22,6 +22,21 @@
         <form id="buatSuratForm" method="post" action="{{ route('cetak-surat.draf', $jenis) }}" novalidate data-mode="edit">
           @csrf
 
+          @if ($permohonan)
+            <input type="hidden" name="permohonan_id" value="{{ $permohonan->id }}" />
+            <div class="alert alert-info d-flex align-items-start gap-2" role="status">
+              <i class="bi bi-inbox-fill mt-1"></i>
+              <div>
+                Memproses permohonan <strong class="mono">{{ $permohonan->no_antrean ?? '#'.$permohonan->id }}</strong>
+                a.n. <strong>{{ $permohonan->nama_pemohon }}</strong> (dikirim {{ $permohonan->tanggal_kirim->translatedFormat('d M Y H:i') }}).
+                Setelah surat diterbitkan, permohonan berpindah ke status <em>Menunggu Tandatangan</em>.
+              </div>
+            </div>
+          @endif
+          @error('permohonan_id')
+            <div class="alert alert-danger d-flex align-items-center gap-2" role="alert"><i class="bi bi-exclamation-triangle-fill"></i> {{ $message }}</div>
+          @enderror
+
           <!-- 1. NOMOR SURAT -->
           <section class="card form-section mb-3" id="sec-nomor">
             <div class="card-header">

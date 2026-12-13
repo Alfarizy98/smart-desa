@@ -8,7 +8,8 @@
     "jenis_surat": "Keterangan Domisili Usaha",
     "keterangan": "Pindah penduduk",
     "tanggal_kirim": "2026-07-06 16:20:01",
-    "status": "Sudah Diambil"
+    "status": "Sudah Diambil",
+    "catatan": null
   },
   {
     "id": 2,
@@ -19,7 +20,8 @@
     "jenis_surat": "Keterangan Usaha",
     "keterangan": "Tolong buatkan surat keterangan usaha",
     "tanggal_kirim": "2026-07-06 16:19:34",
-    "status": "Sudah Diambil"
+    "status": "Sudah Diambil",
+    "catatan": null
   },
   {
     "id": 3,
@@ -30,7 +32,8 @@
     "jenis_surat": "Surat Keterangan Domisili",
     "keterangan": "Persyaratan administrasi pembukaan rekening bank",
     "tanggal_kirim": "2026-07-18 09:12:45",
-    "status": "Siap Diambil"
+    "status": "Siap Diambil",
+    "catatan": null
   },
   {
     "id": 4,
@@ -42,7 +45,8 @@
     "keterangan": "Untuk pengajuan beasiswa anak",
     "tanggal_kirim": "2026-07-18 10:41:02",
     "status": "Belum Lengkap",
-    "catatan_admin": "Surat pengantar RT/RW belum dilampirkan."
+    "catatan_admin": "Surat pengantar RT/RW belum dilampirkan.",
+    "catatan": "Surat pengantar RT/RW belum dilampirkan."
   },
   {
     "id": 5,
@@ -53,7 +57,8 @@
     "jenis_surat": "Surat Keterangan Usaha",
     "keterangan": "Syarat pengajuan kredit usaha rakyat",
     "tanggal_kirim": "2026-07-19 08:05:11",
-    "status": "Sedang Diperiksa"
+    "status": "Sedang Diperiksa",
+    "catatan": null
   },
   {
     "id": 6,
@@ -65,7 +70,8 @@
     "keterangan": "Melamar pekerjaan",
     "tanggal_kirim": "2026-07-17 14:30:00",
     "status": "Dibatalkan",
-    "catatan_admin": "Dibatalkan atas permintaan pemohon."
+    "catatan_admin": "Dibatalkan atas permintaan pemohon.",
+    "catatan": "Dibatalkan atas permintaan pemohon."
   },
   {
     "id": 7,
@@ -76,7 +82,8 @@
     "jenis_surat": "Keterangan Beda Identitas",
     "keterangan": "Perbedaan nama pada ijazah dan KTP",
     "tanggal_kirim": "2026-07-16 11:22:10",
-    "status": "Siap Diambil"
+    "status": "Siap Diambil",
+    "catatan": null
   },
   {
     "id": 8,
@@ -87,7 +94,8 @@
     "jenis_surat": "Keterangan Lahir",
     "keterangan": "Pengurusan akta kelahiran anak kedua",
     "tanggal_kirim": "2026-07-19 15:50:33",
-    "status": "Sedang Diperiksa"
+    "status": "Sedang Diperiksa",
+    "catatan": null
   },
   {
     "id": 9,
@@ -98,7 +106,8 @@
     "jenis_surat": "Keterangan Pindah Penduduk",
     "keterangan": "Pindah domisili ke Kabupaten Bandung",
     "tanggal_kirim": "2026-07-15 09:00:00",
-    "status": "Menunggu Tandatangan"
+    "status": "Menunggu Tandatangan",
+    "catatan": null
   },
   {
     "id": 10,
@@ -110,6 +119,7 @@
     "keterangan": "Untuk lampiran pendaftaran sekolah",
     "tanggal_kirim": "2026-07-14 13:12:47",
     "status": "Belum Lengkap",
-    "catatan_admin": "Data pada Kartu Keluarga belum sesuai, harap perbarui KK terlebih dahulu."
+    "catatan_admin": "Data pada Kartu Keluarga belum sesuai, harap perbarui KK terlebih dahulu.",
+    "catatan": "Data pada KK belum sesuai, harap diperbarui."
   }
 ]

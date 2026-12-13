@@ -9,6 +9,7 @@ use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\KematianController;
 use App\Http\Controllers\MutasiController;
 use App\Http\Controllers\PendudukController;
+use App\Http\Controllers\PermohonanSuratController;
 use App\Http\Controllers\SuratController;
 use Illuminate\Support\Facades\Route;
 
@@ -94,3 +95,10 @@ Route::prefix('surat')->name('surat.')->controller(SuratController::class)->grou
     Route::post('{surat}/pdf', 'unggahPdf')->whereNumber('surat')->name('pdf.unggah');
     Route::delete('{surat}', 'destroy')->whereNumber('surat')->name('destroy');
 });
+
+/* ------------------------------------------- Layanan Surat: permohonan surat */
+Route::put('permohonan-surat/{permohonanSurat}/status', [PermohonanSuratController::class, 'status'])
+    ->name('permohonan-surat.status');
+Route::resource('permohonan-surat', PermohonanSuratController::class)
+    ->except(['show'])
+    ->parameters(['permohonan-surat' => 'permohonanSurat']);

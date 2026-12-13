@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\JenisSurat;
 use App\Models\Penduduk;
+use App\Models\PermohonanSurat;
 use App\Models\Surat;
 use App\Support\NomorSurat;
 use Illuminate\Support\Carbon;
@@ -57,7 +58,7 @@ class SuratService
 
             $pemohon = Penduduk::semua()->findOrFail($draf['penduduk_id']);
 
-            return Surat::create([
+            $surat = Surat::create([
                 'jenis_surat_id' => $jenis->id,
                 'nama_surat' => $jenis->nama,
                 'no_surat' => NomorSurat::format($jenis->kode_klasifikasi, $nomor, $tahun),
@@ -75,6 +76,19 @@ class SuratService
                 'isi_html' => $isiHtml,
                 'user_id' => auth()->id(),
             ]);
+
+            // Menjawab permohonan → Menunggu Tandatangan (dikunci: cegah dua surat utk satu permohonan)
+            if ($id = $draf['permohonan_id'] ?? null) {
+                $permohonan = PermohonanSurat::whereKey($id)->lockForUpdate()->first();
+                if (! $permohonan || $permohonan->status !== PermohonanSurat::DIPERIKSA || $permohonan->surat_id) {
+                    throw ValidationException::withMessages([
+                        'permohonan_id' => 'Permohonan ini sudah diproses atau statusnya berubah; surat tidak diterbitkan.',
+                    ]);
+                }
+                $permohonan->update(['status' => PermohonanSurat::MENUNGGU_TTD, 'surat_id' => $surat->id, 'catatan' => null]);
+            }
+
+            return $surat;
         });
     }
 }

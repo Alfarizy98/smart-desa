@@ -93,8 +93,8 @@ Rencana lengkap: [`be/docs/rencana-modul-surat.md`](be/docs/rencana-modul-surat.
 | 3 | Kode isian kustom + mesin `SuratMerge` | ✅ | `/kode-isian`, pratinjau template dgn pemohon contoh |
 | 4 | Alur cetak 3 langkah → arsip + cetak/PDF | ✅ | `/surat/cetak` → `/surat/{id}` (+ `/pdf`) |
 | 5 | Arsip Layanan (list + filter + stats) + seeder `surat.json` | ✅ | `/surat` (preview/unggah PDF, ekspor, hapus) |
-| 6 | Permohonan surat warga | ⏭️ **berikutnya** | |
-| 7 | Pengaturan umum (kop surat) + daftar persyaratan | ⏳ | |
+| 6 | Permohonan surat warga | ✅ | `/permohonan-surat` → proses via Cetak Surat (`?permohonan=ID`) |
+| 7 | Pengaturan umum (kop surat) + daftar persyaratan | ⏭️ **berikutnya** | |
 | 8 | Test akhir + verifikasi hidup seluruh modul | ⏳ | |
 
 Catatan untuk langkah berikutnya:
@@ -102,6 +102,8 @@ Catatan untuk langkah berikutnya:
   ganti ke tabel `pemerintah_desa` saat modul Pemerintah Desa dibangun.
 - Kolom "User" di arsip (`surat.user_id`) masih kosong untuk surat baru sampai modul
   login dibangun (`auth()->id()` null); data seeder diisi admin.
+- Permohonan saat ini diinput operator; pengajuan mandiri oleh warga (login warga /
+  form publik non-warga) menyusul bersama modul Pengguna/Login.
 - Arsip hasil impor tanpa template (mis. "Surat Keterangan Belum Menikah") tidak punya
   `isi_html` → PDF hanya tersedia setelah operator mengunggah PDF bertanda tangan.
 

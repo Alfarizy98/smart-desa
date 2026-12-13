@@ -1,0 +1,137 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Scopes\WargaScope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/**
+ * Permohonan surat dari warga/non-warga (layanan mandiri; sementara diinput
+ * operator). Lihat migration untuk alur status.
+ */
+class PermohonanSurat extends Model
+{
+    protected $table = 'permohonan_surat';
+
+    protected $guarded = ['id'];
+
+    protected $casts = [
+        'tanggal_kirim' => 'datetime',
+    ];
+
+    public const BELUM_LENGKAP = 'Belum Lengkap';
+
+    public const DIPERIKSA = 'Sedang Diperiksa';
+
+    public const MENUNGGU_TTD = 'Menunggu Tandatangan';
+
+    public const SIAP_DIAMBIL = 'Siap Diambil';
+
+    public const SUDAH_DIAMBIL = 'Sudah Diambil';
+
+    public const DIBATALKAN = 'Dibatalkan';
+
+    public const STATUS = [
+        self::BELUM_LENGKAP, self::DIPERIKSA, self::MENUNGGU_TTD,
+        self::SIAP_DIAMBIL, self::SUDAH_DIAMBIL, self::DIBATALKAN,
+    ];
+
+    /** status => [class pil, ikon, label chip stat, tint chip] (selaras FE). */
+    public const TAMPILAN = [
+        self::BELUM_LENGKAP => ['is-dead', 'bi-exclamation-circle', 'Belum Lengkap', 'tint-rose'],
+        self::DIPERIKSA => ['is-pending', 'bi-search', 'Sedang Diperiksa', 'tint-amber'],
+        self::MENUNGGU_TTD => ['is-purple', 'bi-vector-pen', 'Menunggu TTD', 'tint-purple'],
+        self::SIAP_DIAMBIL => ['is-info', 'bi-bell', 'Siap Diambil', 'tint-cyan'],
+        self::SUDAH_DIAMBIL => ['is-active', 'bi-check-circle-fill', 'Sudah Diambil', 'tint-green'],
+        self::DIBATALKAN => ['is-inactive', 'bi-x-circle', 'Dibatalkan', 'tint-gray'],
+    ];
+
+    /**
+     * Transisi yang boleh dilakukan operator lewat tombol aksi (status asal => tujuan).
+     * Sedang Diperiksa → Menunggu Tandatangan TIDAK ada di sini: hanya lewat
+     * penerbitan surat (SuratService::terbitkan), agar selalu ada surat_id.
+     */
+    public const TRANSISI = [
+        self::BELUM_LENGKAP => [self::DIPERIKSA, self::DIBATALKAN],
+        self::DIPERIKSA => [self::BELUM_LENGKAP, self::DIBATALKAN],
+        self::MENUNGGU_TTD => [self::SIAP_DIAMBIL, self::DIBATALKAN],
+        self::SIAP_DIAMBIL => [self::SUDAH_DIAMBIL, self::DIBATALKAN],
+        self::SUDAH_DIAMBIL => [],
+        self::DIBATALKAN => [],
+    ];
+
+    /** Kunci ?sort= (nama dari FE) → kolom. */
+    public const SORTABLE = [
+        'no_antrean' => 'no_antrean',
+        'nik' => 'nik_pemohon',
+        'nama_penduduk' => 'nama_pemohon',
+        'jenis_surat' => 'nama_surat',
+        'tanggal_kirim' => 'tanggal_kirim',
+    ];
+
+    public function jenisSurat(): BelongsTo
+    {
+        return $this->belongsTo(JenisSurat::class);
+    }
+
+    /** Pemohon bisa non-warga → relasi tanpa WargaScope. */
+    public function penduduk(): BelongsTo
+    {
+        return $this->belongsTo(Penduduk::class)->withoutGlobalScope(WargaScope::class);
+    }
+
+    public function surat(): BelongsTo
+    {
+        return $this->belongsTo(Surat::class);
+    }
+
+    public function bisaKe(string $status): bool
+    {
+        return in_array($status, self::TRANSISI[$this->status] ?? [], true);
+    }
+
+    /** Masih bisa diubah datanya (belum ada surat terbit). */
+    public function bisaDiubah(): bool
+    {
+        return in_array($this->status, [self::BELUM_LENGKAP, self::DIPERIKSA], true);
+    }
+
+    /** No. antrean berikutnya: A-001, A-002, … (urut global). */
+    public static function antreanBerikutnya(): string
+    {
+        $maks = static::where('no_antrean', 'like', 'A-%')->pluck('no_antrean')
+            ->map(fn ($n) => (int) substr($n, 2))->max() ?? 0;
+
+        return sprintf('A-%03d', $maks + 1);
+    }
+
+    public function scopeFilter(Builder $q, array $in): Builder
+    {
+        return $q
+            ->when($in['q'] ?? null, fn ($q, $v) => $q->where(fn ($q) => $q
+                ->where('nama_pemohon', 'like', "%{$v}%")
+                ->orWhere('nik_pemohon', 'like', "%{$v}%")
+                ->orWhere('nama_surat', 'like', "%{$v}%")
+                ->orWhere('no_antrean', 'like', "%{$v}%")))
+            ->when($in['status'] ?? null, fn ($q, $v) => $q->where('status', $v));
+    }
+
+    public function scopeUrut(Builder $q, ?string $sort, ?string $dir): Builder
+    {
+        $dir = strtolower($dir ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
+        return isset(self::SORTABLE[$sort])
+            ? $q->orderBy(self::SORTABLE[$sort], $dir)->orderBy('id', $dir)
+            : $q->latest('tanggal_kirim')->latest('id');
+    }
+
+    /** Jumlah per status (chip stats). */
+    public static function stats(): array
+    {
+        $hitung = static::query()->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status');
+
+        return collect(self::STATUS)->mapWithKeys(fn ($s) => [$s => (int) ($hitung[$s] ?? 0)])->all();
+    }
+}

@@ -70,12 +70,12 @@
 
           <!-- Grup LAYANAN SURAT (pola OpenSID) — menu lain menyusul tiap langkah modul Surat -->
           @php
-            $suratAktif = in_array($activeKey ?? '', ['jenis-surat', 'kode-isian', 'cetak-surat', 'surat'], true);
+            $suratAktif = in_array($activeKey ?? '', ['jenis-surat', 'kode-isian', 'cetak-surat', 'surat', 'permohonan-surat'], true);
             $menuSurat = [
                 ['jenis-surat', 'jenis-surat.index', 'Pengaturan Surat'],
                 ['kode-isian', 'kode-isian.index', 'Kode Isian'],
                 ['cetak-surat', 'cetak-surat.index', 'Cetak Surat'],
-                [null, null, 'Permohonan Surat'],
+                ['permohonan-surat', 'permohonan-surat.index', 'Permohonan Surat'],
                 ['surat', 'surat.index', 'Arsip Layanan'],
                 [null, null, 'Daftar Persyaratan'],
             ];
@@ -199,6 +199,7 @@
                     'kode-isian' => ['Layanan Surat', 'Kode Isian'],
                     'cetak-surat' => ['Layanan Surat', 'Cetak Surat'],
                     'surat' => ['Layanan Surat', 'Arsip Layanan'],
+                    'permohonan-surat' => ['Layanan Surat', 'Permohonan Surat'],
                 ];
                 [$crumbGrup, $crumbHalaman] = $crumbs[$activeKey ?? ''] ?? [null, null];
               @endphp

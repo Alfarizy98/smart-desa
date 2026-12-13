@@ -262,7 +262,14 @@ perlu diubah lewat **global scope**.
    hapus). Kolom baru `surat.user_id` + `file_pdf`. `SuratSeeder` dari surat.json
    (peta nama jenis, merge isi bila bertemplate, sinkron `surat_counter`).
    Hapus arsip tidak memundurkan counter.
-6. Permohonan warga (`permohonan_surat` + form).
+6. ✅ **SELESAI 2026-12-13** — Permohonan `permohonan-surat.*` (list + chip stats per status
+   + filter/cari/urut, form tambah/ubah oleh operator, pil aksi per status, menu ⋮:
+   belum lengkap/periksa lagi/batalkan [catatan wajib]/hapus). Proses = pil "Sedang
+   Diperiksa" → `cetak-surat.form?permohonan=ID` (pemohon+keperluan terisi) → terbit →
+   permohonan Menunggu Tandatangan + `surat_id` (SuratService, lockForUpdate) → Siap
+   Diambil → Sudah Diambil. Ubah/hapus hanya sebelum diproses (hapus juga saat Dibatalkan).
+   Seeder: NIK luar → penduduk non-warga; JSON FE ditambah kolom `catatan`.
+   Layanan mandiri warga/non-warga menyusul modul login.
 7. Pengaturan umum (kop surat, TinyMCE) + Daftar persyaratan.
 8. Feature test tiap bagian + verifikasi hidup (termasuk uji merge: `[kode]`→nilai benar,
    PDF ter-generate, print sheet sinkron).

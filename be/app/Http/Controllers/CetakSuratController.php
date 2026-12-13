@@ -6,6 +6,7 @@ use App\Http\Requests\CetakSuratRequest;
 use App\Models\IdentitasDesa;
 use App\Models\JenisSurat;
 use App\Models\Penduduk;
+use App\Models\PermohonanSurat;
 use App\Services\SuratService;
 use App\Support\KodeIsianRegistry;
 use App\Support\NomorSurat;
@@ -49,6 +50,12 @@ class CetakSuratController extends Controller
     {
         $this->pastikanBisaDicetak($jenisSurat);
         $draf = $request->session()->get($this->kunciDraf($jenisSurat), []);
+        // Dari daftar Permohonan (?permohonan=ID): isi awal pemohon + keperluan
+        $permohonan = $this->permohonanUntuk($jenisSurat, $request->query('permohonan', $draf['permohonan_id'] ?? null));
+        if ($permohonan && ($draf['permohonan_id'] ?? null) !== $permohonan->id) {
+            $draf = ['permohonan_id' => $permohonan->id, 'penduduk_id' => $permohonan->penduduk_id,
+                'keperluan' => $permohonan->keperluan];
+        }
         $tahun = (int) now()->year;
         $pemohonId = old('penduduk_id', $draf['penduduk_id'] ?? null);
 
@@ -60,8 +67,16 @@ class CetakSuratController extends Controller
             'pemohon' => $pemohonId ? Penduduk::semua()->find($pemohonId) : null,
             'manual' => KodeIsianRegistry::manualDalam($jenisSurat->template_html),
             'penandatangan' => CetakSuratRequest::penandatangan(),
+            'permohonan' => $permohonan,
             'activeKey' => 'cetak-surat',
         ]);
+    }
+
+    /** Permohonan yang sedang diperiksa utk jenis ini (selain itu diabaikan). */
+    private function permohonanUntuk(JenisSurat $jenis, mixed $id): ?PermohonanSurat
+    {
+        return $id ? PermohonanSurat::whereKey((int) $id)->where('jenis_surat_id', $jenis->id)
+            ->where('status', PermohonanSurat::DIPERIKSA)->first() : null;
     }
 
     public function simpanDraf(CetakSuratRequest $request, JenisSurat $jenisSurat): RedirectResponse
@@ -124,7 +139,12 @@ class CetakSuratController extends Controller
         }
         $request->session()->forget($this->kunciDraf($jenisSurat));
 
-        return redirect()->route('surat.show', $surat)->with('sukses', "Surat {$surat->no_surat} diterbitkan dan tersimpan di arsip.");
+        $pesan = "Surat {$surat->no_surat} diterbitkan dan tersimpan di arsip.";
+        if ($draf['permohonan_id'] ?? null) {
+            $pesan .= ' Permohonan terkait kini berstatus Menunggu Tandatangan.';
+        }
+
+        return redirect()->route('surat.show', $surat)->with('sukses', $pesan);
     }
 
     private function pastikanBisaDicetak(JenisSurat $jenis): void

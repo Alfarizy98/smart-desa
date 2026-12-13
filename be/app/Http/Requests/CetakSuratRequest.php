@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\IdentitasDesa;
 use App\Models\JenisSurat;
 use App\Models\Penduduk;
+use App\Models\PermohonanSurat;
 use App\Services\SuratService;
 use App\Support\KodeIsianRegistry;
 use Illuminate\Foundation\Http\FormRequest;
@@ -60,6 +61,9 @@ class CetakSuratRequest extends FormRequest
             'keperluan' => ['required', 'string', 'max:255'],
             'ttd' => ['required', Rule::in(array_keys(self::penandatangan()))],
             'manual' => ['nullable', 'array'],
+            // permohonan yg dijawab surat ini: harus jenis sama & masih Sedang Diperiksa
+            'permohonan_id' => ['nullable', 'integer', Rule::exists('permohonan_surat', 'id')
+                ->where('jenis_surat_id', $this->jenis()->id)->where('status', PermohonanSurat::DIPERIKSA)],
         ];
         foreach (KodeIsianRegistry::manualDalam($this->jenis()->template_html) as $k) {
             $rules["manual.{$k->kode}"] = ['required', 'string', 'max:255'];
@@ -72,7 +76,7 @@ class CetakSuratRequest extends FormRequest
     {
         $attr = [
             'nomor_urut' => 'nomor urut', 'tanggal_surat' => 'tanggal surat',
-            'penduduk_id' => 'pemohon', 'ttd' => 'penanda tangan',
+            'penduduk_id' => 'pemohon', 'ttd' => 'penanda tangan', 'permohonan_id' => 'permohonan',
         ];
         foreach (KodeIsianRegistry::manualDalam($this->jenis()->template_html) as $k) {
             $attr["manual.{$k->kode}"] = strtolower($k->keterangan);
@@ -112,6 +116,7 @@ class CetakSuratRequest extends FormRequest
             'ttd' => $v['ttd'],
             'penandatangan' => array_intersect_key(self::penandatangan()[$v['ttd']], array_flip(['nama', 'jabatan'])),
             'manual' => array_map('trim', $v['manual'] ?? []),
+            'permohonan_id' => isset($v['permohonan_id']) ? (int) $v['permohonan_id'] : null,
         ];
     }
 }
