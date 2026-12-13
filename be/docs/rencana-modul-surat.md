@@ -1,6 +1,7 @@
 # Rencana: Modul Surat (Template + Kode Isian + TinyMCE)
 
-> Status: **RENCANA FINAL** (keputusan sudah ditetapkan, siap implementasi bertahap).
+> Status: **SELESAI 2026-12-13** (langkah 0–8). Pekerjaan lanjutan: layanan mandiri warga
+> (butuh modul login), penanda tangan dari tabel `pemerintah_desa`.
 > Modul terbesar sejauh ini — sub-sistem dengan mesin mail-merge. Dikerjakan penuh
 > (9 halaman) mengikuti sekuens internal di bawah.
 
@@ -279,8 +280,13 @@ perlu diubah lewat **global scope**.
    persyaratan di form permohonan sesuai jenis terpilih.
    Catatan: template di surat-pengaturan-umum.json FE memakai kode gaya OpenSID
    ([SEbutan_kabupaten] dst.) → seeder memakai template standar BE, hanya tinggi dari JSON.
-8. Feature test tiap bagian + verifikasi hidup (termasuk uji merge: `[kode]`→nilai benar,
-   PDF ter-generate, print sheet sinkron).
+8. ✅ **SELESAI 2026-12-13** — `ModulSuratE2ETest` di atas DatabaseSeeder lengkap: semua
+   template bawaan ter-merge tanpa `[kode]` tersisa, PDF ter-generate (`%PDF`), lembar cetak
+   = isi arsip = sumber PDF, perubahan kop hanya berlaku utk surat berikutnya, alur
+   permohonan→cetak→terbit→diambil, semua halaman 200 + submenu tanpa `href="#"`/`.html`,
+   kegagalan sistem (permohonan/persyaratan/pengaturan) → flash `gagal` + rollback.
+   Verifikasi hidup: migrate:fresh --seed, curl semua route, cek visual surat terbit.
+   **Modul Surat SELESAI.**
 
 ## Risiko / catatan
 

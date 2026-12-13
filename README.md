@@ -95,7 +95,7 @@ Rencana lengkap: [`be/docs/rencana-modul-surat.md`](be/docs/rencana-modul-surat.
 | 5 | Arsip Layanan (list + filter + stats) + seeder `surat.json` | ✅ | `/surat` (preview/unggah PDF, ekspor, hapus) |
 | 6 | Permohonan surat warga | ✅ | `/permohonan-surat` → proses via Cetak Surat (`?permohonan=ID`) |
 | 7 | Pengaturan umum (kop surat) + daftar persyaratan | ✅ | `/pengaturan-surat` (kode `[kop_surat]`/`[footer_surat]`), `/persyaratan-surat` |
-| 8 | Test akhir + verifikasi hidup seluruh modul | ⏭️ **berikutnya** | |
+| 8 | Test akhir + verifikasi hidup seluruh modul | ✅ | `ModulSuratE2ETest` — modul Surat **selesai** |
 
 Catatan untuk langkah berikutnya:
 - Penanda tangan surat sementara diambil dari Identitas Desa (kades/sekdes) —
