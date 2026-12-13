@@ -92,17 +92,18 @@ Rencana lengkap: [`be/docs/rencana-modul-surat.md`](be/docs/rencana-modul-surat.
 | 2 | Jenis surat + editor template TinyMCE | ✅ | `/jenis-surat` (Pengaturan Surat) |
 | 3 | Kode isian kustom + mesin `SuratMerge` | ✅ | `/kode-isian`, pratinjau template dgn pemohon contoh |
 | 4 | Alur cetak 3 langkah → arsip + cetak/PDF | ✅ | `/surat/cetak` → `/surat/{id}` (+ `/pdf`) |
-| 5 | Arsip Layanan (list + filter + stats) + seeder `surat.json` | ⏭️ **berikutnya** | `surat.index` |
-| 6 | Permohonan surat warga | ⏳ | |
+| 5 | Arsip Layanan (list + filter + stats) + seeder `surat.json` | ✅ | `/surat` (preview/unggah PDF, ekspor, hapus) |
+| 6 | Permohonan surat warga | ⏭️ **berikutnya** | |
 | 7 | Pengaturan umum (kop surat) + daftar persyaratan | ⏳ | |
 | 8 | Test akhir + verifikasi hidup seluruh modul | ⏳ | |
 
 Catatan untuk langkah berikutnya:
 - Penanda tangan surat sementara diambil dari Identitas Desa (kades/sekdes) —
   ganti ke tabel `pemerintah_desa` saat modul Pemerintah Desa dibangun.
-- Jenis di `surat.json` (mis. "Surat Pengantar KTP", "Surat Keterangan Kelahiran")
-  tidak semuanya sama dengan nama di `surat-jenis.json` — seeder arsip perlu
-  memetakan nama, sisanya `jenis_surat_id` NULL (nama tetap tersimpan di `nama_surat`).
+- Kolom "User" di arsip (`surat.user_id`) masih kosong untuk surat baru sampai modul
+  login dibangun (`auth()->id()` null); data seeder diisi admin.
+- Arsip hasil impor tanpa template (mis. "Surat Keterangan Belum Menikah") tidak punya
+  `isi_html` → PDF hanya tersedia setelah operator mengunggah PDF bertanda tangan.
 
 `Referensi` (lookup agama, pendidikan, SHDK, dsb.) sudah tersedia di backend
 (model + seeder dari `referensi.json`).

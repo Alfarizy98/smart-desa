@@ -256,7 +256,12 @@ perlu diubah lewat **global scope**.
    - Penanda tangan sementara dari Identitas Desa (kades / sekdes) — ganti ke
      `pemerintah_desa` saat modul itu dibangun.
    - Seeder arsip dari surat.json → langkah 5.
-5. Arsip `surat.index` (list+filter+stats+counter nomor).
+5. ✅ **SELESAI 2026-12-13** — Arsip `surat.index` (list + filter tahun/bulan/jenis/dusun
+   + cari + urut, chip stats, modal statistik per jenis, preview PDF di iframe, unggah PDF
+   bertanda tangan `file_pdf` (menggantikan PDF generate), ekspor Excel/PDF/cetak daftar,
+   hapus). Kolom baru `surat.user_id` + `file_pdf`. `SuratSeeder` dari surat.json
+   (peta nama jenis, merge isi bila bertemplate, sinkron `surat_counter`).
+   Hapus arsip tidak memundurkan counter.
 6. Permohonan warga (`permohonan_surat` + form).
 7. Pengaturan umum (kop surat, TinyMCE) + Daftar persyaratan.
 8. Feature test tiap bagian + verifikasi hidup (termasuk uji merge: `[kode]`→nilai benar,

@@ -70,11 +70,15 @@ Service mengisi setelah insert penduduk). Kolom: `jenis_mutasi, tanggal, asal,
 tujuan, alasan, no_surat, keterangan, status` + snapshot `nik, nama`.
 `dusun, jenis_kelamin` → dari relasi.
 
-## surat  (18 record di JSON — seeder menyusul langkah 5)
+## surat  (18 record — surat.json, `SuratSeeder`)
 ✅ SUDAH ADA. `(id, jenis_surat_id FK NULL nullOnDelete, nama_surat snapshot, no_surat NULL
 UNIQUE, tahun, nomor_urut [UNIQUE tahun+nomor_urut], penduduk_id FK NULL (warga/non-warga),
 nik_pemohon + nama_pemohon snapshot, tanggal, keperluan, penandatangan, jabatan_penandatangan,
-status enum Menunggu|Diproses|Selesai|Ditolak, keterangan, isian_manual JSON, isi_html LONGTEXT)`.
+status enum Menunggu|Diproses|Selesai|Ditolak, keterangan, isian_manual JSON, isi_html LONGTEXT NULL,
+user_id FK users NULL (operator penerbit), file_pdf NULL (PDF bertanda tangan yg diunggah))`.
+Seeder memetakan nama jenis surat.json → surat-jenis.json (tak berpadanan → jenis_surat_id NULL),
+merge isi_html bila jenis bertemplate, lalu sinkron `surat_counter` ke MAX(nomor_urut) per tahun.
+Hapus arsip TIDAK memundurkan counter.
 `surat_counter (tahun PK, nomor_terakhir)`. Terbit HANYA lewat `SuratService::terbitkan()`
 (transaction + lockForUpdate counter). Relasi `penduduk()` tanpa WargaScope.
 

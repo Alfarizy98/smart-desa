@@ -73,6 +73,7 @@ class SuratService
                 'status' => 'Selesai',
                 'isian_manual' => ($draf['manual'] ?? []) ?: null,
                 'isi_html' => $isiHtml,
+                'user_id' => auth()->id(),
             ]);
         });
     }

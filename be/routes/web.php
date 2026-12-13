@@ -84,5 +84,13 @@ Route::prefix('surat/cetak')->name('cetak-surat.')->controller(CetakSuratControl
     Route::get('{jenisSurat}/editor', 'editor')->name('editor');
     Route::post('{jenisSurat}/terbit', 'terbit')->name('terbit');
 });
-Route::get('surat/{surat}', [SuratController::class, 'show'])->whereNumber('surat')->name('surat.show');
-Route::get('surat/{surat}/pdf', [SuratController::class, 'pdf'])->whereNumber('surat')->name('surat.pdf');
+// Arsip Layanan (surat terbit). {surat} numerik agar tidak bentrok dgn surat/cetak & surat/ekspor
+Route::prefix('surat')->name('surat.')->controller(SuratController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('ekspor/excel', 'eksporExcel')->name('ekspor.excel');
+    Route::get('ekspor/pdf', 'eksporPdf')->name('ekspor.pdf');
+    Route::get('{surat}', 'show')->whereNumber('surat')->name('show');
+    Route::get('{surat}/pdf', 'pdf')->whereNumber('surat')->name('pdf');
+    Route::post('{surat}/pdf', 'unggahPdf')->whereNumber('surat')->name('pdf.unggah');
+    Route::delete('{surat}', 'destroy')->whereNumber('surat')->name('destroy');
+});

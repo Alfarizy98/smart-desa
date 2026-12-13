@@ -12,9 +12,14 @@
               <span class="badge-soft {{ $surat->status === 'Selesai' ? 'is-active' : 'is-pending' }}">{{ $surat->status }}</span></p>
           </div>
           <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('cetak-surat.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-left"></i> Cetak Surat Lain</a>
-            <a href="{{ route('surat.pdf', $surat) }}" class="btn btn-soft d-inline-flex align-items-center gap-2"><i class="bi bi-file-earmark-pdf"></i> Unduh PDF</a>
-            <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" onclick="window.print()"><i class="bi bi-printer"></i> Cetak</button>
+            <a href="{{ route('surat.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-left"></i> Arsip Layanan</a>
+            <a href="{{ route('cetak-surat.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-file-earmark-plus"></i> Cetak Surat Lain</a>
+            @if ($surat->isi_html || $surat->file_pdf)
+              <a href="{{ route('surat.pdf', $surat) }}" class="btn btn-soft d-inline-flex align-items-center gap-2"><i class="bi bi-file-earmark-pdf"></i> Unduh PDF{{ $surat->file_pdf ? ' (bertanda tangan)' : '' }}</a>
+            @endif
+            @if ($surat->isi_html)
+              <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" onclick="window.print()"><i class="bi bi-printer"></i> Cetak</button>
+            @endif
           </div>
         </div>
 
@@ -27,7 +32,18 @@
         <div class="row g-3">
           <div class="col-xl-8 order-2 order-xl-1">
             {{-- isi_html = hasil merge (nilai sudah di-escape) + suntingan admin di TinyMCE --}}
-            <article class="letter-sheet mx-auto">{!! $surat->isi_html !!}</article>
+            @if ($surat->isi_html)
+              <article class="letter-sheet mx-auto">{!! $surat->isi_html !!}</article>
+            @elseif ($surat->file_pdf)
+              <iframe src="{{ route('surat.pdf', [$surat, 'inline' => 1]) }}" title="PDF surat" style="width:100%;height:80vh;border:0;"></iframe>
+            @else
+              <div class="card"><div class="card-body">
+                <div class="empty-state">
+                  <i class="bi bi-file-earmark-x"></i>
+                  <p>Isi surat ini tidak tersimpan (data arsip lama/impor). Unggah PDF-nya melalui menu <a href="{{ route('surat.index') }}">Arsip Layanan</a>.</p>
+                </div>
+              </div></div>
+            @endif
           </div>
           <div class="col-xl-4 order-1 order-xl-2">
             <div class="card">
