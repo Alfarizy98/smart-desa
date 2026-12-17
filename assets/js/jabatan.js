@@ -26,8 +26,6 @@
           el.replaceChildren(Object.assign(document.createElement("span"), {
             className: `badge-soft ${d.status === "Aktif" ? "is-active" : "is-inactive"}`, textContent: d.status,
           }));
-        } else if (f === "pegawai") {
-          el.textContent = `${d.pegawai} orang`;
         } else {
           el.textContent = d[f] ?? "-";
         }

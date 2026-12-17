@@ -7,8 +7,6 @@
       'sort' => $kolom,
       'dir' => request('sort') === $kolom && request('dir') !== 'desc' ? 'desc' : 'asc',
   ]);
-  // Link angka pegawai → daftar Pemerintah Desa terfilter (aktif setelah modul itu dibangun)
-  $adaPemdes = \Illuminate\Support\Facades\Route::has('pemerintah-desa.index');
   $eksporQ = request()->only(['q', 'status', 'sort', 'dir']);
 @endphp
 
@@ -43,25 +41,24 @@
             </div>
           </div>
           <div class="table-wrap">
-            <table class="table align-middle mb-0" id="jabatanTable">
+            <table class="table table-compact align-middle mb-0" id="jabatanTable">
               <thead><tr>
                 <th scope="col">No</th><th scope="col">Aksi</th>
                 <th scope="col"><a class="text-reset text-decoration-none" href="{{ $sortLink('nama') }}">Nama Jabatan <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
                 <th scope="col"><a class="text-reset text-decoration-none" href="{{ $sortLink('kode') }}">Kode <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
                 <th scope="col">Atasan</th>
                 <th scope="col" class="num-cell"><a class="text-reset text-decoration-none" href="{{ $sortLink('bagan_tingkat') }}">Tingkat <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
-                <th scope="col">Warna</th><th scope="col" class="num-cell">Pegawai</th><th scope="col">Status</th>
+                <th scope="col">Status</th>
               </tr></thead>
               <tbody id="tableBody">
                 @forelse ($jabatan as $j)
                   @php
-                    $n = $pegawai[$j->id] ?? 0;
                     $atas = $j->id === $idPertama;
                     $bawah = $j->id === $idTerakhir;
                     $detail = [
                         'nama' => $j->nama, 'kode' => $j->kode ?? '-', 'atasan' => $j->atasan?->nama ?? '— (Puncak)',
                         'bagan_tingkat' => $j->bagan_tingkat ?? '-', 'bagan_offset' => $j->bagan_offset ?? '-',
-                        'bagan_layout' => $j->bagan_layout, 'bagan_warna' => $j->bagan_warna, 'pegawai' => $n,
+                        'bagan_layout' => $j->bagan_layout, 'bagan_warna' => $j->bagan_warna,
                         'status' => $j->status, 'tupoksi' => $j->tupoksi ?? '-', 'edit' => route('jabatan.edit', $j),
                     ];
                   @endphp
@@ -72,12 +69,10 @@
                     <td class="mono">{{ $j->kode ?? '-' }}</td>
                     <td>@if ($j->atasan){{ $j->atasan->nama }}@else<span class="text-soft">— (Puncak)</span>@endif</td>
                     <td class="num-cell">{{ $j->bagan_tingkat ?? '-' }}</td>
-                    <td><span class="color-swatch" style="background:{{ $j->bagan_warna }}" title="{{ $j->bagan_warna }}"></span></td>
-                    <td class="num-cell">@if ($adaPemdes)<a class="stat-link" href="{{ route('pemerintah-desa.index', ['jabatan' => $j->nama]) }}">{{ $n }}</a>@else{{ $n }}@endif</td>
                     <td><span class="badge-soft {{ $j->isAktif() ? 'is-active' : 'is-inactive' }}">{{ $j->status }}</span></td>
                   </tr>
                 @empty
-                  <tr><td colspan="9">
+                  <tr><td colspan="7">
                     <div class="empty-state"><i class="bi bi-diagram-3"></i><p>{{ request('q') ? 'Tidak ada jabatan yang cocok dengan pencarian.' : 'Belum ada jabatan. Klik "Tambah Jabatan" untuk menambahkan.' }}</p></div>
                   </td></tr>
                 @endforelse
@@ -107,7 +102,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content">
       <div class="modal-header"><h5 class="modal-title d-flex align-items-center gap-2" id="detailLabel"><i class="bi bi-diagram-3 text-success"></i> Rincian Jabatan</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
       <div class="modal-body"><div class="row g-2">
-        @foreach (['nama' => 'Nama Jabatan', 'kode' => 'Kode', 'atasan' => 'Atasan', 'bagan_tingkat' => 'Bagan — Tingkat', 'bagan_offset' => 'Bagan — Offset', 'bagan_layout' => 'Bagan — Layout', 'bagan_warna' => 'Bagan — Warna', 'pegawai' => 'Jumlah Pegawai', 'status' => 'Status'] as $f => $label)
+        @foreach (['nama' => 'Nama Jabatan', 'kode' => 'Kode', 'atasan' => 'Atasan', 'bagan_tingkat' => 'Bagan — Tingkat', 'bagan_offset' => 'Bagan — Offset', 'bagan_layout' => 'Bagan — Layout', 'bagan_warna' => 'Bagan — Warna', 'status' => 'Status'] as $f => $label)
           <div class="col-sm-6"><div class="info-row py-2 border-0"><div><div class="info-row__label">{{ $label }}</div><div class="info-row__value {{ $f === 'kode' ? 'mono' : '' }}" data-detail="{{ $f }}">-</div></div></div></div>
         @endforeach
         <div class="col-12"><div class="info-row py-2 border-0"><div><div class="info-row__label">Tupoksi</div><div class="info-row__value" data-detail="tupoksi">-</div></div></div></div>

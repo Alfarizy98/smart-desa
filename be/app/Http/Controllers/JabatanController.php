@@ -34,7 +34,6 @@ class JabatanController extends Controller
         return view('jabatan.index', [
             'jabatan' => $jabatan,
             'stats' => Jabatan::stats(),
-            'pegawai' => Jabatan::jumlahPegawai(),
             'idPertama' => $urut->first(),
             'idTerakhir' => $urut->last(),
             'activeKey' => 'jabatan',

@@ -298,10 +298,8 @@ class PemerintahDesaTest extends TestCase
         $bio->assertOk();
         $this->assertStringStartsWith('%PDF', $bio->getContent());
 
-        // Sidebar → modul ini aktif; Jabatan menautkan angka pegawai ke sini
+        // Sidebar → modul ini aktif
         $this->get(route('pemerintah-desa.index'))
             ->assertSee('href="'.route('pemerintah-desa.index').'" class="sidebar__link  active', false);
-        $this->get(route('jabatan.index'))
-            ->assertSee(route('pemerintah-desa.index', ['jabatan' => 'Kepala Desa']), false);
     }
 }
