@@ -2063,6 +2063,21 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 }
 
 /* ==========================================================================
+   29. MATRIKS IZIN HAK AKSES (hak-akses.html: tabel checkbox per modul)
+   ========================================================================== */
+.perm-table th, .perm-table td { font-size: .82rem; padding: .5rem .65rem; }
+.perm-table tr.perm-group td {
+  background: var(--sd-surface-2);
+  font-weight: 700;
+  font-size: .72rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--sd-text-muted);
+  padding: .4rem .65rem;
+}
+.perm-table .form-check-input { cursor: pointer; }
+
+/* ==========================================================================
    Dialog konfirmasi / pesan (SD.confirm & SD.alert di layout.js)
    ========================================================================== */
 .sd-dialog .modal-dialog { max-width: 440px; }

@@ -83,7 +83,7 @@ npx serve .        # atau: php -S localhost:3000
 | Calon Pemilih (laporan turunan) | ✅ | ⏳ |
 | Layanan Surat | ✅ 10 halaman | ✅ langkah 0–8 selesai (lihat di bawah) |
 | Artikel + Kategori | ✅ | ⏳ |
-| Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ⏳ (model `Wilayah` + seeder ada) |
+| Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ✅ (`/wilayah` → `/wilayah/{id}`): CRUD + urutan + ekspor, agregat dari penduduk/KK |
 | Identitas Desa | ✅ settings form | ✅ (`/identitas-desa`) |
 | Pemerintah Desa (+ bagan organisasi) | ✅ | ⏳ |
 | Jabatan (master) | ✅ | ⏳ |

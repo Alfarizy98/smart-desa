@@ -95,7 +95,7 @@
           </li>
 
                     <li class="sidebar__item">
-            @php $infoAktif = in_array($activeKey ?? '', ['identitas-desa'], true); @endphp
+            @php $infoAktif = in_array($activeKey ?? '', ['identitas-desa', 'wilayah'], true); @endphp
             <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="{{ $infoAktif ? 'true' : 'false' }}" aria-controls="infoMenu">
               <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Info Desa</span>
@@ -103,7 +103,7 @@
             </a>
             <ul class="sidebar__submenu collapse @if($infoAktif) show @endif" id="infoMenu">
               <li class="sidebar__item"><a href="{{ route('identitas-desa.edit') }}" class="sidebar__link @if(($activeKey ?? '') === 'identitas-desa') active @endif" @if(($activeKey ?? '') === 'identitas-desa') aria-current="page" @endif><span class="sidebar__link-text">Identitas Desa</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('wilayah.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'wilayah') active @endif" @if(($activeKey ?? '') === 'wilayah') aria-current="page" @endif><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Jabatan</span></a></li>
             </ul>
@@ -195,6 +195,7 @@
                     'kelahiran' => ['Kependudukan', 'Kelahiran'],
                     'kematian' => ['Kependudukan', 'Kematian'],
                     'identitas-desa' => ['Info Desa', 'Identitas Desa'],
+                    'wilayah' => ['Info Desa', 'Wilayah Administratif'],
                     'jenis-surat' => ['Layanan Surat', 'Pengaturan Surat'],
                     'kode-isian' => ['Layanan Surat', 'Kode Isian'],
                     'cetak-surat' => ['Layanan Surat', 'Cetak Surat'],

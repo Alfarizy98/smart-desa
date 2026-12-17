@@ -13,6 +13,7 @@ use App\Http\Controllers\PengaturanSuratController;
 use App\Http\Controllers\PermohonanSuratController;
 use App\Http\Controllers\SuratController;
 use App\Http\Controllers\SyaratSuratController;
+use App\Http\Controllers\WilayahController;
 use Illuminate\Support\Facades\Route;
 
 // Auth menyusul saat modul login/pengguna dibangun; sementara terbuka utk dev.
@@ -57,6 +58,16 @@ Route::resource('kematian', KematianController::class)->except(['show']);
 // Satu baris (pengaturan) → cukup tampil form + simpan.
 Route::get('identitas-desa', [IdentitasDesaController::class, 'edit'])->name('identitas-desa.edit');
 Route::put('identitas-desa', [IdentitasDesaController::class, 'update'])->name('identitas-desa.update');
+
+/* ------------------------------ Info Desa: Wilayah Administratif (Dusun/RW/RT) */
+// index = daftar dusun; show({dusun}) = daftar RW; show({rw}) = daftar RT.
+// Ekspor & urutan didaftarkan SEBELUM resource agar tidak bentrok dgn {wilayah}.
+Route::get('wilayah/ekspor/{format}', [WilayahController::class, 'ekspor'])
+    ->whereIn('format', ['excel', 'csv', 'pdf'])->name('wilayah.ekspor');
+Route::put('wilayah/{wilayah}/urutan', [WilayahController::class, 'urutan'])->name('wilayah.urutan');
+Route::resource('wilayah', WilayahController::class)
+    ->only(['index', 'show', 'store', 'update', 'destroy'])
+    ->parameters(['wilayah' => 'wilayah']);
 
 /* ------------------------------------- Layanan Surat: Pengaturan (jenis surat) */
 // Aksi massal didaftarkan sebelum pola {jenisSurat}
