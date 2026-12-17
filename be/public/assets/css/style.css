@@ -2107,8 +2107,6 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 }
 .sd-dialog__list li + li { margin-top: .2rem; }
 
-/* Kolom No (Jabatan, Pemerintah Desa): beri jarak dari tepi kartu */
-#jabatanTable th:first-child,
-#jabatanTable td:first-child,
-#pemTable th:first-child,
-#pemTable td:first-child { padding-left: 1.75rem; }
+/* Kolom pertama semua tabel daftar: beri jarak 36px dari tepi kartu */
+.table-wrap .table tr > :first-child,
+.table-responsive .table tr > :first-child { padding-left: 2.25rem; }
