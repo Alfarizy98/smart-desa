@@ -6,7 +6,7 @@ Repo ini berisi dua bagian yang berjalan beriringan:
 | Bagian | Lokasi | Teknologi | Peran |
 |---|---|---|---|
 | **Frontend prototipe** | root (`*.html`, `assets/`) | HTML statis + Bootstrap 5.3 + vanilla JS | Sumber kebenaran desain & kontrak data — dirancang 1:1 untuk dikonversi ke Blade |
-| **Backend** | [`be/`](be/) | Laravel 13 (PHP ≥ 8.3) + Blade SSR + MySQL | Aplikasi sesungguhnya; mengonversi halaman FE modul demi modul |
+| **Backend** | [`be/`](be/) | Laravel 13 (PHP ≥ 8.4) + Blade SSR + MySQL | Aplikasi sesungguhnya; mengonversi halaman FE modul demi modul |
 
 ## Arsitektur singkat
 
@@ -25,19 +25,30 @@ Repo ini berisi dua bagian yang berjalan beriringan:
 
 ## Menjalankan backend (Laravel)
 
-Prasyarat: PHP ≥ 8.3, Composer, MySQL 8 / MariaDB.
+Prasyarat: PHP ≥ 8.4 (`composer.lock` mengunci paket Symfony 8.x yang butuh 8.4)
+dengan ekstensi `pdo_sqlite`/`pdo_mysql`, `mbstring`, `intl`, `gd`, `zip`, `fileinfo`;
+Composer; MySQL 8 / MariaDB (produksi) atau SQLite (lokal).
+
+### Lokal cepat dengan SQLite (tanpa server DB)
+
+`.env.example` sudah default `DB_CONNECTION=sqlite` → file `database/database.sqlite`.
 
 ```bash
 cd be
 composer install
-cp .env.example .env          # lalu sesuaikan koneksi DB (lihat bawah)
+cp .env.example .env
 php artisan key:generate
-php artisan migrate --seed    # seeder membaca database/seeders/data/*.json
-php artisan serve             # http://localhost:8000
+touch database/database.sqlite   # PowerShell: New-Item database\database.sqlite
+php artisan migrate --seed       # seeder membaca database/seeders/data/*.json
+php artisan serve                # http://localhost:8000
 ```
 
-Pengaturan database di `.env` (default `.env.example` adalah sqlite — proyek ini
-memakai MySQL):
+Reset data dummy kapan saja: `php artisan migrate:fresh --seed`.
+Test (`php artisan test`) selalu memakai SQLite in-memory, terpisah dari DB lokal.
+
+### MySQL
+
+Langkahnya sama; ganti pengaturan database di `.env` lalu `php artisan migrate --seed`:
 
 ```dotenv
 DB_CONNECTION=mysql
@@ -70,7 +81,7 @@ npx serve .        # atau: php -S localhost:3000
 | Kelahiran | ✅ list + form | ✅ CRUD (`/kelahiran`) |
 | Kematian | ✅ list + form | ✅ CRUD (`/kematian`) |
 | Calon Pemilih (laporan turunan) | ✅ | ⏳ |
-| Layanan Surat | ✅ 10 halaman | 🚧 langkah 0–4 dari 8 selesai (lihat di bawah) |
+| Layanan Surat | ✅ 10 halaman | ✅ langkah 0–8 selesai (lihat di bawah) |
 | Artikel + Kategori | ✅ | ⏳ |
 | Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ⏳ (model `Wilayah` + seeder ada) |
 | Identitas Desa | ✅ settings form | ✅ (`/identitas-desa`) |
