@@ -2106,3 +2106,9 @@ button.status-pill { cursor: pointer; font-family: inherit; }
   border-radius: var(--sd-radius-sm);
 }
 .sd-dialog__list li + li { margin-top: .2rem; }
+
+/* Kolom No (Jabatan, Pemerintah Desa): beri jarak dari tepi kartu */
+#jabatanTable th:first-child,
+#jabatanTable td:first-child,
+#pemTable th:first-child,
+#pemTable td:first-child { padding-left: 1.75rem; }
