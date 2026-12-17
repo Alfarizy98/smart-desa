@@ -41,7 +41,7 @@
             </div>
           </div>
           <div class="table-wrap">
-            <table class="table table-compact align-middle mb-0" id="jabatanTable">
+            <table class="table align-middle mb-0" id="jabatanTable">
               <thead><tr>
                 <th scope="col">No</th><th scope="col">Aksi</th>
                 <th scope="col"><a class="text-reset text-decoration-none" href="{{ $sortLink('nama') }}">Nama Jabatan <i class="bi bi-arrow-down-up small text-soft"></i></a></th>

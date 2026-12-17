@@ -53,7 +53,7 @@
             </div>
           </div>
           <div class="table-wrap">
-            <table class="table table-compact align-middle mb-0" id="pemTable">
+            <table class="table align-middle mb-0" id="pemTable">
               <thead><tr><th scope="col">No</th><th scope="col">Aksi</th><th scope="col">Nama</th><th scope="col">NIK</th><th scope="col">Jabatan</th><th scope="col">L/P</th><th scope="col">Pendidikan</th><th scope="col">No. SK</th><th scope="col">Status</th></tr></thead>
               <tbody id="tableBody">
                 @forelse ($perangkat as $p)
