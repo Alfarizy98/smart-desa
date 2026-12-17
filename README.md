@@ -86,7 +86,7 @@ npx serve .        # atau: php -S localhost:3000
 | Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ✅ (`/wilayah` → `/wilayah/{id}`): CRUD + urutan + ekspor, agregat dari penduduk/KK |
 | Identitas Desa | ✅ settings form | ✅ (`/identitas-desa`) |
 | Pemerintah Desa (+ bagan organisasi) | ✅ | ⏳ |
-| Jabatan (master) | ✅ | ⏳ |
+| Jabatan (master) | ✅ | ✅ (`/jabatan`): CRUD + urutan + ekspor + pratinjau bagan (Highcharts) |
 | Login & halaman error (403/404/500/503) | ✅ | ⏳ (auth menyusul) |
 
 Semua form simpan memakai popup konfirmasi & popup error (`SD.formGuard`).

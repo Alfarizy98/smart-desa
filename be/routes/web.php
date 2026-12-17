@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CetakSuratController;
 use App\Http\Controllers\IdentitasDesaController;
+use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\JenisSuratController;
 use App\Http\Controllers\KodeIsianController;
 use App\Http\Controllers\KelahiranController;
@@ -68,6 +69,13 @@ Route::put('wilayah/{wilayah}/urutan', [WilayahController::class, 'urutan'])->na
 Route::resource('wilayah', WilayahController::class)
     ->only(['index', 'show', 'store', 'update', 'destroy'])
     ->parameters(['wilayah' => 'wilayah']);
+
+/* ---------------------------------------------------- Info Desa: Jabatan (master) */
+Route::get('jabatan/ekspor/{format}', [JabatanController::class, 'ekspor'])
+    ->whereIn('format', ['excel', 'pdf'])->name('jabatan.ekspor');
+Route::put('jabatan/{jabatan}/urutan', [JabatanController::class, 'urutan'])->name('jabatan.urutan');
+Route::resource('jabatan', JabatanController::class)->except(['show'])
+    ->parameters(['jabatan' => 'jabatan']);
 
 /* ------------------------------------- Layanan Surat: Pengaturan (jenis surat) */
 // Aksi massal didaftarkan sebelum pola {jenisSurat}
