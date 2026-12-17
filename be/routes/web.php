@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CalonPemilihController;
 use App\Http\Controllers\CetakSuratController;
 use App\Http\Controllers\IdentitasDesaController;
 use App\Http\Controllers\JabatanController;
@@ -70,6 +71,11 @@ Route::put('wilayah/{wilayah}/urutan', [WilayahController::class, 'urutan'])->na
 Route::resource('wilayah', WilayahController::class)
     ->only(['index', 'show', 'store', 'update', 'destroy'])
     ->parameters(['wilayah' => 'wilayah']);
+
+/* ------------------------------------- Kependudukan: Calon Pemilih (laporan turunan) */
+Route::get('calon-pemilih', [CalonPemilihController::class, 'index'])->name('calon-pemilih.index');
+Route::get('calon-pemilih/ekspor/{format}', [CalonPemilihController::class, 'ekspor'])
+    ->whereIn('format', ['excel', 'pdf'])->name('calon-pemilih.ekspor');
 
 /* ------------------------------------------- Info Desa: Pemerintah Desa (perangkat) */
 Route::get('pemerintah-desa/ekspor/{format}', [PemerintahDesaController::class, 'ekspor'])

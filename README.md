@@ -81,7 +81,7 @@ npx serve .        # atau: php -S localhost:3000
 | Mutasi Penduduk (pindah masuk/keluar) | ✅ list + form | ✅ CRUD (`/mutasi`) |
 | Kelahiran | ✅ list + form | ✅ CRUD (`/kelahiran`) |
 | Kematian | ✅ list + form | ✅ CRUD (`/kematian`) |
-| Calon Pemilih (laporan turunan) | ✅ | ⏳ |
+| Calon Pemilih (laporan turunan) | ✅ | ✅ (`/calon-pemilih`): query dari penduduk per tanggal pemilihan, filter + urut + ekspor Excel/PDF (tanpa tabel) |
 | Layanan Surat | ✅ 10 halaman | ✅ langkah 0–8 selesai (lihat di bawah) |
 | Artikel + Kategori | ✅ | ⏳ |
 | Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ✅ (`/wilayah` → `/wilayah/{id}`): CRUD + urutan + ekspor, agregat dari penduduk/KK |

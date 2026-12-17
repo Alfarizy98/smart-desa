@@ -69,6 +69,9 @@ class Penduduk extends Model
     /** Whitelist kolom sortir dari header tabel FE (?sort=&dir=). */
     public const SORTABLE = ['nik', 'nama', 'umur'];
 
+    /** Batas umur hak pilih (UU Pemilu): 17 tahun, atau sudah/pernah kawin. */
+    public const UMUR_PEMILIH = 17;
+
     /* ---------------------------------------------------------------- relasi */
 
     public function wilayahRt(): BelongsTo
@@ -194,6 +197,26 @@ class Penduduk extends Model
                     Carbon::now()->subYears((int) $min)->toDateString(),
                 ]);
             });
+    }
+
+    /**
+     * Calon pemilih pada tanggal pemilihan (laporan turunan, tanpa tabel):
+     * status_dasar hidup DAN (umur ≥ 17 pada tanggal itu ATAU sudah/pernah kawin).
+     * Non-warga otomatis tersaring oleh WargaScope.
+     */
+    public function scopeCalonPemilih(Builder $q, Carbon $tanggal): Builder
+    {
+        $batasLahir = $tanggal->copy()->subYears(self::UMUR_PEMILIH)->toDateString();
+
+        return $q->where('status_dasar', 'hidup')->where(fn ($w) => $w
+            ->whereDate('tanggal_lahir', '<=', $batasLahir) // whereDate: aman utk nilai 'Y-m-d' maupun 'Y-m-d H:i:s'
+            ->orWhere(fn ($k) => $k->whereNotNull('status_kawin')->where('status_kawin', '!=', 'Belum Kawin')));
+    }
+
+    /** Umur (tahun penuh) pada tanggal tertentu — mis. tanggal pemilihan. */
+    public function umurPada(Carbon $tanggal): ?int
+    {
+        return $this->tanggal_lahir ? (int) $this->tanggal_lahir->diffInYears($tanggal) : null;
     }
 
     public function scopeUrut(Builder $q, ?string $sort, ?string $dir): Builder

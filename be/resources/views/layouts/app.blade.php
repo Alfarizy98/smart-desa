@@ -66,7 +66,7 @@
               <li class="sidebar__item"><a href="{{ route('mutasi.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'mutasi') active @endif" @if(($activeKey ?? '') === 'mutasi') aria-current="page" @endif><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
               <li class="sidebar__item"><a href="{{ route('kelahiran.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kelahiran') active @endif" @if(($activeKey ?? '') === 'kelahiran') aria-current="page" @endif><span class="sidebar__link-text">Kelahiran</span></a></li>
               <li class="sidebar__item"><a href="{{ route('kematian.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kematian') active @endif" @if(($activeKey ?? '') === 'kematian') aria-current="page" @endif><span class="sidebar__link-text">Kematian</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Calon Pemilih</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('calon-pemilih.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'calon-pemilih') active @endif" @if(($activeKey ?? '') === 'calon-pemilih') aria-current="page" @endif><span class="sidebar__link-text">Calon Pemilih</span></a></li>
             </ul>
           </li>
 
@@ -196,6 +196,7 @@
                     'mutasi' => ['Kependudukan', 'Mutasi Penduduk'],
                     'kelahiran' => ['Kependudukan', 'Kelahiran'],
                     'kematian' => ['Kependudukan', 'Kematian'],
+                    'calon-pemilih' => ['Kependudukan', 'Calon Pemilih'],
                     'identitas-desa' => ['Info Desa', 'Identitas Desa'],
                     'wilayah' => ['Info Desa', 'Wilayah Administratif'],
                     'pemerintah-desa' => ['Info Desa', 'Pemerintah Desa'],
