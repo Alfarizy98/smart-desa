@@ -118,9 +118,9 @@
                   <th scope="col">RW</th>
                   <th scope="col">RT</th>
                   <th scope="col">Pendidikan dalam KK</th>
-                  <th scope="col"><a class="text-reset text-decoration-none" href="{{ $sortLink('umur') }}">Umur pada {{ $tgl }} <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col"><a class="text-reset text-decoration-none" href="{{ $sortLink('umur') }}">Umur <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
                   <th scope="col">Pekerjaan</th>
-                  <th scope="col">Kawin</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody id="tableBody">

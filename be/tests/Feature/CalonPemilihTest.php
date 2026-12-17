@@ -73,7 +73,7 @@ class CalonPemilihTest extends TestCase
     {
         $this->get(route('calon-pemilih.index', ['tanggal_pemilihan' => self::TGL]))->assertOk()
             ->assertSee('Daftar Calon Pemilih untuk Tanggal Pemilihan 18-07-2026')
-            ->assertSee('Umur pada 18-07-2026')
+            ->assertSeeInOrder(['>Umur <', 'Pekerjaan', '>Status<'], false)
             ->assertSeeInOrder(['20', 'Total Calon Pemilih', '12', 'Laki-laki', '8', 'Perempuan', '12', 'Sudah/Pernah Kawin'])
             ->assertSee(route('penduduk.index', ['q' => '3203040404040021']), false)
             ->assertSee('20 data');

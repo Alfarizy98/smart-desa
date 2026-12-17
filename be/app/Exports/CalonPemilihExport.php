@@ -17,7 +17,7 @@ class CalonPemilihExport implements FromArray, WithHeadings, ShouldAutoSize
     public function headings(): array
     {
         return ['No', 'NIK', 'Tag ID Card', 'Nama', 'L/P', 'No. KK', 'Alamat', 'Dusun', 'RW', 'RT',
-            'Pendidikan dalam KK', 'Umur pada '.$this->tanggal->format('d-m-Y'), 'Pekerjaan', 'Kawin'];
+            'Pendidikan dalam KK', 'Umur', 'Pekerjaan', 'Status'];
     }
 
     public function array(): array
