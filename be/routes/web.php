@@ -8,6 +8,7 @@ use App\Http\Controllers\KodeIsianController;
 use App\Http\Controllers\KelahiranController;
 use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\KematianController;
+use App\Http\Controllers\PemerintahDesaController;
 use App\Http\Controllers\MutasiController;
 use App\Http\Controllers\PendudukController;
 use App\Http\Controllers\PengaturanSuratController;
@@ -69,6 +70,13 @@ Route::put('wilayah/{wilayah}/urutan', [WilayahController::class, 'urutan'])->na
 Route::resource('wilayah', WilayahController::class)
     ->only(['index', 'show', 'store', 'update', 'destroy'])
     ->parameters(['wilayah' => 'wilayah']);
+
+/* ------------------------------------------- Info Desa: Pemerintah Desa (perangkat) */
+Route::get('pemerintah-desa/ekspor/{format}', [PemerintahDesaController::class, 'ekspor'])
+    ->whereIn('format', ['excel', 'pdf'])->name('pemerintah-desa.ekspor');
+Route::put('pemerintah-desa/{pemerintah_desa}/urutan', [PemerintahDesaController::class, 'urutan'])->name('pemerintah-desa.urutan');
+Route::get('pemerintah-desa/{pemerintah_desa}/biodata', [PemerintahDesaController::class, 'biodata'])->name('pemerintah-desa.biodata');
+Route::resource('pemerintah-desa', PemerintahDesaController::class)->except(['show']);
 
 /* ---------------------------------------------------- Info Desa: Jabatan (master) */
 Route::get('jabatan/ekspor/{format}', [JabatanController::class, 'ekspor'])

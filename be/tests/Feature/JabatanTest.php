@@ -3,10 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Jabatan;
+use App\Models\PemerintahDesa;
 use Database\Seeders\JabatanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class JabatanTest extends TestCase
@@ -149,14 +148,11 @@ class JabatanTest extends TestCase
         $this->delete(route('jabatan.destroy', $kaur))->assertRedirect(route('jabatan.index'))->assertSessionHas('sukses');
         $this->assertModelMissing($kaur);
 
-        // Simulasi tabel pemerintah_desa (modul berikutnya): jabatan dipakai → ditolak
-        Schema::create('pemerintah_desa', function ($t) {
-            $t->id();
-            $t->foreignId('jabatan_id')->nullable();
-            $t->string('status')->default('Aktif');
-        });
+        // Jabatan dipakai perangkat aktif → ditolak (perangkat nonaktif tidak dihitung)
         $kasi = $this->j('Kasi Pelayanan');
-        DB::table('pemerintah_desa')->insert(['jabatan_id' => $kasi->id]);
+        PemerintahDesa::create(['jabatan_id' => $kasi->id, 'nama' => 'Rudi', 'jenis_kelamin' => 'L']);
+        PemerintahDesa::create(['jabatan_id' => $this->j('Kasi Pemerintahan')->id, 'nama' => 'Lama',
+            'jenis_kelamin' => 'L', 'status_pegawai' => 'Nonaktif']);
 
         $this->assertSame(1, Jabatan::stats()['terisi']);
         $this->delete(route('jabatan.destroy', $kasi))->assertSessionHas('gagal');

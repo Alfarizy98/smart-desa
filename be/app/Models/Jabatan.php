@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * Master jabatan perangkat desa + konfigurasi bagan organisasi.
@@ -94,17 +93,10 @@ class Jabatan extends Model
 
     /**
      * Jumlah perangkat desa (aktif) per jabatan: [jabatan_id => n].
-     * Tabel pemerintah_desa dibangun di modul berikutnya — sebelum ada, semua 0.
      */
     public static function jumlahPegawai(): array
     {
-        if (! Schema::hasTable('pemerintah_desa')) {
-            return [];
-        }
-
-        return DB::table('pemerintah_desa')
-            ->whereNotNull('jabatan_id')
-            ->when(Schema::hasColumn('pemerintah_desa', 'status'), fn ($q) => $q->where('status', 'Aktif'))
+        return PemerintahDesa::aktif()
             ->selectRaw('jabatan_id, count(*) as n')->groupBy('jabatan_id')
             ->pluck('n', 'jabatan_id')->map(fn ($n) => (int) $n)->all();
     }

@@ -42,6 +42,7 @@ class PendudukController extends Controller
     {
         $q = trim((string) $request->query('q'));
         $status = $request->query('status_warga');
+        $detail = $request->boolean('detail');
 
         $basis = match ($status) {
             'semua' => Penduduk::semua(),
@@ -60,12 +61,20 @@ class PendudukController extends Controller
                 ->orWhere('nik', 'like', "%{$q}%")))
             ->orderBy('nama')
             ->limit(25)
-            ->get(['id', 'nik', 'nama', 'status_warga'])
+            ->get(['id', 'nik', 'nama', 'status_warga', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'agama', 'pendidikan_kk'])
             ->map(fn ($p) => [
                 'id' => $p->id,
                 'nik' => $p->nik,
                 'text' => $p->nama.' - '.($p->nik ?? 'tanpa NIK').($p->isNonWarga() ? ' (non-warga)' : ''),
-            ]);
+            ] + ($detail ? [
+                // detail=1: data diri untuk isi otomatis form (mis. Pemerintah Desa)
+                'nama' => $p->nama,
+                'jenis_kelamin' => $p->jenis_kelamin,
+                'tempat_lahir' => $p->tempat_lahir,
+                'tanggal_lahir' => $p->tanggal_lahir ? \Illuminate\Support\Carbon::parse($p->tanggal_lahir)->format('Y-m-d') : null,
+                'agama' => $p->agama,
+                'pendidikan' => $p->pendidikan_kk,
+            ] : []));
 
         return response()->json($items);
     }

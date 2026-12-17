@@ -134,6 +134,7 @@
               <section class="card form-section mb-3" id="sec-pejabat">
                 <div class="card-header"><span class="form-section__icon tint-amber"><i class="bi bi-person-badge"></i></span><div class="form-section__meta"><strong>Pejabat Desa</strong><small>Kepala Desa & Sekretaris</small></div></div>
                 <div class="card-body"><div class="row g-3">
+                    <div class="col-12"><div class="form-hint"><i class="bi bi-info-circle"></i> Penanda tangan surat diambil dari perangkat aktif di modul <a href="{{ route('pemerintah-desa.index') }}">Pemerintah Desa</a> (jabatan berkode KADES/SEKDES). Isian di bawah hanya dipakai bila jabatan tersebut kosong.</div></div>
                     <div class="col-md-6">
                       <label class="form-label" for="fmKades">Nama Kepala Desa</label>
                       <input type="text" class="form-control {{ $err('nama_kepala_desa') }}" id="fmKades" name="nama_kepala_desa" value="{{ $val('nama_kepala_desa') }}" />

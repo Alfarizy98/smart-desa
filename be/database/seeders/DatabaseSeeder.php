@@ -38,6 +38,7 @@ class DatabaseSeeder extends Seeder
             SuratSeeder::class,
             PermohonanSuratSeeder::class,
             JabatanSeeder::class,
+            PemerintahDesaSeeder::class,
         ]);
     }
 }

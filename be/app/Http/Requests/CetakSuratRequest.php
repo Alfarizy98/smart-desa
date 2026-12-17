@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\IdentitasDesa;
+use App\Models\PemerintahDesa;
 use App\Models\JenisSurat;
 use App\Models\Penduduk;
 use App\Models\PermohonanSurat;
@@ -30,7 +31,8 @@ class CetakSuratRequest extends FormRequest
     }
 
     /**
-     * Pilihan penanda tangan dari Identitas Desa (modul Pemerintah Desa belum ada).
+     * Pilihan penanda tangan: perangkat AKTIF di Pemerintah Desa pada jabatan berkode
+     * KADES / SEKDES (nama bergelar). Jabatan kosong → cadangan dari Identitas Desa.
      * jabatan dipakai kode [jabatan_kades]; template menulis "[jabatan_kades] [nama_desa]".
      *
      * @return array<string, array{nama: string, jabatan: string, label: string}>
@@ -39,14 +41,16 @@ class CetakSuratRequest extends FormRequest
     {
         $d ??= IdentitasDesa::ambil();
         $sebutan = $d->sebutan_desa;
+        $kades = PemerintahDesa::pemegang(PemerintahDesa::KODE_KADES)?->nama_lengkap ?? $d->nama_kepala_desa;
+        $sekdes = PemerintahDesa::pemegang(PemerintahDesa::KODE_SEKDES)?->nama_lengkap ?? $d->nama_sekretaris;
         $opsi = [];
-        if ($d->nama_kepala_desa) {
-            $opsi['kades'] = ['nama' => $d->nama_kepala_desa, 'jabatan' => "Kepala {$sebutan}",
-                'label' => "{$d->nama_kepala_desa} — Kepala {$sebutan}"];
+        if ($kades) {
+            $opsi['kades'] = ['nama' => $kades, 'jabatan' => "Kepala {$sebutan}",
+                'label' => "{$kades} — Kepala {$sebutan}"];
         }
-        if ($d->nama_sekretaris) {
-            $opsi['sekdes'] = ['nama' => $d->nama_sekretaris, 'jabatan' => "Sekretaris {$sebutan}",
-                'label' => "a.n. Kepala {$sebutan} — {$d->nama_sekretaris} (Sekretaris {$sebutan})"];
+        if ($sekdes) {
+            $opsi['sekdes'] = ['nama' => $sekdes, 'jabatan' => "Sekretaris {$sebutan}",
+                'label' => "a.n. Kepala {$sebutan} — {$sekdes} (Sekretaris {$sebutan})"];
         }
 
         return $opsi;

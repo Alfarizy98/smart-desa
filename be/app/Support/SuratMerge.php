@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
  *       'nomor_surat'  => '470/012/DS/2026',
  *       'tanggal'      => now(),               // default: hari ini
  *       'keperluan'    => 'Melamar pekerjaan',
- *       'penandatangan'=> ['nama' => ..., 'jabatan' => ...],  // default: kepala desa
+ *       'penandatangan'=> ['nama' => ..., 'jabatan' => ...],  // default: kepala desa (Pemerintah Desa → Identitas Desa)
  *       'manual'       => ['nama_usaha' => 'Warung Sejahtera'],
  *   ]);
  *
@@ -106,7 +106,7 @@ class SuratMerge
             'nama_provinsi' => $d->nama_provinsi,
             'alamat_desa' => $d->alamat_kantor,
             'kode_pos' => $d->kode_pos,
-            'nama_kades' => $ttd['nama'] ?? $d->nama_kepala_desa,
+            'nama_kades' => $ttd['nama'] ?? \App\Models\PemerintahDesa::pemegang(\App\Models\PemerintahDesa::KODE_KADES)?->nama_lengkap ?? $d->nama_kepala_desa,
             'jabatan_kades' => $ttd['jabatan'] ?? 'Kepala '.$d->sebutan_desa,
             'tanggal_surat' => $tanggal->translatedFormat('j F Y'),
         ];

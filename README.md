@@ -40,6 +40,7 @@ cp .env.example .env
 php artisan key:generate
 touch database/database.sqlite   # PowerShell: New-Item database\database.sqlite
 php artisan migrate --seed       # seeder membaca database/seeders/data/*.json
+php artisan storage:link         # foto/logo unggahan tampil via /storage
 php artisan serve                # http://localhost:8000
 ```
 
@@ -85,7 +86,7 @@ npx serve .        # atau: php -S localhost:3000
 | Artikel + Kategori | ✅ | ⏳ |
 | Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ✅ (`/wilayah` → `/wilayah/{id}`): CRUD + urutan + ekspor, agregat dari penduduk/KK |
 | Identitas Desa | ✅ settings form | ✅ (`/identitas-desa`) |
-| Pemerintah Desa (+ bagan organisasi) | ✅ | ⏳ |
+| Pemerintah Desa (+ bagan organisasi) | ✅ | ✅ (`/pemerintah-desa`): CRUD + foto + urutan + ekspor + biodata PDF; isi otomatis dari penduduk; sumber penanda tangan surat |
 | Jabatan (master) | ✅ | ✅ (`/jabatan`): CRUD + urutan + ekspor + pratinjau bagan (Highcharts) |
 | Login & halaman error (403/404/500/503) | ✅ | ⏳ (auth menyusul) |
 
@@ -109,8 +110,9 @@ Rencana lengkap: [`be/docs/rencana-modul-surat.md`](be/docs/rencana-modul-surat.
 | 8 | Test akhir + verifikasi hidup seluruh modul | ✅ | `ModulSuratE2ETest` — modul Surat **selesai** |
 
 Catatan untuk langkah berikutnya:
-- Penanda tangan surat sementara diambil dari Identitas Desa (kades/sekdes) —
-  ganti ke tabel `pemerintah_desa` saat modul Pemerintah Desa dibangun.
+- Penanda tangan surat = perangkat **aktif** di Pemerintah Desa pada jabatan berkode
+  `KADES`/`SEKDES` (satu pemegang aktif per jabatan). Bila kosong, cadangan dari
+  isian kades/sekdes di Identitas Desa.
 - Kolom "User" di arsip (`surat.user_id`) masih kosong untuk surat baru sampai modul
   login dibangun (`auth()->id()` null); data seeder diisi admin.
 - Permohonan saat ini diinput operator; pengajuan mandiri oleh warga (login warga /

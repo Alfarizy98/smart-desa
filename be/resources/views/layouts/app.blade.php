@@ -52,13 +52,15 @@
 
           <li class="sidebar__section-label">Layanan</li>
           <li class="sidebar__item">
+            {{-- Grup terbuka hanya saat modulnya aktif (dulu selalu terbuka → menu Info Desa tertutup kartu bantuan) --}}
+            @php $pendudukAktif = in_array($activeKey ?? '', ['penduduk', 'kartu-keluarga', 'mutasi', 'kelahiran', 'kematian', 'calon-pemilih'], true) || empty($activeKey); @endphp
             <a href="#popMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
-               aria-expanded="true" aria-controls="popMenu">
+               aria-expanded="{{ $pendudukAktif ? 'true' : 'false' }}" aria-controls="popMenu">
               <i class="bi bi-people-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Kependudukan</span>
               <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
             </a>
-            <ul class="sidebar__submenu collapse show" id="popMenu">
+            <ul class="sidebar__submenu collapse @if($pendudukAktif) show @endif" id="popMenu">
               <li class="sidebar__item"><a href="{{ route('penduduk.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'penduduk') active @endif" @if(($activeKey ?? '') === 'penduduk') aria-current="page" @endif><span class="sidebar__link-text">Data Penduduk</span></a></li>
               <li class="sidebar__item"><a href="{{ route('kartu-keluarga.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kartu-keluarga') active @endif" @if(($activeKey ?? '') === 'kartu-keluarga') aria-current="page" @endif><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
               <li class="sidebar__item"><a href="{{ route('mutasi.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'mutasi') active @endif" @if(($activeKey ?? '') === 'mutasi') aria-current="page" @endif><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
@@ -95,7 +97,7 @@
           </li>
 
                     <li class="sidebar__item">
-            @php $infoAktif = in_array($activeKey ?? '', ['identitas-desa', 'wilayah', 'jabatan'], true); @endphp
+            @php $infoAktif = in_array($activeKey ?? '', ['identitas-desa', 'wilayah', 'pemerintah-desa', 'jabatan'], true); @endphp
             <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="{{ $infoAktif ? 'true' : 'false' }}" aria-controls="infoMenu">
               <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Info Desa</span>
@@ -104,7 +106,7 @@
             <ul class="sidebar__submenu collapse @if($infoAktif) show @endif" id="infoMenu">
               <li class="sidebar__item"><a href="{{ route('identitas-desa.edit') }}" class="sidebar__link @if(($activeKey ?? '') === 'identitas-desa') active @endif" @if(($activeKey ?? '') === 'identitas-desa') aria-current="page" @endif><span class="sidebar__link-text">Identitas Desa</span></a></li>
               <li class="sidebar__item"><a href="{{ route('wilayah.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'wilayah') active @endif" @if(($activeKey ?? '') === 'wilayah') aria-current="page" @endif><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
-              <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('pemerintah-desa.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'pemerintah-desa') active @endif" @if(($activeKey ?? '') === 'pemerintah-desa') aria-current="page" @endif><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
               <li class="sidebar__item"><a href="{{ route('jabatan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'jabatan') active @endif" @if(($activeKey ?? '') === 'jabatan') aria-current="page" @endif><span class="sidebar__link-text">Jabatan</span></a></li>
             </ul>
           </li>
@@ -196,6 +198,7 @@
                     'kematian' => ['Kependudukan', 'Kematian'],
                     'identitas-desa' => ['Info Desa', 'Identitas Desa'],
                     'wilayah' => ['Info Desa', 'Wilayah Administratif'],
+                    'pemerintah-desa' => ['Info Desa', 'Pemerintah Desa'],
                     'jabatan' => ['Info Desa', 'Jabatan'],
                     'jenis-surat' => ['Layanan Surat', 'Pengaturan Surat'],
                     'kode-isian' => ['Layanan Surat', 'Kode Isian'],
