@@ -23,7 +23,13 @@
       const t = ev.relatedTarget;
       if (!t || !t.dataset.perangkat) return;
       const d = JSON.parse(t.dataset.perangkat);
-      $$("[data-detail]", detail).forEach((el) => { el.textContent = d[el.dataset.detail] ?? "-"; });
+      $$("[data-detail]", detail).forEach((el) => { el.textContent = d[el.dataset.detail] || "-"; });
+      // Tampilkan hanya identitas kepegawaian yang terisi: NIP (+ Pangkat/Golongan) untuk ASN, NIPD untuk perangkat
+      const tampil = { nip: !!d.nip, pangkat_golongan: !!d.nip, nipd: !!d.nipd };
+      $$("[data-detail-row]", detail).forEach((row) => {
+        const f = row.dataset.detailRow;
+        if (f in tampil) row.classList.toggle("d-none", !tampil[f]);
+      });
       const foto = $("#detailFoto");
       if (foto) { foto.src = d.foto; foto.alt = `Foto ${d.nama}`; }
       const nama = $("#detailNama");

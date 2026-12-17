@@ -62,9 +62,9 @@
                     $bawah = $p->id === $idTerakhir;
                     $detail = [
                         'foto' => $p->foto_url, 'nama' => $p->nama_lengkap, 'jabatan' => $p->jabatan?->nama ?? '-',
-                        'nik' => $p->nik ?? '-', 'nip' => $p->nip ?? '-', 'jenis_kelamin' => \App\Models\PemerintahDesa::JK[$p->jenis_kelamin] ?? '-',
+                        'nik' => $p->nik ?? '-', 'nip' => $p->nip, 'nipd' => $p->nipd, 'jenis_kelamin' => \App\Models\PemerintahDesa::JK[$p->jenis_kelamin] ?? '-',
                         'ttl' => trim(($p->tempat_lahir ?? '-').', '.$tgl($p->tanggal_lahir)),
-                        'pendidikan' => $p->pendidikan ?? '-', 'pangkat_golongan' => $p->pangkat_golongan ?? '-',
+                        'pendidikan' => $p->pendidikan ?? '-', 'pangkat_golongan' => $p->pangkat_golongan,
                         'no_sk' => $p->no_sk_pengangkatan ?? '-', 'tgl_angkat' => $tgl($p->tanggal_sk_pengangkatan),
                         'status' => $p->status_pegawai, 'aktif' => $p->isAktif(),
                         'edit' => route('pemerintah-desa.edit', $p), 'biodata' => route('pemerintah-desa.biodata', $p),
@@ -75,7 +75,7 @@
                     <td><div class="row-actions"><form method="post" action="{{ route('pemerintah-desa.urutan', $p) }}" class="d-inline">@csrf @method('PUT')<input type="hidden" name="arah" value="turun" /><button type="submit" class="btn btn-ghost @if($bawah) is-disabled @endif" @if($bawah) tabindex="-1" aria-disabled="true" @endif title="Turunkan urutan" aria-label="Turunkan urutan {{ $p->nama }}"><i class="bi bi-arrow-down text-success"></i></button></form><form method="post" action="{{ route('pemerintah-desa.urutan', $p) }}" class="d-inline">@csrf @method('PUT')<input type="hidden" name="arah" value="naik" /><button type="submit" class="btn btn-ghost @if($atas) is-disabled @endif" @if($atas) tabindex="-1" aria-disabled="true" @endif title="Naikkan urutan" aria-label="Naikkan urutan {{ $p->nama }}"><i class="bi bi-arrow-up text-success"></i></button></form><button type="button" class="btn btn-ghost" data-bs-toggle="modal" data-bs-target="#detailModal" data-perangkat="{{ json_encode($detail) }}" title="Rincian" aria-label="Rincian {{ $p->nama }}"><i class="bi bi-eye text-purple"></i></button><a href="{{ route('pemerintah-desa.edit', $p) }}" class="btn btn-ghost" title="Edit" aria-label="Edit {{ $p->nama }}"><i class="bi bi-pencil text-warning"></i></a><button type="button" class="btn btn-ghost" data-bs-toggle="modal" data-bs-target="#deleteModal" data-action="{{ route('pemerintah-desa.destroy', $p) }}" data-nama="{{ $p->nama_lengkap }}" data-aktif="{{ $p->isAktif() ? '1' : '0' }}" title="Hapus" aria-label="Hapus {{ $p->nama }}"><i class="bi bi-trash text-danger"></i></button></div></td>
                     <td>
                       <div class="person"><img class="person__avatar" src="{{ $p->foto_url }}" alt="Foto {{ $p->nama_lengkap }}" />
-                        <div><div class="person__name">{{ $p->nama_lengkap }}</div><div class="person__sub">NIP: {{ $p->nip ?? '-' }}</div></div>
+                        <div><div class="person__name">{{ $p->nama_lengkap }}</div><div class="person__sub">@if ($p->nip)NIP: {{ $p->nip }}@else NIPD: {{ $p->nipd ?? '-' }}@endif</div></div>
                       </div>
                     </td>
                     <td class="mono">{{ $p->nik ?? '-' }}</td>
@@ -118,8 +118,9 @@
       <div class="modal-body">
         <div class="d-flex align-items-center gap-3 mb-4"><img src="" alt="" id="detailFoto" style="width:64px;height:64px;border-radius:16px;object-fit:cover;" /><div><h4 class="mb-1" id="detailNama">-</h4><span class="badge-soft is-active" id="detailJabatan">-</span></div></div>
         <div class="row g-2">
-          @foreach (['nama' => 'Nama', 'jabatan' => 'Jabatan', 'nik' => 'NIK', 'nip' => 'NIP', 'jenis_kelamin' => 'Jenis Kelamin', 'ttl' => 'Tempat, Tgl Lahir', 'pendidikan' => 'Pendidikan', 'pangkat_golongan' => 'Pangkat/Golongan', 'no_sk' => 'No. SK', 'tgl_angkat' => 'Tgl Pengangkatan'] as $f => $label)
-            <div class="col-sm-6"><div class="info-row py-2 border-0"><div><div class="info-row__label">{{ $label }}</div><div class="info-row__value {{ in_array($f, ['nik', 'nip', 'no_sk'], true) ? 'mono' : '' }}" data-detail="{{ $f }}">-</div></div></div></div>
+          @foreach (['nama' => 'Nama', 'jabatan' => 'Jabatan', 'nik' => 'NIK', 'nip' => 'NIP', 'pangkat_golongan' => 'Pangkat/Golongan', 'nipd' => 'NIPD', 'jenis_kelamin' => 'Jenis Kelamin', 'ttl' => 'Tempat, Tgl Lahir', 'pendidikan' => 'Pendidikan', 'no_sk' => 'No. SK', 'tgl_angkat' => 'Tgl Pengangkatan'] as $f => $label)
+            {{-- NIP + Pangkat hanya bila NIP terisi (ASN); NIPD hanya bila terisi — diatur pemerintah-desa.js --}}
+            <div class="col-sm-6" data-detail-row="{{ $f }}"><div class="info-row py-2 border-0"><div><div class="info-row__label">{{ $label }}</div><div class="info-row__value {{ in_array($f, ['nik', 'nip', 'nipd', 'no_sk'], true) ? 'mono' : '' }}" data-detail="{{ $f }}">-</div></div></div></div>
           @endforeach
           <div class="col-12"><div class="info-row py-2 border-0"><div><div class="info-row__label">Status</div><div class="info-row__value"><span class="badge-soft is-active" id="detailStatus">-</span></div></div></div></div>
         </div>

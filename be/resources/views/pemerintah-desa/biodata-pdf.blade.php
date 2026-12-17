@@ -17,9 +17,9 @@
         'Agama' => $p->agama ?? '-',
         'Pendidikan' => $p->pendidikan ?? '-',
         'Jabatan' => $p->jabatan?->nama ?? '-',
-        'NIPD' => $p->nipd ?? '-',
-        'NIP' => $p->nip ?? '-',
-        'Pangkat / Golongan' => $p->pangkat_golongan ?? '-',
+        // Identitas kepegawaian yang terisi saja: NIP (+ pangkat) untuk ASN, NIPD untuk perangkat
+        ...($p->nip ? ['NIP' => $p->nip, 'Pangkat / Golongan' => $p->pangkat_golongan ?? '-'] : []),
+        ...($p->nipd ? ['NIPD' => $p->nipd] : []),
         'No. Keputusan Pengangkatan' => $p->no_sk_pengangkatan ?? '-',
         'Tgl. Keputusan Pengangkatan' => $tgl($p->tanggal_sk_pengangkatan),
         'No. Keputusan Pemberhentian' => $p->no_sk_pemberhentian ?? '-',
