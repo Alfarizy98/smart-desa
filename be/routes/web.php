@@ -4,6 +4,7 @@ use App\Http\Controllers\CalonPemilihController;
 use App\Http\Controllers\CetakSuratController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IdentitasDesaController;
+use App\Http\Controllers\IndeksDesaController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\JenisSuratController;
 use App\Http\Controllers\KodeIsianController;
@@ -145,3 +146,6 @@ Route::put('pengaturan-surat', [PengaturanSuratController::class, 'update'])->na
 Route::resource('persyaratan-surat', SyaratSuratController::class)
     ->only(['index', 'store', 'update', 'destroy'])
     ->parameters(['persyaratan-surat' => 'syaratSurat']);
+
+// Statistik → Indeks Desa (ID) per tahun
+Route::resource('statistik', IndeksDesaController::class)->except('show');

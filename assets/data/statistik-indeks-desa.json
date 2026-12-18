@@ -1,0 +1,31 @@
+{
+  "_catatan": "DATA CONTOH (dummy) Indeks Desa (ID) Desa Sukamaju — bukan hasil resmi Kemendesa. Skala 0-100. Ganti dengan hasil penetapan resmi / sinkron API Kemendesa.",
+  "data": [
+    {
+      "tahun": 2024,
+      "skor": 61.37,
+      "status": "Berkembang",
+      "skor_layanan_dasar": 68.42,
+      "skor_sosial": 64.10,
+      "skor_ekonomi": 52.75,
+      "skor_lingkungan": 60.33,
+      "skor_aksesibilitas": 63.80,
+      "skor_tata_kelola": 58.81,
+      "sumber": "Manual",
+      "keterangan": "Pengukuran pertama Indeks Desa (pengganti IDM)."
+    },
+    {
+      "tahun": 2025,
+      "skor": 66.14,
+      "status": "Berkembang",
+      "skor_layanan_dasar": 72.05,
+      "skor_sosial": 67.48,
+      "skor_ekonomi": 57.90,
+      "skor_lingkungan": 63.12,
+      "skor_aksesibilitas": 69.25,
+      "skor_tata_kelola": 67.04,
+      "sumber": "Manual",
+      "keterangan": "Peningkatan layanan administrasi desa berbasis aplikasi."
+    }
+  ]
+}

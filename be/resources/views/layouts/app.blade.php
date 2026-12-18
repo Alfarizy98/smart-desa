@@ -133,7 +133,7 @@
             </a>
           </li>
           <li class="sidebar__item">
-            <a href="#" class="sidebar__link">
+            <a href="{{ route('statistik.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'statistik') active @endif" @if(($activeKey ?? '') === 'statistik') aria-current="page" @endif>
               <i class="bi bi-pie-chart-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Statistik</span>
             </a>
@@ -207,6 +207,7 @@
                     'surat' => ['Layanan Surat', 'Arsip Layanan'],
                     'permohonan-surat' => ['Layanan Surat', 'Permohonan Surat'],
                     'persyaratan-surat' => ['Layanan Surat', 'Daftar Persyaratan'],
+                    'statistik' => ['Statistik', 'Indeks Desa'],
                 ];
                 [$crumbGrup, $crumbHalaman] = $crumbs[$activeKey ?? ''] ?? [null, null];
               @endphp
