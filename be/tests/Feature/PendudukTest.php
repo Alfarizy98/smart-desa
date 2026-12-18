@@ -437,4 +437,22 @@ class PendudukTest extends TestCase
             ->assertSessionHas('sukses', '1 data penduduk terpilih dihapus.');
         $this->assertSame(0, Penduduk::semua()->count());
     }
+
+    public function test_filter_kelompok_umur_tepat_di_batas_ulang_tahun(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 18));
+        // Disimpan via Eloquent → kolom berisi 'Y-m-d 00:00:00' (kasus yang dulu terlewat)
+        $p5 = $this->buatPenduduk(['nik' => '3203000000000005', 'nama' => 'Tepat Lima', 'tanggal_lahir' => '2021-12-18']);
+        $p4 = $this->buatPenduduk(['nik' => '3203000000000004', 'nama' => 'Hampir Lima', 'tanggal_lahir' => '2021-12-19']);
+        $p17 = $this->buatPenduduk(['nik' => '3203000000000017', 'nama' => 'Hampir Delapan Belas', 'tanggal_lahir' => '2008-12-19']);
+        $p18 = $this->buatPenduduk(['nik' => '3203000000000018', 'nama' => 'Tepat Delapan Belas', 'tanggal_lahir' => '2008-12-18']);
+
+        $ids = fn (string $k) => Penduduk::filter(['kelompok_umur' => $k])->pluck('id')->all();
+
+        $this->assertEqualsCanonicalizing([$p5->id, $p17->id], $ids('5-17'));
+        $this->assertSame([$p4->id], $ids('0-4'));
+        $this->assertContains($p18->id, $ids('18-59'));
+        $this->assertNotContains($p17->id, $ids('18-59'));
+        $this->assertSame(5, $p5->fresh()->umur);
+    }
 }

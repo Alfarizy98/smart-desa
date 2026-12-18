@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <!-- ==========================================================================
-     Smart Desa — Village Information System (Sistem Informasi Desa)
-     Original modern admin dashboard · Bootstrap 5.3 + Bootstrap Icons
-     Vanilla JS only · Light mode · Dummy data
+     Smart Desa — Statistik › Indeks Desa (ID)
+     Permendesa PDTT No. 9/2024: skor 0–100 + 6 dimensi, diisi manual per tahun
+     (integrasi API Kemendesa menyusul). Data dummy: assets/data/statistik-indeks-desa.json.
+     DISINKRONKAN dari Blade be/resources/views/statistik/*.blade.php.
      ========================================================================== -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Smart Desa — Statistik Indeks Desa Membangun (IDM)" />
-  <title>Smart Desa — Statistik IDM</title>
+  <meta name="description" content="Statistik Indeks Desa — Smart Desa" />
+  <title>Statistik Indeks Desa — Smart Desa</title>
 
   <!-- Google font (optional, graceful fallback to system-ui) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -201,7 +202,8 @@
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
               <li class="breadcrumb-item"><a href="index.html" class="text-decoration-none text-muted-2">Beranda</a></li>
-              <li class="breadcrumb-item active" aria-current="page">Statistik</li>
+              <li class="breadcrumb-item"><a href="statistik.html" class="text-decoration-none text-muted-2">Statistik</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Indeks Desa</li>
             </ol>
           </nav>
         </div>
@@ -278,333 +280,323 @@
       </header>
 
       <!-- ================= CONTENT ================= -->
-      <main class="app__content animate-in" id="mainContent">
-
-        <!-- Page head -->
+      <main class="app__content animate-in">
         <div class="page-head">
           <div>
-            <h1>Statistik <span>Indeks Desa Membangun</span></h1>
-            <p>Rumusan IDM Desa <strong id="idmVillageName">–</strong>. Sumber langsung: <span class="mono">idm.kemendesa.go.id</span></p>
+            <h1>Statistik <span>Indeks Desa</span></h1>
+            <p>Hasil pengukuran Indeks Desa (ID) Desa <strong>Sukamaju</strong> — Permendesa PDTT No. 9 Tahun 2024, pengganti IDM.</p>
           </div>
-          <div class="d-flex gap-2">
-            <button class="btn btn-ghost d-none d-sm-inline-flex align-items-center gap-2" type="button" id="idmReloadBtn">
-              <i class="bi bi-arrow-clockwise"></i> Muat Ulang
-            </button>
-            <div class="input-group" style="width: auto;">
-              <span class="input-group-text"><i class="bi bi-calendar-range"></i></span>
-              <!-- JS mengisi opsi tahun -->
-              <select class="form-select" id="idmYearSelect" aria-label="Pilih tahun data IDM"></select>
+          <div class="d-flex flex-wrap gap-2">
+                          <div class="dropdown">
+                <button class="btn btn-ghost d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-label="Pilih tahun">
+                  <i class="bi bi-calendar-range"></i> 2025 <i class="bi bi-chevron-down small"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                                      <li><a class="dropdown-item  active " href="statistik.html?tahun=2025">2025</a></li>
+                                      <li><a class="dropdown-item " href="statistik.html?tahun=2024">2024</a></li>
+                                  </ul>
+              </div>
+                        <a class="btn btn-primary d-inline-flex align-items-center gap-2" href="statistik-form.html"><i class="bi bi-plus-lg"></i> Isi Data Tahun</a>
+          </div>
+        </div>
+
+        
+        <div class="alert alert-info d-flex align-items-start gap-2 mb-4" role="note">
+          <i class="bi bi-info-circle-fill mt-1"></i>
+          <span>Data diisi manual sesuai hasil penetapan Indeks Desa dari Kemendesa PDTT. Sinkron otomatis dengan API Kemendesa akan ditambahkan kemudian.</span>
+        </div>
+
+                  <!-- ===== KARTU RINGKAS ===== -->
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="stat-card">
+                <div class="stat-card__top"><div class="stat-card__icon tint-green"><i class="bi bi-award-fill"></i></div></div>
+                <p class="stat-card__label">Skor Indeks Desa 2025</p>
+                <div class="stat-card__value" id="idSkor">66,14</div>
+                <div><span class="badge-soft is-info" id="idStatus">Berkembang</span></div>
+              </div>
             </div>
-          </div>
-        </div>
-
-        <!-- Status pemuatan API (ditampilkan JS bila fetch gagal/CORS/format tak dikenal) -->
-        <div class="alert alert-warning d-none align-items-center gap-2 mb-4" id="idmApiAlert" role="alert">
-          <i class="bi bi-exclamation-triangle-fill"></i>
-          <span id="idmApiAlertText">Gagal memuat data dari API IDM.</span>
-        </div>
-
-        <!-- ===== STAT CARDS ===== -->
-        <div class="row g-3 mb-4">
-          <!-- Skor IDM keseluruhan -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-              <div class="stat-card__top">
-                <div class="stat-card__icon tint-green"><i class="bi bi-award-fill"></i></div>
-                <div class="dropdown">
-                  <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Card options">
-                    <i class="bi bi-three-dots"></i>
-                  </button>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-eye"></i> Lihat rumusan</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-download"></i> Ekspor</a></li>
-                  </ul>
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="stat-card">
+                <div class="stat-card__top"><div class="stat-card__icon tint-blue"><i class="bi bi-arrow-left-right"></i></div></div>
+                <p class="stat-card__label">Perubahan dari 2024</p>
+                <div class="stat-card__value" id="idSelisih">+4,77</div>
+                <div>
+                                      <span class="stat-card__trend up"><i class="bi bi-arrow-up-right"></i> status tetap</span>
+                                  </div>
+              </div>
+            </div>
+                          <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                  <div class="stat-card__top"><div class="stat-card__icon tint-amber"><i class="bi bi-trophy-fill"></i></div></div>
+                  <p class="stat-card__label">Dimensi tertinggi</p>
+                  <div class="stat-card__value">72,05</div>
+                  <div><span class="stat-card__foot">Layanan Dasar</span></div>
                 </div>
               </div>
-              <p class="stat-card__label">Skor IDM</p>
-              <div class="stat-card__value" id="idmScoreValue">0,0000</div>
-              <div>
-                <span class="badge-soft is-active" id="idmStatusBadge">Memuat…</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- IKS -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-              <div class="stat-card__top">
-                <div class="stat-card__icon tint-blue"><i class="bi bi-people-fill"></i></div>
-              </div>
-              <p class="stat-card__label">IKS · Ketahanan Sosial</p>
-              <div class="stat-card__value" id="iksScoreValue">0,0000</div>
-              <div>
-                <span class="badge-soft is-info" id="iksStatusBadge">Memuat…</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- IKE -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-              <div class="stat-card__top">
-                <div class="stat-card__icon tint-amber"><i class="bi bi-graph-up-arrow"></i></div>
-              </div>
-              <p class="stat-card__label">IKE · Ketahanan Ekonomi</p>
-              <div class="stat-card__value" id="ikeScoreValue">0,0000</div>
-              <div>
-                <span class="badge-soft is-info" id="ikeStatusBadge">Memuat…</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- IKL -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-              <div class="stat-card__top">
-                <div class="stat-card__icon tint-cyan"><i class="bi bi-tree-fill"></i></div>
-              </div>
-              <p class="stat-card__label">IKL · Ketahanan Lingkungan</p>
-              <div class="stat-card__value" id="iklScoreValue">0,0000</div>
-              <div>
-                <span class="badge-soft is-info" id="iklStatusBadge">Memuat…</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ===== CHARTS ROW ===== -->
-        <div class="row g-3 mb-4">
-          <!-- Capaian skor IDM (donut) -->
-          <div class="col-12 col-lg-4">
-            <div class="card h-100">
-              <div class="card-header">
-                <h2 class="card-title">Capaian Skor IDM</h2>
-                <span class="badge-soft is-active" id="idmDonutBadge">Memuat…</span>
-              </div>
-              <div class="card-body">
-                <div class="donut" id="idmDonut" style="--p:0; --c1: var(--sd-primary); --c2: var(--sd-surface-2);" role="img"
-                     aria-label="Capaian skor IDM terhadap skor maksimal 1,0">
-                  <div class="donut__center">
-                    <strong id="idmDonutValue">0,0000</strong>
-                    <small>Skor IDM</small>
-                  </div>
+                          <div class="col-12 col-sm-6 col-xl-3">
+                <div class="stat-card">
+                  <div class="stat-card__top"><div class="stat-card__icon tint-rose"><i class="bi bi-exclamation-diamond-fill"></i></div></div>
+                  <p class="stat-card__label">Dimensi terendah</p>
+                  <div class="stat-card__value">57,90</div>
+                  <div><span class="stat-card__foot">Ekonomi</span></div>
                 </div>
-                <div class="mt-2">
-                  <div class="info-row">
-                    <span class="info-row__icon tint-amber"><i class="bi bi-flag-fill"></i></span>
-                    <div>
-                      <div class="info-row__label">Target Status Berikutnya</div>
-                      <div class="info-row__value" id="idmTargetStatus">–</div>
-                    </div>
+              </div>
+                      </div>
+
+          <!-- ===== CAPAIAN + TREN ===== -->
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-4">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h2 class="card-title">Capaian Skor 2025</h2>
+                  <span class="badge-soft is-info">Berkembang</span>
+                </div>
+                <div class="card-body">
+                  <div class="donut" style="--p:66.14; --c1: var(--sd-primary); --c2: var(--sd-surface-2);" role="img"
+                       aria-label="Skor Indeks Desa 66,14 dari maksimal 100">
+                    <div class="donut__center"><strong>66,14</strong><small>dari 100</small></div>
                   </div>
-                  <div class="info-row">
-                    <span class="info-row__icon tint-blue"><i class="bi bi-bullseye"></i></span>
-                    <div>
-                      <div class="info-row__label">Skor Minimal Target</div>
-                      <div class="info-row__value mono" id="idmSkorMinimal">–</div>
+                  <div class="mt-2">
+                    <div class="info-row">
+                      <span class="info-row__icon tint-blue"><i class="bi bi-database-fill"></i></span>
+                      <div><div class="info-row__label">Sumber Data</div><div class="info-row__value">Manual</div></div>
                     </div>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-row__icon tint-purple"><i class="bi bi-graph-up"></i></span>
-                    <div>
-                      <div class="info-row__label">Kekurangan Skor</div>
-                      <div class="info-row__value mono" id="idmKekurangan">–</div>
+                    <div class="info-row">
+                      <span class="info-row__icon tint-purple"><i class="bi bi-clock-history"></i></span>
+                      <div><div class="info-row__label">Terakhir diperbarui</div><div class="info-row__value">18 Desember 2026, 10:45</div></div>
                     </div>
-                  </div>
+                                          <div class="info-row">
+                        <span class="info-row__icon tint-amber"><i class="bi bi-chat-left-text-fill"></i></span>
+                        <div><div class="info-row__label">Keterangan</div><div class="info-row__value fw-normal" style="font-size:.82rem">Peningkatan layanan administrasi desa berbasis aplikasi.</div></div>
+                      </div>
+                                      </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-8">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h2 class="card-title">Tren Skor Indeks Desa per Tahun</h2>
+                  <span class="small text-muted-2">klik batang untuk melihat tahun itu</span>
+                </div>
+                <div class="card-body d-flex flex-column justify-content-end">
+                  <div class="bar-chart" id="idTren" style="height:340px" role="img" aria-label="Tren skor Indeks Desa per tahun">
+                                          <a class="bar-chart__col text-decoration-none" style="min-width:0; max-width:120px" href="statistik.html?tahun=2024" title="2024: 61,37 — Berkembang">
+                        <span class="small fw-semibold text-dark">61,37</span>
+                        <div class="bar-chart__bar" style="height:0; opacity:.4;" data-height="61.37"></div>
+                        <div class="bar-chart__label ">2024</div>
+                      </a>
+                                          <a class="bar-chart__col text-decoration-none" style="min-width:0; max-width:120px" href="statistik.html?tahun=2025" title="2025: 66,14 — Berkembang">
+                        <span class="small fw-semibold text-dark">66,14</span>
+                        <div class="bar-chart__bar" style="height:0; " data-height="66.14"></div>
+                        <div class="bar-chart__label  fw-bold text-dark ">2025</div>
+                      </a>
+                                      </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Tren skor IDM per tahun (bar chart) -->
-          <div class="col-12 col-lg-8">
-            <div class="card h-100">
-              <div class="card-header">
-                <h2 class="card-title">Tren Skor IDM per Tahun</h2>
-                <span class="small text-muted-2 mono" id="idmTrendKode">–</span>
-              </div>
-              <div class="card-body">
-                <!-- JS merender batang per tahun -->
-                <div class="bar-chart" id="idmTrendChart" role="img" aria-label="Tren skor IDM per tahun"></div>
+          <!-- ===== DIMENSI + RIWAYAT ===== -->
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-xl-8">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h2 class="card-title">Skor per Dimensi 2025</h2>
+                  <a class="small text-decoration-none" href="statistik-form.html?id=2"><i class="bi bi-pencil"></i> Ubah</a>
+                </div>
+                <div class="card-body" id="idDimensi">
+                                                          <div class="meter">
+                      <div class="meter__head">
+                        <span><i class="bi bi-hospital me-1" style="color:var(--sd-primary)"></i> Layanan Dasar</span>
+                        <span>
+                          72,05
+                                                      <small class="text-success ms-1" title="dibanding 2024">▲ 3,63</small>
+                                                  </span>
+                      </div>
+                      <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-primary)" data-width="72.05"></div></div>
+                      <div class="text-muted-2" style="font-size:.72rem; margin-top:.25rem;">Pendidikan, kesehatan, utilitas dasar</div>
+                    </div>
+                                                          <div class="meter">
+                      <div class="meter__head">
+                        <span><i class="bi bi-people-fill me-1" style="color:var(--sd-accent-blue)"></i> Sosial</span>
+                        <span>
+                          67,48
+                                                      <small class="text-success ms-1" title="dibanding 2024">▲ 3,38</small>
+                                                  </span>
+                      </div>
+                      <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-blue)" data-width="67.48"></div></div>
+                      <div class="text-muted-2" style="font-size:.72rem; margin-top:.25rem;">Aktivitas &amp; fasilitas masyarakat</div>
+                    </div>
+                                                          <div class="meter">
+                      <div class="meter__head">
+                        <span><i class="bi bi-graph-up-arrow me-1" style="color:var(--sd-accent-amber)"></i> Ekonomi</span>
+                        <span>
+                          57,90
+                                                      <small class="text-success ms-1" title="dibanding 2024">▲ 5,15</small>
+                                                  </span>
+                      </div>
+                      <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-amber)" data-width="57.9"></div></div>
+                      <div class="text-muted-2" style="font-size:.72rem; margin-top:.25rem;">Produksi desa &amp; fasilitas pendukung ekonomi</div>
+                    </div>
+                                                          <div class="meter">
+                      <div class="meter__head">
+                        <span><i class="bi bi-tree-fill me-1" style="color:var(--sd-accent-cyan)"></i> Lingkungan</span>
+                        <span>
+                          63,12
+                                                      <small class="text-success ms-1" title="dibanding 2024">▲ 2,79</small>
+                                                  </span>
+                      </div>
+                      <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-cyan)" data-width="63.12"></div></div>
+                      <div class="text-muted-2" style="font-size:.72rem; margin-top:.25rem;">Pengelolaan lingkungan &amp; penanggulangan bencana</div>
+                    </div>
+                                                          <div class="meter">
+                      <div class="meter__head">
+                        <span><i class="bi bi-signpost-split-fill me-1" style="color:var(--sd-accent-purple)"></i> Aksesibilitas</span>
+                        <span>
+                          69,25
+                                                      <small class="text-success ms-1" title="dibanding 2024">▲ 5,45</small>
+                                                  </span>
+                      </div>
+                      <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-purple)" data-width="69.25"></div></div>
+                      <div class="text-muted-2" style="font-size:.72rem; margin-top:.25rem;">Kondisi akses jalan &amp; kemudahan akses</div>
+                    </div>
+                                                          <div class="meter">
+                      <div class="meter__head">
+                        <span><i class="bi bi-bank2 me-1" style="color:var(--sd-accent-rose)"></i> Tata Kelola Pemerintahan Desa</span>
+                        <span>
+                          67,04
+                                                      <small class="text-success ms-1" title="dibanding 2024">▲ 8,23</small>
+                                                  </span>
+                      </div>
+                      <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-rose)" data-width="67.04"></div></div>
+                      <div class="text-muted-2" style="font-size:.72rem; margin-top:.25rem;">Kelembagaan &amp; pelayanan, tata kelola keuangan desa</div>
+                    </div>
+                                  </div>
               </div>
             </div>
-          </div>
-        </div>
 
-        <!-- ===== BREAKDOWN DIMENSI SUB-INDEKS ===== -->
-        <div class="row g-3 mb-4">
-          <div class="col-12 col-lg-4">
-            <div class="card h-100">
-              <div class="card-header">
-                <h2 class="card-title">Indikator IKS</h2>
-                <span class="badge-soft is-info" id="iksDimBadge">Memuat…</span>
-              </div>
-              <div class="card-body" id="iksDimensiChart" style="max-height:420px; overflow-y:auto;">
-                <!-- JS merender meter per indikator -->
-              </div>
-            </div>
-          </div>
-          <div class="col-12 col-lg-4">
-            <div class="card h-100">
-              <div class="card-header">
-                <h2 class="card-title">Indikator IKE</h2>
-                <span class="badge-soft is-info" id="ikeDimBadge">Memuat…</span>
-              </div>
-              <div class="card-body" id="ikeDimensiChart" style="max-height:420px; overflow-y:auto;">
-                <!-- JS merender meter per indikator -->
-              </div>
-            </div>
-          </div>
-          <div class="col-12 col-lg-4">
-            <div class="card h-100">
-              <div class="card-header">
-                <h2 class="card-title">Indikator IKL</h2>
-                <span class="badge-soft is-info" id="iklDimBadge">Memuat…</span>
-              </div>
-              <div class="card-body" id="iklDimensiChart" style="max-height:420px; overflow-y:auto;">
-                <!-- JS merender meter per indikator -->
+            <div class="col-12 col-xl-4">
+              <div class="card h-100">
+                <div class="card-header">
+                  <h2 class="card-title">Riwayat per Tahun</h2>
+                  <span class="small text-muted-2">2 tahun</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="table align-middle mb-0">
+                    <thead><tr><th scope="col">Tahun</th><th scope="col">Skor &amp; Status</th><th scope="col" class="text-end">Aksi</th></tr></thead>
+                    <tbody>
+                                              <tr  class="table-active" >
+                          <td><a class="fw-semibold text-decoration-none" href="statistik.html?tahun=2025">2025</a></td>
+                          <td><span class="mono fw-semibold">66,14</span><br /><span class="badge-soft is-info mt-1">Berkembang</span></td>
+                          <td class="text-end"><div class="row-actions justify-content-end">
+                            <a href="statistik-form.html?id=2" class="btn btn-ghost" title="Ubah" aria-label="Ubah Indeks Desa 2025"><i class="bi bi-pencil text-warning"></i></a>
+                            <button type="button" class="btn btn-ghost" data-bs-toggle="modal" data-bs-target="#deleteModal" data-action="#" data-tahun="2025" title="Hapus" aria-label="Hapus Indeks Desa 2025"><i class="bi bi-trash text-danger"></i></button>
+                          </div></td>
+                        </tr>
+                                              <tr >
+                          <td><a class="fw-semibold text-decoration-none" href="statistik.html?tahun=2024">2024</a></td>
+                          <td><span class="mono fw-semibold">61,37</span><br /><span class="badge-soft is-info mt-1">Berkembang</span></td>
+                          <td class="text-end"><div class="row-actions justify-content-end">
+                            <a href="statistik-form.html?id=1" class="btn btn-ghost" title="Ubah" aria-label="Ubah Indeks Desa 2024"><i class="bi bi-pencil text-warning"></i></a>
+                            <button type="button" class="btn btn-ghost" data-bs-toggle="modal" data-bs-target="#deleteModal" data-action="#" data-tahun="2024" title="Hapus" aria-label="Hapus Indeks Desa 2024"><i class="bi bi-trash text-danger"></i></button>
+                          </div></td>
+                        </tr>
+                                          </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- ===== INFO GRID ===== -->
+        
+        <!-- ===== INFO ===== -->
         <div class="row g-3">
-
-          <!-- Left column -->
           <div class="col-12 col-xl-8">
-
-            <!-- Tentang IDM -->
             <div class="card mb-3">
-              <div class="card-header">
-                <h2 class="card-title">Tentang Indeks Desa Membangun (IDM)</h2>
-              </div>
+              <div class="card-header"><h2 class="card-title">Tentang Indeks Desa (ID)</h2></div>
               <div class="card-body">
-                <p class="text-muted-2 mb-3">IDM mengukur status kemandirian desa melalui tiga indeks ketahanan yang dirumuskan Kementerian Desa, Pembangunan Daerah Tertinggal, dan Transmigrasi (Kemendesa PDTT). Skor akhir adalah rata-rata dari ketiga sub-indeks berikut.</p>
+                <p class="text-muted-2 mb-3">Indeks Desa mengukur tingkat kemajuan dan kemandirian desa (Permendesa PDTT No. 9 Tahun 2024), menggantikan Indeks Desa Membangun (IDM). Pengukurannya mencakup enam dimensi berikut dengan skala skor 0–100.</p>
                 <div class="row g-3">
-                  <div class="col-md-4">
-                    <div class="info-row align-items-start">
-                      <span class="info-row__icon tint-blue"><i class="bi bi-people-fill"></i></span>
-                      <div>
-                        <div class="info-row__label">IKS</div>
-                        <div class="info-row__value fw-normal" style="font-size:.8rem;">Pendidikan, kesehatan, modal sosial, permukiman.</div>
+                                      <div class="col-md-6 col-lg-4">
+                      <div class="info-row align-items-start border-0 py-1">
+                        <span class="info-row__icon tint-green"><i class="bi bi-hospital"></i></span>
+                        <div><div class="info-row__label">Layanan Dasar</div><div class="info-row__value fw-normal" style="font-size:.8rem;">Pendidikan, kesehatan, utilitas dasar</div></div>
                       </div>
                     </div>
-                  </div>
-                  <div class="col-md-4">
-                    <div class="info-row align-items-start">
-                      <span class="info-row__icon tint-amber"><i class="bi bi-graph-up-arrow"></i></span>
-                      <div>
-                        <div class="info-row__label">IKE</div>
-                        <div class="info-row__value fw-normal" style="font-size:.8rem;">Produksi, distribusi/logistik, lembaga keuangan, keterbukaan wilayah.</div>
+                                      <div class="col-md-6 col-lg-4">
+                      <div class="info-row align-items-start border-0 py-1">
+                        <span class="info-row__icon tint-blue"><i class="bi bi-people-fill"></i></span>
+                        <div><div class="info-row__label">Sosial</div><div class="info-row__value fw-normal" style="font-size:.8rem;">Aktivitas &amp; fasilitas masyarakat</div></div>
                       </div>
                     </div>
-                  </div>
-                  <div class="col-md-4">
-                    <div class="info-row align-items-start">
-                      <span class="info-row__icon tint-cyan"><i class="bi bi-tree-fill"></i></span>
-                      <div>
-                        <div class="info-row__label">IKL</div>
-                        <div class="info-row__value fw-normal" style="font-size:.8rem;">Kualitas lingkungan, potensi & tanggap bencana.</div>
+                                      <div class="col-md-6 col-lg-4">
+                      <div class="info-row align-items-start border-0 py-1">
+                        <span class="info-row__icon tint-amber"><i class="bi bi-graph-up-arrow"></i></span>
+                        <div><div class="info-row__label">Ekonomi</div><div class="info-row__value fw-normal" style="font-size:.8rem;">Produksi desa &amp; fasilitas pendukung ekonomi</div></div>
                       </div>
                     </div>
-                  </div>
-                </div>
+                                      <div class="col-md-6 col-lg-4">
+                      <div class="info-row align-items-start border-0 py-1">
+                        <span class="info-row__icon tint-cyan"><i class="bi bi-tree-fill"></i></span>
+                        <div><div class="info-row__label">Lingkungan</div><div class="info-row__value fw-normal" style="font-size:.8rem;">Pengelolaan lingkungan &amp; penanggulangan bencana</div></div>
+                      </div>
+                    </div>
+                                      <div class="col-md-6 col-lg-4">
+                      <div class="info-row align-items-start border-0 py-1">
+                        <span class="info-row__icon tint-purple"><i class="bi bi-signpost-split-fill"></i></span>
+                        <div><div class="info-row__label">Aksesibilitas</div><div class="info-row__value fw-normal" style="font-size:.8rem;">Kondisi akses jalan &amp; kemudahan akses</div></div>
+                      </div>
+                    </div>
+                                      <div class="col-md-6 col-lg-4">
+                      <div class="info-row align-items-start border-0 py-1">
+                        <span class="info-row__icon tint-rose"><i class="bi bi-bank2"></i></span>
+                        <div><div class="info-row__label">Tata Kelola Pemerintahan Desa</div><div class="info-row__value fw-normal" style="font-size:.8rem;">Kelembagaan &amp; pelayanan, tata kelola keuangan desa</div></div>
+                      </div>
+                    </div>
+                                  </div>
               </div>
             </div>
-
-            <!-- Klasifikasi status -->
             <div class="card">
-              <div class="card-header">
-                <h2 class="card-title">Klasifikasi Status Perkembangan Desa</h2>
-              </div>
-              <div class="table-wrap">
-                <table class="table align-middle mb-0">
-                  <thead>
-                    <tr>
-                      <th scope="col">Status</th>
-                      <th scope="col">Rentang Skor IDM</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr><td><span class="badge-soft is-dead">Sangat Tertinggal</span></td><td class="mono">≤ 0,4907</td></tr>
-                    <tr><td><span class="badge-soft is-pending">Tertinggal</span></td><td class="mono">0,4907 – 0,5989</td></tr>
-                    <tr><td><span class="badge-soft is-info">Berkembang</span></td><td class="mono">0,5989 – 0,7072</td></tr>
-                    <tr><td><span class="badge-soft is-moved">Maju</span></td><td class="mono">0,7072 – 0,8155</td></tr>
-                    <tr><td><span class="badge-soft is-active">Mandiri</span></td><td class="mono">&gt; 0,8155</td></tr>
-                  </tbody>
-                </table>
+              <div class="card-header"><h2 class="card-title">Status Kemajuan &amp; Kemandirian Desa</h2></div>
+              <div class="card-body">
+                <p class="text-muted-2 small mb-2">Status ditetapkan Kemendesa PDTT dari hasil pengukuran tahunan (dari terendah ke tertinggi):</p>
+                <div class="d-flex flex-wrap gap-2">
+                                      <span class="badge-soft is-dead">Sangat Tertinggal</span>
+                                      <span class="badge-soft is-pending">Tertinggal</span>
+                                      <span class="badge-soft is-info">Berkembang</span>
+                                      <span class="badge-soft is-moved">Maju</span>
+                                      <span class="badge-soft is-active">Mandiri</span>
+                                  </div>
               </div>
             </div>
           </div>
 
-          <!-- Right panel -->
           <div class="col-12 col-xl-4">
-
-            <!-- Informasi Desa -->
-            <div class="card mb-3">
+            <div class="card">
               <div class="card-header">
                 <h2 class="card-title">Informasi Desa</h2>
+                <a href="identitas-desa.html" class="small text-decoration-none">Ubah</a>
               </div>
               <div class="card-body py-1">
-                <div class="info-row">
-                  <span class="info-row__icon tint-green"><i class="bi bi-geo-alt-fill"></i></span>
-                  <div>
-                    <div class="info-row__label">Nama Desa</div>
-                    <div class="info-row__value" id="idmInfoDesa">–</div>
+                                  <div class="info-row">
+                    <span class="info-row__icon tint-green"><i class="bi bi-geo-alt-fill"></i></span>
+                    <div><div class="info-row__label">Nama Desa</div><div class="info-row__value ">Sukamaju</div></div>
                   </div>
-                </div>
-                <div class="info-row">
-                  <span class="info-row__icon tint-blue"><i class="bi bi-signpost-split-fill"></i></span>
-                  <div>
-                    <div class="info-row__label">Kecamatan</div>
-                    <div class="info-row__value" id="idmInfoKecamatan">–</div>
+                                  <div class="info-row">
+                    <span class="info-row__icon tint-blue"><i class="bi bi-signpost-split-fill"></i></span>
+                    <div><div class="info-row__label">Kecamatan</div><div class="info-row__value ">Sukanagara</div></div>
                   </div>
-                </div>
-                <div class="info-row">
-                  <span class="info-row__icon tint-purple"><i class="bi bi-signpost-2-fill"></i></span>
-                  <div>
-                    <div class="info-row__label">Kabupaten / Provinsi</div>
-                    <div class="info-row__value" id="idmInfoKabupaten">–</div>
+                                  <div class="info-row">
+                    <span class="info-row__icon tint-purple"><i class="bi bi-signpost-2-fill"></i></span>
+                    <div><div class="info-row__label">Kabupaten / Provinsi</div><div class="info-row__value ">Cianjur, Jawa Barat</div></div>
                   </div>
-                </div>
-                <div class="info-row">
-                  <span class="info-row__icon tint-amber"><i class="bi bi-upc-scan"></i></span>
-                  <div>
-                    <div class="info-row__label">Kode Desa</div>
-                    <div class="info-row__value mono" id="idmInfoKode">–</div>
+                                  <div class="info-row">
+                    <span class="info-row__icon tint-amber"><i class="bi bi-upc-scan"></i></span>
+                    <div><div class="info-row__label">Kode Desa</div><div class="info-row__value mono">3203072008</div></div>
                   </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Sumber Data -->
-            <div class="card mb-3">
-              <div class="card-header">
-                <h2 class="card-title">Sumber Data</h2>
-              </div>
-              <div class="card-body">
-                <p class="text-muted-2 small mb-3">Diambil langsung (live) dari API Kemendesa PDTT: <span class="mono">idm.kemendesa.go.id/open/api/desa/rumusan/{kode_desa}/{tahun}</span>.</p>
-                <div class="d-flex justify-content-between align-items-center">
-                  <span class="small text-muted-2">Kode Desa</span>
-                  <strong class="small mono" id="idmKodeDesa">–</strong>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                  <span class="small text-muted-2">Terakhir dimuat</span>
-                  <strong class="small" id="idmUpdatedDate">–</strong>
-                </div>
-              </div>
-            </div>
-
-            <!-- Respons API (mentah) -->
-            <div class="card">
-              <div class="card-header">
-                <h2 class="card-title">Respons API (Mentah)</h2>
-                <span class="badge-soft is-info" id="idmRawStatus">Memuat…</span>
-              </div>
-              <div class="card-body">
-                <pre class="mono small mb-0" id="idmRawJson" style="max-height:280px; overflow:auto; white-space:pre-wrap; word-break:break-word;">Memuat data dari API…</pre>
-              </div>
+                              </div>
             </div>
           </div>
         </div>
@@ -623,13 +615,25 @@
     </div>
   </div>
 
+  <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-body text-center p-4">
+        <div class="stat-card__icon tint-rose mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem;"><i class="bi bi-exclamation-triangle"></i></div>
+        <h5 class="mb-1" id="deleteLabel">Hapus data Indeks Desa ini?</h5>
+        <p class="text-muted-2 mb-4">Skor, status, dan skor dimensi tahun ini akan dihapus permanen.</p>
+        <form method="post" action="#" id="deleteForm" class="d-flex gap-2 justify-content-center"><input type="hidden" name="_method" value="DELETE"><button type="button" class="btn btn-ghost px-4" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash"></i> Hapus</button></form>
+      </div>
+    </div></div>
+  </div>
+
+
   <!-- Bootstrap 5.3 JS bundle (includes Popper) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Shared layout (sidebar, date, notifications, utils) -->
   <script src="assets/js/layout.js"></script>
-  <!-- Statistik (IDM) page logic -->
-  <script src="assets/js/statistik.js"></script>
+  <!-- Statistik (Indeks Desa) page logic -->
   <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+  <script src="assets/js/statistik-id.js"></script>
   <script src="assets/js/select.js"></script>
 </body>
 </html>

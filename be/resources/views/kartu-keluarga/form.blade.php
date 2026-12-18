@@ -29,6 +29,13 @@
           </div>
         @endif
 
+        @if ($kk->exists && $kk->terkunci)
+          <div class="alert alert-warning d-flex align-items-start gap-2" role="alert">
+            <i class="bi bi-lock-fill mt-1"></i>
+            <div>KK ini berstatus <strong>Arsip</strong> dan dikunci. Perubahan hanya bisa disimpan bila <strong>Status</strong> diubah menjadi <strong>Aktif</strong>, dan itu hanya bisa bila masih ada anggota yang hidup.</div>
+          </div>
+        @endif
+
         <form id="kkForm" method="post" novalidate
               action="{{ $kk->exists ? route('kartu-keluarga.update', $kk) : route('kartu-keluarga.store') }}">
           @csrf
@@ -84,6 +91,7 @@
                         @endforeach
                       </select>
                       <x-ferr for="status" pesan="Pilih status kartu keluarga." />
+                      <div class="form-text">Otomatis Arsip bila tidak ada anggota yang masih hidup.</div>
                     </div>
                   </div>
                 </div>

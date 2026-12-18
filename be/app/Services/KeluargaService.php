@@ -23,6 +23,7 @@ class KeluargaService
             $keluarga = Keluarga::create($this->atributKk($data));
             $this->tautkanKepala($keluarga, $data['nik_kepala']);
             $this->tautkanAnggota($keluarga, $data['anggota'] ?? []);
+            $this->pastikanAdaYangHidup($keluarga, $data['status']);
 
             return $keluarga;
         });
@@ -32,9 +33,13 @@ class KeluargaService
     public function perbarui(Keluarga $keluarga, array $data): Keluarga
     {
         return DB::transaction(function () use ($keluarga, $data) {
+            if ($keluarga->terkunci && $data['status'] !== 'Aktif') {
+                throw ValidationException::withMessages(['status' => $this->pesanTerkunci($keluarga)]);
+            }
             $keluarga->update($this->atributKk($data));
             $this->tautkanKepala($keluarga, $data['nik_kepala']);
             $this->tautkanAnggota($keluarga, $data['anggota'] ?? []);
+            $this->pastikanAdaYangHidup($keluarga, $data['status']);
 
             return $keluarga;
         });
@@ -53,6 +58,7 @@ class KeluargaService
     public function tambahAnggota(Keluarga $keluarga, string $nik, string $shdk): Penduduk
     {
         return DB::transaction(function () use ($keluarga, $nik, $shdk) {
+            $this->pastikanTerbuka($keluarga);
             $penduduk = Penduduk::where('nik', $nik)->firstOrFail();
 
             if ($shdk === 'Kepala Keluarga') {
@@ -70,6 +76,7 @@ class KeluargaService
     public function keluarkanAnggota(Keluarga $keluarga, string $nik): void
     {
         DB::transaction(function () use ($keluarga, $nik) {
+            $this->pastikanTerbuka($keluarga);
             $penduduk = $this->anggotaKk($keluarga, $nik);
 
             if ($penduduk->shdk === 'Kepala Keluarga') {
@@ -87,6 +94,7 @@ class KeluargaService
     public function jadikanKepala(Keluarga $keluarga, string $nik): void
     {
         DB::transaction(function () use ($keluarga, $nik) {
+            $this->pastikanTerbuka($keluarga);
             $calon = $this->anggotaKk($keluarga, $nik);
             $this->lepasKepalaLama($keluarga);
             $calon->update(['shdk' => 'Kepala Keluarga']);
@@ -98,6 +106,7 @@ class KeluargaService
     public function ubahShdk(Keluarga $keluarga, string $nik, string $shdk): void
     {
         DB::transaction(function () use ($keluarga, $nik, $shdk) {
+            $this->pastikanTerbuka($keluarga);
             $penduduk = $this->anggotaKk($keluarga, $nik);
 
             if ($shdk === 'Kepala Keluarga' && $penduduk->shdk !== 'Kepala Keluarga') {
@@ -116,6 +125,7 @@ class KeluargaService
     public function pecah(Keluarga $keluarga, string $nik, string $noKkBaru): Keluarga
     {
         return DB::transaction(function () use ($keluarga, $nik, $noKkBaru) {
+            $this->pastikanTerbuka($keluarga);
             $penduduk = $this->anggotaKk($keluarga, $nik);
 
             if ($penduduk->shdk === 'Kepala Keluarga') {
@@ -141,6 +151,30 @@ class KeluargaService
     }
 
     /* --------------------------------------------------------------- privat */
+
+    /** KK Arsip dikunci: operasi anggota ditolak sampai KK diaktifkan kembali. */
+    private function pastikanTerbuka(Keluarga $keluarga): void
+    {
+        if ($keluarga->fresh()?->terkunci) {
+            throw ValidationException::withMessages(['status' => $this->pesanTerkunci($keluarga)]);
+        }
+    }
+
+    private function pesanTerkunci(Keluarga $keluarga): string
+    {
+        return "KK {$keluarga->no_kk} berstatus Arsip dan dikunci. Ubah statusnya menjadi Aktif terlebih dahulu "
+            .'(hanya bisa bila masih ada anggota yang hidup).';
+    }
+
+    /** KK Aktif wajib punya minimal satu anggota yang masih hidup. */
+    private function pastikanAdaYangHidup(Keluarga $keluarga, string $status): void
+    {
+        if ($status === 'Aktif' && $keluarga->jumlahHidup() === 0) {
+            throw ValidationException::withMessages([
+                'status' => 'KK tidak bisa berstatus Aktif karena tidak ada anggota yang masih hidup.',
+            ]);
+        }
+    }
 
     private function atributKk(array $data): array
     {

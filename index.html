@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <!-- ==========================================================================
-     Smart Desa — Village Information System (Sistem Informasi Desa)
-     Original modern admin dashboard · Bootstrap 5.3 + Bootstrap Icons
-     Vanilla JS only · Light mode · Dummy data
+     Smart Desa — Beranda (Dasbor)
+     Ringkasan kependudukan, surat tercetak per bulan, permohonan & aktivitas.
+     DISINKRONKAN dari Blade be/resources/views/dashboard/index.blade.php
+     (angka = snapshot data dummy).
      ========================================================================== -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Smart Desa — Dasbor Sistem Informasi Desa modern" />
-  <title>Smart Desa — Dasbor</title>
+  <meta name="description" content="Beranda — Smart Desa" />
+  <title>Beranda — Smart Desa</title>
 
   <!-- Google font (optional, graceful fallback to system-ui) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -279,127 +280,113 @@
       </header>
 
       <!-- ================= CONTENT ================= -->
-      <main class="app__content animate-in" id="mainContent">
-
-        <!-- Welcome header -->
+      <main class="app__content animate-in">
+        <!-- Sambutan -->
         <div class="page-head">
           <div>
-            <h1>Selamat datang, <span>Andi</span> 👋</h1>
-            <p>Berikut ringkasan aktivitas <strong>Desa Sukamaju</strong> hari ini.</p>
+            <h1>Selamat <span>datang</span> 👋</h1>
+            <p>Berikut ringkasan data <strong>Desa Sukamaju</strong> hari ini.</p>
           </div>
           <div class="d-flex gap-2">
-            <button class="btn btn-ghost d-none d-sm-inline-flex align-items-center gap-2" type="button">
+            <a class="btn btn-ghost d-none d-sm-inline-flex align-items-center gap-2" href="#">
               <i class="bi bi-download"></i> Ekspor
-            </button>
-            <button class="btn btn-primary d-inline-flex align-items-center gap-2"
-                    type="button" data-bs-toggle="modal" data-bs-target="#addCitizenModal">
+            </a>
+            <a class="btn btn-primary d-inline-flex align-items-center gap-2" href="penduduk-form.html">
               <i class="bi bi-plus-lg"></i> Tambah Penduduk
-            </button>
+            </a>
           </div>
         </div>
 
-        <!-- ===== STAT CARDS ===== -->
+        <!-- ===== KARTU STATISTIK ===== -->
         <div class="row g-3 mb-4">
-          <!-- Total Citizens -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-              <div class="stat-card__top">
-                <div class="stat-card__icon tint-green"><i class="bi bi-people-fill"></i></div>
-                <div class="dropdown">
-                  <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Card options">
-                    <i class="bi bi-three-dots"></i>
-                  </button>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-eye"></i> Lihat detail</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-download"></i> Ekspor</a></li>
-                  </ul>
+                      <div class="col-12 col-sm-6 col-xl-3">
+              <div class="stat-card">
+                <div class="stat-card__top">
+                  <div class="stat-card__icon tint-green"><i class="bi bi-people-fill"></i></div>
+                  <div class="dropdown">
+                    <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Opsi Total Penduduk">
+                      <i class="bi bi-three-dots"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      <li><a class="dropdown-item" href="penduduk.html"><i class="bi bi-eye"></i> Lihat detail</a></li>
+                                              <li><a class="dropdown-item" href="#"><i class="bi bi-download"></i> Ekspor</a></li>
+                                          </ul>
+                  </div>
+                </div>
+                <p class="stat-card__label">Total Penduduk</p>
+                <div class="stat-card__value" data-count="30">30</div>
+                <div>
+                                      <span class="stat-card__trend up"><i class="bi bi-arrow-up-right"></i> +30</span>
+                                    <span class="stat-card__foot">penduduk baru bulan ini</span>
                 </div>
               </div>
-              <p class="stat-card__label">Total Penduduk</p>
-              <div class="stat-card__value" data-count="12480">0</div>
-              <div>
-                <span class="stat-card__trend up"><i class="bi bi-arrow-up-right"></i> 3.2%</span>
-                <span class="stat-card__foot">vs bulan lalu</span>
-              </div>
             </div>
-          </div>
-
-          <!-- Total Families -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-              <div class="stat-card__top">
-                <div class="stat-card__icon tint-blue"><i class="bi bi-house-heart-fill"></i></div>
-                <div class="dropdown">
-                  <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Card options">
-                    <i class="bi bi-three-dots"></i>
-                  </button>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-eye"></i> Lihat detail</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-download"></i> Ekspor</a></li>
-                  </ul>
+                      <div class="col-12 col-sm-6 col-xl-3">
+              <div class="stat-card">
+                <div class="stat-card__top">
+                  <div class="stat-card__icon tint-blue"><i class="bi bi-house-heart-fill"></i></div>
+                  <div class="dropdown">
+                    <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Opsi Total Keluarga">
+                      <i class="bi bi-three-dots"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      <li><a class="dropdown-item" href="kartu-keluarga.html"><i class="bi bi-eye"></i> Lihat detail</a></li>
+                                          </ul>
+                  </div>
+                </div>
+                <p class="stat-card__label">Total Keluarga</p>
+                <div class="stat-card__value" data-count="10">10</div>
+                <div>
+                                      <span class="stat-card__trend up"><i class="bi bi-arrow-up-right"></i> +10</span>
+                                    <span class="stat-card__foot">KK baru bulan ini</span>
                 </div>
               </div>
-              <p class="stat-card__label">Total Keluarga</p>
-              <div class="stat-card__value" data-count="3564">0</div>
-              <div>
-                <span class="stat-card__trend up"><i class="bi bi-arrow-up-right"></i> 1.8%</span>
-                <span class="stat-card__foot">vs bulan lalu</span>
-              </div>
             </div>
-          </div>
-
-          <!-- Male Population -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-              <div class="stat-card__top">
-                <div class="stat-card__icon tint-cyan"><i class="bi bi-gender-male"></i></div>
-                <div class="dropdown">
-                  <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Card options">
-                    <i class="bi bi-three-dots"></i>
-                  </button>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-eye"></i> Lihat detail</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-download"></i> Ekspor</a></li>
-                  </ul>
+                      <div class="col-12 col-sm-6 col-xl-3">
+              <div class="stat-card">
+                <div class="stat-card__top">
+                  <div class="stat-card__icon tint-cyan"><i class="bi bi-gender-male"></i></div>
+                  <div class="dropdown">
+                    <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Opsi Penduduk Laki-laki">
+                      <i class="bi bi-three-dots"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      <li><a class="dropdown-item" href="penduduk.html?jenis_kelamin=L"><i class="bi bi-eye"></i> Lihat detail</a></li>
+                                          </ul>
+                  </div>
+                </div>
+                <p class="stat-card__label">Penduduk Laki-laki</p>
+                <div class="stat-card__value" data-count="18">18</div>
+                <div>
+                                    <span class="stat-card__foot">60% dari total</span>
                 </div>
               </div>
-              <p class="stat-card__label">Penduduk Laki-laki</p>
-              <div class="stat-card__value" data-count="6320">0</div>
-              <div>
-                <span class="stat-card__trend up"><i class="bi bi-arrow-up-right"></i> 2.1%</span>
-                <span class="stat-card__foot">50,6% dari total</span>
-              </div>
             </div>
-          </div>
-
-          <!-- Female Population -->
-          <div class="col-12 col-sm-6 col-xl-3">
-            <div class="stat-card">
-              <div class="stat-card__top">
-                <div class="stat-card__icon tint-rose"><i class="bi bi-gender-female"></i></div>
-                <div class="dropdown">
-                  <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Card options">
-                    <i class="bi bi-three-dots"></i>
-                  </button>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-eye"></i> Lihat detail</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="bi bi-download"></i> Ekspor</a></li>
-                  </ul>
+                      <div class="col-12 col-sm-6 col-xl-3">
+              <div class="stat-card">
+                <div class="stat-card__top">
+                  <div class="stat-card__icon tint-rose"><i class="bi bi-gender-female"></i></div>
+                  <div class="dropdown">
+                    <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Opsi Penduduk Perempuan">
+                      <i class="bi bi-three-dots"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      <li><a class="dropdown-item" href="penduduk.html?jenis_kelamin=P"><i class="bi bi-eye"></i> Lihat detail</a></li>
+                                          </ul>
+                  </div>
+                </div>
+                <p class="stat-card__label">Penduduk Perempuan</p>
+                <div class="stat-card__value" data-count="12">12</div>
+                <div>
+                                    <span class="stat-card__foot">40% dari total</span>
                 </div>
               </div>
-              <p class="stat-card__label">Penduduk Perempuan</p>
-              <div class="stat-card__value" data-count="6160">0</div>
-              <div>
-                <span class="stat-card__trend down"><i class="bi bi-arrow-down-right"></i> 0.4%</span>
-                <span class="stat-card__foot">49,4% dari total</span>
-              </div>
             </div>
-          </div>
-        </div>
+                  </div>
 
-        <!-- ===== CHARTS ROW ===== -->
+        <!-- ===== GRAFIK ===== -->
         <div class="row g-3 mb-4">
-          <!-- Population by Gender (donut) -->
+          <!-- Jenis kelamin (donat) -->
           <div class="col-12 col-lg-4">
             <div class="card h-100">
               <div class="card-header">
@@ -407,71 +394,268 @@
                 <span class="badge-soft is-active">Langsung</span>
               </div>
               <div class="card-body">
-                <div class="donut" style="--p:50.6; --c1: var(--sd-accent-cyan); --c2: var(--sd-accent-rose);" role="img"
-                     aria-label="Rasio jenis kelamin: 50,6% laki-laki, 49,4% perempuan">
+                <div class="donut" style="--p:60; --c1: var(--sd-accent-cyan); --c2: var(--sd-accent-rose);" role="img"
+                     aria-label="Rasio jenis kelamin: 60% laki-laki, 40% perempuan">
                   <div class="donut__center">
-                    <strong>12.480</strong>
+                    <strong>30</strong>
                     <small>Total</small>
                   </div>
                 </div>
                 <div class="legend">
-                  <span class="legend__item"><span class="legend__dot" style="background: var(--sd-accent-cyan)"></span> Laki-laki · 50,6%</span>
-                  <span class="legend__item"><span class="legend__dot" style="background: var(--sd-accent-rose)"></span> Perempuan · 49,4%</span>
+                  <span class="legend__item"><span class="legend__dot" style="background: var(--sd-accent-cyan)"></span> Laki-laki · 60%</span>
+                  <span class="legend__item"><span class="legend__dot" style="background: var(--sd-accent-rose)"></span> Perempuan · 40%</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Population by Education (bar chart) -->
+          <!-- Pendidikan (batang) -->
           <div class="col-12 col-lg-4">
             <div class="card h-100">
               <div class="card-header">
                 <h2 class="card-title">Penduduk per Pendidikan</h2>
-                <div class="dropdown">
-                  <button class="btn btn-ghost btn-sm" type="button" data-bs-toggle="dropdown">2025 <i class="bi bi-chevron-down"></i></button>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href="#">2025</a></li>
-                    <li><a class="dropdown-item" href="#">2024</a></li>
-                  </ul>
-                </div>
+                <span class="small text-muted-2">dalam KK</span>
               </div>
               <div class="card-body">
-                <!-- JS renders bars here -->
-                <div class="bar-chart" id="educationChart" role="img" aria-label="Penduduk berdasarkan tingkat pendidikan"></div>
+                <div class="bar-chart" id="educationChart" style="gap:.6rem" role="img" aria-label="Penduduk berdasarkan tingkat pendidikan">
+                                      <div class="bar-chart__col" style="min-width:0">
+                      <div class="bar-chart__bar" style="height:0" data-height="100" title="Tidak/Belum Sekolah: 8 orang"></div>
+                      <div class="bar-chart__label">Belum</div>
+                    </div>
+                                      <div class="bar-chart__col" style="min-width:0">
+                      <div class="bar-chart__bar" style="height:0" data-height="50" title="SD: 4 orang"></div>
+                      <div class="bar-chart__label">SD</div>
+                    </div>
+                                      <div class="bar-chart__col" style="min-width:0">
+                      <div class="bar-chart__bar" style="height:0" data-height="25" title="SMP: 2 orang"></div>
+                      <div class="bar-chart__label">SMP</div>
+                    </div>
+                                      <div class="bar-chart__col" style="min-width:0">
+                      <div class="bar-chart__bar" style="height:0" data-height="25" title="SMA: 2 orang"></div>
+                      <div class="bar-chart__label">SMA</div>
+                    </div>
+                                      <div class="bar-chart__col" style="min-width:0">
+                      <div class="bar-chart__bar" style="height:0" data-height="50" title="Diploma: 4 orang"></div>
+                      <div class="bar-chart__label">Diploma</div>
+                    </div>
+                                      <div class="bar-chart__col" style="min-width:0">
+                      <div class="bar-chart__bar" style="height:0" data-height="25" title="S1: 2 orang"></div>
+                      <div class="bar-chart__label">S1</div>
+                    </div>
+                                      <div class="bar-chart__col" style="min-width:0">
+                      <div class="bar-chart__bar" style="height:0" data-height="50" title="S2: 4 orang"></div>
+                      <div class="bar-chart__label">S2</div>
+                    </div>
+                                      <div class="bar-chart__col" style="min-width:0">
+                      <div class="bar-chart__bar" style="height:0" data-height="50" title="S3: 4 orang"></div>
+                      <div class="bar-chart__label">S3</div>
+                    </div>
+                                  </div>
               </div>
             </div>
           </div>
 
-          <!-- Population by Occupation (progress meters) -->
+          <!-- Pekerjaan (meter) -->
           <div class="col-12 col-lg-4">
             <div class="card h-100">
               <div class="card-header">
                 <h2 class="card-title">Penduduk per Pekerjaan</h2>
-                <a href="#" class="small text-decoration-none">Lihat semua</a>
+                <a href="penduduk.html" class="small text-decoration-none">Lihat semua</a>
               </div>
               <div class="card-body" id="occupationChart">
-                <!-- JS renders meters here -->
+                                  <div class="meter">
+                    <div class="meter__head"><span>Belum/Tidak Bekerja</span><span title="8 orang">27%</span></div>
+                    <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-primary)" data-width="27"></div></div>
+                  </div>
+                                  <div class="meter">
+                    <div class="meter__head"><span>Pelajar/Mahasiswa</span><span title="8 orang">27%</span></div>
+                    <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-blue)" data-width="27"></div></div>
+                  </div>
+                                  <div class="meter">
+                    <div class="meter__head"><span>Guru</span><span title="3 orang">10%</span></div>
+                    <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-amber)" data-width="10"></div></div>
+                  </div>
+                                  <div class="meter">
+                    <div class="meter__head"><span>Perdagangan</span><span title="3 orang">10%</span></div>
+                    <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-purple)" data-width="10"></div></div>
+                  </div>
+                                  <div class="meter">
+                    <div class="meter__head"><span>Petani/Pekebun</span><span title="3 orang">10%</span></div>
+                    <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-cyan)" data-width="10"></div></div>
+                  </div>
+                              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== SURAT TERCETAK (sumber: Arsip Layanan) ===== -->
+                <div class="row g-3 mb-4" id="suratTercetak">
+          <div class="col-12 col-xl-8">
+            <div class="card h-100">
+              <div class="card-header">
+                <h2 class="card-title">Surat Tercetak</h2>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="dropdown">
+                    <button class="btn btn-ghost btn-sm" type="button" data-bs-toggle="dropdown" aria-label="Pilih tahun">2026 <i class="bi bi-chevron-down"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                                              <li><a class="dropdown-item  active " href="index.html#suratTercetak">2026</a></li>
+                                          </ul>
+                  </div>
+                  <a class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1" href="surat.html"><i class="bi bi-archive"></i> Lihat arsip</a>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="row g-2 mb-3">
+                                      <div class="col-12 col-sm-4">
+                      <a class="stat-chip text-decoration-none h-100" href="surat.html?tahun=2026" title="Lihat di Arsip Layanan">
+                        <span class="stat-chip__icon tint-green"><i class="bi bi-printer-fill"></i></span>
+                        <div>
+                          <div class="stat-chip__value">18</div>
+                          <div class="stat-chip__label">Tahun 2026</div>
+                        </div>
+                      </a>
+                    </div>
+                                      <div class="col-12 col-sm-4">
+                      <a class="stat-chip text-decoration-none h-100" href="surat.html?tahun=2026&amp;bulan=12" title="Lihat di Arsip Layanan">
+                        <span class="stat-chip__icon tint-blue"><i class="bi bi-calendar-check"></i></span>
+                        <div>
+                          <div class="stat-chip__value">0</div>
+                          <div class="stat-chip__label">Bulan ini</div>
+                        </div>
+                      </a>
+                    </div>
+                                      <div class="col-12 col-sm-4">
+                      <a class="stat-chip text-decoration-none h-100" href="surat.html" title="Lihat di Arsip Layanan">
+                        <span class="stat-chip__icon tint-amber"><i class="bi bi-archive-fill"></i></span>
+                        <div>
+                          <div class="stat-chip__value">18</div>
+                          <div class="stat-chip__label">Total arsip</div>
+                        </div>
+                      </a>
+                    </div>
+                                  </div>
+                <div class="bar-chart" id="suratChart" style="height:180px; gap:.45rem" role="img" aria-label="Jumlah surat tercetak per bulan tahun 2026">
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=1"
+                       title="Januari 2026: 3 surat — lihat di arsip">
+                      <span class="small fw-semibold text-dark">3</span>
+                      <div class="bar-chart__bar" style="height:0; " data-height="100"></div>
+                      <div class="bar-chart__label ">Jan</div>
+                    </a>
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=2"
+                       title="Februari 2026: 3 surat — lihat di arsip">
+                      <span class="small fw-semibold text-dark">3</span>
+                      <div class="bar-chart__bar" style="height:0; " data-height="100"></div>
+                      <div class="bar-chart__label ">Feb</div>
+                    </a>
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=3"
+                       title="Maret 2026: 3 surat — lihat di arsip">
+                      <span class="small fw-semibold text-dark">3</span>
+                      <div class="bar-chart__bar" style="height:0; " data-height="100"></div>
+                      <div class="bar-chart__label ">Mar</div>
+                    </a>
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=4"
+                       title="April 2026: 3 surat — lihat di arsip">
+                      <span class="small fw-semibold text-dark">3</span>
+                      <div class="bar-chart__bar" style="height:0; " data-height="100"></div>
+                      <div class="bar-chart__label ">Apr</div>
+                    </a>
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=5"
+                       title="Mei 2026: 2 surat — lihat di arsip">
+                      <span class="small fw-semibold text-dark">2</span>
+                      <div class="bar-chart__bar" style="height:0; " data-height="67"></div>
+                      <div class="bar-chart__label ">Mei</div>
+                    </a>
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=6"
+                       title="Juni 2026: 2 surat — lihat di arsip">
+                      <span class="small fw-semibold text-dark">2</span>
+                      <div class="bar-chart__bar" style="height:0; " data-height="67"></div>
+                      <div class="bar-chart__label ">Jun</div>
+                    </a>
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=7"
+                       title="Juli 2026: 2 surat — lihat di arsip">
+                      <span class="small fw-semibold text-dark">2</span>
+                      <div class="bar-chart__bar" style="height:0; " data-height="67"></div>
+                      <div class="bar-chart__label ">Jul</div>
+                    </a>
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=8"
+                       title="Agustus 2026: 0 surat — lihat di arsip">
+                      <span class="small fw-semibold text-soft">0</span>
+                      <div class="bar-chart__bar" style="height:0; opacity:.25;" data-height="0"></div>
+                      <div class="bar-chart__label ">Agu</div>
+                    </a>
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=9"
+                       title="September 2026: 0 surat — lihat di arsip">
+                      <span class="small fw-semibold text-soft">0</span>
+                      <div class="bar-chart__bar" style="height:0; opacity:.25;" data-height="0"></div>
+                      <div class="bar-chart__label ">Sep</div>
+                    </a>
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=10"
+                       title="Oktober 2026: 0 surat — lihat di arsip">
+                      <span class="small fw-semibold text-soft">0</span>
+                      <div class="bar-chart__bar" style="height:0; opacity:.25;" data-height="0"></div>
+                      <div class="bar-chart__label ">Okt</div>
+                    </a>
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=11"
+                       title="November 2026: 0 surat — lihat di arsip">
+                      <span class="small fw-semibold text-soft">0</span>
+                      <div class="bar-chart__bar" style="height:0; opacity:.25;" data-height="0"></div>
+                      <div class="bar-chart__label ">Nov</div>
+                    </a>
+                                      <a class="bar-chart__col text-decoration-none" style="min-width:0" href="surat.html?tahun=2026&amp;bulan=12"
+                       title="Desember 2026: 0 surat — lihat di arsip">
+                      <span class="small fw-semibold text-soft">0</span>
+                      <div class="bar-chart__bar" style="height:0; opacity:.25;" data-height="0"></div>
+                      <div class="bar-chart__label  fw-bold text-dark ">Des</div>
+                    </a>
+                                  </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-xl-4">
+            <div class="card h-100">
+              <div class="card-header">
+                <h2 class="card-title">Jenis Surat Terbanyak</h2>
+                <span class="small text-muted-2">2026</span>
+              </div>
+              <div class="card-body" id="suratJenis">
+                                  <a class="meter d-block text-decoration-none text-reset" href="surat.html?tahun=2026&amp;jenis_surat=Surat%20Keterangan%20Domisili" title="Lihat Surat Keterangan Domisili di arsip">
+                    <div class="meter__head"><span class="text-truncate me-2">Surat Keterangan Domisili</span><span>3</span></div>
+                    <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-primary)" data-width="100"></div></div>
+                  </a>
+                                  <a class="meter d-block text-decoration-none text-reset" href="surat.html?tahun=2026&amp;jenis_surat=Surat%20Keterangan%20Tidak%20Mampu%20%28SKTM%29" title="Lihat Surat Keterangan Tidak Mampu (SKTM) di arsip">
+                    <div class="meter__head"><span class="text-truncate me-2">Surat Keterangan Tidak Mampu (SKTM)</span><span>3</span></div>
+                    <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-blue)" data-width="100"></div></div>
+                  </a>
+                                  <a class="meter d-block text-decoration-none text-reset" href="surat.html?tahun=2026&amp;jenis_surat=Keterangan%20Kematian" title="Lihat Keterangan Kematian di arsip">
+                    <div class="meter__head"><span class="text-truncate me-2">Keterangan Kematian</span><span>2</span></div>
+                    <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-amber)" data-width="67"></div></div>
+                  </a>
+                                  <a class="meter d-block text-decoration-none text-reset" href="surat.html?tahun=2026&amp;jenis_surat=Keterangan%20Lahir" title="Lihat Keterangan Lahir di arsip">
+                    <div class="meter__head"><span class="text-truncate me-2">Keterangan Lahir</span><span>2</span></div>
+                    <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-purple)" data-width="67"></div></div>
+                  </a>
+                                  <a class="meter d-block text-decoration-none text-reset" href="surat.html?tahun=2026&amp;jenis_surat=Keterangan%20Pengantar%20SKCK" title="Lihat Keterangan Pengantar SKCK di arsip">
+                    <div class="meter__head"><span class="text-truncate me-2">Keterangan Pengantar SKCK</span><span>2</span></div>
+                    <div class="meter__track"><div class="meter__fill" style="width:0; background:var(--sd-accent-cyan)" data-width="67"></div></div>
+                  </a>
+                                <a class="btn btn-ghost btn-sm w-100 mt-2" href="surat-cetak.html"><i class="bi bi-plus-lg"></i> Cetak surat baru</a>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ===== MAIN GRID: table+timeline / right panel ===== -->
+        <!-- ===== GRID UTAMA ===== -->
         <div class="row g-3">
 
-          <!-- Left column -->
+          <!-- Kolom kiri -->
           <div class="col-12 col-xl-8">
 
-            <!-- Recent Citizens table -->
+            <!-- Penduduk terbaru -->
             <div class="card mb-3">
               <div class="card-header">
                 <h2 class="card-title">Penduduk Terbaru</h2>
-                <div class="d-flex gap-2">
-                  <button class="btn btn-ghost btn-sm d-none d-sm-inline-flex align-items-center gap-1">
-                    <i class="bi bi-funnel"></i> Saring
-                  </button>
-                  <button class="btn btn-soft btn-sm">Lihat semua</button>
-                </div>
+                <a class="btn btn-soft btn-sm" href="penduduk.html">Lihat semua</a>
               </div>
               <div class="table-wrap">
                 <table class="table align-middle">
@@ -485,81 +669,297 @@
                       <th scope="col" class="text-end">Aksi</th>
                     </tr>
                   </thead>
-                  <!-- JS injects rows -->
-                  <tbody id="citizensTable"></tbody>
+                  <tbody id="citizensTable">
+                                          <tr>
+                        <td>
+                          <div class="person">
+                                                          <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>RH</text></svg>" alt="Foto Ratih Hidayat" />
+                                                        <div>
+                              <div class="person__name">Ratih Hidayat</div>
+                              <div class="person__sub">Perempuan · 21 thn </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="mono">3203482112040329</td>
+                        <td class="mono">3203010001000016</td>
+                        <td>Dusun Cempaka</td>
+                        <td><span class="badge-soft is-inactive">Hilang</span></td>
+                        <td class="text-end">
+                          <div class="dropdown">
+                            <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi untuk Ratih Hidayat">
+                              <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                              <li><a class="dropdown-item" href="penduduk-detail.html?id=48"><i class="bi bi-eye"></i> Lihat</a></li>
+                              <li><a class="dropdown-item" href="penduduk-form.html?id=48"><i class="bi bi-pencil"></i> Ubah</a></li>
+                            </ul>
+                          </div>
+                        </td>
+                      </tr>
+                                          <tr>
+                        <td>
+                          <div class="person">
+                                                          <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>IP</text></svg>" alt="Foto Iwan Pratama" />
+                                                        <div>
+                              <div class="person__name">Iwan Pratama</div>
+                              <div class="person__sub">Laki-laki · 15 thn </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="mono">3203472011110322</td>
+                        <td class="mono">3203010001000016</td>
+                        <td>Dusun Mawar</td>
+                        <td><span class="badge-soft is-moved">Pindah</span></td>
+                        <td class="text-end">
+                          <div class="dropdown">
+                            <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi untuk Iwan Pratama">
+                              <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                              <li><a class="dropdown-item" href="penduduk-detail.html?id=47"><i class="bi bi-eye"></i> Lihat</a></li>
+                              <li><a class="dropdown-item" href="penduduk-form.html?id=47"><i class="bi bi-pencil"></i> Ubah</a></li>
+                            </ul>
+                          </div>
+                        </td>
+                      </tr>
+                                          <tr>
+                        <td>
+                          <div class="person">
+                                                          <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>ES</text></svg>" alt="Foto Endah Santoso" />
+                                                        <div>
+                              <div class="person__name">Endah Santoso</div>
+                              <div class="person__sub">Perempuan · 9 thn </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="mono">3203461910170315</td>
+                        <td class="mono">3203010001000016</td>
+                        <td>Dusun Kenanga</td>
+                        <td><span class="badge-soft is-dead">Mati</span></td>
+                        <td class="text-end">
+                          <div class="dropdown">
+                            <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi untuk Endah Santoso">
+                              <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                              <li><a class="dropdown-item" href="penduduk-detail.html?id=46"><i class="bi bi-eye"></i> Lihat</a></li>
+                              <li><a class="dropdown-item" href="penduduk-form.html?id=46"><i class="bi bi-pencil"></i> Ubah</a></li>
+                            </ul>
+                          </div>
+                        </td>
+                      </tr>
+                                          <tr>
+                        <td>
+                          <div class="person">
+                                                          <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>EA</text></svg>" alt="Foto Eko Anggraini" />
+                                                        <div>
+                              <div class="person__name">Eko Anggraini</div>
+                              <div class="person__sub">Laki-laki · 3 thn </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="mono">3203451809230308</td>
+                        <td class="mono">7606098412345671</td>
+                        <td>Dusun Melati</td>
+                        <td><span class="badge-soft is-active">Hidup</span></td>
+                        <td class="text-end">
+                          <div class="dropdown">
+                            <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi untuk Eko Anggraini">
+                              <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                              <li><a class="dropdown-item" href="penduduk-detail.html?id=45"><i class="bi bi-eye"></i> Lihat</a></li>
+                              <li><a class="dropdown-item" href="penduduk-form.html?id=45"><i class="bi bi-pencil"></i> Ubah</a></li>
+                            </ul>
+                          </div>
+                        </td>
+                      </tr>
+                                          <tr>
+                        <td>
+                          <div class="person">
+                                                          <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>RR</text></svg>" alt="Foto Ratna Rahayu" />
+                                                        <div>
+                              <div class="person__name">Ratna Rahayu</div>
+                              <div class="person__sub">Perempuan · 71 thn </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="mono">3203441708550301</td>
+                        <td class="mono">3203010001000015</td>
+                        <td>Dusun Cempaka</td>
+                        <td><span class="badge-soft is-active">Hidup</span></td>
+                        <td class="text-end">
+                          <div class="dropdown">
+                            <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi untuk Ratna Rahayu">
+                              <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                              <li><a class="dropdown-item" href="penduduk-detail.html?id=44"><i class="bi bi-eye"></i> Lihat</a></li>
+                              <li><a class="dropdown-item" href="penduduk-form.html?id=44"><i class="bi bi-pencil"></i> Ubah</a></li>
+                            </ul>
+                          </div>
+                        </td>
+                      </tr>
+                                          <tr>
+                        <td>
+                          <div class="person">
+                                                          <img class="person__avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>SM</text></svg>" alt="Foto Slamet Maulana" />
+                                                        <div>
+                              <div class="person__name">Slamet Maulana</div>
+                              <div class="person__sub">Laki-laki · 63 thn </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="mono">3203431607630294</td>
+                        <td class="mono">3203010001000014</td>
+                        <td>Dusun Mawar</td>
+                        <td><span class="badge-soft is-active">Hidup</span></td>
+                        <td class="text-end">
+                          <div class="dropdown">
+                            <button class="btn btn-icon btn-ghost border-0" type="button" data-bs-toggle="dropdown" aria-label="Aksi untuk Slamet Maulana">
+                              <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                              <li><a class="dropdown-item" href="penduduk-detail.html?id=43"><i class="bi bi-eye"></i> Lihat</a></li>
+                              <li><a class="dropdown-item" href="penduduk-form.html?id=43"><i class="bi bi-pencil"></i> Ubah</a></li>
+                            </ul>
+                          </div>
+                        </td>
+                      </tr>
+                                      </tbody>
                 </table>
               </div>
             </div>
 
-            <!-- Quick Actions -->
+            <!-- Aksi cepat -->
             <div class="card mb-3">
               <div class="card-header">
                 <h2 class="card-title">Aksi Cepat</h2>
               </div>
               <div class="card-body">
                 <div class="quick-grid">
-                  <button class="quick-action" type="button" data-bs-toggle="modal" data-bs-target="#addCitizenModal">
+                  <a class="quick-action text-decoration-none" href="penduduk-form.html">
                     <span class="quick-action__icon tint-green"><i class="bi bi-person-plus-fill"></i></span>
                     <span><strong class="d-block">Tambah Penduduk</strong><small>Daftarkan warga baru</small></span>
-                  </button>
-                  <button class="quick-action" type="button">
+                  </a>
+                  <a class="quick-action text-decoration-none" href="kartu-keluarga-form.html">
                     <span class="quick-action__icon tint-blue"><i class="bi bi-card-checklist"></i></span>
                     <span><strong class="d-block">Buat Kartu Keluarga</strong><small>Registrasi keluarga baru</small></span>
-                  </button>
-                  <button class="quick-action" type="button">
+                  </a>
+                  <a class="quick-action text-decoration-none" href="surat-cetak.html">
                     <span class="quick-action__icon tint-amber"><i class="bi bi-envelope-paper-fill"></i></span>
                     <span><strong class="d-block">Buat Surat</strong><small>Surat keterangan resmi</small></span>
-                  </button>
-                  <button class="quick-action" type="button">
+                  </a>
+                  <a class="quick-action text-decoration-none" href="#">
                     <span class="quick-action__icon tint-purple"><i class="bi bi-file-earmark-bar-graph-fill"></i></span>
-                    <span><strong class="d-block">Laporan Penduduk</strong><small>Unduh statistik</small></span>
-                  </button>
+                    <span><strong class="d-block">Laporan Penduduk</strong><small>Unduh data penduduk (Excel)</small></span>
+                  </a>
                 </div>
               </div>
             </div>
 
-            <!-- Recent Activities Timeline -->
+            <!-- Aktivitas terbaru -->
             <div class="card">
               <div class="card-header">
                 <h2 class="card-title">Aktivitas Terbaru</h2>
-                <a href="#" class="small text-decoration-none">Lihat log</a>
               </div>
               <div class="card-body">
-                <ul class="timeline" id="activityTimeline">
-                  <!-- JS injects timeline items -->
-                </ul>
-              </div>
+                                  <ul class="timeline" id="activityTimeline">
+                                          <li class="timeline__item">
+                        <span class="timeline__dot" style="background:var(--sd-accent-amber)"><i class="bi bi-envelope-paper"></i></span>
+                        <p class="timeline__title">Surat dibuat</p>
+                        <p class="timeline__desc">Surat Keterangan Tidak Mampu (SKTM) #470/018/DS/2026 — Dedi Nugroho</p>
+                        <p class="timeline__meta">Kemarin · 13:50</p>
+                      </li>
+                                          <li class="timeline__item">
+                        <span class="timeline__dot" style="background:var(--sd-accent-amber)"><i class="bi bi-envelope-paper"></i></span>
+                        <p class="timeline__title">Surat dibuat</p>
+                        <p class="timeline__desc">Surat Keterangan Domisili #470/017/DS/2026 — Rahmat Lestari</p>
+                        <p class="timeline__meta">Kemarin · 13:50</p>
+                      </li>
+                                          <li class="timeline__item">
+                        <span class="timeline__dot" style="background:var(--sd-accent-amber)"><i class="bi bi-envelope-paper"></i></span>
+                        <p class="timeline__title">Surat dibuat</p>
+                        <p class="timeline__desc">Keterangan Pengantar SKCK #470/016/DS/2026 — Budi Wulandari</p>
+                        <p class="timeline__meta">Kemarin · 13:50</p>
+                      </li>
+                                          <li class="timeline__item">
+                        <span class="timeline__dot" style="background:var(--sd-accent-amber)"><i class="bi bi-envelope-paper"></i></span>
+                        <p class="timeline__title">Surat dibuat</p>
+                        <p class="timeline__desc">Surat Keterangan Belum Menikah #470/015/DS/2026 — Ratna Rahayu</p>
+                        <p class="timeline__meta">Kemarin · 13:50</p>
+                      </li>
+                                          <li class="timeline__item">
+                        <span class="timeline__dot" style="background:var(--sd-accent-amber)"><i class="bi bi-envelope-paper"></i></span>
+                        <p class="timeline__title">Surat dibuat</p>
+                        <p class="timeline__desc">Keterangan Kematian #470/014/DS/2026 — Indah Setiawan</p>
+                        <p class="timeline__meta">Kemarin · 13:50</p>
+                      </li>
+                                          <li class="timeline__item">
+                        <span class="timeline__dot" style="background:var(--sd-accent-amber)"><i class="bi bi-envelope-paper"></i></span>
+                        <p class="timeline__title">Surat dibuat</p>
+                        <p class="timeline__desc">Keterangan Lahir #470/013/DS/2026 — Dedi Nugroho</p>
+                        <p class="timeline__meta">Kemarin · 13:50</p>
+                      </li>
+                                      </ul>
+                              </div>
             </div>
           </div>
 
-          <!-- Right panel -->
+          <!-- Panel kanan -->
           <div class="col-12 col-xl-4">
 
-            <!-- Upcoming Tasks -->
+            <!-- Permohonan surat yang perlu ditindaklanjuti -->
             <div class="card mb-3">
               <div class="card-header">
-                <h2 class="card-title">Tugas Mendatang</h2>
-                <span class="badge-soft is-pending">3 tenggat</span>
+                <h2 class="card-title">Permohonan Surat</h2>
+                <span class="badge-soft is-pending">7 perlu tindakan</span>
               </div>
               <div class="card-body py-1" id="taskList">
-                <!-- JS injects tasks -->
-              </div>
+                                                    <a class="task text-decoration-none" href="surat-permohonan.html?q=A-018">
+                    <span class="badge-soft is-dead flex-shrink-0" style="padding:.25rem .4rem" title="Belum Lengkap"><i class="bi bi-exclamation-circle"></i></span>
+                    <span class="flex-grow-1">
+                      <span class="task__title d-block">Biodata Penduduk — Indah Setiawan</span>
+                      <span class="d-block task__meta">Belum Lengkap · dikirim 14 Jul · 13:12</span>
+                    </span>
+                  </a>
+                                                    <a class="task text-decoration-none" href="surat-permohonan.html?q=A-011">
+                    <span class="badge-soft is-purple flex-shrink-0" style="padding:.25rem .4rem" title="Menunggu Tandatangan"><i class="bi bi-vector-pen"></i></span>
+                    <span class="flex-grow-1">
+                      <span class="task__title d-block">Keterangan Pindah Penduduk — Rizki Wijaya</span>
+                      <span class="d-block task__meta">Menunggu Tandatangan · dikirim 15 Jul · 09:00</span>
+                    </span>
+                  </a>
+                                                    <a class="task text-decoration-none" href="surat-permohonan.html?q=A-012">
+                    <span class="badge-soft is-info flex-shrink-0" style="padding:.25rem .4rem" title="Siap Diambil"><i class="bi bi-bell"></i></span>
+                    <span class="flex-grow-1">
+                      <span class="task__title d-block">Keterangan Beda Identitas — Yuni Kusuma</span>
+                      <span class="d-block task__meta">Siap Diambil · dikirim 16 Jul · 11:22</span>
+                    </span>
+                  </a>
+                                                    <a class="task text-decoration-none" href="surat-permohonan.html?q=A-014">
+                    <span class="badge-soft is-info flex-shrink-0" style="padding:.25rem .4rem" title="Siap Diambil"><i class="bi bi-bell"></i></span>
+                    <span class="flex-grow-1">
+                      <span class="task__title d-block">Surat Keterangan Domisili — Dedi Nugroho</span>
+                      <span class="d-block task__meta">Siap Diambil · dikirim 18 Jul · 09:12</span>
+                    </span>
+                  </a>
+                                                    <a class="task text-decoration-none" href="surat-permohonan.html?q=A-015">
+                    <span class="badge-soft is-dead flex-shrink-0" style="padding:.25rem .4rem" title="Belum Lengkap"><i class="bi bi-exclamation-circle"></i></span>
+                    <span class="flex-grow-1">
+                      <span class="task__title d-block">Surat Keterangan Tidak Mampu (SKTM) — Rina Halimah</span>
+                      <span class="d-block task__meta">Belum Lengkap · dikirim 18 Jul · 10:41</span>
+                    </span>
+                  </a>
+                                                  <a class="d-block small text-decoration-none py-2" href="surat-permohonan.html">Lihat 2 lainnya</a>
+                              </div>
             </div>
 
-            <!-- Announcement -->
-            <div class="card mb-3 card--flush border-0" style="background: transparent;">
-              <div class="announce">
-                <span class="announce__glass"><i class="bi bi-megaphone-fill"></i> Pengumuman</span>
-                <h5>Musyawarah Desa — 20 Juli 2026</h5>
-                <p>Musyawarah Desa tentang anggaran tahunan (APBDes) akan diadakan di balai desa. Seluruh kepala dusun wajib hadir.</p>
-                <button class="btn btn-light btn-sm fw-semibold">Selengkapnya</button>
-              </div>
-            </div>
-
-            <!-- Village Information -->
+            <!-- Informasi desa -->
             <div class="card">
               <div class="card-header">
                 <h2 class="card-title">Informasi Desa</h2>
+                <a href="identitas-desa.html" class="small text-decoration-none">Ubah</a>
               </div>
               <div class="card-body py-1">
                 <div class="info-row">
@@ -573,7 +973,7 @@
                   <span class="info-row__icon tint-blue"><i class="bi bi-signpost-split-fill"></i></span>
                   <div>
                     <div class="info-row__label">Jumlah Dusun</div>
-                    <div class="info-row__value">6 Dusun · 24 RT</div>
+                    <div class="info-row__value"><a class="text-reset text-decoration-none" href="wilayah.html">4 Dusun · 44 RT</a></div>
                   </div>
                 </div>
                 <div class="info-row">
@@ -609,87 +1009,7 @@
     </div>
   </div>
 
-  <!-- ====================================================================
-       MODAL — Add Citizen (reusable form component demo)
-       ==================================================================== -->
-  <div class="modal fade" id="addCitizenModal" tabindex="-1" aria-labelledby="addCitizenLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title d-flex align-items-center gap-2" id="addCitizenLabel">
-            <i class="bi bi-person-plus-fill text-success"></i> Tambah Penduduk Baru
-          </h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-        </div>
-        <form id="addCitizenForm" novalidate>
-          <div class="modal-body">
-            <!-- Success alert (hidden until submit) -->
-            <div class="alert alert-success d-none align-items-center gap-2" id="formAlert" role="alert">
-              <i class="bi bi-check-circle-fill"></i>
-              <span>Data penduduk berhasil disimpan (demo — data tidak tersimpan).</span>
-            </div>
 
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label" for="cFullName">Nama Lengkap</label>
-                <input type="text" class="form-control" id="cFullName" placeholder="mis. Siti Aminah" required />
-                <div class="invalid-feedback">Mohon masukkan nama lengkap.</div>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label" for="cNik">NIK</label>
-                <input type="text" class="form-control mono" id="cNik" placeholder="16 digit angka"
-                       inputmode="numeric" maxlength="16" required />
-                <div class="invalid-feedback">NIK harus 16 digit angka.</div>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label" for="cGender">Jenis Kelamin</label>
-                <select class="form-select" id="cGender" required>
-                  <option value="" selected disabled>Pilih…</option>
-                  <option>Laki-laki</option>
-                  <option>Perempuan</option>
-                </select>
-                <div class="invalid-feedback">Mohon pilih jenis kelamin.</div>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label" for="cHamlet">Dusun</label>
-                <select class="form-select" id="cHamlet" required>
-                  <option value="" selected disabled>Pilih…</option>
-                  <option>Dusun Melati</option>
-                  <option>Dusun Kenanga</option>
-                  <option>Dusun Mawar</option>
-                  <option>Dusun Cempaka</option>
-                </select>
-                <div class="invalid-feedback">Mohon pilih dusun.</div>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label" for="cDob">Tanggal Lahir</label>
-                <div class="input-group js-datepicker" id="dp-cDob" data-td-target-input="nearest" data-td-target-toggle="nearest">
-                        <input type="text" class="form-control" id="cDob" name="" data-td-target="#dp-cDob" autocomplete="off" placeholder="yyyy-mm-dd" />
-                        <span class="input-group-text" data-td-target="#dp-cDob" data-td-toggle="datetimepicker" role="button"><i class="bi bi-calendar3"></i></span>
-                      </div>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label" for="cStatus">Status</label>
-                <select class="form-select" id="cStatus">
-                  <option>Aktif</option>
-                  <option>Menunggu</option>
-                  <option>Pindah</option>
-                </select>
-              </div>
-              <div class="col-12">
-                <label class="form-label" for="cAddress">Alamat</label>
-                <textarea class="form-control" id="cAddress" rows="2" placeholder="Jalan, RT/RW…"></textarea>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan Penduduk</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
 
   <!-- Bootstrap 5.3 JS bundle (includes Popper) -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -699,8 +1019,8 @@
   <!-- Shared layout (sidebar, date, notifications, utils) -->
   <script src="assets/js/layout.js"></script>
   <!-- Dashboard page logic -->
-  <script src="assets/js/app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+  <script src="assets/js/dashboard.js"></script>
   <script src="assets/js/select.js"></script>
 </body>
 </html>

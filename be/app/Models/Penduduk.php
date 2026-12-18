@@ -37,6 +37,31 @@ class Penduduk extends Model
     /** Label dusun untuk non-warga — sama dgn simpul wilayah terkunci "LUAR DESA". */
     public const LUAR_DESA = 'LUAR DESA';
 
+    /**
+     * Status KK otomatis (lihat Keluarga::arsipkanBilaKosong / aktifkanKembali):
+     * - anggota terakhir yang hidup meninggal/pindah/keluar/dihapus → KK jadi Arsip;
+     * - anggota KK Arsip kembali hidup (kematian dibatalkan, pindah masuk) → KK Aktif lagi.
+     * Ikut transaction peristiwa pemicunya. Update massal (query builder) tidak memicu ini.
+     */
+    protected static function booted(): void
+    {
+        static::saved(function (Penduduk $p) {
+            if ($p->wasRecentlyCreated) {
+                return;
+            }
+            if ($p->wasChanged('status_dasar')) {
+                $p->status_dasar === 'hidup'
+                    ? Keluarga::aktifkanKembali($p->keluarga_id)
+                    : Keluarga::arsipkanBilaKosong($p->keluarga_id);
+            }
+            if ($p->wasChanged('keluarga_id')) {
+                Keluarga::arsipkanBilaKosong($p->getOriginal('keluarga_id'));
+            }
+        });
+
+        static::deleted(fn (Penduduk $p) => Keluarga::arsipkanBilaKosong($p->keluarga_id));
+    }
+
     /** Query tanpa WargaScope: warga + non-warga (list, ekspor, route binding, surat). */
     public static function semua(): Builder
     {
@@ -191,11 +216,11 @@ class Penduduk extends Model
                 if (! is_numeric($min) || ! is_numeric($max)) {
                     return;
                 }
-                // umur N tahun ⇔ tanggal_lahir dalam rentang [now - (max+1) thn, now - min thn]
-                $q->whereBetween('tanggal_lahir', [
-                    Carbon::now()->subYears((int) $max + 1)->addDay()->toDateString(),
-                    Carbon::now()->subYears((int) $min)->toDateString(),
-                ]);
+                // umur N tahun ⇔ tanggal_lahir dalam rentang [now - (max+1) thn + 1 hari, now - min thn].
+                // whereDate (bukan whereBetween string): kolom tersimpan 'Y-m-d 00:00:00', sehingga
+                // perbandingan string dgn 'Y-m-d' melewatkan orang yang berulang tahun tepat hari ini.
+                $q->whereDate('tanggal_lahir', '>=', Carbon::today()->subYears((int) $max + 1)->addDay()->toDateString())
+                    ->whereDate('tanggal_lahir', '<=', Carbon::today()->subYears((int) $min)->toDateString());
             });
     }
 

@@ -61,6 +61,37 @@ class Keluarga extends Model
         return $this->anggota_count ?? $this->anggota()->count();
     }
 
+    /* -------------------------------------------------------- status otomatis */
+
+    /** KK Arsip dikunci: anggota & data tidak bisa diubah sebelum diaktifkan kembali. */
+    public function getTerkunciAttribute(): bool
+    {
+        return $this->status === 'Arsip';
+    }
+
+    /** Anggota yang masih hidup (warga maupun non-warga). */
+    public function jumlahHidup(): int
+    {
+        return Penduduk::semua()->where('keluarga_id', $this->id)->where('status_dasar', 'hidup')->count();
+    }
+
+    /** KK Aktif tanpa satu pun anggota hidup → Arsip. */
+    public static function arsipkanBilaKosong(?int $id): void
+    {
+        $kk = $id ? static::find($id) : null;
+        if ($kk && $kk->status === 'Aktif' && $kk->jumlahHidup() === 0) {
+            $kk->update(['status' => 'Arsip']);
+        }
+    }
+
+    /** Anggota KK Arsip kembali hidup → KK Aktif lagi. */
+    public static function aktifkanKembali(?int $id): void
+    {
+        if ($id) {
+            static::whereKey($id)->where('status', 'Arsip')->update(['status' => 'Aktif']);
+        }
+    }
+
     /* ---------------------------------------------------------------- scope */
 
     public function scopeFilter(Builder $q, array $in): Builder

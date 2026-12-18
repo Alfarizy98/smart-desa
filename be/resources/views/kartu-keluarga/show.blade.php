@@ -39,6 +39,18 @@
             <i class="bi bi-exclamation-triangle-fill"></i> {{ $errors->first() }}
           </div>
         @endif
+        @if ($kk->terkunci)
+          <div class="alert alert-warning d-flex align-items-start gap-2" role="alert">
+            <i class="bi bi-lock-fill mt-1"></i>
+            <div>KK ini berstatus <strong>Arsip</strong> dan dikunci: anggota tidak bisa ditambah, dikeluarkan, atau diubah hubungannya.
+              @if ($kk->jumlahHidup() > 0)
+                Untuk membukanya, <a href="{{ route('kartu-keluarga.edit', $kk) }}">ubah status KK menjadi Aktif</a>.
+              @else
+                Tidak ada anggota yang masih hidup, sehingga KK tidak bisa diaktifkan kembali.
+              @endif
+            </div>
+          </div>
+        @endif
 
         <!-- ===== RINCIAN KELUARGA ===== -->
         <section class="card form-section mb-4">
@@ -86,9 +98,11 @@
         <div class="card" id="tambah-anggota">
           <div class="card-header d-flex align-items-center justify-content-between">
             <h2 class="card-title"><i class="bi bi-people text-success me-1"></i> Daftar Anggota Keluarga ({{ $anggota->count() }})</h2>
+            @unless ($kk->terkunci)
             <button class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1" type="button" data-bs-toggle="modal" data-bs-target="#addAnggotaModal">
               <i class="bi bi-person-plus"></i> Tambah Anggota
             </button>
+            @endunless
           </div>
 
           <div class="table-responsive">
@@ -113,7 +127,7 @@
                     <div class="row-actions">
                       <a href="{{ route('penduduk.show', $a) }}" class="btn btn-ghost" title="Lihat biodata penduduk" aria-label="Lihat biodata {{ $a->nama }}"><i class="bi bi-person-vcard text-primary"></i></a>
                       <a href="{{ route('penduduk.edit', $a) }}" class="btn btn-ghost" title="Ubah biodata penduduk" aria-label="Ubah biodata {{ $a->nama }}"><i class="bi bi-pencil text-warning"></i></a>
-                      @unless ($isKepala)
+                      @unless ($isKepala || $kk->terkunci)
                       <button type="button" class="btn btn-ghost js-anggota-aksi" data-bs-toggle="modal" data-bs-target="#gantiKepalaModal"
                               data-action="{{ route('kartu-keluarga.anggota.jadikan-kepala', [$kk, $a->nik]) }}" data-nama="{{ $a->nama }}" title="Jadikan kepala keluarga"><i class="bi bi-star text-success"></i></button>
                       <button type="button" class="btn btn-ghost js-anggota-aksi" data-bs-toggle="modal" data-bs-target="#pecahKkModal"
