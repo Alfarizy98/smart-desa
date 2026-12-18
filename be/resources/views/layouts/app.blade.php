@@ -44,7 +44,7 @@
         <ul class="list-unstyled m-0">
           <li class="sidebar__section-label">Utama</li>
           <li class="sidebar__item">
-            <a href="{{ url('/') }}" class="sidebar__link">
+            <a href="{{ route('beranda') }}" class="sidebar__link @if(($activeKey ?? '') === 'beranda') active @endif" @if(($activeKey ?? '') === 'beranda') aria-current="page" @endif>
               <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Beranda</span>
             </a>
@@ -187,7 +187,7 @@
         <div class="topbar__breadcrumb d-none d-md-block">
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
-              <li class="breadcrumb-item"><a href="{{ url('/') }}" class="text-decoration-none text-muted-2">Beranda</a></li>
+              <li class="breadcrumb-item"><a href="{{ route('beranda') }}" class="text-decoration-none text-muted-2">Beranda</a></li>
               @php
                 // Breadcrumb dari menu aktif: activeKey → [grup, halaman]. Tambah entri tiap modul baru.
                 $crumbs = [
@@ -210,7 +210,9 @@
                 ];
                 [$crumbGrup, $crumbHalaman] = $crumbs[$activeKey ?? ''] ?? [null, null];
               @endphp
-              @if ($crumbGrup)
+              @if (($activeKey ?? '') === 'beranda')
+                <li class="breadcrumb-item active" aria-current="page">Dasbor</li>
+              @elseif ($crumbGrup)
                 <li class="breadcrumb-item"><span class="text-muted-2">{{ $crumbGrup }}</span></li>
                 <li class="breadcrumb-item active" aria-current="page">{{ $crumbHalaman }}</li>
               @endif

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CalonPemilihController;
 use App\Http\Controllers\CetakSuratController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IdentitasDesaController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\JenisSuratController;
@@ -20,7 +21,7 @@ use App\Http\Controllers\WilayahController;
 use Illuminate\Support\Facades\Route;
 
 // Auth menyusul saat modul login/pengguna dibangun; sementara terbuka utk dev.
-Route::redirect('/', '/penduduk');
+Route::get('/', [DashboardController::class, 'index'])->name('beranda');
 
 // Didaftarkan SEBELUM resource agar tidak tertangkap pola penduduk/{penduduk}
 Route::delete('penduduk/terpilih', [PendudukController::class, 'destroyTerpilih'])
