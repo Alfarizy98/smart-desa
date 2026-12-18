@@ -40,6 +40,7 @@ class DatabaseSeeder extends Seeder
             JabatanSeeder::class,
             PemerintahDesaSeeder::class,
             IndeksDesaSeeder::class,
+            PengaduanSeeder::class,
         ]);
     }
 }

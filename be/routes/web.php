@@ -17,6 +17,7 @@ use App\Http\Controllers\PendudukController;
 use App\Http\Controllers\PengaturanSuratController;
 use App\Http\Controllers\PermohonanSuratController;
 use App\Http\Controllers\SuratController;
+use App\Http\Controllers\PengaduanController;
 use App\Http\Controllers\SyaratSuratController;
 use App\Http\Controllers\WilayahController;
 use Illuminate\Support\Facades\Route;
@@ -149,3 +150,13 @@ Route::resource('persyaratan-surat', SyaratSuratController::class)
 
 // Statistik → Indeks Desa (ID) per tahun
 Route::resource('statistik', IndeksDesaController::class)->except('show');
+
+/* ------------------------- Pengaduan warga: lihat, tanggapi, ubah status, ekspor */
+Route::prefix('pengaduan')->name('pengaduan.')->controller(PengaduanController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('ekspor/{format}', 'ekspor')->whereIn('format', ['excel', 'pdf'])->name('ekspor');
+    Route::get('{pengaduan}', 'show')->whereNumber('pengaduan')->name('show');
+    Route::delete('{pengaduan}', 'destroy')->whereNumber('pengaduan')->name('destroy');
+    Route::post('{pengaduan}/tanggapan', 'tanggapan')->whereNumber('pengaduan')->name('tanggapan.store');
+    Route::put('{pengaduan}/status', 'status')->whereNumber('pengaduan')->name('status');
+});

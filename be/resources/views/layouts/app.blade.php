@@ -127,6 +127,12 @@
           </li>
 
           <li class="sidebar__item">
+            <a href="{{ route('pengaduan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'pengaduan') active @endif" @if(($activeKey ?? '') === 'pengaduan') aria-current="page" @endif>
+              <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pengaduan</span>
+            </a>
+          </li>
+          <li class="sidebar__item">
             <a href="#" class="sidebar__link">
               <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Laporan</span>
@@ -208,6 +214,7 @@
                     'permohonan-surat' => ['Layanan Surat', 'Permohonan Surat'],
                     'persyaratan-surat' => ['Layanan Surat', 'Daftar Persyaratan'],
                     'statistik' => ['Statistik', 'Indeks Desa'],
+                    'pengaduan' => ['Layanan Mandiri', 'Pengaduan Warga'],
                 ];
                 [$crumbGrup, $crumbHalaman] = $crumbs[$activeKey ?? ''] ?? [null, null];
               @endphp
