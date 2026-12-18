@@ -133,6 +133,83 @@
           </div>
         </div>
 
+        <!-- ===== SURAT TERCETAK (sumber: Arsip Layanan) ===== -->
+        @php
+          $bulanPendek = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+          $maxBulan = max(1, max($surat['per_bulan']));
+          $maxJenis = max(1, (int) $surat['per_jenis']->max());
+          $arsip = fn (array $q = []) => route('surat.index', $q);
+        @endphp
+        <div class="row g-3 mb-4" id="suratTercetak">
+          <div class="col-12 col-xl-8">
+            <div class="card h-100">
+              <div class="card-header">
+                <h2 class="card-title">Surat Tercetak</h2>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="dropdown">
+                    <button class="btn btn-ghost btn-sm" type="button" data-bs-toggle="dropdown" aria-label="Pilih tahun">{{ $surat['tahun'] }} <i class="bi bi-chevron-down"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                      @foreach ($surat['daftar_tahun'] as $th)
+                        <li><a class="dropdown-item @if ($th === $surat['tahun']) active @endif" href="{{ route('beranda', ['tahun_surat' => $th]) }}#suratTercetak">{{ $th }}</a></li>
+                      @endforeach
+                    </ul>
+                  </div>
+                  <a class="btn btn-soft btn-sm d-inline-flex align-items-center gap-1" href="{{ $arsip() }}"><i class="bi bi-archive"></i> Lihat arsip</a>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="row g-2 mb-3">
+                  @foreach ([
+                      ['Tahun '.$surat['tahun'], $surat['total_tahun'], 'tint-green', 'bi-printer-fill', $arsip(['tahun' => $surat['tahun']])],
+                      ['Bulan ini', $surat['bulan_ini'], 'tint-blue', 'bi-calendar-check', $arsip(['tahun' => now()->year, 'bulan' => now()->month])],
+                      ['Total arsip', $surat['total'], 'tint-amber', 'bi-archive-fill', $arsip()],
+                  ] as [$lbl, $n, $tint, $ikon, $url])
+                    <div class="col-12 col-sm-4">
+                      <a class="stat-chip text-decoration-none h-100" href="{{ $url }}" title="Lihat di Arsip Layanan">
+                        <span class="stat-chip__icon {{ $tint }}"><i class="bi {{ $ikon }}"></i></span>
+                        <div>
+                          <div class="stat-chip__value">{{ $angka($n) }}</div>
+                          <div class="stat-chip__label">{{ $lbl }}</div>
+                        </div>
+                      </a>
+                    </div>
+                  @endforeach
+                </div>
+                <div class="bar-chart" id="suratChart" style="height:180px; gap:.45rem" role="img" aria-label="Jumlah surat tercetak per bulan tahun {{ $surat['tahun'] }}">
+                  @foreach ($surat['per_bulan'] as $bln => $n)
+                    <a class="bar-chart__col text-decoration-none" style="min-width:0" href="{{ $arsip(['tahun' => $surat['tahun'], 'bulan' => $bln]) }}"
+                       title="{{ \App\Models\Surat::BULAN[$bln] }} {{ $surat['tahun'] }}: {{ $angka($n) }} surat — lihat di arsip">
+                      <span class="small fw-semibold {{ $n ? 'text-dark' : 'text-soft' }}">{{ $n }}</span>
+                      <div class="bar-chart__bar" style="height:0; {{ $n ? '' : 'opacity:.25;' }}" data-height="{{ round($n / $maxBulan * 100) }}"></div>
+                      <div class="bar-chart__label @if ($surat['tahun'] === now()->year && $bln === now()->month) fw-bold text-dark @endif">{{ $bulanPendek[$bln] }}</div>
+                    </a>
+                  @endforeach
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-xl-4">
+            <div class="card h-100">
+              <div class="card-header">
+                <h2 class="card-title">Jenis Surat Terbanyak</h2>
+                <span class="small text-muted-2">{{ $surat['tahun'] }}</span>
+              </div>
+              <div class="card-body" id="suratJenis">
+                @forelse ($surat['per_jenis'] as $jenis => $n)
+                  <a class="meter d-block text-decoration-none text-reset" href="{{ $arsip(['tahun' => $surat['tahun'], 'jenis_surat' => $jenis]) }}" title="Lihat {{ $jenis }} di arsip">
+                    <div class="meter__head"><span class="text-truncate me-2">{{ $jenis }}</span><span>{{ $angka($n) }}</span></div>
+                    <div class="meter__track"><div class="meter__fill" style="width:0; background:{{ ['var(--sd-primary)', 'var(--sd-accent-blue)', 'var(--sd-accent-amber)', 'var(--sd-accent-purple)', 'var(--sd-accent-cyan)'][$loop->index % 5] }}" data-width="{{ round($n / $maxJenis * 100) }}"></div></div>
+                  </a>
+                @empty
+                  <p class="text-muted-2 small mb-0">Belum ada surat tercetak pada {{ $surat['tahun'] }}.</p>
+                @endforelse
+                <a class="btn btn-ghost btn-sm w-100 mt-2" href="{{ route('cetak-surat.index') }}"><i class="bi bi-plus-lg"></i> Cetak surat baru</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- ===== GRID UTAMA ===== -->
         <div class="row g-3">
 

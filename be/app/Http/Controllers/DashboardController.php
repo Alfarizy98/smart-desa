@@ -10,6 +10,7 @@ use App\Models\Penduduk;
 use App\Models\PermohonanSurat;
 use App\Models\Surat;
 use App\Models\Wilayah;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -44,7 +45,7 @@ class DashboardController extends Controller
         PermohonanSurat::MENUNGGU_TTD, PermohonanSurat::SIAP_DIAMBIL,
     ];
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $hidup = fn () => Penduduk::where('status_dasar', 'hidup');
         $awalBulan = now()->startOfMonth();
@@ -82,7 +83,38 @@ class DashboardController extends Controller
                 'rt' => Wilayah::where('level', 'rt')->where('locked', false)->count(),
             ],
             'kades' => PemerintahDesa::pemegang(PemerintahDesa::KODE_KADES)?->nama_lengkap,
+            'surat' => $this->surat($request),
         ]);
+    }
+
+    /**
+     * Surat tercetak = isi Arsip Layanan (tiap cetak surat menulis satu baris `surat`),
+     * jadi angka di sini selalu sama dengan daftar arsip yang dituju tautannya.
+     * Filter memakai kolom `tanggal` + parameter yang sama dgn halaman arsip (tahun, bulan, jenis_surat).
+     */
+    private function surat(Request $request): array
+    {
+        $daftarTahun = Surat::daftarTahun();
+        $tahun = (int) $request->query('tahun_surat');
+        if (! in_array($tahun, $daftarTahun, true)) {
+            $tahun = (int) now()->year;
+        }
+
+        $perBulan = array_fill(1, 12, 0);
+        Surat::query()->filter(['tahun' => $tahun])->pluck('tanggal')
+            ->each(function ($tgl) use (&$perBulan) {
+                $perBulan[(int) $tgl->format('n')]++;
+            });
+
+        return [
+            'tahun' => $tahun,
+            'daftar_tahun' => $daftarTahun,
+            'per_bulan' => $perBulan,
+            'total_tahun' => array_sum($perBulan),
+            'bulan_ini' => Surat::query()->filter(['tahun' => now()->year, 'bulan' => now()->month])->count(),
+            'total' => Surat::count(),
+            'per_jenis' => Surat::perJenis(['tahun' => $tahun])->take(5),
+        ];
     }
 
     /** Jumlah per jenjang (penduduk hidup); urutan jenjang tetap, jenjang kosong tetap tampil. */
