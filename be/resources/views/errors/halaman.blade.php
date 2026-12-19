@@ -36,6 +36,9 @@
   <meta name="robots" content="noindex" />
   <meta name="description" content="Smart Desa — {{ $judul }}" />
   <title>{{ $kode }} — {{ $judul }} · Smart Desa</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('assets/img/favicon.png') }}" />
+  <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/img/apple-touch-icon.png') }}" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -49,10 +52,10 @@
   <main class="error @if($varian) error--{{ $varian }} @endif" aria-labelledby="errTitle">
 
     <div class="error__brand">
-      <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
-      <div>
-        <strong>Smart Desa</strong>
-        <small>Sistem Informasi Desa</small>
+      <div class="sidebar__logo"><img src="{{ asset('assets/img/logo-icon.png') }}" alt="Logo Smart Desa" /></div>
+      <div class="sidebar__brand-text">
+        <strong>Smart <span>Desa</span></strong>
+        <small>Portal Web Desa Digital</small>
       </div>
     </div>
 

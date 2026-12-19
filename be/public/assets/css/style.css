@@ -188,13 +188,23 @@ a { text-decoration: none; }
   border-radius: 12px;
   display: grid;
   place-items: center;
+  padding: 5px;
   color: #fff;
   font-size: 1.25rem;
-  background: linear-gradient(135deg, var(--sd-primary), #34b877);
-  box-shadow: 0 6px 16px rgba(var(--sd-primary-rgb), .35);
+  background: #fff;
+  border: 1px solid var(--sd-border);
+  box-shadow: 0 4px 12px rgba(15, 34, 56, .08);
+  overflow: hidden;
+}
+.sidebar__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 .sidebar__brand-text { line-height: 1.15; white-space: nowrap; }
 .sidebar__brand-text strong { font-size: 1.02rem; color: var(--sd-heading); display: block; }
+.sidebar__brand-text strong span { color: var(--sd-primary); }
 .sidebar__brand-text small { font-size: .72rem; color: var(--sd-text-muted); }
 
 /* Navigation */
@@ -1388,13 +1398,21 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 }
 .login__brand-inner { max-width: 480px; margin: auto 0; }
 .login__brand-logo {
-  width: 64px; height: 64px;
+  width: 72px; height: 72px;
   display: grid; place-items: center;
+  padding: 10px;
   font-size: 1.9rem;
-  border-radius: var(--sd-radius);
-  background: rgba(255, 255, 255, .16);
-  box-shadow: var(--sd-shadow-sm);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .18);
   margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+.login__brand-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 .login__brand-title { color: #fff; font-size: 2rem; font-weight: 700; margin-bottom: .5rem; }
 .login__brand-tagline { color: rgba(255, 255, 255, .85); font-size: .975rem; margin-bottom: 2.25rem; }

@@ -7,6 +7,9 @@
   <meta name="description" content="Smart Desa — Masuk ke Sistem Informasi Desa" />
   <meta name="robots" content="noindex" />
   <title>Smart Desa — Masuk</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('assets/img/favicon.png') }}" />
+  <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/img/apple-touch-icon.png') }}" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,7 +24,7 @@
 
     <section class="login__brand-panel d-none d-lg-flex" aria-hidden="true">
       <div class="login__brand-inner">
-        <div class="login__brand-logo"><i class="bi bi-buildings"></i></div>
+        <div class="login__brand-logo"><img src="{{ asset('assets/img/logo-icon.png') }}" alt="Logo Smart Desa" /></div>
         <h1 class="login__brand-title">Smart Desa</h1>
         <p class="login__brand-tagline">
           Sistem Informasi Desa modern untuk pelayanan administrasi
@@ -50,10 +53,10 @@
       <div class="login__card">
 
         <div class="login__mini-brand d-lg-none">
-          <div class="sidebar__logo" aria-hidden="true"><i class="bi bi-buildings"></i></div>
-          <div>
-            <strong>Smart Desa</strong>
-            <small class="d-block text-muted">Sistem Informasi Desa</small>
+          <div class="sidebar__logo"><img src="{{ asset('assets/img/logo-icon.png') }}" alt="Logo Smart Desa" /></div>
+          <div class="sidebar__brand-text">
+            <strong>Smart <span>Desa</span></strong>
+            <small class="d-block text-muted">Portal Web Desa Digital</small>
           </div>
         </div>
 
