@@ -13,6 +13,7 @@ use App\Http\Controllers\KodeIsianController;
 use App\Http\Controllers\KelahiranController;
 use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\KematianController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PemerintahDesaController;
 use App\Http\Controllers\MutasiController;
 use App\Http\Controllers\PendudukController;
@@ -174,6 +175,11 @@ Route::resource('persyaratan-surat', SyaratSuratController::class)
 
 // Statistik → Indeks Desa (ID) per tahun
 Route::resource('statistik', IndeksDesaController::class)->except('show');
+
+/* ------------------------------------------- Laporan & Rekap berkala (turunan) */
+Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
+Route::get('laporan/ekspor/{format}', [LaporanController::class, 'ekspor'])
+    ->whereIn('format', ['excel', 'pdf'])->name('laporan.ekspor');
 
 /* ------------------------- Pengaduan warga: lihat, tanggapi, ubah status, ekspor */
 Route::prefix('pengaduan')->name('pengaduan.')->controller(PengaduanController::class)->group(function () {

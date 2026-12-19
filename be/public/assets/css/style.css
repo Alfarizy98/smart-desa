@@ -2135,3 +2135,38 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 /* Kolom pertama semua tabel daftar: beri jarak 36px dari tepi kartu */
 .table-wrap .table tr > :first-child,
 .table-responsive .table tr > :first-child { padding-left: 2.25rem; }
+
+/* Tab pills bernuansa Smart Desa (mis. modul Laporan) */
+.sd-pill-tabs {
+  flex-wrap: wrap;
+  padding: .35rem .2rem;
+}
+.sd-pill-tabs .nav-link {
+  color: var(--sd-text-muted);
+  font-weight: 500;
+  padding: .5rem 1rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.sd-pill-tabs .nav-link:hover,
+.sd-pill-tabs .nav-link:focus-visible {
+  color: var(--sd-primary);
+  background: rgba(var(--sd-primary-rgb), .10);
+  border-color: rgba(var(--sd-primary-rgb), .24);
+  box-shadow: 0 4px 10px rgba(var(--sd-primary-rgb), .12);
+  transform: translateY(-2px);
+}
+.sd-pill-tabs .nav-link.active,
+.sd-pill-tabs .nav-link.active:hover {
+  color: #fff;
+  background: var(--sd-primary);
+  border-color: var(--sd-primary);
+  box-shadow: 0 4px 12px rgba(var(--sd-primary-rgb), .26);
+}
+.sd-pill-tabs .nav-link.active:hover {
+  background: var(--sd-primary-hover, #157347);
+  border-color: var(--sd-primary-hover, #157347);
+  transform: translateY(-2px);
+}

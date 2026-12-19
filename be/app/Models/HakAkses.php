@@ -47,6 +47,7 @@ class HakAkses extends Model
         ],
         'Layanan & Statistik' => [
             'pengaduan' => 'Pengaduan Warga',
+            'laporan' => 'Laporan & Rekap',
             'statistik' => 'Statistik (Indeks Desa)',
         ],
         'Sistem' => [

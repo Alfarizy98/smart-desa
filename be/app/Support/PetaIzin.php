@@ -31,6 +31,7 @@ class PetaIzin
         'identitas-desa' => 'wilayah', 'wilayah' => 'wilayah',
         'pemerintah-desa' => 'pemdes', 'jabatan' => 'pemdes',
         'pengaduan' => 'pengaduan',
+        'laporan' => 'laporan',
         'statistik' => 'statistik',
         'pengaturan' => 'pengaturan',
         'pengguna' => 'pengguna', 'hak-akses' => 'pengguna',
