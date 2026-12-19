@@ -42,7 +42,7 @@ class SuratSeeder extends Seeder
         $desa = IdentitasDesa::ambil();
         $ttd = CetakSuratRequest::penandatangan($desa);
         $merge = new SuratMerge($desa);
-        $userId = User::where('email', 'admin@sukamaju.desa.id')->value('id');
+        $userId = User::where('username', 'andi.baso')->value('id'); // operator penerbit dummy
 
         foreach ($data as $row) {
             $jenis = $jenisPerNama[self::PETA_JENIS[$row['jenis_surat']] ?? $row['jenis_surat']] ?? null;

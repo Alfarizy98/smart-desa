@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AkunController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalonPemilihController;
 use App\Http\Controllers\CetakSuratController;
 use App\Http\Controllers\DashboardController;
@@ -17,12 +19,33 @@ use App\Http\Controllers\PendudukController;
 use App\Http\Controllers\PengaturanSuratController;
 use App\Http\Controllers\PermohonanSuratController;
 use App\Http\Controllers\SuratController;
+use App\Http\Controllers\HakAksesController;
+use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\PengaduanController;
 use App\Http\Controllers\SyaratSuratController;
 use App\Http\Controllers\WilayahController;
 use Illuminate\Support\Facades\Route;
 
-// Auth menyusul saat modul login/pengguna dibangun; sementara terbuka utk dev.
+/* ------------------------------------------------------------------ Masuk */
+Route::middleware('guest')->group(function () {
+    Route::get('masuk', [AuthController::class, 'form'])->name('login');
+    Route::post('masuk', [AuthController::class, 'masuk'])->name('login.proses');
+});
+
+/*
+ * Semua halaman admin: wajib login (auth; auth.session = sesi lama gugur saat sandi
+ * diganti) + dicek ke matriks hak akses (izin,
+ * lihat App\Support\PetaIzin). Route baru WAJIB terpetakan di PetaIzin.
+ */
+Route::middleware(['auth', 'auth.session', 'izin'])->group(function () {
+
+Route::post('keluar', [AuthController::class, 'keluar'])->name('logout');
+
+// Akun sendiri (Profil Saya)
+Route::get('akun', [AkunController::class, 'edit'])->name('akun.edit');
+Route::put('akun', [AkunController::class, 'update'])->name('akun.update');
+Route::put('akun/kata-sandi', [AkunController::class, 'password'])->name('akun.password');
+
 Route::get('/', [DashboardController::class, 'index'])->name('beranda');
 
 // Didaftarkan SEBELUM resource agar tidak tertangkap pola penduduk/{penduduk}
@@ -160,3 +183,12 @@ Route::prefix('pengaduan')->name('pengaduan.')->controller(PengaduanController::
     Route::post('{pengaduan}/tanggapan', 'tanggapan')->whereNumber('pengaduan')->name('tanggapan.store');
     Route::put('{pengaduan}/status', 'status')->whereNumber('pengaduan')->name('status');
 });
+
+/* ------------------------------------------------- Sistem: pengguna & hak akses */
+Route::put('pengguna/{pengguna}/kata-sandi', [PenggunaController::class, 'resetPassword'])->name('pengguna.reset-password');
+Route::resource('pengguna', PenggunaController::class)->only(['index', 'store', 'update', 'destroy'])
+    ->parameters(['pengguna' => 'pengguna']);
+Route::resource('hak-akses', HakAksesController::class)->only(['index', 'store', 'update', 'destroy'])
+    ->parameters(['hak-akses' => 'hakAkses']);
+
+}); // akhir grup auth + izin

@@ -2,31 +2,88 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+/**
+ * Akun aplikasi. Kolom `name` = "Nama Lengkap" (input FE: nama).
+ * Izin diturunkan dari hak akses; akun/peran Nonaktif tidak bisa masuk.
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $fillable = ['name', 'username', 'email', 'password', 'hak_akses_id', 'status', 'login_terakhir'];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    public const SORTABLE = ['nama' => 'name', 'login_terakhir' => 'login_terakhir'];
+
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+            'login_terakhir' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function hakAkses(): BelongsTo
+    {
+        return $this->belongsTo(HakAkses::class);
+    }
+
+    /** Akun & perannya sama-sama Aktif → boleh masuk / tetap masuk. */
+    public function bisaMasuk(): bool
+    {
+        return $this->status === 'Aktif' && $this->hakAkses?->status === 'Aktif';
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return (bool) $this->hakAkses?->inti;
+    }
+
+    public function boleh(string $modul, string $aksi = 'lihat'): bool
+    {
+        return $this->status === 'Aktif' && (bool) $this->hakAkses?->boleh($modul, $aksi);
+    }
+
+    public function getInisialAttribute(): string
+    {
+        $nama = trim(preg_replace('/^(H|Hj|Dr|Ir)\.\s*/i', '', (string) strtok((string) $this->name, ',')));
+        $kata = $nama === '' ? [] : preg_split('/\s+/', $nama);
+
+        return strtoupper(mb_substr($kata[0] ?? '', 0, 1).mb_substr($kata[1] ?? ($kata[0] ?? ''), count($kata) > 1 ? 0 : 1, 1));
+    }
+
+    /** Super Admin aktif yang tersisa (penjaga agar sistem tidak terkunci). */
+    public static function jumlahSuperAdminAktif(): int
+    {
+        return static::where('status', 'Aktif')
+            ->whereHas('hakAkses', fn ($q) => $q->where('inti', true)->where('status', 'Aktif'))->count();
+    }
+
+    public function scopeFilter(Builder $q, array $in): Builder
+    {
+        return $q
+            ->when($in['q'] ?? null, fn ($q, $v) => $q->where(fn ($q) => $q
+                ->where('name', 'like', "%{$v}%")->orWhere('username', 'like', "%{$v}%")->orWhere('email', 'like', "%{$v}%")))
+            ->when($in['hak_akses'] ?? null, fn ($q, $v) => $q->whereHas('hakAkses', fn ($q) => $q->where('nama', $v)))
+            ->when($in['status'] ?? null, fn ($q, $v) => $q->where('status', $v));
+    }
+
+    public function scopeUrut(Builder $q, ?string $sort, ?string $dir): Builder
+    {
+        $dir = strtolower($dir ?? 'asc') === 'desc' ? 'desc' : 'asc';
+
+        return isset(self::SORTABLE[$sort])
+            ? $q->orderBy(self::SORTABLE[$sort], $dir)->orderBy('id')
+            : $q->orderBy('id');
     }
 }

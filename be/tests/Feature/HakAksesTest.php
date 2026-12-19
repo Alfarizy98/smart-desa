@@ -1,0 +1,81 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\HakAkses;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class HakAksesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_index_tampil_dengan_matriks(): void
+    {
+        $this->buatPeran('Operator Desa', ['penduduk' => ['lihat']]);
+        $this->get(route('hak-akses.index'))->assertOk()
+            ->assertSee('Super Admin')->assertSee('Operator Desa')
+            ->assertSee('name="perm[penduduk][]"', false)->assertSee('name="perm[pengaduan][]"', false)
+            ->assertSee('Hak akses inti, tidak dapat dihapus');
+    }
+
+    public function test_tambah_menormalkan_matriks(): void
+    {
+        $this->post(route('hak-akses.store'), [
+            'nama' => 'Kaur Keuangan', 'status' => 'Aktif', '_modal' => 'tambah',
+            'perm' => ['penduduk' => ['ubah'], 'statistik' => ['lihat']],
+        ])->assertRedirect(route('hak-akses.index'))->assertSessionHas('sukses');
+
+        $h = HakAkses::where('nama', 'Kaur Keuangan')->firstOrFail();
+        $this->assertSame(['penduduk' => ['lihat', 'ubah'], 'statistik' => ['lihat']], $h->izin);
+        $this->assertFalse($h->inti);
+    }
+
+    public function test_modul_atau_aksi_tidak_dikenal_ditolak(): void
+    {
+        $this->post(route('hak-akses.store'), ['nama' => 'X', 'status' => 'Aktif', 'perm' => ['rahasia' => ['lihat']]])
+            ->assertSessionHasErrors('perm');
+        $this->post(route('hak-akses.store'), ['nama' => 'Y', 'status' => 'Aktif', 'perm' => ['penduduk' => ['hancurkan']]])
+            ->assertSessionHasErrors('perm.penduduk.0');
+    }
+
+    public function test_peran_inti_selalu_penuh_dan_tidak_bisa_dinonaktifkan_atau_dihapus(): void
+    {
+        $inti = $this->admin->hakAkses;
+
+        $this->put(route('hak-akses.update', $inti), ['nama' => 'Super Admin', 'status' => 'Nonaktif'])
+            ->assertSessionHasErrors('status');
+
+        $this->put(route('hak-akses.update', $inti), ['nama' => 'Super Admin', 'deskripsi' => 'Penuh', 'status' => 'Aktif', 'perm' => []])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(HakAkses::izinPenuh(), $inti->fresh()->izin);
+
+        $this->delete(route('hak-akses.destroy', $inti))->assertSessionHasErrors('hak_akses');
+        $this->assertModelExists($inti);
+    }
+
+    public function test_tidak_bisa_hapus_peran_yang_masih_dipakai(): void
+    {
+        $op = $this->buatPeran('Operator Desa', ['penduduk' => ['lihat']]);
+        $this->buatPengguna($op, ['username' => 'siti']);
+        $this->delete(route('hak-akses.destroy', $op))->assertSessionHasErrors('hak_akses');
+
+        $kosong = $this->buatPeran('Kosong', []);
+        $this->delete(route('hak-akses.destroy', $kosong))->assertRedirect(route('hak-akses.index'));
+        $this->assertModelMissing($kosong);
+    }
+
+    public function test_tidak_bisa_mengunci_diri_lewat_peran_sendiri(): void
+    {
+        $kelola = $this->buatPeran('Pengelola', ['pengguna' => ['lihat', 'ubah']]);
+        $this->actingAs($this->buatPengguna($kelola, ['username' => 'pengelola']));
+
+        $this->put(route('hak-akses.update', $kelola), ['nama' => 'Pengelola', 'status' => 'Nonaktif', 'perm' => ['pengguna' => ['lihat', 'ubah']]])
+            ->assertSessionHasErrors('status');
+        $this->put(route('hak-akses.update', $kelola), ['nama' => 'Pengelola', 'status' => 'Aktif', 'perm' => ['pengguna' => ['lihat']]])
+            ->assertSessionHasErrors('perm');
+        $this->put(route('hak-akses.update', $kelola), ['nama' => 'Pengelola', 'status' => 'Aktif', 'perm' => ['pengguna' => ['ubah'], 'penduduk' => ['lihat']]])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(['penduduk' => ['lihat'], 'pengguna' => ['lihat', 'ubah']], $kelola->fresh()->izin);
+    }
+}

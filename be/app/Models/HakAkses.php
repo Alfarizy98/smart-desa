@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * Peran pengguna + matriks izin (Lihat/Tambah/Ubah/Hapus) per modul.
+ * Peran `inti` (Super Admin) selalu berizin penuh, tidak bisa dihapus/dinonaktifkan.
+ */
+class HakAkses extends Model
+{
+    protected $table = 'hak_akses';
+
+    protected $guarded = ['id'];
+
+    protected $casts = [
+        'inti' => 'boolean',
+        'izin' => 'array',
+    ];
+
+    public const AKSI = ['lihat' => 'Lihat', 'tambah' => 'Tambah', 'ubah' => 'Ubah', 'hapus' => 'Hapus'];
+
+    /** Baris matriks (urut & grup = sidebar). Kunci = nama input perm[<kunci>][] di FE. */
+    public const MODUL = [
+        'Kependudukan' => [
+            'penduduk' => 'Data Penduduk',
+            'kk' => 'Kartu Keluarga',
+            'mutasi' => 'Mutasi Penduduk',
+            'peristiwa' => 'Kelahiran & Kematian',
+        ],
+        'Layanan Surat' => [
+            'surat_pengaturan' => 'Pengaturan Surat',
+            'surat_cetak' => 'Cetak Surat',
+            'surat_permohonan' => 'Permohonan Surat',
+            'surat_arsip' => 'Arsip & Persyaratan',
+        ],
+        'Info Desa' => [
+            'wilayah' => 'Identitas & Wilayah',
+            'pemdes' => 'Pemerintah Desa & Jabatan',
+        ],
+        'Aplikasi Web' => [
+            'artikel' => 'Artikel & Kategori',
+            'web_menu' => 'Menu & Pengaturan Web',
+        ],
+        'Layanan & Statistik' => [
+            'pengaduan' => 'Pengaduan Warga',
+            'statistik' => 'Statistik (Indeks Desa)',
+        ],
+        'Pengguna' => [
+            'pengguna' => 'Pengguna & Hak Akses',
+        ],
+    ];
+
+    /** Warna badge peran (selaras FE); peran buatan sendiri = ungu. */
+    private const BADGE = [
+        'Super Admin' => 'is-dead', 'Kepala Desa' => 'is-active', 'Sekretaris Desa' => 'is-moved',
+        'Operator Desa' => 'is-pending', 'Kepala Dusun' => 'is-inactive', 'Tamu (Lihat Saja)' => 'is-inactive',
+    ];
+
+    public function pengguna(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
+    /** ['penduduk' => 'Data Penduduk', ...] (tanpa grup). */
+    public static function daftarModul(): array
+    {
+        return array_merge(...array_values(self::MODUL));
+    }
+
+    public static function labelModul(string $modul): string
+    {
+        return self::daftarModul()[$modul] ?? $modul;
+    }
+
+    /** Matriks izin penuh (semua modul × semua aksi). */
+    public static function izinPenuh(): array
+    {
+        return array_map(fn () => array_keys(self::AKSI), self::daftarModul());
+    }
+
+    /**
+     * Rapikan input matriks: buang modul/aksi tak dikenal, urutkan, dan
+     * Tambah/Ubah/Hapus otomatis menyertakan Lihat (tak mungkin mengubah yang tak terlihat).
+     */
+    public static function normalisasiIzin(?array $izin): array
+    {
+        $hasil = [];
+        foreach (array_keys(self::daftarModul()) as $modul) {
+            $aksi = array_values(array_intersect(array_keys(self::AKSI), (array) ($izin[$modul] ?? [])));
+            if ($aksi && ! in_array('lihat', $aksi, true)) {
+                array_unshift($aksi, 'lihat');
+            }
+            if ($aksi) {
+                $hasil[$modul] = $aksi;
+            }
+        }
+
+        return $hasil;
+    }
+
+    public function boleh(string $modul, string $aksi = 'lihat'): bool
+    {
+        if ($this->status !== 'Aktif') {
+            return false;
+        }
+
+        return $this->inti || in_array($aksi, $this->izin[$modul] ?? [], true);
+    }
+
+    public function getBadgeAttribute(): string
+    {
+        return self::BADGE[$this->nama] ?? 'is-purple';
+    }
+
+    /** Jumlah sel izin yang dicentang (ringkasan di tabel). */
+    public function getJumlahIzinAttribute(): int
+    {
+        return $this->inti ? count(self::daftarModul()) * count(self::AKSI) : array_sum(array_map('count', $this->izin ?? []));
+    }
+}

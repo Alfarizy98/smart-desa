@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -17,12 +16,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@sukamaju.desa.id'],
-            ['name' => 'Andi Baso', 'password' => bcrypt('admin123')]
-        );
-
         $this->call([
+            HakAksesSeeder::class,
+            PenggunaSeeder::class,
             ReferensiSeeder::class,
             IdentitasDesaSeeder::class,
             WilayahSeeder::class,

@@ -40,6 +40,11 @@
         </div>
       </div>
 
+      @php
+        // Menu disembunyikan bila peran tidak punya izin 'lihat' (server tetap memeriksa lewat middleware izin).
+        $saya = auth()->user();
+        $bisa = fn (string $modul) => (bool) $saya?->boleh($modul, 'lihat');
+      @endphp
       <nav class="sidebar__nav">
         <ul class="list-unstyled m-0">
           <li class="sidebar__section-label">Utama</li>
@@ -51,6 +56,7 @@
           </li>
 
           <li class="sidebar__section-label">Layanan</li>
+          @if($bisa('penduduk') || $bisa('kk') || $bisa('mutasi') || $bisa('peristiwa'))
           <li class="sidebar__item">
             {{-- Grup terbuka hanya saat modulnya aktif (dulu selalu terbuka → menu Info Desa tertutup kartu bantuan) --}}
             @php $pendudukAktif = in_array($activeKey ?? '', ['penduduk', 'kartu-keluarga', 'mutasi', 'kelahiran', 'kematian', 'calon-pemilih'], true) || empty($activeKey); @endphp
@@ -61,27 +67,30 @@
               <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
             </a>
             <ul class="sidebar__submenu collapse @if($pendudukAktif) show @endif" id="popMenu">
-              <li class="sidebar__item"><a href="{{ route('penduduk.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'penduduk') active @endif" @if(($activeKey ?? '') === 'penduduk') aria-current="page" @endif><span class="sidebar__link-text">Data Penduduk</span></a></li>
-              <li class="sidebar__item"><a href="{{ route('kartu-keluarga.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kartu-keluarga') active @endif" @if(($activeKey ?? '') === 'kartu-keluarga') aria-current="page" @endif><span class="sidebar__link-text">Kartu Keluarga</span></a></li>
-              <li class="sidebar__item"><a href="{{ route('mutasi.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'mutasi') active @endif" @if(($activeKey ?? '') === 'mutasi') aria-current="page" @endif><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>
-              <li class="sidebar__item"><a href="{{ route('kelahiran.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kelahiran') active @endif" @if(($activeKey ?? '') === 'kelahiran') aria-current="page" @endif><span class="sidebar__link-text">Kelahiran</span></a></li>
-              <li class="sidebar__item"><a href="{{ route('kematian.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kematian') active @endif" @if(($activeKey ?? '') === 'kematian') aria-current="page" @endif><span class="sidebar__link-text">Kematian</span></a></li>
-              <li class="sidebar__item"><a href="{{ route('calon-pemilih.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'calon-pemilih') active @endif" @if(($activeKey ?? '') === 'calon-pemilih') aria-current="page" @endif><span class="sidebar__link-text">Calon Pemilih</span></a></li>
+              @if($bisa('penduduk'))<li class="sidebar__item"><a href="{{ route('penduduk.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'penduduk') active @endif" @if(($activeKey ?? '') === 'penduduk') aria-current="page" @endif><span class="sidebar__link-text">Data Penduduk</span></a></li>@endif
+              @if($bisa('kk'))<li class="sidebar__item"><a href="{{ route('kartu-keluarga.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kartu-keluarga') active @endif" @if(($activeKey ?? '') === 'kartu-keluarga') aria-current="page" @endif><span class="sidebar__link-text">Kartu Keluarga</span></a></li>@endif
+              @if($bisa('mutasi'))<li class="sidebar__item"><a href="{{ route('mutasi.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'mutasi') active @endif" @if(($activeKey ?? '') === 'mutasi') aria-current="page" @endif><span class="sidebar__link-text">Mutasi Penduduk</span></a></li>@endif
+              @if($bisa('peristiwa'))<li class="sidebar__item"><a href="{{ route('kelahiran.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kelahiran') active @endif" @if(($activeKey ?? '') === 'kelahiran') aria-current="page" @endif><span class="sidebar__link-text">Kelahiran</span></a></li>@endif
+              @if($bisa('peristiwa'))<li class="sidebar__item"><a href="{{ route('kematian.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kematian') active @endif" @if(($activeKey ?? '') === 'kematian') aria-current="page" @endif><span class="sidebar__link-text">Kematian</span></a></li>@endif
+              @if($bisa('penduduk'))<li class="sidebar__item"><a href="{{ route('calon-pemilih.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'calon-pemilih') active @endif" @if(($activeKey ?? '') === 'calon-pemilih') aria-current="page" @endif><span class="sidebar__link-text">Calon Pemilih</span></a></li>@endif
             </ul>
           </li>
+          @endif
 
           <!-- Grup LAYANAN SURAT (pola OpenSID) — menu lain menyusul tiap langkah modul Surat -->
           @php
             $suratAktif = in_array($activeKey ?? '', ['jenis-surat', 'kode-isian', 'cetak-surat', 'surat', 'permohonan-surat', 'persyaratan-surat'], true);
             $menuSurat = [
-                ['jenis-surat', 'jenis-surat.index', 'Pengaturan Surat'],
-                ['kode-isian', 'kode-isian.index', 'Kode Isian'],
-                ['cetak-surat', 'cetak-surat.index', 'Cetak Surat'],
-                ['permohonan-surat', 'permohonan-surat.index', 'Permohonan Surat'],
-                ['surat', 'surat.index', 'Arsip Layanan'],
-                ['persyaratan-surat', 'persyaratan-surat.index', 'Daftar Persyaratan'],
+                ['jenis-surat', 'jenis-surat.index', 'Pengaturan Surat', 'surat_pengaturan'],
+                ['kode-isian', 'kode-isian.index', 'Kode Isian', 'surat_pengaturan'],
+                ['cetak-surat', 'cetak-surat.index', 'Cetak Surat', 'surat_cetak'],
+                ['permohonan-surat', 'permohonan-surat.index', 'Permohonan Surat', 'surat_permohonan'],
+                ['surat', 'surat.index', 'Arsip Layanan', 'surat_arsip'],
+                ['persyaratan-surat', 'persyaratan-surat.index', 'Daftar Persyaratan', 'surat_arsip'],
             ];
+            $menuSurat = array_values(array_filter($menuSurat, fn ($m) => $bisa($m[3])));
           @endphp
+          @if($menuSurat)
           <li class="sidebar__item">
             <a href="#suratMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
                aria-expanded="{{ $suratAktif ? 'true' : 'false' }}" aria-controls="suratMenu">
@@ -95,8 +104,10 @@
               @endforeach
             </ul>
           </li>
+          @endif
 
-                    <li class="sidebar__item">
+          @if($bisa('wilayah') || $bisa('pemdes'))
+          <li class="sidebar__item">
             @php $infoAktif = in_array($activeKey ?? '', ['identitas-desa', 'wilayah', 'pemerintah-desa', 'jabatan'], true); @endphp
             <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="{{ $infoAktif ? 'true' : 'false' }}" aria-controls="infoMenu">
               <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
@@ -104,13 +115,15 @@
               <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
             </a>
             <ul class="sidebar__submenu collapse @if($infoAktif) show @endif" id="infoMenu">
-              <li class="sidebar__item"><a href="{{ route('identitas-desa.edit') }}" class="sidebar__link @if(($activeKey ?? '') === 'identitas-desa') active @endif" @if(($activeKey ?? '') === 'identitas-desa') aria-current="page" @endif><span class="sidebar__link-text">Identitas Desa</span></a></li>
-              <li class="sidebar__item"><a href="{{ route('wilayah.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'wilayah') active @endif" @if(($activeKey ?? '') === 'wilayah') aria-current="page" @endif><span class="sidebar__link-text">Wilayah Administratif</span></a></li>
-              <li class="sidebar__item"><a href="{{ route('pemerintah-desa.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'pemerintah-desa') active @endif" @if(($activeKey ?? '') === 'pemerintah-desa') aria-current="page" @endif><span class="sidebar__link-text">Pemerintah Desa</span></a></li>
-              <li class="sidebar__item"><a href="{{ route('jabatan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'jabatan') active @endif" @if(($activeKey ?? '') === 'jabatan') aria-current="page" @endif><span class="sidebar__link-text">Jabatan</span></a></li>
+              @if($bisa('wilayah'))<li class="sidebar__item"><a href="{{ route('identitas-desa.edit') }}" class="sidebar__link @if(($activeKey ?? '') === 'identitas-desa') active @endif" @if(($activeKey ?? '') === 'identitas-desa') aria-current="page" @endif><span class="sidebar__link-text">Identitas Desa</span></a></li>@endif
+              @if($bisa('wilayah'))<li class="sidebar__item"><a href="{{ route('wilayah.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'wilayah') active @endif" @if(($activeKey ?? '') === 'wilayah') aria-current="page" @endif><span class="sidebar__link-text">Wilayah Administratif</span></a></li>@endif
+              @if($bisa('pemdes'))<li class="sidebar__item"><a href="{{ route('pemerintah-desa.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'pemerintah-desa') active @endif" @if(($activeKey ?? '') === 'pemerintah-desa') aria-current="page" @endif><span class="sidebar__link-text">Pemerintah Desa</span></a></li>@endif
+              @if($bisa('pemdes'))<li class="sidebar__item"><a href="{{ route('jabatan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'jabatan') active @endif" @if(($activeKey ?? '') === 'jabatan') aria-current="page" @endif><span class="sidebar__link-text">Jabatan</span></a></li>@endif
             </ul>
           </li>
+          @endif
           <!-- Grup APLIKASI WEB (pengaturan web publik) -->
+          @if($bisa('artikel') || $bisa('web_menu'))
           <li class="sidebar__item">
             <a href="#webMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="false" aria-controls="webMenu">
               <i class="bi bi-globe2" aria-hidden="true"></i>
@@ -125,25 +138,30 @@
               <li class="sidebar__item"><a href="#" class="sidebar__link"><span class="sidebar__link-text">Pengaturan Web</span></a></li>
             </ul>
           </li>
+          @endif
 
+          @if($bisa('pengaduan'))
           <li class="sidebar__item">
             <a href="{{ route('pengaduan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'pengaduan') active @endif" @if(($activeKey ?? '') === 'pengaduan') aria-current="page" @endif>
               <i class="bi bi-megaphone-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Pengaduan</span>
             </a>
           </li>
+          @endif
           <li class="sidebar__item">
             <a href="#" class="sidebar__link">
               <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Laporan</span>
             </a>
           </li>
+          @if($bisa('statistik'))
           <li class="sidebar__item">
             <a href="{{ route('statistik.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'statistik') active @endif" @if(($activeKey ?? '') === 'statistik') aria-current="page" @endif>
               <i class="bi bi-pie-chart-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Statistik</span>
             </a>
           </li>
+          @endif
 
           <li class="sidebar__section-label">Sistem</li>
           <li class="sidebar__item">
@@ -152,14 +170,16 @@
               <span class="sidebar__link-text">Pengaturan</span>
             </a>
           </li>
+          @if($bisa('pengguna'))
           <li class="sidebar__item">
-            <a href="#" class="sidebar__link">
+            <a href="{{ route('pengguna.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'pengguna') active @endif" @if(($activeKey ?? '') === 'pengguna') aria-current="page" @endif>
               <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Pengguna</span>
             </a>
           </li>
+          @endif
           <li class="sidebar__item">
-            <a href="#" class="sidebar__link">
+            <a href="{{ route('akun.edit') }}" class="sidebar__link @if(($activeKey ?? '') === 'akun') active @endif" @if(($activeKey ?? '') === 'akun') aria-current="page" @endif>
               <i class="bi bi-person-circle" aria-hidden="true"></i>
               <span class="sidebar__link-text">Profil</span>
             </a>
@@ -215,6 +235,8 @@
                     'persyaratan-surat' => ['Layanan Surat', 'Daftar Persyaratan'],
                     'statistik' => ['Statistik', 'Indeks Desa'],
                     'pengaduan' => ['Layanan Mandiri', 'Pengaduan Warga'],
+                    'pengguna' => ['Sistem', 'Pengguna'],
+                    'akun' => ['Sistem', 'Profil Saya'],
                 ];
                 [$crumbGrup, $crumbHalaman] = $crumbs[$activeKey ?? ''] ?? [null, null];
               @endphp
@@ -261,26 +283,35 @@
           <div class="dropdown">
             <button class="topbar__user" type="button" id="userBtn"
                     data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu pengguna">
+              @php
+                $inisialSaya = $saya?->inisial ?? '?';
+                $peranSaya = $saya?->hakAkses?->nama ?? 'Pengguna';
+              @endphp
               <img class="topbar__avatar"
-                   src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>AB</text></svg>"
-                   alt="Foto Andi Baso" />
+                   src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='40' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>{{ $inisialSaya }}</text></svg>"
+                   alt="Foto {{ $saya?->name }}" />
               <div class="topbar__user-meta d-none d-lg-block">
-                <strong>Andi Baso</strong>
-                <small>Admin Desa</small>
+                <strong>{{ $saya?->name }}</strong>
+                <small>{{ $peranSaya }}</small>
               </div>
               <i class="bi bi-chevron-down d-none d-lg-block text-soft small" aria-hidden="true"></i>
             </button>
             <div class="dropdown-menu dropdown-menu-end" style="width: 240px;" aria-labelledby="userBtn">
               <div class="px-2 py-2">
-                <strong class="d-block small">Andi Baso</strong>
-                <small class="text-muted-2">andi.baso@desa.go.id</small>
+                <strong class="d-block small">{{ $saya?->name }}</strong>
+                <small class="text-muted-2">{{ $saya?->email }}</small>
               </div>
               <div class="dropdown-divider"></div>
-              <a class="dropdown-item" href="#"><i class="bi bi-person"></i> Profil Saya</a>
-              <a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Pengaturan Akun</a>
-              <a class="dropdown-item" href="#"><i class="bi bi-shield-check"></i> Privasi</a>
+              <a class="dropdown-item" href="{{ route('akun.edit') }}"><i class="bi bi-person"></i> Profil Saya</a>
+              <a class="dropdown-item" href="{{ route('akun.edit') }}#sandiForm"><i class="bi bi-key"></i> Ganti Kata Sandi</a>
+              @if ($bisa('pengguna'))
+                <a class="dropdown-item" href="{{ route('hak-akses.index') }}"><i class="bi bi-shield-check"></i> Hak Akses</a>
+              @endif
               <div class="dropdown-divider"></div>
-              <a class="dropdown-item text-danger" href="#"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+              <form method="post" action="{{ route('logout') }}" class="m-0">
+                @csrf
+                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Keluar</button>
+              </form>
             </div>
           </div>
         </div>

@@ -1,0 +1,92 @@
+[
+  {
+    "id": 1,
+    "username": "andi.baso",
+    "nama": "Andi Baso",
+    "email": "andi.baso@desa.go.id",
+    "hak_akses": "Super Admin",
+    "status": "Aktif",
+    "login_terakhir": "2026-07-23 08:12"
+  },
+  {
+    "id": 2,
+    "username": "sudirman",
+    "nama": "H. Sudirman, S.Sos",
+    "email": "kades@desa.go.id",
+    "hak_akses": "Kepala Desa",
+    "status": "Aktif",
+    "login_terakhir": "2026-07-22 16:40"
+  },
+  {
+    "id": 3,
+    "username": "ujang.suherman",
+    "nama": "Ujang Suherman",
+    "email": "sekdes@desa.go.id",
+    "hak_akses": "Sekretaris Desa",
+    "status": "Aktif",
+    "login_terakhir": "2026-07-23 07:55"
+  },
+  {
+    "id": 4,
+    "username": "siti.nurjanah",
+    "nama": "Siti Nurjanah",
+    "email": "siti.nurjanah@desa.go.id",
+    "hak_akses": "Operator Desa",
+    "status": "Aktif",
+    "login_terakhir": "2026-07-22 14:20"
+  },
+  {
+    "id": 5,
+    "username": "eka.yulianti",
+    "nama": "Eka Yulianti",
+    "email": "eka.yulianti@desa.go.id",
+    "hak_akses": "Operator Desa",
+    "status": "Aktif",
+    "login_terakhir": "2026-07-21 09:30"
+  },
+  {
+    "id": 6,
+    "username": "rahmat.hidayat",
+    "nama": "Rahmat Hidayat",
+    "email": "rahmat.hidayat@desa.go.id",
+    "hak_akses": "Operator Desa",
+    "status": "Nonaktif",
+    "login_terakhir": "2026-06-02 11:00"
+  },
+  {
+    "id": 7,
+    "username": "asep.sunarya",
+    "nama": "Asep Sunarya",
+    "email": "kadus.melati@desa.go.id",
+    "hak_akses": "Kepala Dusun",
+    "status": "Aktif",
+    "login_terakhir": "2026-07-20 19:05"
+  },
+  {
+    "id": 8,
+    "username": "ujang.solihin",
+    "nama": "Ujang Solihin",
+    "email": "kadus.kenanga@desa.go.id",
+    "hak_akses": "Kepala Dusun",
+    "status": "Aktif",
+    "login_terakhir": "2026-07-19 10:12"
+  },
+  {
+    "id": 9,
+    "username": "dadang.supriatna",
+    "nama": "Dadang Supriatna",
+    "email": "kadus.mawar@desa.go.id",
+    "hak_akses": "Kepala Dusun",
+    "status": "Aktif",
+    "login_terakhir": null
+  },
+  {
+    "id": 10,
+    "username": "endang.kusnadi",
+    "nama": "Endang Kusnadi",
+    "email": "kadus.cempaka@desa.go.id",
+    "hak_akses": "Kepala Dusun",
+    "status": "Aktif",
+    "login_terakhir": "2026-07-18 08:47"
+  }
+]

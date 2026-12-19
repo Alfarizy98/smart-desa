@@ -3,42 +3,296 @@
     "id": 1,
     "nama": "Super Admin",
     "deskripsi": "Akses penuh ke seluruh modul aplikasi, termasuk pengaturan hak akses dan pengguna.",
-    "jumlah_pengguna": 1,
-    "status": "Aktif"
+    "status": "Aktif",
+    "inti": true,
+    "izin": {},
+    "jumlah_pengguna": 1
   },
   {
     "id": 2,
     "nama": "Kepala Desa",
     "deskripsi": "Menyetujui dan menandatangani surat, melihat seluruh data dan laporan desa.",
-    "jumlah_pengguna": 1,
-    "status": "Aktif"
+    "status": "Aktif",
+    "inti": false,
+    "izin": {
+      "penduduk": [
+        "lihat"
+      ],
+      "kk": [
+        "lihat"
+      ],
+      "mutasi": [
+        "lihat"
+      ],
+      "peristiwa": [
+        "lihat"
+      ],
+      "surat_pengaturan": [
+        "lihat"
+      ],
+      "surat_cetak": [
+        "lihat"
+      ],
+      "surat_permohonan": [
+        "lihat",
+        "ubah"
+      ],
+      "surat_arsip": [
+        "lihat"
+      ],
+      "wilayah": [
+        "lihat"
+      ],
+      "pemdes": [
+        "lihat"
+      ],
+      "artikel": [
+        "lihat"
+      ],
+      "web_menu": [
+        "lihat"
+      ],
+      "pengaduan": [
+        "lihat",
+        "ubah"
+      ],
+      "statistik": [
+        "lihat"
+      ]
+    },
+    "jumlah_pengguna": 1
   },
   {
     "id": 3,
     "nama": "Sekretaris Desa",
     "deskripsi": "Mengelola data kependudukan, layanan surat, dan konten web desa.",
-    "jumlah_pengguna": 1,
-    "status": "Aktif"
+    "status": "Aktif",
+    "inti": false,
+    "izin": {
+      "penduduk": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ],
+      "kk": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ],
+      "mutasi": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ],
+      "peristiwa": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ],
+      "surat_pengaturan": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ],
+      "surat_cetak": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ],
+      "surat_permohonan": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ],
+      "surat_arsip": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ],
+      "wilayah": [
+        "lihat",
+        "ubah"
+      ],
+      "pemdes": [
+        "lihat",
+        "ubah"
+      ],
+      "artikel": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ],
+      "web_menu": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ],
+      "pengaduan": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ],
+      "statistik": [
+        "lihat",
+        "tambah",
+        "ubah",
+        "hapus"
+      ]
+    },
+    "jumlah_pengguna": 1
   },
   {
     "id": 4,
     "nama": "Operator Desa",
     "deskripsi": "Entri data harian: penduduk, kartu keluarga, surat, dan artikel web.",
-    "jumlah_pengguna": 3,
-    "status": "Aktif"
+    "status": "Aktif",
+    "inti": false,
+    "izin": {
+      "penduduk": [
+        "lihat",
+        "tambah",
+        "ubah"
+      ],
+      "kk": [
+        "lihat",
+        "tambah",
+        "ubah"
+      ],
+      "mutasi": [
+        "lihat",
+        "tambah",
+        "ubah"
+      ],
+      "peristiwa": [
+        "lihat",
+        "tambah",
+        "ubah"
+      ],
+      "surat_cetak": [
+        "lihat",
+        "tambah"
+      ],
+      "surat_permohonan": [
+        "lihat",
+        "tambah",
+        "ubah"
+      ],
+      "surat_arsip": [
+        "lihat"
+      ],
+      "wilayah": [
+        "lihat"
+      ],
+      "pemdes": [
+        "lihat"
+      ],
+      "artikel": [
+        "lihat",
+        "tambah",
+        "ubah"
+      ],
+      "pengaduan": [
+        "lihat",
+        "ubah"
+      ],
+      "statistik": [
+        "lihat"
+      ]
+    },
+    "jumlah_pengguna": 3
   },
   {
     "id": 5,
     "nama": "Kepala Dusun",
     "deskripsi": "Melihat dan memverifikasi data penduduk di wilayah dusunnya sendiri.",
-    "jumlah_pengguna": 4,
-    "status": "Aktif"
+    "status": "Aktif",
+    "inti": false,
+    "izin": {
+      "penduduk": [
+        "lihat"
+      ],
+      "kk": [
+        "lihat"
+      ],
+      "mutasi": [
+        "lihat"
+      ],
+      "peristiwa": [
+        "lihat"
+      ],
+      "wilayah": [
+        "lihat"
+      ],
+      "pengaduan": [
+        "lihat"
+      ],
+      "statistik": [
+        "lihat"
+      ]
+    },
+    "jumlah_pengguna": 4
   },
   {
     "id": 6,
     "nama": "Tamu (Lihat Saja)",
     "deskripsi": "Akses lihat-saja untuk keperluan audit dan pemantauan, tanpa hak ubah.",
-    "jumlah_pengguna": 0,
-    "status": "Nonaktif"
+    "status": "Nonaktif",
+    "inti": false,
+    "izin": {
+      "penduduk": [
+        "lihat"
+      ],
+      "kk": [
+        "lihat"
+      ],
+      "mutasi": [
+        "lihat"
+      ],
+      "peristiwa": [
+        "lihat"
+      ],
+      "surat_pengaturan": [
+        "lihat"
+      ],
+      "surat_cetak": [
+        "lihat"
+      ],
+      "surat_permohonan": [
+        "lihat"
+      ],
+      "surat_arsip": [
+        "lihat"
+      ],
+      "wilayah": [
+        "lihat"
+      ],
+      "pemdes": [
+        "lihat"
+      ],
+      "artikel": [
+        "lihat"
+      ],
+      "web_menu": [
+        "lihat"
+      ],
+      "pengaduan": [
+        "lihat"
+      ],
+      "statistik": [
+        "lihat"
+      ]
+    },
+    "jumlah_pengguna": 0
   }
 ]

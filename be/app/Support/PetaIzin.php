@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\HakAkses;
+use Illuminate\Routing\Route;
+
+/**
+ * Peta nama route → [modul, aksi] untuk matriks Hak Akses.
+ *
+ * Modul: dari awalan nama route (MODUL). Aksi: dari metode HTTP
+ * (GET=lihat, POST=tambah, PUT/PATCH=ubah, DELETE=hapus), halaman form
+ * `*.create` = tambah dan `*.edit` = ubah, kecuali ditimpa AKSI_KHUSUS.
+ * Route tanpa peta DITOLAK (fail-closed) — PetaIzinTest memastikan semua route terpetakan.
+ */
+class PetaIzin
+{
+    /** Cukup login (tanpa cek matriks). */
+    public const UMUM = ['beranda', 'logout', 'akun.edit', 'akun.update', 'akun.password', 'penduduk.cari'];
+
+    /** awalan nama route => kunci modul HakAkses::MODUL */
+    public const MODUL = [
+        'penduduk' => 'penduduk', 'calon-pemilih' => 'penduduk',
+        'kartu-keluarga' => 'kk',
+        'mutasi' => 'mutasi',
+        'kelahiran' => 'peristiwa', 'kematian' => 'peristiwa',
+        'jenis-surat' => 'surat_pengaturan', 'kode-isian' => 'surat_pengaturan', 'pengaturan-surat' => 'surat_pengaturan',
+        'cetak-surat' => 'surat_cetak',
+        'permohonan-surat' => 'surat_permohonan',
+        'surat' => 'surat_arsip', 'persyaratan-surat' => 'surat_arsip',
+        'identitas-desa' => 'wilayah', 'wilayah' => 'wilayah',
+        'pemerintah-desa' => 'pemdes', 'jabatan' => 'pemdes',
+        'pengaduan' => 'pengaduan',
+        'statistik' => 'statistik',
+        'pengguna' => 'pengguna', 'hak-akses' => 'pengguna',
+    ];
+
+    /** Pengecualian aturan umum aksi. */
+    public const AKSI_KHUSUS = [
+        // halaman form tunggal (tanpa index): buka = lihat, simpan (PUT) = ubah
+        'identitas-desa.edit' => 'lihat',
+        'pengaturan-surat.edit' => 'lihat',
+        'jenis-surat.template' => 'lihat',
+        'jenis-surat.pratinjau' => 'lihat',   // POST pratinjau, tidak menyimpan
+        'jenis-surat.favorit' => 'ubah',
+        // cetak surat = membuat surat baru, semua langkahnya "tambah"
+        'cetak-surat.form' => 'tambah',
+        'cetak-surat.editor' => 'tambah',
+        // mengelola isi KK / menangani pengaduan / melengkapi arsip = ubah
+        'kartu-keluarga.anggota.store' => 'ubah',
+        'kartu-keluarga.anggota.pecah' => 'ubah',
+        'kartu-keluarga.anggota.destroy' => 'ubah',
+        'pengaduan.tanggapan.store' => 'ubah',
+        'surat.pdf.unggah' => 'ubah',
+    ];
+
+    /** @return array{0:string,1:string}|null  [modul, aksi]; null = tidak terpetakan */
+    public static function untuk(Route $route): ?array
+    {
+        $nama = (string) $route->getName();
+        $modul = self::MODUL[strtok($nama, '.')] ?? null;
+        if (! $modul) {
+            return null;
+        }
+
+        return [$modul, self::AKSI_KHUSUS[$nama] ?? self::aksiDariRoute($nama, $route->methods())];
+    }
+
+    private static function aksiDariRoute(string $nama, array $metode): string
+    {
+        if (str_ends_with($nama, '.create')) {
+            return 'tambah';
+        }
+        if (str_ends_with($nama, '.edit')) {
+            return 'ubah';
+        }
+
+        return match (true) {
+            in_array('DELETE', $metode, true) => 'hapus',
+            in_array('PUT', $metode, true), in_array('PATCH', $metode, true) => 'ubah',
+            in_array('POST', $metode, true) => 'tambah',
+            default => 'lihat',
+        };
+    }
+
+    public static function pesanDitolak(string $modul, string $aksi): string
+    {
+        return 'Hak akses Anda tidak mengizinkan '.strtolower(HakAkses::AKSI[$aksi] ?? $aksi)
+            .' pada modul '.HakAkses::labelModul($modul).'. Hubungi Super Admin bila Anda memerlukan akses ini.';
+    }
+}
