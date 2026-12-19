@@ -32,6 +32,7 @@ class PetaIzin
         'pemerintah-desa' => 'pemdes', 'jabatan' => 'pemdes',
         'pengaduan' => 'pengaduan',
         'statistik' => 'statistik',
+        'pengaturan' => 'pengaturan',
         'pengguna' => 'pengguna', 'hak-akses' => 'pengguna',
     ];
 
@@ -39,6 +40,7 @@ class PetaIzin
     public const AKSI_KHUSUS = [
         // halaman form tunggal (tanpa index): buka = lihat, simpan (PUT) = ubah
         'identitas-desa.edit' => 'lihat',
+        'pengaturan.edit' => 'lihat',
         'pengaturan-surat.edit' => 'lihat',
         'jenis-surat.template' => 'lihat',
         'jenis-surat.pratinjau' => 'lihat',   // POST pratinjau, tidak menyimpan

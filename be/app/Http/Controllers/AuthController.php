@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PengaturanSistem;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,8 +38,12 @@ class AuthController extends Controller
         // Username & email disimpan huruf kecil (PenggunaRequest) → masukan dinormalkan juga.
         $data['username'] = Str::lower(trim($data['username']));
 
+        $sistem = PengaturanSistem::ambil();
+        $maksPercobaan = max(3, (int) ($sistem->maks_percobaan_login ?: self::MAKS_PERCOBAAN));
+        $detikKunci = max(60, (int) ($sistem->durasi_kunci_menit ?: 1) * 60);
+
         $kunci = $data['username'].'|'.$request->ip();
-        if (RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN)) {
+        if (RateLimiter::tooManyAttempts($kunci, $maksPercobaan)) {
             $detik = RateLimiter::availableIn($kunci);
             throw ValidationException::withMessages([
                 'username' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$detik} detik.",
@@ -47,7 +52,7 @@ class AuthController extends Controller
 
         $kolom = str_contains($data['username'], '@') ? 'email' : 'username';
         if (! Auth::validate([$kolom => $data['username'], 'password' => $data['password']])) {
-            RateLimiter::hit($kunci, 60);
+            RateLimiter::hit($kunci, $detikKunci);
             throw ValidationException::withMessages(['username' => 'Nama pengguna atau kata sandi salah.']);
         }
 

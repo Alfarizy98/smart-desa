@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\HakAkses;
 use App\Models\Jabatan;
 use Illuminate\Database\Seeder;
 
@@ -34,6 +35,13 @@ class JabatanSeeder extends Seeder
             Jabatan::whereKey($idDb[$r['id']])->update([
                 'jabatan_atasan_id' => $idDb[$r['jabatan_atasan_id']] ?? null,
             ]);
+        }
+
+        // Tautkan grup hak akses yang namanya sesuai master jabatan (bila belum tertaut).
+        $idByNama = Jabatan::pluck('id', 'nama');
+        foreach ($idByNama as $nama => $jid) {
+            HakAkses::where('nama', $nama)->where('inti', false)->whereNull('jabatan_id')
+                ->update(['jabatan_id' => $jid]);
         }
     }
 }

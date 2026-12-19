@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -48,7 +49,8 @@ class HakAkses extends Model
             'pengaduan' => 'Pengaduan Warga',
             'statistik' => 'Statistik (Indeks Desa)',
         ],
-        'Pengguna' => [
+        'Sistem' => [
+            'pengaturan' => 'Pengaturan Sistem',
             'pengguna' => 'Pengguna & Hak Akses',
         ],
     ];
@@ -58,6 +60,11 @@ class HakAkses extends Model
         'Super Admin' => 'is-dead', 'Kepala Desa' => 'is-active', 'Sekretaris Desa' => 'is-moved',
         'Operator Desa' => 'is-pending', 'Kepala Dusun' => 'is-inactive', 'Tamu (Lihat Saja)' => 'is-inactive',
     ];
+
+    public function jabatan(): BelongsTo
+    {
+        return $this->belongsTo(Jabatan::class);
+    }
 
     public function pengguna(): HasMany
     {

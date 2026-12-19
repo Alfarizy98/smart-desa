@@ -7,6 +7,7 @@ use App\Models\HakAkses;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -21,7 +22,7 @@ class PenggunaController extends Controller
         $perPage = in_array((int) $request->query('per_page'), self::PER_PAGE, true) ? (int) $request->query('per_page') : 25;
 
         return view('pengguna.index', [
-            'pengguna' => User::with('hakAkses')->filter($request->query())
+            'pengguna' => User::with('hakAkses.jabatan')->filter($request->query())
                 ->urut($request->query('sort'), $request->query('dir'))
                 ->paginate($perPage)->withQueryString(),
             'stats' => [
@@ -30,7 +31,8 @@ class PenggunaController extends Controller
                 'nonaktif' => User::where('status', 'Nonaktif')->count(),
                 'hari_ini' => User::whereDate('login_terakhir', today())->count(),
             ],
-            'hakAksesList' => HakAkses::orderBy('id')->get(['id', 'nama', 'status', 'inti']),
+            'hakAksesList' => HakAkses::with('jabatan:id,nama,kode')->orderBy('id')
+                ->get(['id', 'nama', 'status', 'inti', 'jabatan_id', 'izin']),
             'activeKey' => 'pengguna',
         ]);
     }
@@ -67,6 +69,71 @@ class PenggunaController extends Controller
         $this->simpanAman(fn () => $pengguna->forceFill(['password' => $data['password'], 'remember_token' => null])->save(), 'kata sandi');
 
         return redirect()->route('pengguna.index')->with('sukses', "Kata sandi {$pengguna->name} berhasil direset.");
+    }
+
+    /** Khusus Super Admin: atur grup akses (jabatan) & izin custom per pengguna. */
+    public function aturHakAkses(Request $request, User $pengguna): RedirectResponse
+    {
+        if (! $request->user()->isSuperAdmin()) {
+            abort(403, 'Hanya Super Admin yang dapat mengatur hak akses khusus pengguna.');
+        }
+
+        $data = $request->validate([
+            'hak_akses_id' => ['required', 'integer', Rule::exists('hak_akses', 'id')],
+            'mode_izin' => ['required', Rule::in(['grup', 'custom'])],
+            'perm' => ['nullable', 'array'],
+            'perm.*' => ['array'],
+            'perm.*.*' => [Rule::in(array_keys(HakAkses::AKSI))],
+        ], [], [
+            'hak_akses_id' => 'grup hak akses',
+            'mode_izin' => 'mode izin',
+            'perm' => 'matriks izin',
+            'perm.*.*' => 'izin',
+        ]);
+
+        foreach (array_keys((array) ($data['perm'] ?? [])) as $modul) {
+            if (! isset(HakAkses::daftarModul()[$modul])) {
+                throw ValidationException::withMessages(['perm' => "Modul \"{$modul}\" tidak dikenal."]);
+            }
+        }
+
+        $peran = HakAkses::findOrFail($data['hak_akses_id']);
+
+        if ($peran->status !== 'Aktif' && $pengguna->hak_akses_id !== $peran->id) {
+            throw ValidationException::withMessages([
+                'hak_akses_id' => "Hak akses {$peran->nama} sedang Nonaktif dan tidak bisa diberikan.",
+            ]);
+        }
+
+        if ($pengguna->is($request->user()) && $pengguna->hak_akses_id !== $peran->id) {
+            throw ValidationException::withMessages([
+                'hak_akses_id' => 'Anda tidak bisa mengubah hak akses akun Anda sendiri.',
+            ]);
+        }
+
+        $tetapSuperAdmin = $peran->inti && $pengguna->status === 'Aktif';
+        if ($pengguna->isSuperAdmin() && $pengguna->status === 'Aktif' && ! $tetapSuperAdmin
+            && User::jumlahSuperAdminAktif() <= 1) {
+            throw ValidationException::withMessages([
+                'hak_akses_id' => 'Ini Super Admin aktif terakhir; tetapkan Super Admin lain terlebih dahulu.',
+            ]);
+        }
+
+        $izinKhusus = ($peran->inti || $data['mode_izin'] === 'grup')
+            ? null
+            : HakAkses::normalisasiIzin($data['perm'] ?? []);
+
+        $this->simpanAman(fn () => $pengguna->update([
+            'hak_akses_id' => $peran->id,
+            'izin_khusus' => $izinKhusus,
+        ]), 'hak akses pengguna');
+
+        $ket = $izinKhusus !== null
+            ? 'dengan izin khusus (custom)'
+            : "mengikuti grup {$peran->nama}";
+
+        return redirect()->route('pengguna.index')
+            ->with('sukses', "Hak akses {$pengguna->name} berhasil diperbarui ({$ket}).");
     }
 
     public function destroy(Request $request, User $pengguna): RedirectResponse

@@ -19,9 +19,6 @@
             <p>Kelola akun pengguna aplikasi Smart Desa beserta hak aksesnya.</p>
           </div>
           <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('hak-akses.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2">
-              <i class="bi bi-shield-lock"></i> Hak Akses
-            </a>
             @can('pengguna.tambah')
               <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="modal" data-bs-target="#addUserModal">
                 <i class="bi bi-person-plus"></i> Tambah Pengguna
@@ -147,7 +144,21 @@
                       </div>
                     </td>
                     <td class="text-nowrap">{{ $u->email }}</td>
-                    <td>@if($u->hakAkses)<span class="badge-soft {{ $u->hakAkses->badge }}">{{ $u->hakAkses->nama }}</span>@else<span class="text-soft">-</span>@endif</td>
+                    <td>
+                      @if($u->hakAkses)
+                        <div class="d-flex flex-wrap align-items-center gap-1">
+                          <span class="badge-soft {{ $u->hakAkses->badge }}">{{ $u->hakAkses->nama }}</span>
+                          @if($u->punyaIzinKhusus())
+                            <span class="badge-soft is-purple" title="Izin disesuaikan khusus oleh Super Admin">Custom</span>
+                          @endif
+                        </div>
+                        @if($u->hakAkses->jabatan)
+                          <small class="d-block text-muted-2 mt-1"><i class="bi bi-briefcase me-1"></i>{{ $u->hakAkses->jabatan->nama }}</small>
+                        @endif
+                      @else
+                        <span class="text-soft">-</span>
+                      @endif
+                    </td>
                     <td><span class="badge-soft {{ $u->status === 'Aktif' ? 'is-active' : 'is-inactive' }}">{{ $u->status }}</span></td>
                     <td class="text-nowrap text-muted-2">{{ $u->login_terakhir?->translatedFormat('d M Y H:i') ?? 'Belum pernah' }}</td>
                   </tr>
@@ -182,7 +193,9 @@
 @push('modals')
   @php
     $opsiPeran = fn (bool $semua) => $hakAksesList->map(fn ($h) => [
-        'id' => $h->id, 'nama' => $h->nama.($h->status !== 'Aktif' ? ' (Nonaktif)' : ''), 'aktif' => $h->status === 'Aktif',
+        'id' => $h->id,
+        'nama' => $h->nama.($h->jabatan ? ' · '.$h->jabatan->kode : '').($h->status !== 'Aktif' ? ' (Nonaktif)' : ''),
+        'aktif' => $h->status === 'Aktif',
     ])->filter(fn ($h) => $semua || $h['aktif']);
     $lama = old('_modal');
   @endphp

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\HakAkses;
+use App\Models\Jabatan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -77,5 +78,28 @@ class HakAksesTest extends TestCase
         $this->put(route('hak-akses.update', $kelola), ['nama' => 'Pengelola', 'status' => 'Aktif', 'perm' => ['pengguna' => ['ubah'], 'penduduk' => ['lihat']]])
             ->assertSessionHasNoErrors();
         $this->assertSame(['penduduk' => ['lihat'], 'pengguna' => ['lihat', 'ubah']], $kelola->fresh()->izin);
+    }
+
+    public function test_grup_hak_akses_berdasarkan_jabatan_bisa_dicustom(): void
+    {
+        $jab = Jabatan::create([
+            'urutan' => 1, 'nama' => 'Kaur Keuangan', 'kode' => 'KAUR-KEU',
+            'tupoksi' => 'Mengelola keuangan desa', 'status' => 'Aktif',
+        ]);
+
+        $this->post(route('hak-akses.store'), [
+            'nama' => 'Kaur Keuangan Custom',
+            'jabatan_id' => $jab->id,
+            'deskripsi' => 'Akses khusus kaur keuangan',
+            'status' => 'Aktif',
+            'perm' => ['statistik' => ['ubah'], 'pengaduan' => ['lihat']],
+        ])->assertRedirect(route('hak-akses.index'))->assertSessionHas('sukses');
+
+        $h = HakAkses::where('nama', 'Kaur Keuangan Custom')->firstOrFail();
+        $this->assertSame($jab->id, $h->jabatan_id);
+        $this->assertSame(['pengaduan' => ['lihat'], 'statistik' => ['lihat', 'ubah']], $h->izin);
+
+        $this->get(route('hak-akses.index'))->assertOk()
+            ->assertSee('Kaur Keuangan Custom')->assertSee('KAUR-KEU');
     }
 }

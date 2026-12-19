@@ -26,6 +26,7 @@ class HakAksesRequest extends FormRequest
 
         return [
             'nama' => ['required', 'string', 'max:60', Rule::unique('hak_akses', 'nama')->ignore($hak)],
+            'jabatan_id' => ['nullable', 'integer', Rule::exists('jabatan', 'id')],
             'deskripsi' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(['Aktif', 'Nonaktif'])],
             'perm' => ['nullable', 'array'],
@@ -36,7 +37,7 @@ class HakAksesRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['nama' => 'nama hak akses', 'perm' => 'matriks izin', 'perm.*.*' => 'izin'];
+        return ['nama' => 'nama hak akses', 'jabatan_id' => 'jabatan', 'perm' => 'matriks izin', 'perm.*.*' => 'izin'];
     }
 
     public function after(): array

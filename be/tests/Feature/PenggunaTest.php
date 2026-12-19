@@ -135,4 +135,57 @@ class PenggunaTest extends TestCase
         $this->delete(route('pengguna.destroy', $this->admin))->assertSessionHasErrors('pengguna');
         $this->assertModelExists($this->admin);
     }
+
+    public function test_super_admin_dapat_atur_hak_akses_custom_pengguna_dan_reset_ke_grup(): void
+    {
+        $u = $this->buatPengguna($this->operator, ['username' => 'siti']);
+        // Bawaan Operator Desa: hanya penduduk (lihat, tambah), bukan statistik
+        $this->assertTrue($u->boleh('penduduk', 'tambah'));
+        $this->assertFalse($u->boleh('statistik', 'lihat'));
+
+        // Super Admin beri izin custom: statistik (ubah → otomatis lihat), tanpa penduduk
+        $this->put(route('pengguna.hak-akses', $u), [
+            'hak_akses_id' => $this->operator->id,
+            'mode_izin' => 'custom',
+            'perm' => ['statistik' => ['ubah']],
+        ])->assertRedirect(route('pengguna.index'))->assertSessionHas('sukses');
+
+        $u->refresh();
+        $this->assertTrue($u->punyaIzinKhusus());
+        $this->assertTrue($u->boleh('statistik', 'lihat'));
+        $this->assertTrue($u->boleh('statistik', 'ubah'));
+        $this->assertFalse($u->boleh('penduduk', 'lihat'));
+
+        // Cek middleware benar-benar mematuhi izin custom
+        $this->actingAs($u);
+        $this->get(route('statistik.index'))->assertOk();
+        $this->get(route('penduduk.index'))->assertForbidden();
+
+        // Kembali sebagai Super Admin: kembalikan ke mode ikut grup
+        $this->actingAs($this->admin);
+        $this->put(route('pengguna.hak-akses', $u), [
+            'hak_akses_id' => $this->operator->id,
+            'mode_izin' => 'grup',
+        ])->assertRedirect(route('pengguna.index'))->assertSessionHas('sukses');
+
+        $u->refresh();
+        $this->assertFalse($u->punyaIzinKhusus());
+        $this->assertNull($u->izin_khusus);
+        $this->assertTrue($u->boleh('penduduk', 'tambah'));
+        $this->assertFalse($u->boleh('statistik', 'lihat'));
+    }
+
+    public function test_non_super_admin_tidak_boleh_atur_hak_akses_khusus_pengguna(): void
+    {
+        $kelola = $this->buatPeran('Pengelola', ['pengguna' => ['lihat', 'ubah']]);
+        $pengelola = $this->buatPengguna($kelola, ['username' => 'pengelola']);
+        $target = $this->buatPengguna($this->operator, ['username' => 'siti']);
+
+        $this->actingAs($pengelola)
+            ->put(route('pengguna.hak-akses', $target), [
+                'hak_akses_id' => $this->operator->id,
+                'mode_izin' => 'custom',
+                'perm' => ['statistik' => ['lihat']],
+            ])->assertForbidden();
+    }
 }

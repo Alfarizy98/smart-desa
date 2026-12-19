@@ -20,6 +20,15 @@
     });
   }
 
+  function setSelectValue(el, val) {
+    if (!el) return;
+    if (el.tomselect) {
+      el.tomselect.setValue(String(val ?? ""), true);
+    } else {
+      el.value = String(val ?? "");
+    }
+  }
+
   function isiEdit(d) {
     const form = $("#editHakForm");
     form.action = d.action;
@@ -27,8 +36,14 @@
     $('[name="_modal"]', form).value = "edit:" + d.id;
     $("#editNama").value = d.nama ?? "";
     $("#editDeskripsi").value = d.deskripsi ?? "";
-    $(d.status === "Nonaktif" ? "#editStNonaktif" : "#editStAktif").checked = true;
+    const jab = $("#editJabatan");
     const inti = !!d.inti;
+    setSelectValue(jab, inti ? "" : (d.jabatan_id ?? ""));
+    if (jab) {
+      jab.disabled = inti;
+      if (jab.tomselect) inti ? jab.tomselect.disable() : jab.tomselect.enable();
+    }
+    $(d.status === "Nonaktif" ? "#editStNonaktif" : "#editStAktif").checked = true;
     $$('[name="status"]', form).forEach((r) => { r.disabled = inti && !r.checked; });
     $("#editInti").classList.toggle("d-none", !inti);
     const all = $('.js-check-all[data-target="#editPermTable"]');
@@ -56,6 +71,29 @@
         baris.forEach((b) => { b.checked = false; });
       }
     }));
+
+    // Auto-isi nama & deskripsi saat memilih Jabatan di modal Tambah (tetap bisa dicustom)
+    const addJab = $("#addJabatan");
+    if (addJab) {
+      let lastAutoNama = "";
+      let lastAutoDesk = "";
+      addJab.addEventListener("change", () => {
+        const opt = addJab.selectedOptions[0];
+        if (!opt || !opt.value) return;
+        const namaEl = $("#addNama");
+        const deskEl = $("#addDeskripsi");
+        const jNama = opt.dataset.nama || "";
+        const jTupoksi = opt.dataset.tupoksi || "";
+        if (!namaEl.value.trim() || namaEl.value === lastAutoNama) {
+          namaEl.value = jNama;
+          lastAutoNama = jNama;
+        }
+        if ((!deskEl.value.trim() || deskEl.value === lastAutoDesk) && jTupoksi) {
+          deskEl.value = jTupoksi.slice(0, 255);
+          lastAutoDesk = deskEl.value;
+        }
+      });
+    }
 
     const editModal = $("#editHakModal");
     editModal && editModal.addEventListener("show.bs.modal", (ev) => {
@@ -96,7 +134,8 @@
       const i = lama.input || {};
       isiEdit({
         ...d,
-        nama: i.nama ?? d.nama, deskripsi: i.deskripsi ?? d.deskripsi, status: i.status ?? d.status,
+        nama: i.nama ?? d.nama, jabatan_id: i.jabatan_id ?? d.jabatan_id,
+        deskripsi: i.deskripsi ?? d.deskripsi, status: i.status ?? d.status,
         izin: i.perm ?? {},
       });
       bootstrap.Modal.getOrCreateInstance(editModal).show();

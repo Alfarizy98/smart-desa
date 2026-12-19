@@ -1,3 +1,7 @@
+@php
+  $sistem = \App\Models\PengaturanSistem::ambil();
+  $bagianNama = explode(' ', trim($sistem->nama_aplikasi ?: 'Smart Desa'), 2);
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <!-- Smart Desa — Masuk (konversi halaman FE login). Form POST → login.proses. -->
@@ -6,10 +10,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Smart Desa — Masuk ke Sistem Informasi Desa" />
   <meta name="robots" content="noindex" />
-  <title>Smart Desa — Masuk</title>
-  <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('assets/img/favicon.png') }}" />
-  <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" />
-  <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/img/apple-touch-icon.png') }}" />
+  <title>{{ $sistem->nama_aplikasi }} — Masuk</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="{{ $sistem->favicon_url }}" />
+  <link rel="icon" type="image/x-icon" href="{{ $sistem->favicon ? $sistem->favicon_url : asset('favicon.ico') }}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ $sistem->favicon ? $sistem->favicon_url : asset('assets/img/apple-touch-icon.png') }}" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,11 +28,10 @@
 
     <section class="login__brand-panel d-none d-lg-flex" aria-hidden="true">
       <div class="login__brand-inner">
-        <div class="login__brand-logo"><img src="{{ asset('assets/img/logo-icon.png') }}" alt="Logo Smart Desa" /></div>
-        <h1 class="login__brand-title">Smart Desa</h1>
+        <div class="login__brand-logo"><img src="{{ $sistem->logo_url }}" alt="Logo {{ $sistem->nama_aplikasi }}" /></div>
+        <h1 class="login__brand-title">{{ $sistem->nama_aplikasi }}</h1>
         <p class="login__brand-tagline">
-          Sistem Informasi Desa modern untuk pelayanan administrasi
-          kependudukan yang cepat, akurat, dan transparan.
+          {{ $sistem->deskripsi_singkat ?: 'Sistem Informasi Desa modern untuk pelayanan administrasi kependudukan yang cepat, akurat, dan transparan.' }}
         </p>
 
         <ul class="login__features list-unstyled">
@@ -46,17 +49,17 @@
           </li>
         </ul>
       </div>
-      <p class="login__brand-footer">&copy; {{ date('Y') }} Smart Desa — Sistem Informasi Desa</p>
+      <p class="login__brand-footer">&copy; {{ date('Y') }} {{ $sistem->teks_footer ?: $sistem->nama_aplikasi }}</p>
     </section>
 
     <section class="login__form-panel">
       <div class="login__card">
 
         <div class="login__mini-brand d-lg-none">
-          <div class="sidebar__logo"><img src="{{ asset('assets/img/logo-icon.png') }}" alt="Logo Smart Desa" /></div>
+          <div class="sidebar__logo"><img src="{{ $sistem->logo_url }}" alt="Logo {{ $sistem->nama_aplikasi }}" /></div>
           <div class="sidebar__brand-text">
-            <strong>Smart <span>Desa</span></strong>
-            <small class="d-block text-muted">Portal Web Desa Digital</small>
+            <strong>{{ $bagianNama[0] }}@if(isset($bagianNama[1])) <span>{{ $bagianNama[1] }}</span>@endif</strong>
+            <small class="d-block text-muted">{{ $sistem->tagline ?: 'Portal Web Desa Digital' }}</small>
           </div>
         </div>
 

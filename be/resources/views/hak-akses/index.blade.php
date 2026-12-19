@@ -11,7 +11,7 @@
         <div class="page-head">
           <div>
             <h1>Hak <span>Akses</span></h1>
-            <p>Kelola peran dan matriks izin akses tiap modul untuk pengguna aplikasi.</p>
+            <p>Kelola grup hak akses berdasarkan jabatan atau custom beserta matriks izin tiap modul.</p>
           </div>
           <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('pengguna.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2">
@@ -56,6 +56,7 @@
                 <tr>
                   <th scope="col">No</th>
                   <th scope="col">Nama Hak Akses</th>
+                  <th scope="col">Jabatan</th>
                   <th scope="col">Deskripsi</th>
                   <th scope="col">Izin</th>
                   <th scope="col">Pengguna</th>
@@ -66,12 +67,22 @@
               <tbody id="hakAksesBody">
                 @foreach ($hakAkses as $h)
                   @php
-                    $data = ['id' => $h->id, 'nama' => $h->nama, 'deskripsi' => $h->deskripsi, 'status' => $h->status,
+                    $data = ['id' => $h->id, 'nama' => $h->nama, 'jabatan_id' => $h->jabatan_id, 'deskripsi' => $h->deskripsi, 'status' => $h->status,
                              'inti' => (bool) $h->inti, 'izin' => $h->izin ?? [], 'action' => route('hak-akses.update', $h)];
                   @endphp
                   <tr>
                     <td class="text-muted-2">{{ $loop->iteration }}</td>
                     <td class="text-nowrap"><span class="badge-soft {{ $h->badge }}">{{ $h->nama }}</span></td>
+                    <td class="text-nowrap">
+                      @if ($h->jabatan)
+                        <span class="fw-medium">{{ $h->jabatan->nama }}</span>
+                        <small class="text-muted-2 d-block">{{ $h->jabatan->kode }}</small>
+                      @elseif ($h->inti)
+                        <span class="text-muted-2">Inti Sistem</span>
+                      @else
+                        <span class="text-soft">Umum / Custom</span>
+                      @endif
+                    </td>
                     <td class="text-muted-2">{{ $h->deskripsi ?: '-' }}</td>
                     <td class="text-nowrap text-muted-2">{{ $h->inti ? 'Penuh' : $h->jumlah_izin.' izin' }}</td>
                     <td>
@@ -121,23 +132,32 @@
     @endphp
     <div class="modal fade" id="{{ $p }}HakModal" tabindex="-1" aria-labelledby="{{ $p }}HakLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
-        <div class="modal-content">
+        <form class="modal-content" method="post" action="{{ $aksi }}" id="{{ $p }}HakForm" novalidate>
+          @csrf
+          @if ($p === 'edit') @method('PUT') @endif
+          <input type="hidden" name="_modal" value="{{ $modal }}" />
           <div class="modal-header">
             <h5 class="modal-title d-flex align-items-center gap-2" id="{{ $p }}HakLabel"><i class="bi {{ $ikon }} text-success"></i> {{ $judul }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
           </div>
-          <form method="post" action="{{ $aksi }}" id="{{ $p }}HakForm" novalidate>
-            @csrf
-            @if ($p === 'edit') @method('PUT') @endif
-            <input type="hidden" name="_modal" value="{{ $modal }}" />
-            <div class="modal-body">
+          <div class="modal-body">
               <div class="row g-3 mb-3">
-                <div class="col-md-6">
+                <div class="col-md-4">
+                  <label class="form-label" for="{{ $p }}Jabatan">Berdasarkan Jabatan</label>
+                  <select class="form-select" id="{{ $p }}Jabatan" name="jabatan_id">
+                    <option value="">- Umum / Custom (Tanpa Jabatan) -</option>
+                    @foreach ($jabatanList as $j)
+                      <option value="{{ $j->id }}" data-nama="{{ $j->nama }}" data-tupoksi="{{ $j->tupoksi ?? '' }}" @selected((string) $o('jabatan_id') === (string) $j->id)>{{ $j->nama }} ({{ $j->kode }})</option>
+                    @endforeach
+                  </select>
+                  <div class="form-hint mt-1">Opsional — kaitkan grup ini dengan jabatan perangkat desa.</div>
+                </div>
+                <div class="col-md-4">
                   <label class="form-label req" for="{{ $p }}Nama">Nama Hak Akses</label>
                   <input type="text" class="form-control" id="{{ $p }}Nama" name="nama" value="{{ $o('nama') }}" maxlength="60" placeholder="mis. Kaur Keuangan" required />
                   <div class="invalid-feedback">Nama hak akses wajib diisi.</div>
                 </div>
-                <div class="col-md-6">
+                <div class="col-md-4">
                   <label class="form-label" for="{{ $p }}Deskripsi">Deskripsi</label>
                   <input type="text" class="form-control" id="{{ $p }}Deskripsi" name="deskripsi" value="{{ $o('deskripsi') }}" maxlength="255" placeholder="Deskripsi singkat peran ini (opsional)." />
                 </div>
@@ -196,12 +216,11 @@
                 </table>
               </div>
             </div>
-            <div class="modal-footer">
-              <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
-              <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> {{ $tombol }}</button>
-            </div>
-          </form>
-        </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> {{ $tombol }}</button>
+          </div>
+        </form>
       </div>
     </div>
   @endforeach

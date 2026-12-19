@@ -42,6 +42,11 @@ class Jabatan extends Model
         return $this->hasMany(self::class, 'jabatan_atasan_id');
     }
 
+    public function hakAkses(): HasMany
+    {
+        return $this->hasMany(HakAkses::class);
+    }
+
     public function isAktif(): bool
     {
         return $this->status === 'Aktif';

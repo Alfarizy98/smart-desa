@@ -16,6 +16,7 @@ use App\Http\Controllers\KematianController;
 use App\Http\Controllers\PemerintahDesaController;
 use App\Http\Controllers\MutasiController;
 use App\Http\Controllers\PendudukController;
+use App\Http\Controllers\PengaturanSistemController;
 use App\Http\Controllers\PengaturanSuratController;
 use App\Http\Controllers\PermohonanSuratController;
 use App\Http\Controllers\SuratController;
@@ -184,8 +185,11 @@ Route::prefix('pengaduan')->name('pengaduan.')->controller(PengaduanController::
     Route::put('{pengaduan}/status', 'status')->whereNumber('pengaduan')->name('status');
 });
 
-/* ------------------------------------------------- Sistem: pengguna & hak akses */
+/* ------------------------------------------------- Sistem: pengaturan, pengguna & hak akses */
+Route::get('pengaturan', [PengaturanSistemController::class, 'edit'])->name('pengaturan.edit');
+Route::put('pengaturan', [PengaturanSistemController::class, 'update'])->name('pengaturan.update');
 Route::put('pengguna/{pengguna}/kata-sandi', [PenggunaController::class, 'resetPassword'])->name('pengguna.reset-password');
+Route::put('pengguna/{pengguna}/hak-akses', [PenggunaController::class, 'aturHakAkses'])->name('pengguna.hak-akses');
 Route::resource('pengguna', PenggunaController::class)->only(['index', 'store', 'update', 'destroy'])
     ->parameters(['pengguna' => 'pengguna']);
 Route::resource('hak-akses', HakAksesController::class)->only(['index', 'store', 'update', 'destroy'])

@@ -1,3 +1,4 @@
+@php $sistem = \App\Models\PengaturanSistem::ambil(); @endphp
 <!DOCTYPE html>
 <html lang="id">
 <!-- ==========================================================================
@@ -9,10 +10,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Smart Desa — Data Penduduk" />
-  <title>@yield('title', 'Smart Desa')</title>
-  <link rel="icon" type="image/png" sizes="64x64" href="{{ asset('assets/img/favicon.png') }}" />
-  <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}" />
-  <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('assets/img/apple-touch-icon.png') }}" />
+  <title>@yield('title', $sistem->nama_aplikasi ?: 'Smart Desa')</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="{{ $sistem->favicon_url }}" />
+  <link rel="icon" type="image/x-icon" href="{{ $sistem->favicon ? $sistem->favicon_url : asset('favicon.ico') }}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ $sistem->favicon ? $sistem->favicon_url : asset('assets/img/apple-touch-icon.png') }}" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,10 +37,13 @@
          ==================================================================== -->
     <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
       <div class="sidebar__brand">
-        <div class="sidebar__logo"><img src="{{ asset('assets/img/logo-icon.png') }}" alt="Logo Smart Desa" /></div>
+        <div class="sidebar__logo"><img src="{{ $sistem->logo_url }}" alt="Logo {{ $sistem->nama_aplikasi }}" /></div>
         <div class="sidebar__brand-text">
-          <strong>Smart <span>Desa</span></strong>
-          <small>Portal Web Desa Digital</small>
+          @php
+            $bagianNama = explode(' ', trim($sistem->nama_aplikasi ?: 'Smart Desa'), 2);
+          @endphp
+          <strong>{{ $bagianNama[0] }}@if(isset($bagianNama[1])) <span>{{ $bagianNama[1] }}</span>@endif</strong>
+          <small>{{ $sistem->tagline ?: 'Portal Web Desa Digital' }}</small>
         </div>
       </div>
 
@@ -167,18 +171,27 @@
           @endif
 
           <li class="sidebar__section-label">Sistem</li>
+          @if($bisa('pengaturan'))
           <li class="sidebar__item">
-            <a href="#" class="sidebar__link">
+            <a href="{{ route('pengaturan.edit') }}" class="sidebar__link @if(($activeKey ?? '') === 'pengaturan') active @endif" @if(($activeKey ?? '') === 'pengaturan') aria-current="page" @endif>
               <i class="bi bi-gear-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Pengaturan</span>
             </a>
           </li>
+          @endif
           @if($bisa('pengguna'))
           <li class="sidebar__item">
-            <a href="{{ route('pengguna.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'pengguna') active @endif" @if(($activeKey ?? '') === 'pengguna') aria-current="page" @endif>
+            @php $penggunaAktif = in_array($activeKey ?? '', ['pengguna', 'hak-akses'], true); @endphp
+            <a href="#penggunaMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="{{ $penggunaAktif ? 'true' : 'false' }}" aria-controls="penggunaMenu">
               <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Pengguna</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
             </a>
+            <ul class="sidebar__submenu collapse @if($penggunaAktif) show @endif" id="penggunaMenu">
+              <li class="sidebar__item"><a href="{{ route('pengguna.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'pengguna') active @endif" @if(($activeKey ?? '') === 'pengguna') aria-current="page" @endif><span class="sidebar__link-text">Daftar Pengguna</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('hak-akses.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'hak-akses') active @endif" @if(($activeKey ?? '') === 'hak-akses') aria-current="page" @endif><span class="sidebar__link-text">Hak Akses</span></a></li>
+            </ul>
           </li>
           @endif
           <li class="sidebar__item">
@@ -193,8 +206,12 @@
       <div class="sidebar__foot">
         <div class="sidebar__promo">
           <i class="bi bi-life-preserver" aria-hidden="true"></i>
-          <p>Butuh bantuan mengelola data desa Anda?</p>
-          <button class="btn btn-light btn-sm w-100 fw-semibold" type="button">Pusat Bantuan</button>
+          <p>{{ $sistem->kontak_bantuan ?: 'Butuh bantuan mengelola data desa Anda?' }}</p>
+          @if ($sistem->tautan_bantuan)
+            <a href="{{ $sistem->tautan_bantuan }}" target="_blank" rel="noopener" class="btn btn-light btn-sm w-100 fw-semibold">Pusat Bantuan</a>
+          @else
+            <button class="btn btn-light btn-sm w-100 fw-semibold" type="button" onclick="window.SD && SD.alert('Pusat Bantuan', {{ Js::from($sistem->kontak_bantuan ?: 'Hubungi operator atau Super Admin desa untuk bantuan teknis.') }})">Pusat Bantuan</button>
+          @endif
         </div>
       </div>
     </aside>
@@ -322,12 +339,18 @@
 
       <!-- ================= CONTENT ================= -->
       <main class="app__content animate-in">
+        @if ($sistem->mode_pemeliharaan)
+          <div class="alert alert-warning d-flex align-items-center gap-2 mb-3" role="status">
+            <i class="bi bi-tools"></i>
+            <span>{{ $sistem->pesan_pemeliharaan ?: 'Sistem sedang dalam pemberitahuan pemeliharaan rutin.' }}</span>
+          </div>
+        @endif
 @yield('content')
       </main>
 
       <!-- ================= FOOTER ================= -->
       <footer class="app-footer">
-        <span>© 2026 <strong class="text-dark">Smart Desa</strong>. Hak cipta dilindungi.</span>
+        <span>© {{ date('Y') }} <strong class="text-dark">{{ $sistem->teks_footer ?: $sistem->nama_aplikasi }}</strong>. Hak cipta dilindungi.</span>
         <span class="d-none d-md-inline">
           <a href="#">Privasi</a> <span class="dot-sep"></span>
           <a href="#">Ketentuan</a> <span class="dot-sep"></span>

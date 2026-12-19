@@ -847,7 +847,14 @@ button.status-pill { cursor: pointer; font-family: inherit; }
   box-shadow: 0 0 0 4px rgba(var(--sd-primary-rgb), .1);
 }
 .modal-content { border: none; border-radius: var(--sd-radius-lg); box-shadow: var(--sd-shadow-lg); }
-.modal-header, .modal-footer { border-color: var(--sd-border); padding: 1.1rem 1.35rem; }
+.modal-header, .modal-dialog-scrollable .modal-content > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.modal-footer { border-color: var(--sd-border); padding: 1.1rem 1.35rem; }
 .modal-body { padding: 1.35rem; }
 
 /* Alerts */
