@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Pengaduan;
+use App\Models\PermohonanSurat;
+use App\Models\User;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
+
+/**
+ * Notifikasi topbar = pekerjaan yang menunggu tindakan operator, diturunkan
+ * langsung dari data (tanpa tabel notifikasi):
+ *  - permohonan surat "Sedang Diperiksa" (perlu diproses) & "Menunggu Tandatangan";
+ *  - pengaduan warga berstatus "Baru".
+ * Hanya modul yang boleh dilihat pengguna yang ikut. Begitu statusnya berubah,
+ * notifikasi hilang sendiri. "Belum dibaca" = masuk setelah users.notifikasi_dibaca_at.
+ */
+class Notifikasi
+{
+    /** Batas per sumber agar query tetap ringan bila antrean menumpuk. */
+    private const BATAS_SUMBER = 100;
+
+    /**
+     * @return Collection<int, array{jenis:string, ikon:string, tint:string, teks:HtmlString, waktu:Carbon, url:string, baru:bool}>
+     */
+    public static function untuk(User $user): Collection
+    {
+        $dibaca = $user->notifikasi_dibaca_at;
+        $item = collect();
+
+        if ($user->boleh('surat_permohonan')) {
+            PermohonanSurat::query()
+                ->whereIn('status', [PermohonanSurat::DIPERIKSA, PermohonanSurat::MENUNGGU_TTD])
+                ->latest('updated_at')->limit(self::BATAS_SUMBER)
+                ->get(['id', 'no_antrean', 'nama_surat', 'nama_pemohon', 'status', 'tanggal_kirim', 'updated_at'])
+                ->each(function (PermohonanSurat $p) use ($item, $dibaca) {
+                    $ttd = $p->status === PermohonanSurat::MENUNGGU_TTD;
+                    $item->push([
+                        'jenis' => 'Permohonan Surat',
+                        'ikon' => $ttd ? 'bi-vector-pen' : 'bi-envelope-paper-fill',
+                        'tint' => $ttd ? 'tint-purple' : 'tint-amber',
+                        'teks' => new HtmlString($ttd
+                            ? 'Surat <b>'.e($p->nama_surat).'</b> a.n. '.e($p->nama_pemohon).' menunggu tanda tangan'
+                            : 'Permohonan <b>'.e($p->nama_surat).'</b> dari '.e($p->nama_pemohon).' perlu diperiksa'),
+                        // Waktu tampil = kapan butuh tindakan; perubahan status memperbarui updated_at.
+                        'waktu' => $ttd ? $p->updated_at : $p->tanggal_kirim,
+                        'url' => route('permohonan-surat.index', ['q' => $p->no_antrean ?: $p->nama_pemohon]),
+                        'baru' => ! $dibaca || $p->updated_at?->gt($dibaca),
+                    ]);
+                });
+        }
+
+        if ($user->boleh('pengaduan')) {
+            Pengaduan::query()->where('status', 'Baru')
+                ->latest('created_at')->limit(self::BATAS_SUMBER)
+                ->get(['id', 'kode_tiket', 'judul', 'created_at'])
+                ->each(fn (Pengaduan $p) => $item->push([
+                    'jenis' => 'Pengaduan Warga',
+                    'ikon' => 'bi-megaphone-fill',
+                    'tint' => 'tint-cyan',
+                    'teks' => new HtmlString('Pengaduan baru <b>'.e($p->kode_tiket).'</b>: '.e($p->judul)),
+                    'waktu' => $p->created_at,
+                    'url' => route('pengaduan.show', $p),
+                    'baru' => ! $dibaca || $p->created_at?->gt($dibaca),
+                ]));
+        }
+
+        return $item->sortByDesc(fn ($n) => $n['waktu']?->getTimestamp() ?? 0)->values();
+    }
+
+    public static function relatif(?Carbon $waktu): string
+    {
+        return $waktu ? $waktu->locale('id')->diffForHumans() : '-';
+    }
+}

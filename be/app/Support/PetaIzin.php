@@ -16,7 +16,8 @@ use Illuminate\Routing\Route;
 class PetaIzin
 {
     /** Cukup login (tanpa cek matriks). */
-    public const UMUM = ['beranda', 'logout', 'akun.edit', 'akun.update', 'akun.password', 'penduduk.cari'];
+    public const UMUM = ['beranda', 'logout', 'akun.edit', 'akun.update', 'akun.password', 'penduduk.cari',
+        'notifikasi.index', 'notifikasi.dibaca', 'info.privasi', 'info.ketentuan', 'info.bantuan'];
 
     /** awalan nama route => kunci modul HakAkses::MODUL */
     public const MODUL = [

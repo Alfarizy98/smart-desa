@@ -212,7 +212,7 @@
           @if ($sistem->tautan_bantuan)
             <a href="{{ $sistem->tautan_bantuan }}" target="_blank" rel="noopener" class="btn btn-light btn-sm w-100 fw-semibold">Pusat Bantuan</a>
           @else
-            <button class="btn btn-light btn-sm w-100 fw-semibold" type="button" onclick="window.SD && SD.alert('Pusat Bantuan', {{ Js::from($sistem->kontak_bantuan ?: 'Hubungi operator atau Super Admin desa untuk bantuan teknis.') }})">Pusat Bantuan</button>
+            <a href="{{ route('info.bantuan') }}" class="btn btn-light btn-sm w-100 fw-semibold">Pusat Bantuan</a>
           @endif
         </div>
       </div>
@@ -259,6 +259,10 @@
                     'pengaduan' => ['Layanan Mandiri', 'Pengaduan Warga'],
                     'pengguna' => ['Sistem', 'Pengguna'],
                     'akun' => ['Sistem', 'Profil Saya'],
+                    'notifikasi' => ['Sistem', 'Notifikasi'],
+                    'privasi' => ['Informasi', 'Kebijakan Privasi'],
+                    'ketentuan' => ['Informasi', 'Ketentuan Penggunaan'],
+                    'bantuan' => ['Informasi', 'Bantuan'],
                 ];
                 [$crumbGrup, $crumbHalaman] = $crumbs[$activeKey ?? ''] ?? [null, null];
               @endphp
@@ -283,22 +287,51 @@
             <span id="currentDate">Memuat…</span>
           </div>
 
+          @php
+            // Notifikasi = pekerjaan tertunda dari data (App\Support\Notifikasi), bukan dummy layout.js.
+            $notifSemua = $saya ? \App\Support\Notifikasi::untuk($saya) : collect();
+            $notifBaru = $notifSemua->where('baru', true)->count();
+          @endphp
           <div class="dropdown">
             <button class="topbar__icon-btn" type="button" id="notifBtn"
                     data-bs-toggle="dropdown" data-bs-auto-close="outside"
-                    aria-expanded="false" aria-label="Notifikasi">
+                    aria-expanded="false" aria-label="Notifikasi{{ $notifBaru ? " ($notifBaru belum dibaca)" : '' }}">
               <i class="bi bi-bell" aria-hidden="true"></i>
-              <span class="topbar__badge" aria-hidden="true">4</span>
+              @if ($notifBaru)
+                <span class="topbar__badge" aria-hidden="true">{{ $notifBaru > 99 ? '99+' : $notifBaru }}</span>
+              @endif
             </button>
-            <div class="dropdown-menu dropdown-menu-end" style="width: 320px;" aria-labelledby="notifBtn">
+            <div class="dropdown-menu dropdown-menu-end" style="width: 340px;" aria-labelledby="notifBtn">
               <div class="d-flex align-items-center justify-content-between px-2 py-1">
                 <strong class="small">Notifikasi</strong>
-                <a href="#" class="small text-decoration-none">Tandai dibaca</a>
+                @if ($notifBaru)
+                  <form method="post" action="{{ route('notifikasi.dibaca') }}" class="m-0">
+                    @csrf
+                    <button type="submit" class="btn btn-link p-0 small text-decoration-none" style="font-size:.8rem">Tandai dibaca</button>
+                  </form>
+                @endif
               </div>
               <div class="dropdown-divider"></div>
-              <div id="notifList"></div>
+              <div id="notifServer">
+                @forelse ($notifSemua->take(5) as $n)
+                  <a href="{{ $n['url'] }}" class="notif text-decoration-none">
+                    <span class="notif__icon {{ $n['tint'] }}"><i class="bi {{ $n['ikon'] }}"></i></span>
+                    <div class="notif__body">
+                      <p>{{ $n['teks'] }}</p>
+                      <small>{{ \App\Support\Notifikasi::relatif($n['waktu']) }}@if ($n['baru']) · <span class="text-primary fw-semibold">Baru</span>@endif</small>
+                    </div>
+                  </a>
+                @empty
+                  <div class="text-center text-muted-2 small py-3">
+                    <i class="bi bi-check2-circle d-block fs-4 mb-1"></i>
+                    Tidak ada pekerjaan tertunda.
+                  </div>
+                @endforelse
+              </div>
               <div class="dropdown-divider"></div>
-              <a href="#" class="dropdown-item text-center small text-primary fw-semibold">Lihat semua notifikasi</a>
+              <a href="{{ route('notifikasi.index') }}" class="dropdown-item text-center small text-primary fw-semibold">
+                Lihat semua notifikasi @if ($notifSemua->count() > 5)({{ $notifSemua->count() }})@endif
+              </a>
             </div>
           </div>
 
@@ -354,9 +387,9 @@
       <footer class="app-footer">
         <span>© {{ date('Y') }} <strong class="text-dark">{{ $sistem->teks_footer ?: $sistem->nama_aplikasi }}</strong>. Hak cipta dilindungi.</span>
         <span class="d-none d-md-inline">
-          <a href="#">Privasi</a> <span class="dot-sep"></span>
-          <a href="#">Ketentuan</a> <span class="dot-sep"></span>
-          <a href="#">Bantuan</a>
+          <a href="{{ route('info.privasi') }}">Privasi</a> <span class="dot-sep"></span>
+          <a href="{{ route('info.ketentuan') }}">Ketentuan</a> <span class="dot-sep"></span>
+          <a href="{{ route('info.bantuan') }}">Bantuan</a>
         </span>
         <span>Versi 1.0.0</span>
       </footer>

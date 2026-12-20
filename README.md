@@ -44,7 +44,11 @@ php artisan storage:link         # foto/logo unggahan tampil via /storage
 php artisan serve                # http://localhost:8000
 ```
 
+Masuk di `http://localhost:8000/masuk` dengan akun seeder, mis. **`andi.baso`** (Super Admin)
+— semua akun dummy memakai kata sandi `admin123`. Ganti sebelum dipakai sungguhan.
+
 Reset data dummy kapan saja: `php artisan migrate:fresh --seed`.
+Setelah menarik perubahan baru, jalankan `php artisan migrate` untuk tabel/kolom tambahan.
 Test (`php artisan test`) selalu memakai SQLite in-memory, terpisah dari DB lokal.
 
 ### MySQL
@@ -75,7 +79,7 @@ npx serve .        # atau: php -S localhost:3000
 
 | Modul | Prototipe FE | Backend Laravel |
 |---|---|---|
-| Beranda (dashboard) | ✅ `index.html` | — |
+| Beranda (dashboard) | ✅ `index.html` | ✅ (`/`): ringkasan dari data penduduk & layanan |
 | Data Penduduk (warga + non-warga) | ✅ list + form + detail | ✅ CRUD (`/penduduk`) + seeder, status warga/non-warga |
 | Kartu Keluarga | ✅ list + form + detail | ✅ CRUD (`/kartu-keluarga`) |
 | Mutasi Penduduk (pindah masuk/keluar) | ✅ list + form | ✅ CRUD (`/mutasi`) |
@@ -83,12 +87,24 @@ npx serve .        # atau: php -S localhost:3000
 | Kematian | ✅ list + form | ✅ CRUD (`/kematian`) |
 | Calon Pemilih (laporan turunan) | ✅ | ✅ (`/calon-pemilih`): query dari penduduk per tanggal pemilihan, filter + urut + ekspor Excel/PDF (tanpa tabel) |
 | Layanan Surat | ✅ 10 halaman | ✅ langkah 0–8 selesai (lihat di bawah) |
-| Artikel + Kategori | ✅ | ⏳ |
+| Artikel + Kategori, Halaman Statis, Menu Navbar, Pengaturan Web | ✅ (artikel & kategori) | ⏳ menu sidebar bertanda "Segera" |
 | Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ✅ (`/wilayah` → `/wilayah/{id}`): CRUD + urutan + ekspor, agregat dari penduduk/KK |
 | Identitas Desa | ✅ settings form | ✅ (`/identitas-desa`) |
 | Pemerintah Desa (+ bagan organisasi) | ✅ | ✅ (`/pemerintah-desa`): CRUD + foto + urutan + ekspor + biodata PDF; isi otomatis dari penduduk; sumber penanda tangan surat |
 | Jabatan (master) | ✅ | ✅ (`/jabatan`): CRUD + urutan + ekspor + pratinjau bagan (Highcharts) |
-| Login & halaman error (403/404/500/503) | ✅ | ⏳ (auth menyusul) |
+| Pengaduan Warga | ✅ list + detail | ✅ (`/pengaduan`): tanggapan, ubah status, ekspor |
+| Laporan | — | ✅ (`/laporan`): rekap + ekspor Excel/PDF |
+| Statistik (Indeks Desa) | ✅ list + form | ✅ (`/statistik`) |
+| Login & halaman error (403/404/500/503) | ✅ | ✅ (`/masuk`): batas percobaan login, sesi dicabut saat akun/peran dinonaktifkan |
+| Pengguna & Hak Akses | ✅ | ✅ (`/pengguna`, `/hak-akses`): matriks izin per modul × aksi (lihat/tambah/ubah/hapus), izin khusus per pengguna |
+| Profil Saya | — | ✅ (`/akun`): ubah data akun & kata sandi |
+| Pengaturan Sistem | — | ✅ (`/pengaturan`): brand/logo, regional, keamanan login, kontak bantuan, mode pemeliharaan |
+| Notifikasi (lonceng topbar) | ✅ (dummy) | ✅ (`/notifikasi`): diturunkan dari data — permohonan surat menunggu diperiksa/TTD & pengaduan baru, sesuai hak akses; "Tandai dibaca" per pengguna |
+| Halaman informasi footer | — | ✅ `/privasi`, `/ketentuan`, `/bantuan` (panduan modul sesuai hak akses + FAQ) |
+
+Hak akses: setiap route di balik login melewati middleware `izin` dan **wajib** terpetakan
+di `App\Support\PetaIzin` (route baru tanpa peta ditolak 403; `PetaIzinTest` memeriksanya).
+Halaman yang cukup login saja masuk `PetaIzin::UMUM`.
 
 Semua form simpan memakai popup konfirmasi & popup error (`SD.formGuard`).
 Menu sidebar yang halamannya belum dibangun di Laravel bertanda **"Segera"**.
@@ -113,10 +129,9 @@ Catatan untuk langkah berikutnya:
 - Penanda tangan surat = perangkat **aktif** di Pemerintah Desa pada jabatan berkode
   `KADES`/`SEKDES` (satu pemegang aktif per jabatan). Bila kosong, cadangan dari
   isian kades/sekdes di Identitas Desa.
-- Kolom "User" di arsip (`surat.user_id`) masih kosong untuk surat baru sampai modul
-  login dibangun (`auth()->id()` null); data seeder diisi admin.
+- Kolom "User" di arsip (`surat.user_id`) terisi otomatis dengan pengguna yang menerbitkan surat.
 - Permohonan saat ini diinput operator; pengajuan mandiri oleh warga (login warga /
-  form publik non-warga) menyusul bersama modul Pengguna/Login.
+  form publik non-warga) belum dibangun.
 - Arsip hasil impor tanpa template (mis. "Surat Keterangan Belum Menikah") tidak punya
   `isi_html` → PDF hanya tersedia setelah operator mengunggah PDF bertanda tangan.
 

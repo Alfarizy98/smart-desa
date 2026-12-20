@@ -16,6 +16,7 @@ use App\Http\Controllers\KematianController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PemerintahDesaController;
 use App\Http\Controllers\MutasiController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PendudukController;
 use App\Http\Controllers\PengaturanSistemController;
 use App\Http\Controllers\PengaturanSuratController;
@@ -47,6 +48,13 @@ Route::post('keluar', [AuthController::class, 'keluar'])->name('logout');
 Route::get('akun', [AkunController::class, 'edit'])->name('akun.edit');
 Route::put('akun', [AkunController::class, 'update'])->name('akun.update');
 Route::put('akun/kata-sandi', [AkunController::class, 'password'])->name('akun.password');
+
+/* Notifikasi topbar & halaman informasi footer — cukup login (PetaIzin::UMUM) */
+Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+Route::post('notifikasi/dibaca', [NotifikasiController::class, 'dibaca'])->name('notifikasi.dibaca');
+Route::view('privasi', 'info.privasi', ['activeKey' => 'privasi'])->name('info.privasi');
+Route::view('ketentuan', 'info.ketentuan', ['activeKey' => 'ketentuan'])->name('info.ketentuan');
+Route::view('bantuan', 'info.bantuan', ['activeKey' => 'bantuan'])->name('info.bantuan');
 
 Route::get('/', [DashboardController::class, 'index'])->name('beranda');
 
