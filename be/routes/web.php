@@ -237,6 +237,8 @@ Route::resource('kategori-artikel', ArtikelKategoriController::class)->only(['in
 Route::resource('halaman-statis', HalamanStatisController::class)->except(['show'])
     ->parameters(['halaman-statis' => 'halaman']);
 Route::put('menu-web/{menu}/urutan', [WebMenuController::class, 'urutan'])->name('menu-web.urutan');
+Route::put('menu-web/{menu}/status', [WebMenuController::class, 'status'])->name('menu-web.status');
+Route::get('menu-web/{menu}/submenu', [WebMenuController::class, 'submenu'])->name('menu-web.submenu');
 Route::resource('menu-web', WebMenuController::class)->only(['index', 'store', 'update', 'destroy'])
     ->parameters(['menu-web' => 'menu']);
 Route::get('pengaturan-web', [PengaturanWebController::class, 'edit'])->name('pengaturan-web.edit');

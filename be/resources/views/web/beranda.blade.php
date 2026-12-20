@@ -10,7 +10,11 @@
 @section('body_class', 'ws-beranda')
 
 @section('content')
-  {{-- ===== Hero ===== --}}
+  {{-- ===== Hero: logo, judul (efek ketik), wilayah, cari ringkas, pintasan kartu putih ===== --}}
+  @php
+    $judulHero = trim(($web->judul_hero ?: 'Sistem Informasi Desa').' '.($desa->nama_desa ?: ''));
+    $wilayahHero = collect([$desa->nama_kecamatan ? 'Kec. '.$desa->nama_kecamatan : null, $desa->nama_kabupaten ? 'Kab. '.$desa->nama_kabupaten : null])->filter()->implode(' ');
+  @endphp
   <section class="ws-hero">
     @if ($web->gambar_hero_url)
       <img class="ws-hero__bg" src="{{ $web->gambar_hero_url }}" alt="" />
@@ -18,26 +22,20 @@
     <div class="ws-hero__isi">
       <div class="container">
         <img class="ws-hero__logo" src="{{ $desa->logo_url ?? asset('assets/img/logo-icon.png') }}" alt="Logo {{ $namaDesa }}" />
-        <div class="ws-hero__kecil">{{ $web->judul_hero }}</div>
-        <h1>{{ $namaDesa }}</h1>
-        @if ($desa->nama_kecamatan || $desa->nama_kabupaten)
-          <div class="ws-hero__wilayah">
-            {{ collect([$desa->nama_kecamatan ? 'Kecamatan '.$desa->nama_kecamatan : null, $desa->nama_kabupaten ? 'Kabupaten '.$desa->nama_kabupaten : null])->filter()->implode(', ') }}
-          </div>
-        @endif
-        @if ($web->subjudul_hero)
-          <p class="ws-hero__sub">{{ $web->subjudul_hero }}</p>
+        <h1 class="ws-hero__judul" aria-label="{{ $judulHero }}"><span data-ketik aria-hidden="true">{{ $judulHero }}</span><span class="ws-kursor" aria-hidden="true">|</span></h1>
+        @if ($wilayahHero)
+          <div class="ws-hero__wilayah">{{ $wilayahHero }}</div>
         @endif
 
         <form class="ws-cari" action="{{ route('web.berita') }}" method="get" role="search">
           <label for="wsCari" class="visually-hidden">Cari berita</label>
-          <input type="search" id="wsCari" name="q" placeholder="Cari berita, pengumuman, kegiatan desa…" maxlength="100" />
-          <button type="submit"><i class="bi bi-search"></i> Cari</button>
+          <input type="search" id="wsCari" name="q" placeholder="Cari..." maxlength="100" />
+          <button type="submit" aria-label="Cari"><i class="bi bi-search"></i></button>
         </form>
 
         <nav class="ws-pintas" aria-label="Pintasan">
-          @foreach ($pintasan as [$judul, $url, $ikon])
-            <a href="{{ $url }}"><i class="bi {{ $ikon }}"></i>{{ $judul }}</a>
+          @foreach ($pintasan as [$judul, $url, $ikon, $warna])
+            <a href="{{ $url }}"><i class="bi {{ $ikon }}" style="color: {{ $warna }}"></i><span>{{ $judul }}</span></a>
           @endforeach
         </nav>
       </div>

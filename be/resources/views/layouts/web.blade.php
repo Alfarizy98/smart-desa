@@ -49,30 +49,32 @@
 <body class="ws @yield('body_class')">
   <a class="visually-hidden-focusable ws-skip" href="#konten">Lewati ke konten</a>
 
-  {{-- ===== Navbar ===== --}}
+
+  {{-- ===== Navbar: menu di tengah, Beranda = ikon rumah, chevron pada dropdown ===== --}}
   <header class="ws-nav" id="wsNav">
-    <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Navigasi utama">
-      <div class="container">
-        <a class="navbar-brand ws-brand" href="{{ route('web.beranda') }}">
-          <img src="{{ $logoDesa }}" alt="Logo {{ $namaDesa }}" width="40" height="40" />
-          <span>
-            <strong>{{ $namaDesa }}</strong>
-            @if ($desa->nama_kabupaten)<small>Kab. {{ $desa->nama_kabupaten }}</small>@endif
-          </span>
+    <nav class="navbar navbar-expand-lg navbar-dark p-0" aria-label="Navigasi utama">
+      <div class="container-fluid px-0">
+        {{-- Identitas ringkas hanya di layar kecil (di desktop navbar murni menu) --}}
+        <a class="navbar-brand ws-brand d-lg-none" href="{{ route('web.beranda') }}">
+          <img src="{{ $logoDesa }}" alt="Logo {{ $namaDesa }}" width="36" height="36" />
+          <span><strong>{{ $namaDesa }}</strong></span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#wsMenu" aria-controls="wsMenu" aria-expanded="false" aria-label="Buka menu">
+        <button class="navbar-toggler me-3" type="button" data-bs-toggle="collapse" data-bs-target="#wsMenu" aria-controls="wsMenu" aria-expanded="false" aria-label="Buka menu">
           <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="collapse navbar-collapse" id="wsMenu">
-          <ul class="navbar-nav ms-auto align-items-lg-center">
+        <div class="collapse navbar-collapse justify-content-center" id="wsMenu">
+          <ul class="navbar-nav ws-menu">
             @foreach ($menuNav as $m)
-              @php $tab = $m->buka_tab_baru ? 'target=_blank rel=noopener' : ''; @endphp
+              @php
+                $tab = $m->buka_tab_baru ? 'target=_blank rel=noopener' : '';
+                $rumah = $m->isTetap();
+              @endphp
               @if ($m->anak->isNotEmpty())
                 @php $aktif = $aktifMenu($m) || $m->anak->contains(fn ($a) => $aktifMenu($a)); @endphp
                 <li class="nav-item dropdown">
-                  <a class="nav-link dropdown-toggle {{ $aktif ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ $m->judul }}</a>
+                  <a class="nav-link {{ $aktif ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ $m->judul }} <i class="bi bi-chevron-down ws-chev" aria-hidden="true"></i></a>
                   <ul class="dropdown-menu">
-                    @if ($m->tipe_tautan !== WebMenu::BERANDA || $m->target !== '/')
+                    @if (! $rumah && $m->tipe_tautan !== WebMenu::TANPA)
                       <li><a class="dropdown-item {{ $aktifMenu($m) ? 'active' : '' }}" href="{{ $m->href }}" {!! $tab !!}>{{ $m->judul }}</a></li>
                       <li><hr class="dropdown-divider" /></li>
                     @endif
@@ -81,19 +83,18 @@
                     @endforeach
                   </ul>
                 </li>
+              @elseif ($rumah)
+                <li class="nav-item">
+                  <a class="nav-link ws-menu__rumah {{ $aktifMenu($m) ? 'active' : '' }}" href="{{ $m->href }}" title="{{ $m->judul }}" @if ($aktifMenu($m)) aria-current="page" @endif>
+                    <i class="bi bi-house-door-fill" aria-hidden="true"></i><span class="d-lg-none ms-2">{{ $m->judul }}</span><span class="visually-hidden">{{ $m->judul }}</span>
+                  </a>
+                </li>
               @else
                 <li class="nav-item">
                   <a class="nav-link {{ $aktifMenu($m) ? 'active' : '' }}" href="{{ $m->href }}" {!! $tab !!} @if ($aktifMenu($m)) aria-current="page" @endif>{{ $m->judul }}</a>
                 </li>
               @endif
             @endforeach
-            <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-              @auth
-                <a class="btn btn-sm ws-btn-masuk" href="{{ url('/admin') }}"><i class="bi bi-speedometer2"></i> Dasbor</a>
-              @else
-                <a class="btn btn-sm ws-btn-masuk" href="{{ route('login') }}"><i class="bi bi-box-arrow-in-right"></i> Masuk</a>
-              @endauth
-            </li>
           </ul>
         </div>
       </div>

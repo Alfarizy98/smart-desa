@@ -1,20 +1,33 @@
-{{-- Isian modal menu. $p = prefix id ("am" tambah / "em" ubah). --}}
+{{-- Isian modal menu. $p = prefix id ("am" tambah / "em" ubah), $induk = menu induk (null = menu utama). --}}
 <div class="modal-body">
+  <input type="hidden" name="induk_id" value="{{ $induk?->id }}" />
+  @if ($induk)
+    <div class="alert alert-light border small py-2 mb-3"><i class="bi bi-diagram-2 text-success"></i> Submenu dari <strong>{{ $induk->judul }}</strong> — tampil di dropdown menu tersebut.</div>
+  @endif
   <div class="mb-3">
-    <label class="form-label req" for="{{ $p }}Judul">Judul Menu</label>
-    <input type="text" class="form-control" id="{{ $p }}Judul" name="judul" maxlength="60" placeholder="mis. Profil Desa" required />
-    <div class="invalid-feedback">Judul menu wajib diisi.</div>
+    <label class="form-label req" for="{{ $p }}Judul">Nama {{ $induk ? 'Submenu' : 'Menu' }}</label>
+    <input type="text" class="form-control" id="{{ $p }}Judul" name="judul" maxlength="60" placeholder="{{ $induk ? 'mis. Sejarah Desa' : 'mis. Profil Desa' }}" required />
+    <div class="invalid-feedback">Nama menu wajib diisi.</div>
   </div>
   <div class="mb-3" id="{{ $p }}TipeWrap">
-    <label class="form-label req d-block">Tipe Tautan</label>
+    <label class="form-label req d-block">Tautan</label>
+    @php
+      $tipeOpsi = [['Halaman', 'Halaman Statis', 'bi-file-earmark-text'], ['Kategori', 'Kategori Artikel', 'bi-tags'], ['Luar', 'Tautan Luar', 'bi-box-arrow-up-right'], ['Beranda', 'Beranda', 'bi-house-door']];
+      if (! $induk) {
+          array_unshift($tipeOpsi, ['Tanpa', 'Tanpa Tautan', 'bi-hash']);
+      }
+    @endphp
     <div class="segmented flex-wrap" role="radiogroup" aria-label="Tipe tautan menu" id="{{ $p }}TipeGroup">
-      @foreach ([['Beranda', 'Beranda', 'bi-house-door'], ['Halaman', 'Halaman Statis', 'bi-file-earmark-text'], ['Kategori', 'Kategori Artikel', 'bi-tags'], ['Luar', 'Tautan Luar', 'bi-box-arrow-up-right']] as [$id, $tipe, $ikon])
-        <input type="radio" name="tipe_tautan" id="{{ $p }}Tipe{{ $id }}" value="{{ $tipe }}" @checked($tipe === 'Halaman Statis') />
+      @foreach ($tipeOpsi as [$id, $tipe, $ikon])
+        <input type="radio" name="tipe_tautan" id="{{ $p }}Tipe{{ $id }}" value="{{ $tipe }}" @checked($tipe === ($induk ? 'Halaman Statis' : 'Tanpa Tautan')) />
         <label for="{{ $p }}Tipe{{ $id }}"><i class="bi {{ $ikon }}"></i> {{ $tipe }}</label>
       @endforeach
     </div>
+    @unless ($induk)
+      <div class="form-hint">"Tanpa Tautan" (#) = menu pembungkus dropdown; tampil di navbar setelah punya submenu aktif.</div>
+    @endunless
   </div>
-  <div class="cond-group show mb-3" id="{{ $p }}GrpHalaman">
+  <div class="cond-group mb-3" id="{{ $p }}GrpHalaman">
     <label class="form-label req" for="{{ $p }}Halaman">Halaman Statis</label>
     <select class="form-select" id="{{ $p }}Halaman" name="halaman_id">
       @forelse ($halaman as $h)
@@ -40,16 +53,6 @@
       <input class="form-check-input" type="checkbox" id="{{ $p }}TabBaru" name="buka_tab_baru" value="1" checked />
       <label class="form-check-label" for="{{ $p }}TabBaru">Buka di tab baru</label>
     </div>
-  </div>
-  <div class="mb-3" id="{{ $p }}IndukWrap">
-    <label class="form-label" for="{{ $p }}Induk">Menu Induk</label>
-    <select class="form-select" id="{{ $p }}Induk" name="induk_id">
-      <option value="">— Tidak ada (Menu Utama) —</option>
-      @foreach ($opsiInduk as $o)
-        @unless ($o->isTetap())<option value="{{ $o->id }}">{{ $o->judul }}</option>@endunless
-      @endforeach
-    </select>
-    <div class="form-hint">Pilih menu induk agar tampil sebagai submenu (dropdown).</div>
   </div>
   <div class="mb-1">
     <label class="form-label req d-block">Status</label>

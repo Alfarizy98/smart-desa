@@ -11,7 +11,8 @@ use Illuminate\Validation\Rule;
 
 /**
  * Field target mengikuti tipe tautan (FE: cond-group):
- *   Beranda → "/" · Halaman Statis → halaman_id · Kategori Artikel → kategori_id · Tautan Luar → url_luar.
+ *   Beranda → "/" · Halaman Statis → halaman_id · Kategori Artikel → kategori_id · Tautan Luar → url_luar
+ *   · Tanpa Tautan → "#" (menu utama pembungkus dropdown).
  * Nilai `target` (path/URL) diturunkan di sini lewat targetTersusun().
  */
 class WebMenuRequest extends FormRequest
@@ -44,7 +45,12 @@ class WebMenuRequest extends FormRequest
 
         return [
             'judul' => ['required', 'string', 'max:60'],
-            'tipe_tautan' => ['required', Rule::in(WebMenu::TIPE)],
+            'tipe_tautan' => ['required', Rule::in(WebMenu::TIPE),
+                function (string $a, mixed $v, Closure $fail) {
+                    if ($v === WebMenu::TANPA && $this->filled('induk_id')) {
+                        $fail('Submenu harus punya tujuan; "Tanpa Tautan" hanya untuk menu utama.');
+                    }
+                }],
             'halaman_id' => [Rule::requiredIf($tipe === WebMenu::HALAMAN), 'nullable', 'integer', Rule::exists('halaman_statis', 'id')],
             'kategori_id' => [Rule::requiredIf($tipe === WebMenu::KATEGORI), 'nullable', 'integer', Rule::exists('artikel_kategori', 'id')],
             'url_luar' => [Rule::requiredIf($tipe === WebMenu::LUAR), 'nullable', 'string', 'max:255', 'regex:#^https?://[^\s]+$#i'],
@@ -73,6 +79,7 @@ class WebMenuRequest extends FormRequest
             WebMenu::HALAMAN => HalamanStatis::findOrFail($d['halaman_id'])->path,
             WebMenu::KATEGORI => '/kategori/'.ArtikelKategori::findOrFail($d['kategori_id'])->slug,
             WebMenu::LUAR => $d['url_luar'],
+            WebMenu::TANPA => '#',
         };
 
         return [

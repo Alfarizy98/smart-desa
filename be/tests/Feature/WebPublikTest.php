@@ -31,7 +31,7 @@ class WebPublikTest extends TestCase
             ->assertSee('Sukamaju')
             ->assertSee('Berita &amp; Pengumuman', false)
             ->assertSee('Musyawarah Desa Bahas APBDes 2026')
-            ->assertSee(route('login'), false)
+            ->assertDontSee(route('login'), false)   // tanpa tautan login di situs publik
             ->assertDontSee('Peringatan HUT RI ke-81');   // draf tidak tampil
 
         // Navbar dari web_menu: aktif saja, submenu di dropdown, tautan luar tab baru

@@ -4,8 +4,8 @@
 
      1. Field kondisional target (Halaman/Kategori/Tautan Luar) mengikuti Tipe Tautan
         (.cond-group.show) + `required` hanya pada field yang tampil.
-     2. Modal Ubah diisi dari data-menu tombol baris. Menu tetap (Beranda) →
-        tipe & induk dikunci. Menu yang punya submenu → tidak bisa dijadikan submenu.
+     2. Modal Ubah diisi dari data-menu tombol baris. Menu tetap (Beranda) → tipe dikunci.
+        Induk ditentukan halaman (Menu Navbar = utama, Sub Menu X = submenu X) lewat input hidden.
      3. Modal Hapus: data-action + data-nama.
      4. Simpan lewat SD.formGuard; validasi server gagal → modal dibuka lagi (#modalLama).
    ========================================================================== */
@@ -44,10 +44,6 @@
     if (d.kategori_id) $(`#${p}Kategori`).value = String(d.kategori_id);
     $(`#${p}Url`).value = d.url_luar || "";
     $(`#${p}TabBaru`).checked = d.buka_tab_baru === undefined ? true : !!(d.buka_tab_baru && d.buka_tab_baru !== "0");
-    const induk = $(`#${p}Induk`);
-    induk.value = d.induk_id ? String(d.induk_id) : "";
-    // Menu tidak boleh jadi induk dirinya sendiri
-    $$("option", induk).forEach((o) => { o.disabled = d.id && o.value === String(d.id); });
     $(`#${p}St${d.status === "Nonaktif" ? "Nonaktif" : "Aktif"}`).checked = true;
     sync();
   }
@@ -61,10 +57,9 @@
       isi("em", d, syncEm);
       $("#editMenuForm").action = d.action;
       $("#emModal").value = "edit:" + d.id;
-      // Beranda (tetap): tipe & induk dikunci
+      // Beranda (tetap): tipe dikunci
       const tetap = !!d.tetap;
       $("#emTipeWrap").classList.toggle("d-none", tetap);
-      $("#emIndukWrap").classList.toggle("d-none", tetap || !!d.punya_anak);
       $("#emTetapInfo").classList.toggle("d-none", !tetap);
       if (tetap) ["#emGrpHalaman", "#emGrpKategori", "#emGrpLuar"].forEach((s) => $(s).classList.remove("show"));
     };

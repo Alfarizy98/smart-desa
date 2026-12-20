@@ -47,7 +47,7 @@
                       <label class="form-label req" for="fmJudulHero">Judul Utama</label>
                       <input type="text" class="form-control {{ $err('judul_hero') }}" id="fmJudulHero" name="judul_hero" value="{{ $val('judul_hero') }}" maxlength="120" required />
                       <x-ferr for="judul_hero" pesan="Judul utama wajib diisi." />
-                      <div class="form-hint">Tampil di atas nama desa, mis. "Website Resmi Pemerintah Desa".</div>
+                      <div class="form-hint">Tampil di hero sebelum nama desa (huruf kapital), mis. "Sistem Informasi Desa" → SISTEM INFORMASI DESA SUKAMAJU.</div>
                     </div>
                     <div class="col-md-6">
                       <label class="form-label" for="fmSubHero">Subjudul</label>

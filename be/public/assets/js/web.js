@@ -46,3 +46,21 @@
     });
   });
 })();
+
+/* Judul hero: efek mengetik berulang (teks lengkap tetap di aria-label h1) */
+(function () {
+  "use strict";
+  const el = document.querySelector("[data-ketik]");
+  if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const teks = el.textContent.trim();
+  let i = 0, hapus = false;
+  el.textContent = "";
+  (function langkah() {
+    i += hapus ? -1 : 1;
+    el.textContent = teks.slice(0, i);
+    let jeda = hapus ? 35 : 85;
+    if (!hapus && i === teks.length) { hapus = true; jeda = 2600; }
+    else if (hapus && i === 0) { hapus = false; jeda = 500; }
+    setTimeout(langkah, jeda);
+  })();
+})();

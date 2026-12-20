@@ -63,10 +63,55 @@ class AplikasiWebTest extends TestCase
         foreach ([
             route('artikel.index'), route('artikel.create'), route('artikel.edit', $a),
             route('kategori-artikel.index'), route('halaman-statis.index'), route('halaman-statis.create'),
-            route('halaman-statis.edit', $h), route('menu-web.index'), route('pengaturan-web.edit'),
+            route('halaman-statis.edit', $h), route('menu-web.index'), route('menu-web.submenu', WebMenu::where('judul', 'Layanan')->first()), route('pengaturan-web.edit'),
         ] as $url) {
             $this->get($url)->assertOk()->assertSee(route('web.beranda'), false);
         }
+    }
+
+    public function test_menu_bertingkat_halaman_submenu_kunci_dan_tanpa_tautan(): void
+    {
+        $profil = WebMenu::where('judul', 'Profil Desa')->first();
+
+        // Halaman utama hanya menu utama; submenu di halaman Sub Menu induknya
+        $utama = $this->get(route('menu-web.index'))->assertOk()
+            ->assertSee(route('menu-web.submenu', $profil), false)->viewData('menu');
+        $this->assertTrue($utama->every(fn ($m) => $m->induk_id === null));
+        $sub = $this->get(route('menu-web.submenu', $profil))->assertOk()
+            ->assertSee('Submenu')->assertSee('Sejarah Desa')->viewData('menu');
+        $this->assertSame(['Sejarah Desa', 'Visi & Misi', 'Struktur Organisasi'], $sub->pluck('judul')->all());
+        $this->get(route('menu-web.submenu', WebMenu::where('judul', 'Sejarah Desa')->first()))->assertNotFound();
+
+        // Tambah submenu dari halaman Sub Menu → kembali ke halaman itu
+        $this->post(route('menu-web.store'), [
+            'judul' => 'Peta Desa', 'tipe_tautan' => WebMenu::LUAR, 'url_luar' => 'https://peta.example.id',
+            'induk_id' => $profil->id, 'status' => 'Aktif', '_modal' => 'tambah',
+        ])->assertRedirect(route('menu-web.submenu', $profil));
+
+        // Kunci / buka
+        $sejarah = WebMenu::where('judul', 'Sejarah Desa')->first();
+        $this->put(route('menu-web.status', $sejarah))->assertSessionHas('sukses');
+        $this->assertSame('Nonaktif', $sejarah->fresh()->status);
+        $this->assertNotContains('Sejarah Desa', WebMenu::navbar()->firstWhere('id', $profil->id)->anak->pluck('judul'));
+        $this->put(route('menu-web.status', $sejarah));
+        $this->assertSame('Aktif', $sejarah->fresh()->status);
+
+        // Menu utama "Tanpa Tautan": target '#', tersembunyi sampai punya submenu aktif
+        $this->post(route('menu-web.store'), ['judul' => 'Data Desa', 'tipe_tautan' => WebMenu::TANPA, 'status' => 'Aktif', '_modal' => 'tambah'])
+            ->assertRedirect(route('menu-web.index'));
+        $data = WebMenu::where('judul', 'Data Desa')->first();
+        $this->assertSame('#', $data->target);
+        $this->assertNotContains('Data Desa', WebMenu::navbar()->pluck('judul'));
+        $this->post(route('menu-web.store'), [
+            'judul' => 'Statistik', 'tipe_tautan' => WebMenu::KATEGORI, 'kategori_id' => $this->kat('berita')->id,
+            'induk_id' => $data->id, 'status' => 'Aktif', '_modal' => 'tambah',
+        ]);
+        $this->assertContains('Data Desa', WebMenu::navbar()->pluck('judul'));
+        $this->get('/')->assertSee('Statistik')->assertDontSee('href="#" >Data Desa', false);
+
+        // Submenu wajib punya tujuan
+        $this->post(route('menu-web.store'), ['judul' => 'X', 'tipe_tautan' => WebMenu::TANPA, 'induk_id' => $data->id, 'status' => 'Aktif', '_modal' => 'tambah'])
+            ->assertSessionHasErrors('tipe_tautan');
     }
 
     public function test_daftar_artikel_dan_filter(): void

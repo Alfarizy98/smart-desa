@@ -28,7 +28,7 @@ class PengaturanWeb extends Model
     private const CACHE_KEY = 'pengaturan_web:atribut';
 
     public const STANDAR = [
-        'judul_hero' => 'Website Resmi Pemerintah Desa',
+        'judul_hero' => 'Sistem Informasi Desa',
         'subjudul_hero' => 'Informasi, layanan, dan kabar terbaru dari desa untuk seluruh warga.',
         'sekilas_info' => null,
         'judul_sambutan' => 'Serba Serbi Desa',

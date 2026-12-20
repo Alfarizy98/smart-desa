@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Menu Navbar — Smart Desa')
+@section('title', ($induk ? 'Submenu '.$induk->judul : 'Menu Navbar').' — Smart Desa')
 
 @php
   use App\Models\WebMenu;
@@ -9,18 +9,25 @@
   $halamanPerPath = $halaman->keyBy(fn ($h) => '/halaman/'.$h->slug);
   $kategoriPerPath = $kategori->keyBy(fn ($k) => '/kategori/'.$k->slug);
   $namaDesa = \App\Models\IdentitasDesa::ambil()->nama_desa;
+  $label = $induk ? 'Submenu' : 'Menu';
 @endphp
 
 @section('content')
         <div class="page-head">
           <div>
-            <h1>Menu <span>Navbar</span></h1>
-            <p>Atur menu navigasi yang tampil di web publik{{ $namaDesa ? ' Desa '.$namaDesa : '' }}.</p>
+            @if ($induk)
+              <a href="{{ route('menu-web.index') }}" class="small text-muted-2 d-inline-flex align-items-center gap-1 mb-1"><i class="bi bi-arrow-left"></i> Menu Navbar</a>
+              <h1>Submenu <span>{{ $induk->judul }}</span></h1>
+              <p>Submenu tampil sebagai dropdown di bawah menu <strong>{{ $induk->judul }}</strong>.</p>
+            @else
+              <h1>Menu <span>Navbar</span></h1>
+              <p>Atur menu navigasi web publik{{ $namaDesa ? ' Desa '.$namaDesa : '' }}. Klik <i class="bi bi-list-nested"></i> untuk mengelola submenu tiap menu.</p>
+            @endif
           </div>
           <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-ghost d-inline-flex align-items-center gap-2" href="{{ route('web.beranda') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Lihat Web</a>
             @can('web_menu.tambah')
-              <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="modal" data-bs-target="#addMenuModal"><i class="bi bi-plus-lg"></i> Tambah Menu</button>
+              <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="modal" data-bs-target="#addMenuModal"><i class="bi bi-plus-lg"></i> Tambah {{ $label }}</button>
             @endcan
           </div>
         </div>
@@ -29,20 +36,22 @@
           <div class="alert alert-success d-flex align-items-center gap-2" role="alert"><i class="bi bi-check-circle-fill"></i> {{ session('sukses') }}</div>
         @endif
 
-        <div class="row g-3 mb-4">
-          @foreach ([['total', 'tint-green', 'bi-list-nested', 'Total Menu'], ['utama', 'tint-blue', 'bi-menu-button-wide', 'Menu Utama'], ['sub', 'tint-purple', 'bi-arrow-return-right', 'Submenu'], ['nonaktif', 'tint-amber', 'bi-slash-circle', 'Nonaktif']] as [$k, $tint, $ikon, $label])
-            <div class="col-6 col-lg-3">
-              <div class="stat-chip">
-                <span class="stat-chip__icon {{ $tint }}"><i class="bi {{ $ikon }}"></i></span>
-                <div><div class="stat-chip__value">{{ $stats[$k] }}</div><div class="stat-chip__label">{{ $label }}</div></div>
+        @unless ($induk)
+          <div class="row g-3 mb-4">
+            @foreach ([['total', 'tint-green', 'bi-list-nested', 'Total Menu'], ['utama', 'tint-blue', 'bi-menu-button-wide', 'Menu Utama'], ['sub', 'tint-purple', 'bi-arrow-return-right', 'Submenu'], ['nonaktif', 'tint-amber', 'bi-slash-circle', 'Nonaktif']] as [$k, $tint, $ikon, $lbl])
+              <div class="col-6 col-lg-3">
+                <div class="stat-chip">
+                  <span class="stat-chip__icon {{ $tint }}"><i class="bi {{ $ikon }}"></i></span>
+                  <div><div class="stat-chip__value">{{ $stats[$k] }}</div><div class="stat-chip__label">{{ $lbl }}</div></div>
+                </div>
               </div>
-            </div>
-          @endforeach
-        </div>
+            @endforeach
+          </div>
+        @endunless
 
         <div class="card">
           <div class="card-header">
-            <h2 class="card-title"><i class="bi bi-list-nested text-success me-1"></i> Susunan Menu</h2>
+            <h2 class="card-title"><i class="bi bi-list-nested text-success me-1"></i> {{ $induk ? 'Daftar Submenu' : 'Susunan Menu Utama' }}</h2>
             <span class="text-muted-2 small">Urutan tampil sesuai daftar di bawah</span>
           </div>
           <div class="table-wrap">
@@ -51,7 +60,7 @@
                 <tr>
                   <th scope="col">No</th>
                   <th scope="col">Aksi</th>
-                  <th scope="col">Judul Menu</th>
+                  <th scope="col">Judul {{ $label }}</th>
                   <th scope="col">Tipe Tautan</th>
                   <th scope="col">Tujuan</th>
                   <th scope="col">Status</th>
@@ -60,11 +69,9 @@
               <tbody id="menuBody">
                 @forelse ($menu as $m)
                   @php
-                    [$pertama, $terakhir] = $batas[(string) $m->induk_id];
                     $data = [
                         'id' => $m->id, 'judul' => $m->judul, 'tipe_tautan' => $m->tipe_tautan, 'status' => $m->status,
-                        'induk_id' => $m->induk_id, 'buka_tab_baru' => $m->buka_tab_baru, 'tetap' => $m->isTetap(),
-                        'punya_anak' => $menu->where('induk_id', $m->id)->isNotEmpty(),
+                        'buka_tab_baru' => $m->buka_tab_baru, 'tetap' => $m->isTetap(),
                         'halaman_id' => $halamanPerPath[$m->target]->id ?? null,
                         'kategori_id' => $kategoriPerPath[$m->target]->id ?? null,
                         'url_luar' => $m->tipe_tautan === WebMenu::LUAR ? $m->target : '',
@@ -77,25 +84,37 @@
                     <td class="text-nowrap">
                       <div class="row-actions">
                         @if ($bolehUbah)
-                          @foreach (['naik' => [$m->id === $pertama, 'bi-arrow-up', 'Naikkan'], 'turun' => [$m->id === $terakhir, 'bi-arrow-down', 'Turunkan']] as $arah => [$mati, $ikon, $label])
-                            <form method="post" action="{{ route('menu-web.urutan', $m) }}" class="d-inline">@csrf @method('PUT')<input type="hidden" name="arah" value="{{ $arah }}" /><button type="submit" class="btn btn-ghost @if($mati) is-disabled @endif" @if($mati) tabindex="-1" aria-disabled="true" @endif title="{{ $label }} urutan" aria-label="{{ $label }} urutan {{ $m->judul }}"><i class="bi {{ $ikon }} text-success"></i></button></form>
+                          @foreach (['naik' => [$loop->first, 'bi-arrow-up', 'Naikkan'], 'turun' => [$loop->last, 'bi-arrow-down', 'Turunkan']] as $arah => [$mati, $ikon, $lbl])
+                            <form method="post" action="{{ route('menu-web.urutan', $m) }}" class="d-inline">@csrf @method('PUT')<input type="hidden" name="arah" value="{{ $arah }}" /><button type="submit" class="btn btn-ghost @if ($mati) is-disabled @endif" @if ($mati) tabindex="-1" aria-disabled="true" @endif title="{{ $lbl }} urutan" aria-label="{{ $lbl }} urutan {{ $m->judul }}"><i class="bi {{ $ikon }} text-success"></i></button></form>
                           @endforeach
-                          <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah menu {{ $m->judul }}" data-bs-toggle="modal" data-bs-target="#editMenuModal" data-menu="{{ json_encode($data) }}"><i class="bi bi-pencil text-warning"></i></button>
+                        @endif
+                        @if (! $induk && ! $m->isTetap())
+                          <a href="{{ route('menu-web.submenu', $m) }}" class="btn btn-ghost" title="Kelola submenu ({{ $m->anak_count }})" aria-label="Kelola submenu {{ $m->judul }}"><i class="bi bi-list-nested text-primary"></i></a>
+                        @endif
+                        @if ($bolehUbah)
+                          <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah {{ $m->judul }}" data-bs-toggle="modal" data-bs-target="#editMenuModal" data-menu="{{ json_encode($data) }}"><i class="bi bi-pencil text-warning"></i></button>
+                          <form method="post" action="{{ route('menu-web.status', $m) }}" class="d-inline">@csrf @method('PUT')
+                            <button type="submit" class="btn btn-ghost" title="{{ $m->isAktif() ? 'Nonaktifkan (sembunyikan dari navbar)' : 'Aktifkan' }}" aria-label="{{ $m->isAktif() ? 'Nonaktifkan' : 'Aktifkan' }} {{ $m->judul }}"><i class="bi {{ $m->isAktif() ? 'bi-unlock' : 'bi-lock' }} text-muted-2"></i></button>
+                          </form>
                         @endif
                         @if ($bolehHapus)
                           @if ($m->isTetap())
-                            <button type="button" class="btn btn-ghost is-disabled" tabindex="-1" aria-disabled="true" title="Menu tetap, tidak dapat dihapus" aria-label="Hapus menu {{ $m->judul }} (dinonaktifkan)"><i class="bi bi-trash text-danger"></i></button>
+                            <button type="button" class="btn btn-ghost is-disabled" tabindex="-1" aria-disabled="true" title="Menu tetap, tidak dapat dihapus" aria-label="Hapus {{ $m->judul }} (dinonaktifkan)"><i class="bi bi-trash text-danger"></i></button>
                           @else
-                            <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus menu {{ $m->judul }}" data-bs-toggle="modal" data-bs-target="#deleteMenuModal" data-action="{{ route('menu-web.destroy', $m) }}" data-nama="{{ $m->judul }}"><i class="bi bi-trash text-danger"></i></button>
+                            <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus {{ $m->judul }}" data-bs-toggle="modal" data-bs-target="#deleteMenuModal" data-action="{{ route('menu-web.destroy', $m) }}" data-nama="{{ $m->judul }}"><i class="bi bi-trash text-danger"></i></button>
                           @endif
                         @endif
                       </div>
                     </td>
-                    @if ($m->induk_id)
-                      <td class="ps-4 text-muted-2"><i class="bi bi-arrow-return-right me-1"></i> {{ $m->judul }}</td>
-                    @else
-                      <td class="fw-semibold">@if ($m->isTetap())<i class="bi bi-house-door text-muted-2 me-1"></i> @endif{{ $m->judul }}</td>
-                    @endif
+                    <td>
+                      <span class="fw-semibold">@if ($m->isTetap())<i class="bi bi-house-door text-muted-2 me-1"></i>@endif{{ $m->judul }}</span>
+                      @if (! $induk && ! $m->isTetap())
+                        <div class="small"><a href="{{ route('menu-web.submenu', $m) }}" class="text-muted-2"><i class="bi bi-arrow-return-right"></i> {{ $m->anak_count ? $m->anak_count.' submenu' : 'Belum ada submenu' }}</a></div>
+                      @endif
+                      @if (! $induk && $m->tipe_tautan === WebMenu::TANPA && ! $m->anak_count)
+                        <div class="small text-warning"><i class="bi bi-info-circle"></i> Belum tampil di navbar — tambahkan submenu.</div>
+                      @endif
+                    </td>
                     <td><span class="badge-soft {{ WebMenu::BADGE[$m->tipe_tautan] ?? 'is-inactive' }}">{{ $m->tipe_tautan }}</span></td>
                     <td class="mono text-muted-2">
                       {{ $m->target }}
@@ -105,7 +124,7 @@
                     <td><span class="badge-soft {{ $m->isAktif() ? 'is-active' : 'is-inactive' }}">{{ $m->status }}</span></td>
                   </tr>
                 @empty
-                  <tr><td colspan="6"><div class="empty-state"><i class="bi bi-list-nested"></i><p>Belum ada menu. Klik "Tambah Menu".</p></div></td></tr>
+                  <tr><td colspan="6"><div class="empty-state"><i class="bi bi-list-nested"></i><p>Belum ada {{ strtolower($label) }}. Klik "Tambah {{ $label }}".</p></div></td></tr>
                 @endforelse
               </tbody>
             </table>
@@ -118,7 +137,7 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title d-flex align-items-center gap-2" id="addMenuLabel"><i class="bi bi-plus-square text-success"></i> Tambah Menu</h5>
+          <h5 class="modal-title d-flex align-items-center gap-2" id="addMenuLabel"><i class="bi bi-plus-square text-success"></i> Tambah {{ $label }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
         <form id="addMenuForm" method="post" action="{{ route('menu-web.store') }}" novalidate>
@@ -127,7 +146,7 @@
           @include('web-menu._field', ['p' => 'am'])
           <div class="modal-footer">
             <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan Menu</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan {{ $label }}</button>
           </div>
         </form>
       </div>
@@ -138,14 +157,14 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title d-flex align-items-center gap-2" id="editMenuLabel"><i class="bi bi-pencil text-success"></i> Ubah Menu</h5>
+          <h5 class="modal-title d-flex align-items-center gap-2" id="editMenuLabel"><i class="bi bi-pencil text-success"></i> Ubah {{ $label }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
         <form id="editMenuForm" method="post" action="#" novalidate>
           @csrf @method('PUT')
           <input type="hidden" name="_modal" value="" id="emModal" />
           @include('web-menu._field', ['p' => 'em'])
-          <div class="px-3 pb-2 small text-muted-2 d-none" id="emTetapInfo"><i class="bi bi-info-circle"></i> Menu Beranda adalah menu tetap: hanya judul dan status yang dapat diubah.</div>
+          <div class="px-3 pb-2 small text-muted-2 d-none" id="emTetapInfo"><i class="bi bi-info-circle"></i> Menu Beranda adalah menu tetap: hanya nama dan status yang dapat diubah.</div>
           <div class="modal-footer">
             <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
             <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan Perubahan</button>
@@ -160,8 +179,8 @@
       <div class="modal-content">
         <div class="modal-body text-center p-4">
           <div class="stat-card__icon tint-rose mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem;"><i class="bi bi-exclamation-triangle"></i></div>
-          <h5 class="mb-1" id="deleteMenuLabel">Hapus menu <span id="deleteNama">-</span>?</h5>
-          <p class="text-muted-2 mb-4">Menu akan hilang dari navbar web publik. Menu yang masih punya submenu tidak dapat dihapus.</p>
+          <h5 class="mb-1" id="deleteMenuLabel">Hapus {{ strtolower($label) }} <span id="deleteNama">-</span>?</h5>
+          <p class="text-muted-2 mb-4">{{ $label }} akan hilang dari navbar web publik.@unless ($induk) Menu yang masih punya submenu tidak dapat dihapus.@endunless</p>
           <form method="post" action="#" id="deleteForm" class="d-flex gap-2 justify-content-center">
             @csrf @method('DELETE')
             <button type="button" class="btn btn-ghost px-4" data-bs-dismiss="modal">Batal</button>

@@ -29,7 +29,10 @@ class WebMenu extends Model
 
     public const LUAR = 'Tautan Luar';
 
-    public const TIPE = [self::BERANDA, self::HALAMAN, self::KATEGORI, self::LUAR];
+    /** Menu utama tanpa tujuan (href "#") — hanya wadah dropdown submenu. */
+    public const TANPA = 'Tanpa Tautan';
+
+    public const TIPE = [self::BERANDA, self::HALAMAN, self::KATEGORI, self::LUAR, self::TANPA];
 
     /** tipe => kelas badge (selaras FE). */
     public const BADGE = [
@@ -37,6 +40,7 @@ class WebMenu extends Model
         self::HALAMAN => 'is-moved',
         self::KATEGORI => 'is-pending',
         self::LUAR => 'is-purple',
+        self::TANPA => 'is-inactive',
     ];
 
     public const STATUS = ['Aktif', 'Nonaktif'];
@@ -64,7 +68,11 @@ class WebMenu extends Model
 
     public function getHrefAttribute(): string
     {
-        return $this->tipe_tautan === self::LUAR ? $this->target : url($this->target ?: '/');
+        return match ($this->tipe_tautan) {
+            self::LUAR => $this->target,
+            self::TANPA => '#',
+            default => url($this->target ?: '/'),
+        };
     }
 
     /** Daftar admin: menu utama lalu submenu tepat di bawah induknya. */
@@ -82,12 +90,14 @@ class WebMenu extends Model
         return $hasil;
     }
 
-    /** Navbar publik: menu utama aktif + submenu aktif. */
+    /** Navbar publik: menu utama aktif + submenu aktif. Menu "Tanpa Tautan" tanpa submenu aktif disembunyikan. */
     public static function navbar(): Collection
     {
         return static::whereNull('induk_id')->where('status', 'Aktif')
             ->with(['anak' => fn ($q) => $q->where('status', 'Aktif')])
-            ->orderBy('urutan')->orderBy('id')->get();
+            ->orderBy('urutan')->orderBy('id')->get()
+            ->reject(fn (self $m) => $m->tipe_tautan === self::TANPA && $m->anak->isEmpty())
+            ->values();
     }
 
     public function scopeUtama(Builder $q): Builder

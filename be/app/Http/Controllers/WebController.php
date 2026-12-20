@@ -51,13 +51,14 @@ class WebController extends Controller
     private function pintasan(): array
     {
         $ikon = [
-            'profil-desa' => 'bi-house-heart', 'sejarah-desa' => 'bi-hourglass-split', 'visi-misi' => 'bi-bullseye',
-            'struktur-organisasi' => 'bi-diagram-3', 'layanan' => 'bi-ui-checks-grid', 'galeri' => 'bi-images',
-            'kontak' => 'bi-telephone',
+            'profil-desa' => ['bi-house-heart-fill', '#e8590c'], 'sejarah-desa' => ['bi-hourglass-split', '#a0522d'],
+            'visi-misi' => ['bi-bullseye', '#e03131'], 'struktur-organisasi' => ['bi-diagram-3-fill', '#1c7ed6'],
+            'layanan' => ['bi-ui-checks-grid', '#7048e8'], 'galeri' => ['bi-images', '#2f9e44'],
+            'kontak' => ['bi-telephone-fill', '#0c8599'],
         ];
         $hasil = HalamanStatis::terbit()->orderBy('id')->limit(7)->get(['judul', 'slug'])
-            ->map(fn ($h) => [$h->judul, $h->url, $ikon[$h->slug] ?? 'bi-file-earmark-text'])->all();
-        array_splice($hasil, min(3, count($hasil)), 0, [['Berita Desa', route('web.berita'), 'bi-newspaper']]);
+            ->map(fn ($h) => [$h->judul, $h->url, ...($ikon[$h->slug] ?? ['bi-file-earmark-text-fill', '#495057'])])->all();
+        array_splice($hasil, min(3, count($hasil)), 0, [['Arsip Berita', route('web.berita'), 'bi-archive-fill', '#f08c00']]);
 
         return $hasil;
     }
