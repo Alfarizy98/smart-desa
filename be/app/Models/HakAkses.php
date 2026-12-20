@@ -27,7 +27,7 @@ class HakAkses extends Model
     public const MODUL = [
         'Kependudukan' => [
             'penduduk' => 'Data Penduduk',
-            'kk' => 'Kartu Keluarga',
+            'kk' => 'Data Keluarga',
             'mutasi' => 'Mutasi Penduduk',
             'peristiwa' => 'Kelahiran & Kematian',
         ],

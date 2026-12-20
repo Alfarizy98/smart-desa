@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Smart Desa — Kartu Keluarga')
+@section('title', 'Smart Desa — Data Keluarga')
 
 @php
   $badgeKelas = ['Prasejahtera' => 'is-dead', 'Sejahtera I' => 'is-pending', 'Sejahtera II' => 'is-moved', 'Mampu' => 'is-active'];
@@ -15,7 +15,7 @@
 
         <div class="page-head">
           <div>
-            <h1>Kartu <span>Keluarga</span></h1>
+            <h1>Data <span>Keluarga</span></h1>
             <p>Kelola data Kartu Keluarga Desa Sukamaju — cari, saring, dan cetak.</p>
           </div>
           <div class="d-flex flex-wrap gap-2">
