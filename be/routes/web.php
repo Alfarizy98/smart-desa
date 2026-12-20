@@ -6,6 +6,7 @@ use App\Http\Controllers\ArtikelKategoriController;
 use App\Http\Controllers\HalamanStatisController;
 use App\Http\Controllers\PengaturanWebController;
 use App\Http\Controllers\WebController;
+use App\Http\Controllers\MediaController;
 use App\Http\Controllers\WebMenuController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalonPemilihController;
@@ -236,6 +237,10 @@ Route::resource('kategori-artikel', ArtikelKategoriController::class)->only(['in
     ->parameters(['kategori-artikel' => 'kategori']);
 Route::resource('halaman-statis', HalamanStatisController::class)->except(['show'])
     ->parameters(['halaman-statis' => 'halaman']);
+Route::get('media/pilih', [MediaController::class, 'pilih'])->name('media.pilih');
+Route::delete('media/terpilih', [MediaController::class, 'destroyTerpilih'])->name('media.destroy-terpilih');
+Route::resource('media', MediaController::class)->only(['index', 'store', 'update', 'destroy'])
+    ->parameters(['media' => 'media']);
 Route::put('menu-web/{menu}/urutan', [WebMenuController::class, 'urutan'])->name('menu-web.urutan');
 Route::put('menu-web/{menu}/status', [WebMenuController::class, 'status'])->name('menu-web.status');
 Route::get('menu-web/{menu}/submenu', [WebMenuController::class, 'submenu'])->name('menu-web.submenu');

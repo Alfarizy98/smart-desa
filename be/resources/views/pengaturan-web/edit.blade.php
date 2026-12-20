@@ -60,8 +60,12 @@
                         <img class="photo-preview" id="heroPreview" alt="Pratinjau gambar latar" style="width:240px;height:120px;object-fit:cover;border-radius:12px"
                              src="{{ $web->gambar_hero_url ?? $kosong }}" />
                         <div>
-                          <label class="btn btn-soft btn-sm mb-1" for="fmGambarHero"><i class="bi bi-upload"></i> {{ $web->gambar_hero ? 'Ganti Gambar' : 'Unggah Gambar' }}</label>
+                          <div class="d-flex flex-wrap gap-2 mb-1">
+                            <button type="button" class="btn btn-soft btn-sm btn-media-pilih" data-pilih-media data-input="#fmHeroMedia" data-preview="#heroPreview" data-folder="Kegiatan"><i class="bi bi-images"></i> Pilih dari Media Library</button>
+                            <label class="btn btn-ghost btn-sm mb-0" for="fmGambarHero"><i class="bi bi-upload"></i> Unggah dari Komputer</label>
+                          </div>
                           <input type="file" id="fmGambarHero" name="gambar_hero" accept="image/jpeg,image/png,image/webp" class="d-none js-photo" data-preview="#heroPreview" />
+                          <input type="hidden" id="fmHeroMedia" name="gambar_hero_media" value="{{ old('gambar_hero_media') }}" />
                           <div class="photo-upload__hint">JPG/PNG/WEBP, maks. 4 MB (disarankan ±1920×1080, foto lanskap desa). Tanpa gambar, latar memakai gradasi hijau.</div>
                           @if ($web->gambar_hero)
                             <div class="form-check mt-2">
@@ -166,6 +170,16 @@
         </form>
 @endsection
 
+@push('modals')
+  @include('media._pemilih')
+@endpush
+
 @push('scripts')
   <script src="{{ asset('assets/js/form-ux.js') }}"></script>
+  <script src="{{ asset('assets/js/media-pemilih.js') }}"></script>
+  <script>
+    // Pilih dari Media ⇄ unggah file: hanya satu sumber yang dikirim
+    document.getElementById('fmGambarHero').addEventListener('change', () => { document.getElementById('fmHeroMedia').value = ''; });
+    document.addEventListener('media:dipilih', () => { document.getElementById('fmGambarHero').value = ''; const h = document.getElementById('fmHapusHero'); if (h) h.checked = false; });
+  </script>
 @endpush

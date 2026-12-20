@@ -116,9 +116,13 @@
                          data-kosong="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='150'><rect width='240' height='150' rx='16' fill='%23f0f2f4'/><circle cx='86' cy='62' r='18' fill='%23c7ced6'/><path d='M36 122l48-42 36 30 30-24 54 36z' fill='%23c7ced6'/></svg>"
                          src="{{ $artikel->gambar ? $artikel->sampul_url : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='150'><rect width='240' height='150' rx='16' fill='%23f0f2f4'/><circle cx='86' cy='62' r='18' fill='%23c7ced6'/><path d='M36 122l48-42 36 30 30-24 54 36z' fill='%23c7ced6'/></svg>" }}" />
                     <div>
-                      <label class="btn btn-soft btn-sm mb-1" for="fmGambar"><i class="bi bi-upload"></i> {{ $artikel->gambar ? 'Ganti Gambar' : 'Unggah Gambar' }}</label>
+                      <div class="d-flex flex-wrap gap-2 mb-1">
+                        <button type="button" class="btn btn-soft btn-sm btn-media-pilih" data-pilih-media data-input="#fmGambarMedia" data-preview="#coverPreview" data-folder="Artikel"><i class="bi bi-images"></i> Pilih dari Media Library</button>
+                        <label class="btn btn-ghost btn-sm mb-0" for="fmGambar"><i class="bi bi-upload"></i> {{ $artikel->gambar ? 'Unggah Gambar Lain' : 'Unggah dari Komputer' }}</label>
+                      </div>
                       <input type="file" id="fmGambar" name="gambar" accept="image/jpeg,image/png,image/webp" class="d-none" />
-                      <div class="photo-upload__hint">Format JPG/PNG/WEBP, maks. 2 MB. Rasio 16:10 disarankan. Tanpa gambar, sampul dibuat otomatis dari warna kategori.</div>
+                      <input type="hidden" id="fmGambarMedia" name="gambar_media" value="{{ old('gambar_media') }}" />
+                      <div class="photo-upload__hint">Format JPG/PNG/WEBP, maks. 2 MB. Rasio 16:10 disarankan. Gambar yang diunggah otomatis tersimpan di Media Library (folder Artikel). Tanpa gambar, sampul dibuat otomatis dari warna kategori.</div>
                       @if ($artikel->gambar)
                         <div class="form-check mt-2">
                           <input class="form-check-input" type="checkbox" id="fmHapusGambar" name="hapus_gambar" value="1" @checked(old('hapus_gambar')) />
@@ -169,7 +173,12 @@
         </form>
 @endsection
 
+@push('modals')
+  @include('media._pemilih')
+@endpush
+
 @push('scripts')
   <script src="https://cdn.jsdelivr.net/npm/tinymce@6.8.5/tinymce.min.js"></script>
+  <script src="{{ asset('assets/js/media-pemilih.js') }}"></script>
   <script src="{{ asset('assets/js/artikel-form.js') }}"></script>
 @endpush

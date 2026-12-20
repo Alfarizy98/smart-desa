@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ArtikelRequest;
 use App\Models\Artikel;
+use App\Models\Media;
 use App\Models\ArtikelKategori;
 use App\Support\HtmlBersih;
 use Illuminate\Http\RedirectResponse;
@@ -100,22 +101,25 @@ class ArtikelController extends Controller
             'tanggal_terbit' => ($d['tanggal_terbit'] ?? null) ?: ($d['status'] === 'Terbit' ? today()->toDateString() : null),
         ]);
 
+        // Sampul: unggahan baru masuk Media Library (folder Artikel) · atau pilih dari Media Library · atau hapus.
+        // File milik Media Library tidak pernah dihapus dari sini (bisa dipakai tempat lain).
+        $lama = $artikel->gambar;
         if ($request->hasFile('gambar')) {
-            $lama = $artikel->gambar;
-            $artikel->gambar = $request->file('gambar')->store('artikel', 'public');
-            if ($lama) {
-                Storage::disk('public')->delete($lama);
-            }
-        } elseif ($d['hapus_gambar'] && $artikel->gambar) {
-            Storage::disk('public')->delete($artikel->gambar);
+            $artikel->gambar = Media::simpanUnggahan($request->file('gambar'), 'Artikel', $request->user()?->id, $d['judul'])->path;
+        } elseif (! empty($d['gambar_media'])) {
+            $artikel->gambar = Media::findOrFail($d['gambar_media'])->path;
+        } elseif ($d['hapus_gambar']) {
             $artikel->gambar = null;
+        }
+        if ($lama && $lama !== $artikel->gambar && ! Media::milikPustaka($lama)) {
+            Storage::disk('public')->delete($lama);
         }
     }
 
     public function destroy(Artikel $artikel): RedirectResponse
     {
         DB::transaction(fn () => $artikel->delete());
-        if ($artikel->gambar) {
+        if ($artikel->gambar && ! Media::milikPustaka($artikel->gambar)) {
             Storage::disk('public')->delete($artikel->gambar);
         }
 
@@ -142,7 +146,7 @@ class ArtikelController extends Controller
     {
         $artikel = Artikel::whereIn('id', $this->idTerpilih($request))->get();
         DB::transaction(fn () => Artikel::whereIn('id', $artikel->pluck('id'))->delete());
-        Storage::disk('public')->delete($artikel->pluck('gambar')->filter()->all());
+        Storage::disk('public')->delete($artikel->pluck('gambar')->filter()->reject(fn ($p) => Media::milikPustaka($p))->all());
 
         return redirect()->back(fallback: route('artikel.index'))->with('sukses', $artikel->count().' artikel dihapus.');
     }

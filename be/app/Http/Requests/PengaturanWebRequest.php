@@ -32,6 +32,7 @@ class PengaturanWebRequest extends FormRequest
             'subjudul_hero' => ['nullable', 'string', 'max:200'],
             'gambar_hero' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'hapus_gambar_hero' => ['boolean'],
+            'gambar_hero_media' => ['nullable', 'integer', 'exists:media,id'],
             'sekilas_info' => ['nullable', 'string', 'max:2000'],
             'judul_sambutan' => ['nullable', 'string', 'max:120'],
             'sambutan' => ['nullable', 'string', 'max:2000'],

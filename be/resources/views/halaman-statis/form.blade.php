@@ -99,7 +99,12 @@
         </form>
 @endsection
 
+@push('modals')
+  @include('media._pemilih')
+@endpush
+
 @push('scripts')
   <script src="https://cdn.jsdelivr.net/npm/tinymce@6.8.5/tinymce.min.js"></script>
+  <script src="{{ asset('assets/js/media-pemilih.js') }}"></script>
   <script src="{{ asset('assets/js/artikel-form.js') }}"></script>
 @endpush

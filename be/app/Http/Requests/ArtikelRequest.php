@@ -47,6 +47,7 @@ class ArtikelRequest extends FormRequest
             'utama' => ['boolean'],
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'hapus_gambar' => ['boolean'],
+            'gambar_media' => ['nullable', 'integer', 'exists:media,id'],
             'ringkasan' => ['nullable', 'string', 'max:300'],
             'isi' => ['required', 'string', 'max:500000', function (string $a, mixed $v, Closure $fail) {
                 if (HtmlBersih::teks(HtmlBersih::bersihkan((string) $v)) === '' && ! str_contains((string) $v, '<img')) {

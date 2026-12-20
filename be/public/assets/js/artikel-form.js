@@ -67,6 +67,14 @@
       }
       coverPreview.src = URL.createObjectURL(file);
       if (hapus) hapus.checked = false;
+      const dariMedia = $("#fmGambarMedia");
+      if (dariMedia) dariMedia.value = "";
+    });
+    /* Sampul dari Media Library (media-pemilih.js) → batalkan file unggahan */
+    document.addEventListener("media:dipilih", (e) => {
+      if (!e.target.matches('[data-input="#fmGambarMedia"]')) return;
+      if (coverInput) coverInput.value = "";
+      if (hapus) hapus.checked = false;
     });
     hapus && hapus.addEventListener("change", () => {
       if (coverPreview) coverPreview.src = hapus.checked ? coverPreview.dataset.kosong : srcAwal;
@@ -79,10 +87,23 @@
         height: 460,
         menubar: false,
         plugins: "advlist lists link image table code autolink",
+        // Tombol "Media": sisipkan gambar dari Media Library (media-pemilih.js)
+        setup: (ed) => {
+          if (!window.SD || !window.SD.pilihMedia) return;
+          ed.ui.registry.addButton("medialib", {
+            icon: "gallery", text: "Media", tooltip: "Sisipkan gambar dari Media Library",
+            onAction: async () => {
+              const it = await window.SD.pilihMedia({ folder: "Artikel" });
+              if (!it) return;
+              const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+              ed.insertContent(`<img src="${esc(it.url_relatif)}" alt="${esc(it.alt)}" />`);
+            },
+          });
+        },
         toolbar:
           "undo redo | blocks | bold italic underline | " +
           "alignleft aligncenter alignright alignjustify | bullist numlist | " +
-          "link image table | code",
+          "link medialib image table | code",
         block_formats: "Paragraf=p; Judul 2=h2; Judul 3=h3; Judul 4=h4; Kutipan=blockquote",
         branding: false,
         promotion: false,
