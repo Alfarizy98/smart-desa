@@ -1,6 +1,12 @@
 <?php
 
 use App\Http\Controllers\AkunController;
+use App\Http\Controllers\ArtikelController;
+use App\Http\Controllers\ArtikelKategoriController;
+use App\Http\Controllers\HalamanStatisController;
+use App\Http\Controllers\PengaturanWebController;
+use App\Http\Controllers\WebController;
+use App\Http\Controllers\WebMenuController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalonPemilihController;
 use App\Http\Controllers\CetakSuratController;
@@ -29,6 +35,18 @@ use App\Http\Controllers\SyaratSuratController;
 use App\Http\Controllers\WilayahController;
 use Illuminate\Support\Facades\Route;
 
+/*
+ * Situs web publik desa (tanpa login). Nama route berawalan "web." — di luar
+ * matriks hak akses (PetaIzinTest melewatinya). Halaman admin ada di /admin.
+ */
+Route::name('web.')->controller(WebController::class)->group(function () {
+    Route::get('/', 'beranda')->name('beranda');
+    Route::get('berita', 'berita')->name('berita');
+    Route::get('kategori/{slug}', 'berita')->where('slug', '[a-z0-9-]+')->name('kategori');
+    Route::get('artikel/{slug}', 'artikel')->where('slug', '[a-z0-9-]+')->name('artikel');
+    Route::get('halaman/{slug}', 'halaman')->where('slug', '[a-z0-9-]+')->name('halaman');
+});
+
 /* ------------------------------------------------------------------ Masuk */
 Route::middleware('guest')->group(function () {
     Route::get('masuk', [AuthController::class, 'form'])->name('login');
@@ -39,8 +57,9 @@ Route::middleware('guest')->group(function () {
  * Semua halaman admin: wajib login (auth; auth.session = sesi lama gugur saat sandi
  * diganti) + dicek ke matriks hak akses (izin,
  * lihat App\Support\PetaIzin). Route baru WAJIB terpetakan di PetaIzin.
+ * Semuanya di bawah /admin (nama route tanpa awalan, mis. route('penduduk.index') = /admin/penduduk).
  */
-Route::middleware(['auth', 'auth.session', 'izin'])->group(function () {
+Route::prefix('admin')->middleware(['auth', 'auth.session', 'izin'])->group(function () {
 
 Route::post('keluar', [AuthController::class, 'keluar'])->name('logout');
 
@@ -208,5 +227,19 @@ Route::resource('pengguna', PenggunaController::class)->only(['index', 'store', 
     ->parameters(['pengguna' => 'pengguna']);
 Route::resource('hak-akses', HakAksesController::class)->only(['index', 'store', 'update', 'destroy'])
     ->parameters(['hak-akses' => 'hakAkses']);
+
+/* ------------------------------------------- Aplikasi Web (pengelola situs publik) */
+Route::put('artikel/terpilih/terbit', [ArtikelController::class, 'terbitkanTerpilih'])->name('artikel.terbit-terpilih');
+Route::delete('artikel/terpilih', [ArtikelController::class, 'destroyTerpilih'])->name('artikel.destroy-terpilih');
+Route::resource('artikel', ArtikelController::class)->except(['show']);
+Route::resource('kategori-artikel', ArtikelKategoriController::class)->only(['index', 'store', 'update', 'destroy'])
+    ->parameters(['kategori-artikel' => 'kategori']);
+Route::resource('halaman-statis', HalamanStatisController::class)->except(['show'])
+    ->parameters(['halaman-statis' => 'halaman']);
+Route::put('menu-web/{menu}/urutan', [WebMenuController::class, 'urutan'])->name('menu-web.urutan');
+Route::resource('menu-web', WebMenuController::class)->only(['index', 'store', 'update', 'destroy'])
+    ->parameters(['menu-web' => 'menu']);
+Route::get('pengaturan-web', [PengaturanWebController::class, 'edit'])->name('pengaturan-web.edit');
+Route::put('pengaturan-web', [PengaturanWebController::class, 'update'])->name('pengaturan-web.update');
 
 }); // akhir grup auth + izin

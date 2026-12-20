@@ -43,7 +43,7 @@ class HakAkses extends Model
         ],
         'Aplikasi Web' => [
             'artikel' => 'Artikel & Kategori',
-            'web_menu' => 'Menu & Pengaturan Web',
+            'web_menu' => 'Halaman, Menu & Pengaturan Web',
         ],
         'Layanan & Statistik' => [
             'pengaduan' => 'Pengaduan Warga',

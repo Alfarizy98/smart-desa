@@ -1,0 +1,135 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Artikel;
+use App\Models\ArtikelKategori;
+use App\Models\HalamanStatis;
+use App\Models\Keluarga;
+use App\Models\PemerintahDesa;
+use App\Models\Penduduk;
+use App\Models\PengaturanWeb;
+use App\Models\Wilayah;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Situs web publik desa (tanpa login): beranda, daftar berita, detail artikel,
+ * halaman statis. Hanya artikel "tayang" (Terbit, tanggal ≤ hari ini, kategori Aktif).
+ */
+class WebController extends Controller
+{
+    public function beranda(): View
+    {
+        $web = PengaturanWeb::ambil();
+        $tayang = fn () => Artikel::tayang()->with('kategori')->terbaru();
+
+        $sorotan = $tayang()->where('utama', true)->limit(5)->get();
+        if ($sorotan->isEmpty()) {
+            $sorotan = $tayang()->limit(5)->get();
+        }
+
+        $kategori = ArtikelKategori::aktif()->orderBy('id')
+            ->withCount(['artikel as tayang_count' => fn ($q) => $q->tayang()])->get();
+        $pengumuman = $kategori->firstWhere('slug', 'pengumuman');
+
+        return view('web.beranda', [
+            'sorotan' => $sorotan,
+            'terbaru' => $tayang()->limit(5)->get(),
+            'pengumuman' => $pengumuman ? $tayang()->where('kategori_id', $pengumuman->id)->limit(5)->get() : collect(),
+            'kategoriPengumuman' => $pengumuman,
+            'grid' => $tayang()->limit(6)->get(),
+            'kategori' => $kategori,
+            'aparatur' => $web->tampil_aparatur
+                ? PemerintahDesa::aktif()->with('jabatan')->orderBy('urutan')->orderBy('id')->get() : collect(),
+            'statistik' => $web->tampil_statistik ? $this->statistik() : null,
+            'pintasan' => $this->pintasan(),
+        ]);
+    }
+
+    /** Ikon pintasan di hero: halaman statis yang terbit (urut menu) + Berita. */
+    private function pintasan(): array
+    {
+        $ikon = [
+            'profil-desa' => 'bi-house-heart', 'sejarah-desa' => 'bi-hourglass-split', 'visi-misi' => 'bi-bullseye',
+            'struktur-organisasi' => 'bi-diagram-3', 'layanan' => 'bi-ui-checks-grid', 'galeri' => 'bi-images',
+            'kontak' => 'bi-telephone',
+        ];
+        $hasil = HalamanStatis::terbit()->orderBy('id')->limit(7)->get(['judul', 'slug'])
+            ->map(fn ($h) => [$h->judul, $h->url, $ikon[$h->slug] ?? 'bi-file-earmark-text'])->all();
+        array_splice($hasil, min(3, count($hasil)), 0, [['Berita Desa', route('web.berita'), 'bi-newspaper']]);
+
+        return $hasil;
+    }
+
+    public function berita(Request $request, ?string $slug = null): View
+    {
+        $kategoriAktif = $slug ? ArtikelKategori::aktif()->where('slug', $slug)->firstOrFail() : null;
+        $q = trim((string) $request->query('q'));
+
+        $artikel = Artikel::tayang()->with('kategori')->terbaru()
+            ->when($kategoriAktif, fn ($x) => $x->where('kategori_id', $kategoriAktif->id))
+            ->when($q !== '', fn ($x) => $x->where(fn ($w) => $w
+                ->where('judul', 'like', "%{$q}%")->orWhere('ringkasan', 'like', "%{$q}%")->orWhere('isi', 'like', "%{$q}%")))
+            ->paginate(PengaturanWeb::ambil()->artikel_per_halaman ?: 9)
+            ->withQueryString();
+
+        $sorotan = Artikel::tayang()->with('kategori')->terbaru()
+            ->when($kategoriAktif, fn ($x) => $x->where('kategori_id', $kategoriAktif->id))
+            ->where('utama', true)->limit(5)->get();
+
+        return view('web.berita', [
+            'artikel' => $artikel,
+            'sorotan' => $q === '' && $artikel->onFirstPage() ? $sorotan : collect(),
+            'populer' => Artikel::tayang()->with('kategori')->orderByDesc('dilihat')->orderByDesc('tanggal_terbit')->limit(4)->get(),
+            'kategori' => ArtikelKategori::aktif()->orderBy('id')->get(),
+            'kategoriAktif' => $kategoriAktif,
+            'q' => $q,
+        ]);
+    }
+
+    public function artikel(Request $request, string $slug): View
+    {
+        $artikel = Artikel::with('kategori')->where('slug', $slug)->firstOrFail();
+        abort_unless($artikel->isTayang(), 404);
+
+        // Hitung kunjungan sekali per sesi per artikel
+        $sudah = $request->session()->get('artikel_dilihat', []);
+        if (! in_array($artikel->id, $sudah, true)) {
+            $artikel->increment('dilihat');
+            $request->session()->put('artikel_dilihat', [...array_slice($sudah, -199), $artikel->id]);
+        }
+
+        $lain = fn () => Artikel::tayang()->with('kategori')->terbaru()->whereKeyNot($artikel->id);
+
+        return view('web.artikel', [
+            'artikel' => $artikel,
+            'terkait' => $lain()->where('kategori_id', $artikel->kategori_id)->limit(5)->get(),
+            'terkini' => $lain()->limit(5)->get(),
+        ]);
+    }
+
+    public function halaman(string $slug): View
+    {
+        $halaman = HalamanStatis::terbit()->where('slug', $slug)->firstOrFail();
+
+        return view('web.halaman', [
+            'halaman' => $halaman,
+            'terkini' => Artikel::tayang()->with('kategori')->terbaru()->limit(5)->get(),
+        ]);
+    }
+
+    /** Ringkasan kependudukan (data hidup) — angka agregat saja, tanpa data pribadi. */
+    private function statistik(): array
+    {
+        $hidup = fn () => Penduduk::where('status_dasar', 'hidup');
+
+        return [
+            'penduduk' => $hidup()->count(),
+            'laki' => $hidup()->where('jenis_kelamin', 'L')->count(),
+            'perempuan' => $hidup()->where('jenis_kelamin', 'P')->count(),
+            'keluarga' => Keluarga::where('status', 'Aktif')->count(),
+            'dusun' => Wilayah::where('level', 'dusun')->where('locked', false)->count(),
+        ];
+    }
+}

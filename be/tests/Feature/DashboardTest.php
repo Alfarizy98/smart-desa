@@ -25,7 +25,7 @@ class DashboardTest extends TestCase
         $total = (clone $hidup)->count();
         $laki = (clone $hidup)->where('jenis_kelamin', 'L')->count();
 
-        $this->get('/')->assertOk()
+        $this->get('/admin')->assertOk()
             ->assertViewIs('dashboard.index')
             ->assertSee('Dasbor')
             ->assertSee('data-count="'.$total.'"', false)
@@ -42,14 +42,14 @@ class DashboardTest extends TestCase
         $awal = Penduduk::where('status_dasar', 'hidup')->count();
         Penduduk::where('status_dasar', 'hidup')->first()->update(['status_dasar' => 'mati']);
 
-        $this->get('/')->assertOk()->assertSee('data-count="'.($awal - 1).'"', false);
+        $this->get('/admin')->assertOk()->assertSee('data-count="'.($awal - 1).'"', false);
         // Non-warga ada di DB (status hidup) tapi WargaScope menyaringnya
         $this->assertGreaterThan(0, Penduduk::semua()->where('status_warga', Penduduk::NON_WARGA)->count());
     }
 
     public function test_permohonan_terbuka_tampil_yang_selesai_tidak(): void
     {
-        $this->get('/')->assertOk()
+        $this->get('/admin')->assertOk()
             ->assertSee('7 perlu tindakan')
             ->assertSee('Indah Setiawan')
             ->assertDontSee('Sudah Diambil ·');
@@ -69,7 +69,7 @@ class DashboardTest extends TestCase
         $buat("$tahun-01-10", 'Surat Keterangan Usaha');
         $buat(($tahun - 1).'-11-05', 'Surat Keterangan Usaha');
 
-        $res = $this->get('/')->assertOk();
+        $res = $this->get('/admin')->assertOk();
         $s = $res->viewData('surat');
         $this->assertSame($tahun, $s['tahun']);
         $this->assertSame(3, $s['total_tahun']);
@@ -86,15 +86,15 @@ class DashboardTest extends TestCase
         $this->get(route('surat.index', ['tahun' => $tahun, 'bulan' => 3]))->assertSee('2 arsip surat');
 
         // Tahun lain yang punya arsip bisa dipilih; tahun tanpa arsip → tahun berjalan
-        $lalu = $this->get('/?tahun_surat='.($tahun - 1))->viewData('surat');
+        $lalu = $this->get('/admin?tahun_surat='.($tahun - 1))->viewData('surat');
         $this->assertSame([$tahun - 1, 1], [$lalu['tahun'], $lalu['total_tahun']]);
-        $this->assertSame($tahun, $this->get('/?tahun_surat=1999')->viewData('surat')['tahun']);
+        $this->assertSame($tahun, $this->get('/admin?tahun_surat=1999')->viewData('surat')['tahun']);
     }
 
     public function test_database_kosong_tetap_tampil(): void
     {
         Penduduk::semua()->delete();
 
-        $this->get('/')->assertOk()->assertSee('Belum ada data penduduk.');
+        $this->get('/admin')->assertOk()->assertSee('Belum ada data penduduk.');
     }
 }

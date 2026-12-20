@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "judul": "Profil Desa",
+    "slug": "profil-desa",
+    "ringkasan": "Gambaran umum Desa Sukamaju: letak, luas wilayah, dan kondisi masyarakat.",
+    "isi": "<p>Desa Sukamaju terletak di Kecamatan Sukanagara, Kabupaten Cianjur. Sebagian besar wilayahnya berupa lahan pertanian sawah dan kebun, dengan permukiman yang tersebar di beberapa dusun.</p><h3>Kondisi Umum</h3><p>Mata pencaharian utama warga adalah petani, pedagang, dan pelaku usaha mikro. Desa memiliki balai desa, posyandu di setiap dusun, sekolah dasar, serta sarana ibadah.</p><p>Halaman ini berisi data contoh (dummy) dan dapat diubah melalui menu Aplikasi Web → Halaman Statis.</p>",
+    "status": "Terbit"
+  },
+  {
+    "id": 2,
+    "judul": "Sejarah Desa",
+    "slug": "sejarah-desa",
+    "ringkasan": "Asal-usul nama dan perjalanan pemerintahan Desa Sukamaju.",
+    "isi": "<p>Nama Sukamaju berasal dari harapan para pendiri desa agar warganya senang (<em>suka</em>) dan terus berkembang (<em>maju</em>).</p><p>Sejak dibentuk, desa telah dipimpin beberapa kepala desa yang masing-masing meninggalkan jejak pembangunan, mulai dari pembukaan jalan desa hingga pembangunan saluran irigasi.</p><p>Isi halaman ini merupakan data contoh (dummy).</p>",
+    "status": "Terbit"
+  },
+  {
+    "id": 3,
+    "judul": "Visi & Misi",
+    "slug": "visi-misi",
+    "ringkasan": "Visi dan misi Pemerintah Desa Sukamaju.",
+    "isi": "<h3>Visi</h3><p><strong>Terwujudnya Desa Sukamaju yang maju, mandiri, dan sejahtera berlandaskan gotong royong.</strong></p><h3>Misi</h3><ol><li>Meningkatkan kualitas pelayanan publik yang cepat dan transparan.</li><li>Membangun infrastruktur desa yang merata di setiap dusun.</li><li>Mengembangkan potensi ekonomi lokal dan usaha warga.</li><li>Meningkatkan kualitas kesehatan dan pendidikan masyarakat.</li></ol>",
+    "status": "Terbit"
+  },
+  {
+    "id": 4,
+    "judul": "Struktur Organisasi",
+    "slug": "struktur-organisasi",
+    "ringkasan": "Susunan organisasi Pemerintah Desa Sukamaju.",
+    "isi": "<p>Pemerintah Desa Sukamaju dipimpin oleh Kepala Desa yang dibantu Sekretaris Desa, para Kepala Urusan, Kepala Seksi, dan Kepala Dusun.</p><p>Daftar lengkap perangkat desa beserta fotonya dapat dilihat pada bagian <strong>Aparatur Desa</strong> di beranda.</p>",
+    "status": "Terbit"
+  },
+  {
+    "id": 5,
+    "judul": "Layanan",
+    "slug": "layanan",
+    "ringkasan": "Jenis layanan administrasi yang tersedia di kantor desa.",
+    "isi": "<p>Kantor desa melayani berbagai keperluan administrasi warga, antara lain:</p><ul><li>Surat keterangan domisili</li><li>Surat keterangan tidak mampu (SKTM)</li><li>Surat pengantar SKCK</li><li>Surat keterangan usaha</li><li>Pencatatan kelahiran, kematian, dan pindah datang</li></ul><p>Jam pelayanan: Senin–Jumat, pukul 08.00–15.00. Bawa KTP dan Kartu Keluarga asli.</p>",
+    "status": "Terbit"
+  },
+  {
+    "id": 6,
+    "judul": "Galeri",
+    "slug": "galeri",
+    "ringkasan": "Dokumentasi kegiatan desa.",
+    "isi": "<p>Dokumentasi foto kegiatan desa akan ditampilkan di halaman ini. Sementara itu, lihat foto-foto kegiatan pada artikel kategori <a href=\"/kategori/kegiatan\">Kegiatan</a>.</p>",
+    "status": "Terbit"
+  },
+  {
+    "id": 7,
+    "judul": "Kontak",
+    "slug": "kontak",
+    "ringkasan": "Alamat dan kontak kantor Desa Sukamaju.",
+    "isi": "<p>Silakan menghubungi kantor desa pada jam kerja untuk pertanyaan seputar layanan dan informasi desa.</p><p>Alamat, nomor telepon, dan email kantor desa tercantum di bagian bawah setiap halaman situs ini.</p>",
+    "status": "Terbit"
+  }
+]

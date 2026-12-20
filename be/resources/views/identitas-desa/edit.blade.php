@@ -15,7 +15,7 @@
             <h1 id="pageTitle">Identitas <span>Desa</span></h1>
             <p id="pageSubtitle">Data profil resmi desa yang dipakai pada kop surat & laporan.</p>
           </div>
-          <a href="{{ url('/') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-left"></i> Kembali</a>
+          <a href="{{ route('beranda') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-left"></i> Kembali</a>
         </div>
 
         @if (session('sukses'))

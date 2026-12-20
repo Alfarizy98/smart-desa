@@ -38,6 +38,7 @@ class DatabaseSeeder extends Seeder
             PemerintahDesaSeeder::class,
             IndeksDesaSeeder::class,
             PengaduanSeeder::class,
+            AplikasiWebSeeder::class, // setelah pengguna (penulis artikel)
         ]);
     }
 }

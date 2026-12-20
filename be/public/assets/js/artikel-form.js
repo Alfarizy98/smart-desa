@@ -1,15 +1,14 @@
 /* ==========================================================================
    Smart Desa — Village Information System
-   artikel-form.js · UX untuk halaman form Tulis / Ubah Artikel (Aplikasi Web).
+   artikel-form.js · Form Tulis/Ubah Artikel & Halaman Statis — versi Laravel.
 
-   Halaman form-nya STATIS & siap dikonversi ke Blade. Nilai mode "Ubah"
-   nanti diisi server (mis. value="{{ old('judul', $artikel->judul) }}").
-   File ini hanya menangani interaksi front-end yang tetap dipakai di Laravel:
-     1. Label mode (Tulis/Ubah) dari query ?id
-     2. Scrollspy navigasi bagian
-     3. Slug otomatis dari judul (berhenti jika slug diubah manual)
-     4. Pratinjau gambar sampul
-     5. Validasi sisi klien
+   Dipakai oleh form ber-id #artikelForm (artikel) dan #halamanForm (halaman statis):
+     1. Scrollspy navigasi bagian
+     2. Slug otomatis dari judul (berhenti bila slug diubah manual;
+        mode ubah: data-manual="1" → slug lama tidak tertimpa)
+     3. Pratinjau gambar sampul + opsi hapus
+     4. Editor TinyMCE Community (CDN, lisensi GPL) untuk isi
+     5. Simpan lewat SD.formGuard (popup error / konfirmasi → POST natif)
    ========================================================================== */
 (function () {
   "use strict";
@@ -17,114 +16,117 @@
   const $  = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
 
+  const slugify = (s) => s.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/[\s-]+/g, "-")
+    .replace(/^-|-$/g, "");
+
   document.addEventListener("DOMContentLoaded", () => {
+    const form = $("#artikelForm") || $("#halamanForm");
+    if (!form) return;
+    const entity = form.id === "halamanForm" ? "halaman" : "artikel";
 
-    /* ====================================================================
-       1. MODE TULIS / UBAH (berdasarkan ?id=)
-       ==================================================================== */
-    const id = new URLSearchParams(location.search).get("id");
-    if (id) {
-      const title = $("#pageTitle");
-      if (title) title.innerHTML = 'Ubah <span>Artikel</span>';
-      const sub = $("#pageSubtitle");
-      if (sub) sub.textContent = `Memperbarui artikel #${id}. Ubah bagian yang diperlukan lalu simpan.`;
-      const crumb = $("#crumbMode");
-      if (crumb) crumb.textContent = "Ubah";
-      const submit = $("#submitText");
-      if (submit) submit.textContent = "Perbarui Artikel";
-      document.title = "Smart Desa — Ubah Artikel";
-    }
-
-    /* ====================================================================
-       2. SCROLLSPY NAVIGASI BAGIAN
-       ==================================================================== */
+    /* 1. Scrollspy */
     const navLinks = $$(".form-nav a[data-nav]");
-    const sections = navLinks
-      .map((a) => document.querySelector(a.getAttribute("href")))
-      .filter(Boolean);
-
+    const sections = navLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
     if ("IntersectionObserver" in window && sections.length) {
       const spy = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const target = "#" + entry.target.id;
-            navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === target));
-          }
+          if (!entry.isIntersecting) return;
+          const target = "#" + entry.target.id;
+          navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === target));
         });
       }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
       sections.forEach((s) => spy.observe(s));
     }
 
-    /* ====================================================================
-       3. SLUG OTOMATIS DARI JUDUL
-       Berhenti mengisi otomatis jika pengguna mengubah slug secara manual.
-       ==================================================================== */
+    /* 2. Slug otomatis */
     const judul = $("#fmJudul");
     const slug = $("#fmSlug");
-    let slugManual = false;
-
-    const slugify = (s) => s.toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, "")
-      .trim()
-      .replace(/\s+/g, "-")
-      .replace(/-+/g, "-");
-
+    let slugManual = !!(slug && (slug.dataset.manual || slug.value));
     slug && slug.addEventListener("input", () => { slugManual = slug.value !== ""; });
     judul && judul.addEventListener("input", () => {
       if (!slugManual && slug) slug.value = slugify(judul.value);
     });
+    slug && slug.addEventListener("blur", () => { if (slug.value) slug.value = slugify(slug.value); });
 
-    /* ====================================================================
-       4. PRATINJAU GAMBAR SAMPUL
-       ==================================================================== */
+    /* 3. Pratinjau gambar sampul */
     const coverInput = $("#fmGambar");
     const coverPreview = $("#coverPreview");
+    const hapus = $("#fmHapusGambar");
+    const srcAwal = coverPreview && coverPreview.src;
     coverInput && coverInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       if (file.size > 2 * 1024 * 1024) {
-        alert("Ukuran gambar melebihi 2 MB.");
+        window.SD.alert({ title: "Gambar terlalu besar", message: "Ukuran gambar sampul maksimal 2 MB." });
         coverInput.value = "";
         return;
       }
       coverPreview.src = URL.createObjectURL(file);
+      if (hapus) hapus.checked = false;
+    });
+    hapus && hapus.addEventListener("change", () => {
+      if (coverPreview) coverPreview.src = hapus.checked ? coverPreview.dataset.kosong : srcAwal;
     });
 
-    /* ====================================================================
-       5. VALIDASI SISI KLIEN
-       Catatan: di Laravel, form submit natif ke controller (validasi server
-       via FormRequest). Di preview statis kita cegah submit & tampilkan pesan.
-       ==================================================================== */
-    const form = $("#artikelForm");
-    const statusMsg = $("#statusMsg");
+    /* 4. TinyMCE */
+    if (typeof window.tinymce !== "undefined") {
+      window.tinymce.init({
+        selector: "#fmIsi",
+        height: 460,
+        menubar: false,
+        plugins: "advlist lists link image table code autolink",
+        toolbar:
+          "undo redo | blocks | bold italic underline | " +
+          "alignleft aligncenter alignright alignjustify | bullist numlist | " +
+          "link image table | code",
+        block_formats: "Paragraf=p; Judul 2=h2; Judul 3=h3; Judul 4=h4; Kutipan=blockquote",
+        branding: false,
+        promotion: false,
+        toolbar_mode: "wrap",
+        license_key: "gpl",
+        relative_urls: false,
+        convert_urls: false,
+        content_style: "body { font-family: Inter, Arial, sans-serif; font-size: 15px; line-height: 1.7; } img { max-width: 100%; height: auto; }",
+      });
+    }
 
-    slug && slug.addEventListener("input", () => slug.setCustomValidity(""));
-
-    form && form.addEventListener("submit", (e) => {
-      // Slug: huruf kecil, angka, tanda hubung
-      if (slug) slug.setCustomValidity(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.value.trim()) ? "" : "invalid");
-
-      if (!form.checkValidity()) {
-        e.preventDefault();
-        form.classList.add("was-validated");
-        const firstInvalid = form.querySelector(":invalid");
-        if (firstInvalid) firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
+    /* 5. Simpan */
+    const isiError = $("#isiError");
+    const isiKosong = () => {
+      const ed = window.tinymce && window.tinymce.get("fmIsi");
+      if (ed) {
+        window.tinymce.triggerSave();
+        return ed.getContent({ format: "text" }).trim() === "" && !/<img/i.test(ed.getContent());
       }
+      const ta = $("#fmIsi");
+      return !ta || ta.value.trim() === "";
+    };
 
-      // Valid → biarkan form POST natif ke controller Laravel (blok demo statis dihapus)
-      if (statusMsg) {
-        statusMsg.innerHTML = '<i class="bi bi-hourglass-split"></i> Menyimpan…';
-      }
-    });
-
-    // Reset: bersihkan validasi & slug otomatis
-    form && form.addEventListener("reset", () => {
-      setTimeout(() => {
-        form.classList.remove("was-validated");
-        slugManual = false;
-        if (statusMsg) statusMsg.innerHTML = '<i class="bi bi-info-circle"></i> Tanda <span class="text-danger fw-bold">*</span> wajib diisi.';
-      }, 0);
+    window.SD.formGuard(form, {
+      entity,
+      isEdit: !!form.querySelector('input[name="_method"]'),
+      beforeValidate() {
+        if (slug) {
+          slug.value = slugify(slug.value || (judul ? judul.value : ""));
+          slug.setCustomValidity(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.value) ? "" : "invalid");
+        }
+      },
+      extraCheck() {
+        const kosong = isiKosong();
+        if (isiError) {
+          isiError.classList.toggle("d-block", kosong);
+          if (kosong) isiError.textContent = entity === "halaman" ? "Isi halaman wajib diisi." : "Isi artikel wajib diisi.";
+        }
+        return kosong ? [entity === "halaman" ? "Isi Halaman" : "Isi Artikel"] : [];
+      },
+      detail() {
+        const status = $('input[name="status"]:checked', form);
+        return [judul && judul.value.trim(), status && status.value].filter(Boolean).join(" — ");
+      },
     });
   });
 })();

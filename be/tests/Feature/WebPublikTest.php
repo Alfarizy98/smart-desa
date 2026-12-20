@@ -1,0 +1,125 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Artikel;
+use App\Models\HalamanStatis;
+use App\Models\PengaturanWeb;
+use App\Models\WebMenu;
+use App\Support\HtmlBersih;
+use Database\Seeders\AplikasiWebSeeder;
+use Database\Seeders\IdentitasDesaSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** Situs publik (tanpa login): beranda, berita, kategori, artikel, halaman statis + sanitasi HTML. */
+class WebPublikTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected bool $tanpaLogin = true;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([IdentitasDesaSeeder::class, AplikasiWebSeeder::class]);
+    }
+
+    public function test_beranda_publik_tanpa_login(): void
+    {
+        $res = $this->get('/')->assertOk()
+            ->assertSee('Sukamaju')
+            ->assertSee('Berita &amp; Pengumuman', false)
+            ->assertSee('Musyawarah Desa Bahas APBDes 2026')
+            ->assertSee(route('login'), false)
+            ->assertDontSee('Peringatan HUT RI ke-81');   // draf tidak tampil
+
+        // Navbar dari web_menu: aktif saja, submenu di dropdown, tautan luar tab baru
+        $res->assertSee('Profil Desa')->assertSee('Sejarah Desa')
+            ->assertSee('href="https://lapor.go.id" target=_blank rel=noopener', false)
+            ->assertDontSee('class="nav-link " href="'.url('/halaman/galeri').'"', false);
+
+        // Sekilas info dari pengaturan
+        foreach (PengaturanWeb::ambil()->daftarInfo() as $baris) {
+            $res->assertSee($baris);
+        }
+    }
+
+    public function test_admin_dan_tamu(): void
+    {
+        $this->get('/admin')->assertRedirect(route('login'));
+        $this->get(route('artikel.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_daftar_berita_hanya_tayang_dan_kategori_aktif(): void
+    {
+        $res = $this->get(route('web.berita'))->assertOk();
+        $this->assertSame(11, $res->viewData('artikel')->total());   // 13 terbit − 2 kategori nonaktif
+        $res->assertDontSee('Potensi Wisata Curug');
+
+        $this->get(route('web.kategori', 'pengumuman'))->assertOk()->assertSee('Jadwal Posyandu');
+        $this->get(route('web.kategori', 'potensi-desa'))->assertNotFound();
+
+        $cari = $this->get(route('web.berita', ['q' => 'rabies']))->assertOk();
+        $this->assertSame(1, $cari->viewData('artikel')->total());
+    }
+
+    public function test_artikel_detail_menghitung_kunjungan_sekali_per_sesi(): void
+    {
+        $a = Artikel::where('slug', 'musyawarah-desa-bahas-apbdes-2026')->first();
+        $awal = $a->dilihat;
+
+        $this->get(route('web.artikel', $a->slug))->assertOk()
+            ->assertSee($a->judul)->assertSee('Bagikan Berita')->assertSee('Berita Terkait');
+        $this->get(route('web.artikel', $a->slug))->assertOk();
+        $this->assertSame($awal + 1, $a->fresh()->dilihat);
+    }
+
+    public function test_artikel_draf_terjadwal_atau_kategori_nonaktif_404(): void
+    {
+        $this->get(route('web.artikel', 'sejarah-singkat-desa-sukamaju'))->assertNotFound();
+        $this->get(route('web.artikel', 'potensi-wisata-curug-cibeureum-mulai-ditata'))->assertNotFound();
+
+        $a = Artikel::where('slug', 'jadwal-posyandu-bulan-agustus-2026')->first();
+        $a->update(['tanggal_terbit' => now()->addDays(3)]);
+        $this->get(route('web.artikel', $a->slug))->assertNotFound();
+        $this->get(route('web.artikel', 'tidak-ada'))->assertNotFound();
+    }
+
+    public function test_halaman_statis_publik(): void
+    {
+        $this->get(route('web.halaman', 'profil-desa'))->assertOk()->assertSee('Profil Desa');
+        HalamanStatis::where('slug', 'kontak')->update(['status' => 'Draf']);
+        $this->get(route('web.halaman', 'kontak'))->assertNotFound();
+    }
+
+    public function test_bagian_beranda_mengikuti_pengaturan(): void
+    {
+        PengaturanWeb::query()->first()->update(['tampil_statistik' => false, 'tampil_aparatur' => false, 'sekilas_info' => null]);
+        $this->get('/')->assertOk()->assertDontSee('Statistik Desa')->assertDontSee('Sekilas Info');
+    }
+
+    public function test_menu_nonaktif_tidak_tampil_di_navbar(): void
+    {
+        WebMenu::where('judul', 'Kontak')->update(['status' => 'Nonaktif']);
+        $this->assertNotContains('Kontak', WebMenu::navbar()->pluck('judul'));
+    }
+
+    public function test_html_bersih_menolak_xss(): void
+    {
+        $kotor = '<p style="color:red;background:url(javascript:x)" onmouseover="x()">Halo</p>'
+            .'<script>alert(1)</script><iframe src="https://evil"></iframe><style>body{}</style>'
+            .'<a href="javascript:alert(1)">a</a><a href="https://desa.id" target="_blank">b</a>'
+            .'<img src="x" onerror="alert(1)"><img src="data:image/svg+xml;base64,PHN2Zz4=">'
+            .'<svg><script>1</script></svg><custom>teks</custom>';
+        $bersih = HtmlBersih::bersihkan($kotor);
+
+        foreach (['<script', 'onmouseover', 'onerror', '<iframe', '<style', 'javascript:', 'url(', '<svg', 'image/svg', '<custom'] as $x) {
+            $this->assertStringNotContainsStringIgnoringCase($x, $bersih, "lolos: {$x}");
+        }
+        $this->assertStringContainsString('color:red', str_replace(' ', '', $bersih));
+        $this->assertStringContainsString('rel="noopener noreferrer"', $bersih);
+        $this->assertStringContainsString('teks', $bersih);
+        $this->assertSame('', HtmlBersih::bersihkan(null));
+    }
+}

@@ -23,7 +23,7 @@ class AuthTest extends TestCase
 
     public function test_tamu_diarahkan_ke_halaman_masuk(): void
     {
-        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/admin')->assertRedirect(route('login'));
         $this->get(route('penduduk.index'))->assertRedirect(route('login'));
         $this->get(route('login'))->assertOk()->assertSee('Masuk')->assertSee('name="username"', false);
     }

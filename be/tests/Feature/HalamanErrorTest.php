@@ -48,7 +48,7 @@ class HalamanErrorTest extends TestCase
     public function test_404_untuk_url_dan_data_yang_tidak_ada(): void
     {
         $this->get('/halaman-tidak-ada')->assertNotFound()->assertSee('Halaman Tidak Ditemukan');
-        $this->get('/pengaduan/999999')->assertNotFound()->assertSee('Kembali ke Beranda')
+        $this->get('/admin/pengaduan/999999')->assertNotFound()->assertSee('Kembali ke Beranda')
             ->assertDontSee('No query results');
     }
 

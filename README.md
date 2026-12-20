@@ -44,6 +44,7 @@ php artisan storage:link         # foto/logo unggahan tampil via /storage
 php artisan serve                # http://localhost:8000
 ```
 
+Situs publik desa ada di `http://localhost:8000/` (tanpa login); panel admin di `/admin/...`.
 Masuk di `http://localhost:8000/masuk` dengan akun seeder, mis. **`andi.baso`** (Super Admin)
 — semua akun dummy memakai kata sandi `admin123`. Ganti sebelum dipakai sungguhan.
 
@@ -79,28 +80,30 @@ npx serve .        # atau: php -S localhost:3000
 
 | Modul | Prototipe FE | Backend Laravel |
 |---|---|---|
-| Beranda (dashboard) | ✅ `index.html` | ✅ (`/`): ringkasan dari data penduduk & layanan |
-| Data Penduduk (warga + non-warga) | ✅ list + form + detail | ✅ CRUD (`/penduduk`) + seeder, status warga/non-warga |
-| Kartu Keluarga | ✅ list + form + detail | ✅ CRUD (`/kartu-keluarga`) |
-| Mutasi Penduduk (pindah masuk/keluar) | ✅ list + form | ✅ CRUD (`/mutasi`) |
-| Kelahiran | ✅ list + form | ✅ CRUD (`/kelahiran`) |
-| Kematian | ✅ list + form | ✅ CRUD (`/kematian`) |
-| Calon Pemilih (laporan turunan) | ✅ | ✅ (`/calon-pemilih`): query dari penduduk per tanggal pemilihan, filter + urut + ekspor Excel/PDF (tanpa tabel) |
+| Beranda (dashboard) | ✅ `index.html` | ✅ (`/admin`): ringkasan dari data penduduk & layanan |
+| Data Penduduk (warga + non-warga) | ✅ list + form + detail | ✅ CRUD (`/admin/penduduk`) + seeder, status warga/non-warga |
+| Kartu Keluarga | ✅ list + form + detail | ✅ CRUD (`/admin/kartu-keluarga`) |
+| Mutasi Penduduk (pindah masuk/keluar) | ✅ list + form | ✅ CRUD (`/admin/mutasi`) |
+| Kelahiran | ✅ list + form | ✅ CRUD (`/admin/kelahiran`) |
+| Kematian | ✅ list + form | ✅ CRUD (`/admin/kematian`) |
+| Calon Pemilih (laporan turunan) | ✅ | ✅ (`/admin/calon-pemilih`): query dari penduduk per tanggal pemilihan, filter + urut + ekspor Excel/PDF (tanpa tabel) |
 | Layanan Surat | ✅ 10 halaman | ✅ langkah 0–8 selesai (lihat di bawah) |
-| Artikel + Kategori, Halaman Statis, Menu Navbar, Pengaturan Web | ✅ (artikel & kategori) | ⏳ menu sidebar bertanda "Segera" |
-| Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ✅ (`/wilayah` → `/wilayah/{id}`): CRUD + urutan + ekspor, agregat dari penduduk/KK |
-| Identitas Desa | ✅ settings form | ✅ (`/identitas-desa`) |
-| Pemerintah Desa (+ bagan organisasi) | ✅ | ✅ (`/pemerintah-desa`): CRUD + foto + urutan + ekspor + biodata PDF; isi otomatis dari penduduk; sumber penanda tangan surat |
-| Jabatan (master) | ✅ | ✅ (`/jabatan`): CRUD + urutan + ekspor + pratinjau bagan (Highcharts) |
-| Pengaduan Warga | ✅ list + detail | ✅ (`/pengaduan`): tanggapan, ubah status, ekspor |
-| Laporan | — | ✅ (`/laporan`): rekap + ekspor Excel/PDF |
-| Statistik (Indeks Desa) | ✅ list + form | ✅ (`/statistik`) |
+| Artikel + Kategori Artikel | ✅ list + form | ✅ (`/admin/artikel`, `/admin/kategori-artikel`): CRUD, editor TinyMCE, gambar sampul, terbit/hapus massal, jadwal terbit; HTML dibersihkan (`HtmlBersih`) |
+| Halaman Statis, Menu Navbar, Pengaturan Web | — (menu navbar ✅) | ✅ (`/admin/halaman-statis`, `/admin/menu-web`, `/admin/pengaturan-web`): menu 2 tingkat + urutan, slug tersinkron ke menu, hero/sekilas info/sambutan/media sosial |
+| Situs web publik | — | ✅ `/`, `/berita`, `/kategori/{slug}`, `/artikel/{slug}`, `/halaman/{slug}`: beranda gaya portal desa, halaman berita/artikel gaya portal berita (slider, daftar bernomor, terpopuler, bagikan) |
+| Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ✅ (`/admin/wilayah` → `/admin/wilayah/{id}`): CRUD + urutan + ekspor, agregat dari penduduk/KK |
+| Identitas Desa | ✅ settings form | ✅ (`/admin/identitas-desa`) |
+| Pemerintah Desa (+ bagan organisasi) | ✅ | ✅ (`/admin/pemerintah-desa`): CRUD + foto + urutan + ekspor + biodata PDF; isi otomatis dari penduduk; sumber penanda tangan surat |
+| Jabatan (master) | ✅ | ✅ (`/admin/jabatan`): CRUD + urutan + ekspor + pratinjau bagan (Highcharts) |
+| Pengaduan Warga | ✅ list + detail | ✅ (`/admin/pengaduan`): tanggapan, ubah status, ekspor |
+| Laporan | — | ✅ (`/admin/laporan`): rekap + ekspor Excel/PDF |
+| Statistik (Indeks Desa) | ✅ list + form | ✅ (`/admin/statistik`) |
 | Login & halaman error (403/404/500/503) | ✅ | ✅ (`/masuk`): batas percobaan login, sesi dicabut saat akun/peran dinonaktifkan |
-| Pengguna & Hak Akses | ✅ | ✅ (`/pengguna`, `/hak-akses`): matriks izin per modul × aksi (lihat/tambah/ubah/hapus), izin khusus per pengguna |
-| Profil Saya | — | ✅ (`/akun`): ubah data akun & kata sandi |
-| Pengaturan Sistem | — | ✅ (`/pengaturan`): brand/logo, regional, keamanan login, kontak bantuan, mode pemeliharaan |
-| Notifikasi (lonceng topbar) | ✅ (dummy) | ✅ (`/notifikasi`): diturunkan dari data — permohonan surat menunggu diperiksa/TTD & pengaduan baru, sesuai hak akses; "Tandai dibaca" per pengguna |
-| Halaman informasi footer | — | ✅ `/privasi`, `/ketentuan`, `/bantuan` (panduan modul sesuai hak akses + FAQ) |
+| Pengguna & Hak Akses | ✅ | ✅ (`/admin/pengguna`, `/admin/hak-akses`): matriks izin per modul × aksi (lihat/tambah/ubah/hapus), izin khusus per pengguna |
+| Profil Saya | — | ✅ (`/admin/akun`): ubah data akun & kata sandi |
+| Pengaturan Sistem | — | ✅ (`/admin/pengaturan`): brand/logo, regional, keamanan login, kontak bantuan, mode pemeliharaan |
+| Notifikasi (lonceng topbar) | ✅ (dummy) | ✅ (`/admin/notifikasi`): diturunkan dari data — permohonan surat menunggu diperiksa/TTD & pengaduan baru, sesuai hak akses; "Tandai dibaca" per pengguna |
+| Halaman informasi footer | — | ✅ `/admin/privasi`, `/admin/ketentuan`, `/admin/bantuan` (panduan modul sesuai hak akses + FAQ) |
 
 Hak akses: setiap route di balik login melewati middleware `izin` dan **wajib** terpetakan
 di `App\Support\PetaIzin` (route baru tanpa peta ditolak 403; `PetaIzinTest` memeriksanya).
@@ -116,13 +119,13 @@ Rencana lengkap: [`be/docs/rencana-modul-surat.md`](be/docs/rencana-modul-surat.
 | # | Langkah | Status | Hasil |
 |---|---|---|---|
 | 0 | Penduduk non-warga (`status_warga` + `WargaScope`) | ✅ | Non-warga di tabel `penduduk`, tombol "Jadikan Warga" |
-| 1 | Identitas desa (tabel + halaman) | ✅ | `/identitas-desa` |
-| 2 | Jenis surat + editor template TinyMCE | ✅ | `/jenis-surat` (Pengaturan Surat) |
-| 3 | Kode isian kustom + mesin `SuratMerge` | ✅ | `/kode-isian`, pratinjau template dgn pemohon contoh |
-| 4 | Alur cetak 3 langkah → arsip + cetak/PDF | ✅ | `/surat/cetak` → `/surat/{id}` (+ `/pdf`) |
-| 5 | Arsip Layanan (list + filter + stats) + seeder `surat.json` | ✅ | `/surat` (preview/unggah PDF, ekspor, hapus) |
-| 6 | Permohonan surat warga | ✅ | `/permohonan-surat` → proses via Cetak Surat (`?permohonan=ID`) |
-| 7 | Pengaturan umum (kop surat) + daftar persyaratan | ✅ | `/pengaturan-surat` (kode `[kop_surat]`/`[footer_surat]`), `/persyaratan-surat` |
+| 1 | Identitas desa (tabel + halaman) | ✅ | `/admin/identitas-desa` |
+| 2 | Jenis surat + editor template TinyMCE | ✅ | `/admin/jenis-surat` (Pengaturan Surat) |
+| 3 | Kode isian kustom + mesin `SuratMerge` | ✅ | `/admin/kode-isian`, pratinjau template dgn pemohon contoh |
+| 4 | Alur cetak 3 langkah → arsip + cetak/PDF | ✅ | `/admin/surat/cetak` → `/admin/surat/{id}` (+ `/pdf`) |
+| 5 | Arsip Layanan (list + filter + stats) + seeder `surat.json` | ✅ | `/admin/surat` (preview/unggah PDF, ekspor, hapus) |
+| 6 | Permohonan surat warga | ✅ | `/admin/permohonan-surat` → proses via Cetak Surat (`?permohonan=ID`) |
+| 7 | Pengaturan umum (kop surat) + daftar persyaratan | ✅ | `/admin/pengaturan-surat` (kode `[kop_surat]`/`[footer_surat]`), `/admin/persyaratan-surat` |
 | 8 | Test akhir + verifikasi hidup seluruh modul | ✅ | `ModulSuratE2ETest` — modul Surat **selesai** |
 
 Catatan untuk langkah berikutnya:

@@ -36,6 +36,8 @@ class PetaIzin
         'statistik' => 'statistik',
         'pengaturan' => 'pengaturan',
         'pengguna' => 'pengguna', 'hak-akses' => 'pengguna',
+        'artikel' => 'artikel', 'kategori-artikel' => 'artikel',
+        'halaman-statis' => 'web_menu', 'menu-web' => 'web_menu', 'pengaturan-web' => 'web_menu',
     ];
 
     /** Pengecualian aturan umum aksi. */
@@ -44,6 +46,9 @@ class PetaIzin
         'identitas-desa.edit' => 'lihat',
         'pengaturan.edit' => 'lihat',
         'pengaturan-surat.edit' => 'lihat',
+        'pengaturan-web.edit' => 'lihat',
+        // terbitkan massal = mengubah status artikel
+        'artikel.terbit-terpilih' => 'ubah',
         'jenis-surat.template' => 'lihat',
         'jenis-surat.pratinjau' => 'lihat',   // POST pratinjau, tidak menyimpan
         'jenis-surat.favorit' => 'ubah',

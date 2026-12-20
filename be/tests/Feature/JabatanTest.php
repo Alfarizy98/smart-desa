@@ -210,7 +210,7 @@ class JabatanTest extends TestCase
     {
         $this->get(route('jabatan.ekspor', ['format' => 'excel']))->assertOk()->assertDownload();
         $this->get(route('jabatan.ekspor', ['format' => 'pdf', 'q' => 'kaur']))->assertOk()->assertHeader('content-type', 'application/pdf');
-        $this->get('/jabatan/ekspor/csv')->assertNotFound();
+        $this->get('/admin/jabatan/ekspor/csv')->assertNotFound();
 
         $this->get(route('jabatan.index'))->assertOk()
             ->assertSee('<li class="breadcrumb-item active" aria-current="page">Jabatan</li>', false)

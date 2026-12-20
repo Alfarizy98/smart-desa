@@ -1,0 +1,133 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Menu navbar web publik, dua tingkat (menu utama → submenu via induk_id).
+ * Urutan berlaku di antara saudara (induk yang sama).
+ */
+class WebMenu extends Model
+{
+    protected $table = 'web_menu';
+
+    protected $guarded = ['id'];
+
+    protected $casts = ['buka_tab_baru' => 'boolean', 'urutan' => 'integer'];
+
+    public const BERANDA = 'Beranda';
+
+    public const HALAMAN = 'Halaman Statis';
+
+    public const KATEGORI = 'Kategori Artikel';
+
+    public const LUAR = 'Tautan Luar';
+
+    public const TIPE = [self::BERANDA, self::HALAMAN, self::KATEGORI, self::LUAR];
+
+    /** tipe => kelas badge (selaras FE). */
+    public const BADGE = [
+        self::BERANDA => 'is-active',
+        self::HALAMAN => 'is-moved',
+        self::KATEGORI => 'is-pending',
+        self::LUAR => 'is-purple',
+    ];
+
+    public const STATUS = ['Aktif', 'Nonaktif'];
+
+    public function induk(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'induk_id');
+    }
+
+    public function anak(): HasMany
+    {
+        return $this->hasMany(self::class, 'induk_id')->orderBy('urutan')->orderBy('id');
+    }
+
+    public function isAktif(): bool
+    {
+        return $this->status === 'Aktif';
+    }
+
+    /** Menu Beranda tetap ada (tidak boleh dihapus) — tautan pulang pengunjung. */
+    public function isTetap(): bool
+    {
+        return $this->tipe_tautan === self::BERANDA && $this->induk_id === null;
+    }
+
+    public function getHrefAttribute(): string
+    {
+        return $this->tipe_tautan === self::LUAR ? $this->target : url($this->target ?: '/');
+    }
+
+    /** Daftar admin: menu utama lalu submenu tepat di bawah induknya. */
+    public static function susunan(): Collection
+    {
+        $semua = static::orderBy('urutan')->orderBy('id')->get();
+        $hasil = new Collection;
+        foreach ($semua->whereNull('induk_id') as $utama) {
+            $hasil->push($utama);
+            foreach ($semua->where('induk_id', $utama->id) as $sub) {
+                $hasil->push($sub);
+            }
+        }
+
+        return $hasil;
+    }
+
+    /** Navbar publik: menu utama aktif + submenu aktif. */
+    public static function navbar(): Collection
+    {
+        return static::whereNull('induk_id')->where('status', 'Aktif')
+            ->with(['anak' => fn ($q) => $q->where('status', 'Aktif')])
+            ->orderBy('urutan')->orderBy('id')->get();
+    }
+
+    public function scopeUtama(Builder $q): Builder
+    {
+        return $q->whereNull('induk_id');
+    }
+
+    public static function urutanBaru(?int $indukId): int
+    {
+        return (int) static::where('induk_id', $indukId)->max('urutan') + 1;
+    }
+
+    /** Geser satu langkah di antara saudara; urutan dinomori ulang 1..n. */
+    public function pindahUrutan(string $arah): bool
+    {
+        $saudara = static::where('induk_id', $this->induk_id)->orderBy('urutan')->orderBy('id')->pluck('id')->all();
+        $posisi = array_search($this->id, $saudara, true);
+        $tujuan = $arah === 'naik' ? $posisi - 1 : $posisi + 1;
+        if ($posisi === false || ! isset($saudara[$tujuan])) {
+            return false;
+        }
+        [$saudara[$posisi], $saudara[$tujuan]] = [$saudara[$tujuan], $saudara[$posisi]];
+
+        DB::transaction(function () use ($saudara) {
+            foreach ($saudara as $i => $id) {
+                static::whereKey($id)->update(['urutan' => $i + 1]);
+            }
+        });
+
+        return true;
+    }
+
+    /** @return array{total:int, utama:int, sub:int, nonaktif:int} */
+    public static function stats(): array
+    {
+        return [
+            'total' => static::count(),
+            'utama' => static::whereNull('induk_id')->count(),
+            'sub' => static::whereNotNull('induk_id')->count(),
+            'nonaktif' => static::where('status', 'Nonaktif')->count(),
+        ];
+    }
+}

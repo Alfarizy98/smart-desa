@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1,
+    "judul": "Beranda",
+    "tipe_tautan": "Beranda",
+    "target": "/",
+    "induk_id": null,
+    "urutan": 1,
+    "buka_tab_baru": false,
+    "status": "Aktif"
+  },
+  {
+    "id": 2,
+    "judul": "Profil Desa",
+    "tipe_tautan": "Halaman Statis",
+    "target": "/halaman/profil-desa",
+    "induk_id": null,
+    "urutan": 2,
+    "buka_tab_baru": false,
+    "status": "Aktif"
+  },
+  {
+    "id": 3,
+    "judul": "Sejarah Desa",
+    "tipe_tautan": "Halaman Statis",
+    "target": "/halaman/sejarah-desa",
+    "induk_id": 2,
+    "urutan": 1,
+    "buka_tab_baru": false,
+    "status": "Aktif"
+  },
+  {
+    "id": 4,
+    "judul": "Visi & Misi",
+    "tipe_tautan": "Halaman Statis",
+    "target": "/halaman/visi-misi",
+    "induk_id": 2,
+    "urutan": 2,
+    "buka_tab_baru": false,
+    "status": "Aktif"
+  },
+  {
+    "id": 5,
+    "judul": "Struktur Organisasi",
+    "tipe_tautan": "Halaman Statis",
+    "target": "/halaman/struktur-organisasi",
+    "induk_id": 2,
+    "urutan": 3,
+    "buka_tab_baru": false,
+    "status": "Aktif"
+  },
+  {
+    "id": 6,
+    "judul": "Berita",
+    "tipe_tautan": "Kategori Artikel",
+    "target": "/kategori/berita",
+    "induk_id": null,
+    "urutan": 3,
+    "buka_tab_baru": false,
+    "status": "Aktif"
+  },
+  {
+    "id": 7,
+    "judul": "Layanan",
+    "tipe_tautan": "Halaman Statis",
+    "target": "/halaman/layanan",
+    "induk_id": null,
+    "urutan": 4,
+    "buka_tab_baru": false,
+    "status": "Aktif"
+  },
+  {
+    "id": 8,
+    "judul": "Permohonan Surat Online",
+    "tipe_tautan": "Tautan Luar",
+    "target": "https://layanan.sukamaju.desa.id/surat",
+    "induk_id": 7,
+    "urutan": 1,
+    "buka_tab_baru": true,
+    "status": "Aktif"
+  },
+  {
+    "id": 9,
+    "judul": "Pengaduan Warga",
+    "tipe_tautan": "Tautan Luar",
+    "target": "https://lapor.go.id",
+    "induk_id": 7,
+    "urutan": 2,
+    "buka_tab_baru": true,
+    "status": "Aktif"
+  },
+  {
+    "id": 10,
+    "judul": "Galeri",
+    "tipe_tautan": "Halaman Statis",
+    "target": "/halaman/galeri",
+    "induk_id": null,
+    "urutan": 5,
+    "buka_tab_baru": false,
+    "status": "Nonaktif"
+  },
+  {
+    "id": 11,
+    "judul": "Kontak",
+    "tipe_tautan": "Halaman Statis",
+    "target": "/halaman/kontak",
+    "induk_id": null,
+    "urutan": 6,
+    "buka_tab_baru": false,
+    "status": "Aktif"
+  }
+]

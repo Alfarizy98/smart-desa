@@ -18,7 +18,8 @@
 @php
   $teks = [419 => 'Page Expired'][$kode] ?? \Symfony\Component\HttpFoundation\Response::$statusTexts[$kode] ?? 'Error';
   $kodeTeks = $kode.'_'.strtoupper(preg_replace('/[^A-Za-z]+/', '_', $teks));
-  $beranda = url('/');
+  // Di area admin → dasbor; selain itu → beranda situs publik
+  $beranda = request()->is('admin', 'admin/*') ? url('/admin') : url('/');
   $varian = $varian ?? '';
   $aksi = array_values(array_filter($aksi ?? ['beranda'], fn ($a) => $a !== 'masuk' || \Illuminate\Support\Facades\Route::has('login')));
   $tombol = [

@@ -1,0 +1,181 @@
+@php
+  use App\Models\IdentitasDesa;
+  use App\Models\PengaturanSistem;
+  use App\Models\PengaturanWeb;
+  use App\Models\WebMenu;
+
+  $desa = IdentitasDesa::ambil();
+  $sistem = PengaturanSistem::ambil();
+  $web = PengaturanWeb::ambil();
+  $menuNav = WebMenu::navbar();
+  $sebutan = $desa->sebutan_desa;
+  $namaDesa = $desa->nama_desa ? "{$sebutan} {$desa->nama_desa}" : ($sistem->nama_aplikasi ?: 'Smart Desa');
+  $logoDesa = $desa->logo_url ?? asset('assets/img/logo-icon.png');
+  $wilayahDesa = collect([
+      $desa->nama_kecamatan ? 'Kec. '.$desa->nama_kecamatan : null,
+      $desa->nama_kabupaten ? 'Kab. '.$desa->nama_kabupaten : null,
+      $desa->nama_provinsi ? 'Prov. '.$desa->nama_provinsi : null,
+  ])->filter()->implode(' · ');
+  $jalur = '/'.ltrim(request()->path(), '/');
+  $aktifMenu = function (WebMenu $m) use ($jalur): bool {
+      if ($m->tipe_tautan === WebMenu::LUAR) {
+          return false;
+      }
+      $t = $m->target ?: '/';
+
+      return $t === '/' ? $jalur === '/' : str_starts_with($jalur, $t);
+  };
+  $judulHalaman = trim($__env->yieldContent('title'));
+@endphp
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ $judulHalaman !== '' ? $judulHalaman.' — '.$namaDesa : 'Website Resmi '.$namaDesa }}</title>
+  <meta name="description" content="@yield('meta_description', 'Website resmi '.$namaDesa.($wilayahDesa ? ', '.$wilayahDesa : '').'. Berita, pengumuman, dan informasi layanan desa.')" />
+  <meta property="og:site_name" content="{{ $namaDesa }}" />
+  <meta property="og:title" content="{{ $judulHalaman !== '' ? $judulHalaman : $namaDesa }}" />
+  @stack('meta')
+  <link rel="icon" type="image/png" href="{{ $desa->logo_url ?? $sistem->favicon_url }}" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="{{ asset('assets/css/web.css') }}" rel="stylesheet" />
+</head>
+<body class="ws @yield('body_class')">
+  <a class="visually-hidden-focusable ws-skip" href="#konten">Lewati ke konten</a>
+
+  {{-- ===== Navbar ===== --}}
+  <header class="ws-nav" id="wsNav">
+    <nav class="navbar navbar-expand-lg navbar-dark" aria-label="Navigasi utama">
+      <div class="container">
+        <a class="navbar-brand ws-brand" href="{{ route('web.beranda') }}">
+          <img src="{{ $logoDesa }}" alt="Logo {{ $namaDesa }}" width="40" height="40" />
+          <span>
+            <strong>{{ $namaDesa }}</strong>
+            @if ($desa->nama_kabupaten)<small>Kab. {{ $desa->nama_kabupaten }}</small>@endif
+          </span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#wsMenu" aria-controls="wsMenu" aria-expanded="false" aria-label="Buka menu">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="wsMenu">
+          <ul class="navbar-nav ms-auto align-items-lg-center">
+            @foreach ($menuNav as $m)
+              @php $tab = $m->buka_tab_baru ? 'target=_blank rel=noopener' : ''; @endphp
+              @if ($m->anak->isNotEmpty())
+                @php $aktif = $aktifMenu($m) || $m->anak->contains(fn ($a) => $aktifMenu($a)); @endphp
+                <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle {{ $aktif ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ $m->judul }}</a>
+                  <ul class="dropdown-menu">
+                    @if ($m->tipe_tautan !== WebMenu::BERANDA || $m->target !== '/')
+                      <li><a class="dropdown-item {{ $aktifMenu($m) ? 'active' : '' }}" href="{{ $m->href }}" {!! $tab !!}>{{ $m->judul }}</a></li>
+                      <li><hr class="dropdown-divider" /></li>
+                    @endif
+                    @foreach ($m->anak as $a)
+                      <li><a class="dropdown-item {{ $aktifMenu($a) ? 'active' : '' }}" href="{{ $a->href }}" {!! $a->buka_tab_baru ? 'target=_blank rel=noopener' : '' !!}>{{ $a->judul }}@if ($a->buka_tab_baru) <i class="bi bi-box-arrow-up-right small"></i>@endif</a></li>
+                    @endforeach
+                  </ul>
+                </li>
+              @else
+                <li class="nav-item">
+                  <a class="nav-link {{ $aktifMenu($m) ? 'active' : '' }}" href="{{ $m->href }}" {!! $tab !!} @if ($aktifMenu($m)) aria-current="page" @endif>{{ $m->judul }}</a>
+                </li>
+              @endif
+            @endforeach
+            <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+              @auth
+                <a class="btn btn-sm ws-btn-masuk" href="{{ url('/admin') }}"><i class="bi bi-speedometer2"></i> Dasbor</a>
+              @else
+                <a class="btn btn-sm ws-btn-masuk" href="{{ route('login') }}"><i class="bi bi-box-arrow-in-right"></i> Masuk</a>
+              @endauth
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="konten">
+    @yield('content')
+  </main>
+
+  {{-- ===== Footer ===== --}}
+  <footer class="ws-footer">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-4">
+          <div class="ws-footer__brand">
+            <img src="{{ $logoDesa }}" alt="" width="56" height="56" />
+            <div>
+              <strong>{{ $namaDesa }}</strong>
+              @if ($wilayahDesa)<small>{{ $wilayahDesa }}</small>@endif
+            </div>
+          </div>
+          <p class="ws-footer__text">{{ $web->subjudul_hero ?: 'Website resmi pemerintah desa.' }}</p>
+          @if ($sosmed = $web->mediaSosial())
+            <div class="ws-sosmed">
+              @foreach ($sosmed as $nama => [$url, $ikon])
+                <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $nama }}" title="{{ $nama }}"><i class="bi {{ $ikon }}"></i></a>
+              @endforeach
+            </div>
+          @endif
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+          <h2 class="ws-footer__title">Hubungi Kami</h2>
+          <ul class="ws-footer__kontak">
+            @if ($desa->alamat_kantor)
+              <li><i class="bi bi-geo-alt"></i> <span>{{ $desa->alamat_kantor }}@if ($desa->kode_pos), {{ $desa->kode_pos }}@endif</span></li>
+            @endif
+            @if ($desa->telepon)
+              <li><i class="bi bi-telephone"></i> <a href="tel:{{ preg_replace('/[^0-9+]/', '', $desa->telepon) }}">{{ $desa->telepon }}</a></li>
+            @endif
+            @if ($desa->email)
+              <li><i class="bi bi-envelope"></i> <a href="mailto:{{ $desa->email }}">{{ $desa->email }}</a></li>
+            @endif
+            <li><i class="bi bi-clock"></i> <span>Senin–Jumat, 08.00–15.00</span></li>
+          </ul>
+        </div>
+
+        <div class="col-sm-6 col-lg-4">
+          @if ($web->tampil_peta && $desa->latitude && $desa->longitude)
+            @php
+              $lat = (float) $desa->latitude; $lng = (float) $desa->longitude; $d = 0.01;
+              $peta = 'https://www.openstreetmap.org/export/embed.html?bbox='.($lng - $d).'%2C'.($lat - $d).'%2C'.($lng + $d).'%2C'.($lat + $d).'&layer=mapnik&marker='.$lat.'%2C'.$lng;
+            @endphp
+            <h2 class="ws-footer__title">Lokasi Kantor</h2>
+            <div class="ws-peta">
+              <iframe src="{{ $peta }}" title="Peta lokasi kantor {{ $namaDesa }}" loading="lazy" referrerpolicy="no-referrer"></iframe>
+            </div>
+            <a class="ws-footer__link" href="https://www.openstreetmap.org/?mlat={{ $lat }}&mlon={{ $lng }}#map=16/{{ $lat }}/{{ $lng }}" target="_blank" rel="noopener"><i class="bi bi-map"></i> Buka peta lebih besar</a>
+          @else
+            <h2 class="ws-footer__title">Tautan</h2>
+            <ul class="ws-footer__tautan">
+              @foreach ($menuNav->take(6) as $m)
+                <li><a href="{{ $m->href }}">{{ $m->judul }}</a></li>
+              @endforeach
+            </ul>
+          @endif
+        </div>
+      </div>
+    </div>
+    <div class="ws-footer__bawah">
+      <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+        <span>&copy; {{ now()->year }} Pemerintah {{ $namaDesa }}. Hak cipta dilindungi.</span>
+        <span>Dikelola dengan {{ $sistem->nama_aplikasi ?: 'Smart Desa' }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <button type="button" class="ws-naik" id="wsNaik" aria-label="Kembali ke atas"><i class="bi bi-arrow-up"></i></button>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ asset('assets/js/web.js') }}"></script>
+  @stack('scripts')
+</body>
+</html>

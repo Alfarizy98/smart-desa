@@ -19,7 +19,7 @@ class PetaIzinTest extends TestCase
         $tanpaPeta = [];
         foreach (Route::getRoutes() as $route) {
             $nama = $route->getName();
-            if (! $nama || in_array($nama, self::PUBLIK, true) || str_starts_with($nama, 'ignition.')) {
+            if (! $nama || in_array($nama, self::PUBLIK, true) || str_starts_with($nama, 'ignition.') || str_starts_with($nama, 'web.')) {
                 continue;
             }
             $this->assertContains('izin', $route->gatherMiddleware(), "Route {$nama} tidak melewati middleware izin.");

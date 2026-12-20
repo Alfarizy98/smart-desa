@@ -180,7 +180,7 @@ class PengaduanTest extends TestCase
         $this->get(route('pengaduan.ekspor', ['format' => 'excel']))->assertOk()->assertDownload();
         $this->get(route('pengaduan.ekspor', ['format' => 'pdf', 'stream' => 1]))->assertOk()
             ->assertHeader('content-type', 'application/pdf');
-        $this->get('/pengaduan/ekspor/csv')->assertNotFound();
+        $this->get('/admin/pengaduan/ekspor/csv')->assertNotFound();
 
         $this->tiket('PGD-2026-002')->update(['nama_pelapor' => 'Rahasia Sekali', 'nik_pelapor' => '3201010101010001']);
         $baris = (new \App\Exports\PengaduanExport(['status' => 'Baru']))->array();
