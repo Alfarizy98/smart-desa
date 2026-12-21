@@ -374,4 +374,15 @@ class AplikasiWebTest extends TestCase
             ->assertSee('<div class="ws-isi">', false)
             ->assertSee('sd-kotak--penting', false)->assertSee('Balai Desa');
     }
+    public function test_web_artikel_menampilkan_lead_ringkasan(): void
+    {
+        $this->post(route('artikel.store'), $this->dataArtikel(['judul' => 'Uji Lead', 'ringkasan' => 'Ringkasan lead untuk pembaca.']))->assertSessionHas('sukses');
+        $this->get(route('web.artikel', 'uji-lead'))->assertOk()
+            ->assertSee('<p class="ws-artikel__lead">Ringkasan lead untuk pembaca.</p>', false)
+            ->assertSee('menit baca');
+
+        // Tanpa ringkasan → tidak ada lead kosong
+        $this->post(route('artikel.store'), $this->dataArtikel(['judul' => 'Uji Tanpa Lead', 'ringkasan' => '']));
+        $this->get(route('web.artikel', 'uji-tanpa-lead'))->assertOk()->assertDontSee('ws-artikel__lead', false);
+    }
 }

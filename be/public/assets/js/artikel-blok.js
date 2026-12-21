@@ -444,8 +444,16 @@
     const keluaran = () => blok.map((b) => T[b.tipe].html(b.d)).filter(Boolean).join("\n");
 
     /* ---------- Tulis hasil ke textarea ---------- */
+    /** Blok yang belum lengkap tidak menghasilkan HTML → beri tanda "Belum tampil di web". */
+    function tandaiKosong() {
+      blok.forEach((b) => {
+        const el = daftar.querySelector(`[data-id="${b.id}"]`);
+        if (el) el.classList.toggle("is-belum-tampil", !T[b.tipe].html(b.d));
+      });
+    }
     function tulis() {
       isi.value = keluaran();
+      tandaiKosong();
       $$("[data-ab-jumlah]").forEach((e) => (e.textContent = blok.length));
       if (modePratinjau) renderPratinjau();
       document.dispatchEvent(new CustomEvent("isi:berubah"));
@@ -862,6 +870,8 @@
       ikon.innerHTML = `<i class="bi ${t.ikon}"></i>`;
       const nama = h("strong", "ab-blok__nama", t.nama);
       const no = h("small", "ab-blok__no mono", "#" + (i + 1));
+      const lencana = h("span", "ab-blok__lencana", "Belum tampil di web");
+      lencana.title = "Blok ini masih kosong/belum lengkap sehingga tidak ikut tersimpan ke artikel.";
       const aksi = h("div", "ab-blok__aksi");
       const naik = tombol("ab-ikon-btn", "bi-arrow-up", "", "Naikkan blok");
       naik.dataset.aksi = "naik";
@@ -874,7 +884,8 @@
       const del = tombol("ab-ikon-btn is-hapus", "bi-x-lg", "", "Hapus blok");
       del.dataset.aksi = "hapus";
       aksi.append(naik, turun, dup, del);
-      kepala.append(pegang, ikon, nama, no, aksi);
+      kepala.append(pegang, ikon, nama, no, lencana, aksi);
+      if (!t.html(b.d)) el.classList.add("is-belum-tampil");
       const badan = h("div", "ab-blok__badan");
       t.medan.forEach((m) => badan.appendChild(buatMedan(m, b)));
       el.append(kepala, badan);

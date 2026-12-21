@@ -2760,3 +2760,8 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 .ab-kartu__teks small { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .72rem; color: var(--sd-text-muted); }
 .ab-kartu__tambah { flex: 0 0 auto; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--sd-border); border-radius: 8px; background: var(--sd-surface-2); color: var(--sd-primary); }
 .ab-kartu__tambah:hover { border-color: var(--sd-primary); background: var(--sd-primary); color: #fff; }
+/* Blok belum lengkap → tidak ikut tersimpan */
+.ab-blok__lencana { display: none; padding: .1rem .5rem; border-radius: var(--sd-radius-pill); background: #fff6e0; color: #b97f00; font-size: .66rem; font-weight: 700; white-space: nowrap; }
+.ab-blok.is-belum-tampil .ab-blok__lencana { display: inline-block; }
+.ab-blok.is-belum-tampil:not(.is-aktif) { border-style: dashed; }
+@media (max-width: 575.98px) { .ab-blok__lencana { display: none !important; } }

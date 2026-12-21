@@ -60,7 +60,11 @@
         @endif
 
         <h1>{{ $artikel->judul }}</h1>
-        <div class="ws-artikel__oleh">Oleh <strong>{{ $artikel->penulis }}</strong></div>
+        {{-- Lead: ringkasan yang ditulis di editor (sama dengan Pratinjau Live) --}}
+        @if (filled($artikel->ringkasan))
+          <p class="ws-artikel__lead">{{ $artikel->ringkasan }}</p>
+        @endif
+        <div class="ws-artikel__oleh">Oleh <strong>{{ $artikel->penulis }}</strong> · {{ $artikel->menit_baca }} menit baca</div>
 
         {{-- Isi sudah dibersihkan (HtmlBersih) saat disimpan --}}
         <div class="ws-isi">{!! $artikel->isi !!}</div>
