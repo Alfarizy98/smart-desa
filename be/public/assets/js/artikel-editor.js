@@ -165,6 +165,8 @@
       cincin.style.setProperty("--nilai", skor);
       cincin.className = "ae-skor__cincin " + kelas;
       $("#aeSkorAngka").textContent = skor;
+      const mini = $("#aeSkorMini");
+      if (mini) { mini.textContent = skor; mini.className = "ae-tabbar__skor " + kelas; }
       $("#aeSkorLabel").textContent = el.judul.value.trim() || hitungIsi().kata ? label : "Mulai menulis";
       const urut = [...c].sort((a, b) => a[0] - b[0]);
       $("#aeCek").innerHTML = urut.map(([n, t]) => {
@@ -264,7 +266,9 @@
     function pulihkan(d) {
       FIELD.forEach((n) => { const i = form.elements[n]; if (i && d[n] !== undefined) i.value = d[n]; });
       if (tagTs) { (d.tag || "").split(",").filter(Boolean).forEach((t) => tagTs.addOption({ value: t, text: t })); tagTs.setValue((d.tag || "").split(",").filter(Boolean)); }
-      if (editor()) editor().setContent(d.isi || ""); else el.isi.value = d.isi || "";
+      if (window.SD.blokArtikel) window.SD.blokArtikel.muat(d.isi || "");
+      else if (editor()) editor().setContent(d.isi || "");
+      else el.isi.value = d.isi || "";
       if (el.slug.value) el.slug.dataset.manual = "1";
       segarkan();
     }

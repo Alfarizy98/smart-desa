@@ -293,7 +293,10 @@ class AplikasiWebTest extends TestCase
     public function test_editor_artikel_seo_tag_pratinjau_dan_tetap_di_editor(): void
     {
         $this->get(route('artikel.create'))->assertOk()
-            ->assertSee('Analisis Konten')->assertSee('SEO &amp; Pratinjau Tautan', false)->assertSee('id="aePratinjau"', false);
+            ->assertSee('Analisis Konten')->assertSee('Publikasi &amp; SEO', false)->assertSee('id="aePratinjau"', false)
+            // Builder blok + panel kanan bertab
+            ->assertSee('id="abBuilder"', false)->assertSee('data-ae-tab="komponen"', false)->assertSee('assets/js/artikel-blok.js', false)
+            ->assertDontSee('tinymce.min.js', false);
 
         // Simpan dengan SEO + tag (tag dirapikan & unik) → tetap di editor
         $this->post(route('artikel.store'), $this->dataArtikel([
@@ -340,14 +343,19 @@ class AplikasiWebTest extends TestCase
     public function test_komponen_editor_lolos_pembersih_dan_tampil_di_web(): void
     {
         $this->get(route('artikel.create'))->assertOk()
-            ->assertSee('assets/js/editor-komponen.js', false)->assertSee('assets/css/konten.css', false);
+            ->assertSee('assets/js/artikel-blok.js', false)->assertSee('assets/css/konten.css', false);
         $this->get(route('halaman-statis.create'))->assertOk()->assertSee('assets/js/editor-komponen.js', false);
 
         $isi = '<p>Pembuka</p>'
             .'<div class="sd-k sd-kotak sd-kotak--penting" onclick="alert(1)"><p class="sd-kotak__judul">Penting</p><p>Batas 31 Januari</p></div>'
             .'<details class="sd-k sd-faq" open ontoggle="alert(2)"><summary>Syarat?</summary><p>KTP dan KK.</p></details>'
             .'<ul class="sd-k sd-acara"><li><span class="sd-acara__label">Tempat</span><span>Balai Desa</span></li></ul>'
-            .'<p class="sd-k sd-tombol-wrap"><a class="sd-tombol" href="javascript:alert(3)">Daftar</a></p>';
+            .'<p class="sd-k sd-tombol-wrap"><a class="sd-tombol" href="javascript:alert(3)">Daftar</a></p>'
+            // Komponen builder blok
+            .'<p class="sd-dropcap">Dropcap</p><h2 class="sd-aksen">Subjudul</h2>'
+            .'<figure class="sd-k sd-foto"><img src="/storage/a.jpg" alt="A" /><figcaption>Ket<span class="sd-kredit">Foto: Humas</span></figcaption></figure>'
+            .'<div class="sd-k sd-split sd-split--balik"><figure><img src="/storage/b.jpg" alt="B" /></figure><div><h3>Judul</h3><p>Teks</p></div></div>'
+            .'<blockquote class="sd-k sd-kutipan sd-kutipan--besar"><p>Kutipan</p></blockquote>';
         $this->post(route('artikel.store'), $this->dataArtikel(['judul' => 'Uji Komponen', 'isi' => $isi]))->assertSessionHas('sukses');
         $a = Artikel::where('slug', 'uji-komponen')->firstOrFail();
 
@@ -357,6 +365,9 @@ class AplikasiWebTest extends TestCase
         $this->assertStringNotContainsString('onclick', $a->isi);
         $this->assertStringNotContainsString('ontoggle', $a->isi);
         $this->assertStringNotContainsString('javascript:', $a->isi);
+        foreach (['<p class="sd-dropcap">', '<h2 class="sd-aksen">', '<span class="sd-kredit">', 'class="sd-k sd-split sd-split--balik"', 'sd-kutipan--besar'] as $k) {
+            $this->assertStringContainsString($k, $a->isi);
+        }
 
         $this->get(route('web.artikel', $a->slug))->assertOk()
             ->assertSee('assets/css/konten.css', false)

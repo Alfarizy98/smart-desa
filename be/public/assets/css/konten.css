@@ -123,3 +123,24 @@
 .mce-content-body .sd-k { outline: 1px dashed transparent; outline-offset: 4px; transition: outline-color .15s; }
 .mce-content-body .sd-k:hover { outline-color: #9ad1b3; }
 .mce-content-body { padding: .4rem .6rem; }
+
+/* ---------- Komponen builder blok (editor artikel) ---------- */
+/* Paragraf ber-dropcap (huruf pertama besar ala majalah) */
+.ws-isi p.sd-dropcap::first-letter { float: left; font-size: 3.5em; line-height: .86; font-weight: 800; color: var(--k-hijau); margin: .06em .12em 0 0; }
+/* Subjudul dengan bar aksen */
+.ws-isi h2.sd-aksen, .ws-isi h3.sd-aksen { position: relative; padding-left: .85rem; }
+.ws-isi h2.sd-aksen::before, .ws-isi h3.sd-aksen::before { content: ""; position: absolute; left: 0; top: .15em; bottom: .15em; width: 4px; border-radius: 4px; background: var(--k-hijau); }
+/* Kredit foto */
+.ws-isi .sd-kredit { display: block; font-style: normal; font-size: .76rem; color: var(--k-redup); opacity: .85; margin-top: .1rem; }
+/* Kutipan besar (pull quote) */
+.ws-isi .sd-kutipan--besar { background: none; border: 0; border-top: 3px solid var(--k-hijau); border-bottom: 1px solid var(--k-garis); border-radius: 0; text-align: center; padding: 1.4rem 1rem 1.1rem; }
+.ws-isi .sd-kutipan--besar::before { display: none; }
+.ws-isi .sd-kutipan--besar p { font-size: 1.45rem; font-weight: 700; font-style: normal; line-height: 1.4; color: var(--k-teks); }
+/* Teks & foto berdampingan */
+.ws-isi .sd-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem; align-items: center; }
+.ws-isi .sd-split figure { margin: 0; }
+.ws-isi .sd-split img { width: 100%; display: block; border-radius: 12px; aspect-ratio: 4 / 3; object-fit: cover; }
+.ws-isi .sd-split--balik figure { order: 2; }
+.ws-isi .sd-split h3 { margin-top: 0; }
+.ws-isi .sd-split > div > :last-child { margin-bottom: 0; }
+@media (max-width: 767.98px) { .ws-isi .sd-split { grid-template-columns: 1fr; } .ws-isi .sd-split--balik figure { order: 0; } }
