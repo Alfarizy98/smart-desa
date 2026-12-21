@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Models\JdihDokumen;
+use App\Models\Media;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -40,6 +42,11 @@ class JdihRequest extends FormRequest
             'status_publikasi' => ['required', Rule::in(JdihDokumen::STATUS_PUBLIKASI)],
 
             'file_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
+            'file_media' => ['nullable', 'integer', Rule::exists('media', 'id'), function (string $attr, mixed $v, Closure $fail) {
+                if ($v && ! Media::find($v)?->isPdf()) {
+                    $fail('Berkas dari Media & Library harus berupa PDF.');
+                }
+            }],
             'hapus_file' => ['nullable', 'boolean'],
         ];
     }

@@ -153,7 +153,7 @@
           <li class="sidebar__item">
             <a href="{{ route('media.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'media') active @endif" @if(($activeKey ?? '') === 'media') aria-current="page" @endif>
               <i class="bi bi-images" aria-hidden="true"></i>
-              <span class="sidebar__link-text">Media Library</span>
+              <span class="sidebar__link-text">Media &amp; Library</span>
             </a>
           </li>
           @endif

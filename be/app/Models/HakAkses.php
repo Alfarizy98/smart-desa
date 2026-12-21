@@ -42,7 +42,7 @@ class HakAkses extends Model
             'pemdes' => 'Pemerintah Desa & Jabatan',
         ],
         'Aplikasi Web' => [
-            'artikel' => 'Artikel, Kategori & Media Library',
+            'artikel' => 'Artikel, Kategori & Media & Library',
             'web_menu' => 'Halaman, Menu & Pengaturan Web',
         ],
         'Layanan & Statistik' => [

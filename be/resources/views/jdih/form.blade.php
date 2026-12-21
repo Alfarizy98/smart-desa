@@ -207,10 +207,29 @@
                   </div>
 
                   <div class="mb-2">
-                    <label class="form-label" for="fmPdf">Lampiran Naskah Digital (PDF)</label>
+                    <label class="form-label d-block" for="fmPdf">Lampiran Naskah Digital (PDF)</label>
+                    <input type="hidden" id="fmFileMedia" name="file_media" value="{{ old('file_media') }}" />
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                      @if (auth()->user()?->can('artikel.lihat'))
+                        <button type="button" class="btn btn-soft btn-sm d-inline-flex align-items-center gap-2" id="btnPilihPdfMedia"
+                                data-pilih-media data-jenis="pdf" data-folder="Dokumen" data-input="#fmFileMedia">
+                          <i class="bi bi-file-earmark-pdf text-danger"></i> Pilih PDF dari Media &amp; Library
+                        </button>
+                        <span class="text-muted-2 small">atau unggah langsung:</span>
+                      @endif
+                    </div>
                     <input type="file" class="form-control {{ $err('file_pdf') }}" id="fmPdf" name="file_pdf" accept="application/pdf,.pdf" />
-                    <div class="form-hint mt-1"><i class="bi bi-info-circle"></i> Format PDF, ukuran maksimal 10 MB. Disarankan hasil pindai jelas yang sudah bertanda tangan sah.</div>
+                    <div class="form-hint mt-1"><i class="bi bi-info-circle"></i> Format PDF, ukuran maksimal 10 MB. Bisa dipilih langsung dari <strong>Media &amp; Library</strong> atau unggah berkas baru.</div>
                     <x-ferr for="file_pdf" />
+                    <x-ferr for="file_media" />
+                  </div>
+
+                  <div class="alert alert-success d-none align-items-center justify-content-between gap-2 mt-2 mb-0" id="pdfMediaTerpilih">
+                    <div class="d-flex align-items-center gap-2">
+                      <i class="bi bi-file-earmark-pdf-fill text-danger fs-5"></i>
+                      <span class="small">Dipilih dari Media &amp; Library: <strong id="pdfMediaNama">-</strong></span>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btnBatalPdfMedia"><i class="bi bi-x-lg"></i> Batal</button>
                   </div>
 
                   @if ($dokumen->file_pdf)
@@ -246,6 +265,50 @@
         </form>
 @endsection
 
+@push('modals')
+  @if (auth()->user()?->can('artikel.lihat'))
+    @include('media._pemilih')
+  @endif
+@endpush
+
 @push('scripts')
   <script src="{{ asset('assets/js/form-ux.js') }}"></script>
+  @if (auth()->user()?->can('artikel.lihat'))
+    <script src="{{ asset('assets/js/media-pemilih.js') }}"></script>
+  @endif
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var btn = document.getElementById("btnPilihPdfMedia");
+      var inpMedia = document.getElementById("fmFileMedia");
+      var inpFile = document.getElementById("fmPdf");
+      var box = document.getElementById("pdfMediaTerpilih");
+      var namaEl = document.getElementById("pdfMediaNama");
+      var batal = document.getElementById("btnBatalPdfMedia");
+
+      if (btn) {
+        btn.addEventListener("media:dipilih", function (ev) {
+          var item = ev.detail || {};
+          if (inpFile) inpFile.value = "";
+          if (namaEl) namaEl.textContent = (item.judul || item.nama_file || "PDF") + (item.ukuran ? " (" + item.ukuran + ")" : "");
+          if (box) { box.classList.remove("d-none"); box.classList.add("d-flex"); }
+          var hapus = document.getElementById("fmHapusFile");
+          if (hapus) hapus.checked = false;
+        });
+      }
+      if (batal) {
+        batal.addEventListener("click", function () {
+          if (inpMedia) inpMedia.value = "";
+          if (box) { box.classList.add("d-none"); box.classList.remove("d-flex"); }
+        });
+      }
+      if (inpFile) {
+        inpFile.addEventListener("change", function () {
+          if (inpFile.files && inpFile.files.length) {
+            if (inpMedia) inpMedia.value = "";
+            if (box) { box.classList.add("d-none"); box.classList.remove("d-flex"); }
+          }
+        });
+      }
+    });
+  </script>
 @endpush

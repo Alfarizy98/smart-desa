@@ -9,7 +9,7 @@
   <div class="modal-dialog modal-dialog-centered modal-xl">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title d-flex align-items-center gap-2" id="mediaPemilihLabel"><i class="bi bi-images text-success"></i> Pilih dari Media Library</h5>
+        <h5 class="modal-title d-flex align-items-center gap-2" id="mediaPemilihLabel"><i class="bi bi-images text-success"></i> Pilih dari Media &amp; Library</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
       <div class="modal-body">
@@ -25,7 +25,7 @@
             </select>
           </div>
           @if ($bisaUnggah)
-            <label class="btn btn-soft btn-sm mb-0 d-inline-flex align-items-center gap-1" for="mpBerkas"><i class="bi bi-cloud-arrow-up"></i> Unggah Gambar Baru</label>
+            <label class="btn btn-soft btn-sm mb-0 d-inline-flex align-items-center gap-1" id="mpBerkasLabel" for="mpBerkas"><i class="bi bi-cloud-arrow-up"></i> Unggah Gambar Baru</label>
             <input type="file" id="mpBerkas" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="d-none" />
           @endif
         </div>

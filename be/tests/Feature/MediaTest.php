@@ -40,7 +40,7 @@ class MediaTest extends TestCase
 
     public function test_halaman_media_dan_unggah_banyak(): void
     {
-        $this->get(route('media.index'))->assertOk()->assertSee('Media Library')->assertSee('Belum ada gambar');
+        $this->get(route('media.index'))->assertOk()->assertSee('Media &amp; Library', false)->assertSee('Belum ada berkas');
 
         $this->unggah(3);
         $this->assertSame(3, Media::where('folder', 'Kegiatan')->count());
@@ -58,11 +58,55 @@ class MediaTest extends TestCase
     public function test_unggah_ditolak_bila_bukan_gambar_atau_terlalu_besar(): void
     {
         $this->post(route('media.store'), [
-            'berkas' => [UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf'), UploadedFile::fake()->image('besar.jpg')->size(5000)],
+            'berkas' => [UploadedFile::fake()->create('script.txt', 100, 'text/plain'), UploadedFile::fake()->image('besar.jpg')->size(5000)],
             'folder' => 'Rahasia',
         ])->assertSessionHasErrors(['berkas.0', 'berkas.1', 'folder']);
         $this->post(route('media.store'), ['folder' => 'Umum'])->assertSessionHasErrors('berkas');
         $this->assertSame(0, Media::count());
+    }
+
+    public function test_unggah_pdf_dan_pilih_dari_media_untuk_jdih(): void
+    {
+        $pdf = UploadedFile::fake()->create('perdes-apbdes-2026.pdf', 200, 'application/pdf');
+        $this->post(route('media.store'), [
+            'berkas' => [$pdf],
+            'judul' => ['Perdes APBDes 2026'],
+            'folder' => 'Dokumen',
+            'jenis_unggah' => 'pdf',
+        ])->assertSessionHas('sukses');
+
+        $m = Media::where('judul', 'Perdes APBDes 2026')->firstOrFail();
+        $this->assertTrue($m->isPdf());
+        $this->assertSame('Dokumen', $m->folder);
+
+        // Endpoint pilih dengan jenis=pdf hanya mengembalikan PDF
+        $this->unggah(1, 'Kegiatan');
+        $this->getJson(route('media.pilih', ['jenis' => 'pdf']))->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('data.0.id', $m->id)
+            ->assertJsonPath('data.0.is_pdf', true);
+
+        // Pakai PDF tersebut pada dokumen JDIH
+        $this->post(route('jdih.store'), [
+            'tipe_dokumen' => 'Peraturan Perundang-undangan',
+            'jenis' => 'Peraturan Desa (Perdes)',
+            'nomor' => '07 Tahun 2026',
+            'tahun' => 2026,
+            'judul' => 'Perdes APBDes dari Media Library',
+            'status_hukum' => 'Berlaku',
+            'status_publikasi' => 'Terbit',
+            'file_media' => $m->id,
+        ])->assertSessionHas('sukses');
+
+        // PDF yang dipakai JDIH terlindungi dari penghapusan di Media & Library
+        $this->assertContains('Dokumen JDIH "Perdes APBDes dari Media Library"', $m->pemakaian());
+        $this->delete(route('media.destroy', $m))->assertSessionHas('gagal');
+        $this->assertModelExists($m);
+
+        // Menghapus dokumen JDIH tidak menghapus file milik Media & Library
+        $dok = \App\Models\JdihDokumen::where('nomor', '07 Tahun 2026')->firstOrFail();
+        $this->delete(route('jdih.destroy', $dok))->assertSessionHas('sukses');
+        Storage::disk('public')->assertExists($m->path);
     }
 
     public function test_pemilih_json_dan_unggah_via_fetch(): void

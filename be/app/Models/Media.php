@@ -25,11 +25,22 @@ class Media extends Model
 
     protected $casts = ['ukuran' => 'integer', 'lebar' => 'integer', 'tinggi' => 'integer'];
 
-    public const FOLDER = ['Artikel', 'Kegiatan', 'Umum'];
+    public const FOLDER = ['Artikel', 'Kegiatan', 'Dokumen', 'Umum'];
 
     public const MIME = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
+    public const MIME_PDF = ['pdf'];
+
+    public const MIME_SEMUA = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf'];
+
     public const MAKS_KB = 4096;
+
+    public const MAKS_PDF_KB = 10240;
+
+    public function isPdf(): bool
+    {
+        return $this->mime === 'application/pdf' || str_ends_with(strtolower((string) $this->path), '.pdf');
+    }
 
     public function user(): BelongsTo
     {
@@ -40,7 +51,9 @@ class Media extends Model
     public static function simpanUnggahan(UploadedFile $file, string $folder = 'Umum', ?int $userId = null, ?string $judul = null): self
     {
         $path = $file->store('media/'.now()->format('Y/m'), 'public');
-        $dimensi = @getimagesize($file->getRealPath()) ?: [null, null];
+        $mime = (string) $file->getMimeType();
+        $isPdf = $mime === 'application/pdf' || strtolower($file->getClientOriginalExtension()) === 'pdf';
+        $dimensi = $isPdf ? [null, null] : (@getimagesize($file->getRealPath()) ?: [null, null]);
         $asli = $file->getClientOriginalName();
 
         return static::create([
@@ -48,7 +61,7 @@ class Media extends Model
             'folder' => in_array($folder, self::FOLDER, true) ? $folder : 'Umum',
             'path' => $path,
             'nama_file' => Str::limit($asli, 200, ''),
-            'mime' => (string) $file->getMimeType(),
+            'mime' => $isPdf ? 'application/pdf' : $mime,
             'ukuran' => (int) $file->getSize(),
             'lebar' => $dimensi[0] ?: null,
             'tinggi' => $dimensi[1] ?: null,
@@ -100,7 +113,9 @@ class Media extends Model
                 $s = '%'.trim($in['q']).'%';
                 $x->where(fn ($w) => $w->where('judul', 'like', $s)->orWhere('nama_file', 'like', $s)->orWhere('alt', 'like', $s));
             })
-            ->when(in_array($in['folder'] ?? null, self::FOLDER, true), fn ($x) => $x->where('folder', $in['folder']));
+            ->when(in_array($in['folder'] ?? null, self::FOLDER, true), fn ($x) => $x->where('folder', $in['folder']))
+            ->when(($in['jenis'] ?? null) === 'gambar', fn ($x) => $x->where('mime', 'like', 'image/%'))
+            ->when(($in['jenis'] ?? null) === 'pdf', fn ($x) => $x->where('mime', 'application/pdf'));
     }
 
     /** URL absolut (pratinjau admin). */
@@ -152,6 +167,11 @@ class Media extends Model
                 $hasil[] = "Produk UMKM \"{$p['nama']}\"";
             }
         }
+        if (Schema::hasTable('jdih_dokumen')) {
+            foreach (JdihDokumen::where('file_pdf', $this->path)->pluck('judul') as $j) {
+                $hasil[] = "Dokumen JDIH \"{$j}\"";
+            }
+        }
 
         return $hasil;
     }
@@ -163,6 +183,7 @@ class Media extends Model
             'id' => $this->id, 'judul' => $this->judul, 'alt' => $this->alt ?: $this->judul,
             'folder' => $this->folder, 'path' => $this->path, 'url' => $this->url, 'url_relatif' => $this->url_relatif,
             'ukuran' => $this->ukuran_label, 'dimensi' => $this->dimensi,
+            'is_pdf' => $this->isPdf(), 'mime' => $this->mime,
             'nama_file' => $this->nama_file, 'tanggal' => $this->created_at?->translatedFormat('d M Y'),
         ];
     }

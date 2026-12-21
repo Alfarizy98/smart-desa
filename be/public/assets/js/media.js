@@ -131,7 +131,22 @@
       if (!t || !t.dataset.media) return;
       const d = JSON.parse(t.dataset.media);
       aktif = d;
-      $("#dtGambar").src = d.url; $("#dtGambar").alt = d.alt || d.judul;
+      const isPdf = !!d.is_pdf || d.mime === "application/pdf";
+      const imgEl = $("#dtGambar");
+      const pdfBox = $("#dtPdfBox");
+      if (isPdf) {
+        imgEl.classList.add("d-none");
+        imgEl.src = "";
+        if (pdfBox) {
+          pdfBox.classList.remove("d-none");
+          $("#dtPdfNama").textContent = d.nama_file || d.judul || "Dokumen PDF";
+          $("#dtPdfLihat").href = d.url;
+        }
+      } else {
+        imgEl.classList.remove("d-none");
+        imgEl.src = d.url; imgEl.alt = d.alt || d.judul;
+        if (pdfBox) pdfBox.classList.add("d-none");
+      }
       $("#detailForm").action = d.action;
       $("#dtJudul").value = d.judul || "";
       $("#dtAlt").value = d.alt_asli || "";
@@ -146,7 +161,7 @@
       const hapus = $("#dtHapusForm");
       if (hapus) { hapus.action = d.hapus; hapus.dataset.nama = d.judul; }
       const ed = $("#dtEdit");
-      if (ed) ed.hidden = /gif/.test(d.mime || "");
+      if (ed) ed.hidden = isPdf || /gif/.test(d.mime || "");
     });
 
     const tombolEdit = $("#dtEdit");

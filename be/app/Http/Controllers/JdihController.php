@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\JdihRequest;
 use App\Models\IdentitasDesa;
 use App\Models\JdihDokumen;
+use App\Models\Media;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -122,7 +123,7 @@ class JdihController extends Controller
 
         $this->simpanAman(fn () => $jdih->delete(), 'dokumen JDIH');
 
-        if ($fileLama) {
+        if ($fileLama && ! Media::milikPustaka($fileLama)) {
             Storage::disk('public')->delete($fileLama);
         }
 
@@ -152,14 +153,14 @@ class JdihController extends Controller
     private function siapkanData(JdihRequest $request, ?JdihDokumen $lama): array
     {
         $data = collect($request->validated())
-            ->except(['file_pdf', 'hapus_file'])
+            ->except(['file_pdf', 'file_media', 'hapus_file'])
             ->map(fn ($v) => $v === '' ? null : $v)
             ->all();
 
-        $data['bahasa'] = $data['bahasa'] ?: 'Bahasa Indonesia';
+        $data['bahasa'] = ($data['bahasa'] ?? null) ?: 'Bahasa Indonesia';
 
-        if ($request->boolean('hapus_file') && ! $request->hasFile('file_pdf')) {
-            if ($lama?->file_pdf) {
+        if ($request->boolean('hapus_file') && ! $request->hasFile('file_pdf') && ! $request->filled('file_media')) {
+            if ($lama?->file_pdf && ! Media::milikPustaka($lama->file_pdf)) {
                 Storage::disk('public')->delete($lama->file_pdf);
             }
             $data['file_pdf'] = null;
@@ -170,9 +171,17 @@ class JdihController extends Controller
             $data['file_pdf'] = $file->store('jdih', 'public');
             $data['file_nama_asli'] = $file->getClientOriginalName();
             $data['file_ukuran'] = $file->getSize();
-            if ($lama?->file_pdf) {
+            if ($lama?->file_pdf && ! Media::milikPustaka($lama->file_pdf)) {
                 Storage::disk('public')->delete($lama->file_pdf);
             }
+        } elseif ($request->filled('file_media')) {
+            $media = Media::findOrFail($request->integer('file_media'));
+            if ($lama?->file_pdf && $lama->file_pdf !== $media->path && ! Media::milikPustaka($lama->file_pdf)) {
+                Storage::disk('public')->delete($lama->file_pdf);
+            }
+            $data['file_pdf'] = $media->path;
+            $data['file_nama_asli'] = $media->nama_file ?: ($media->judul.'.pdf');
+            $data['file_ukuran'] = $media->ukuran;
         }
 
         return $data;

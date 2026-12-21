@@ -20,7 +20,7 @@ class MediaController extends Controller
 {
     public function index(Request $request): View
     {
-        $media = Media::with('user:id,name')->filter($request->only(['q', 'folder']))
+        $media = Media::with('user:id,name')->filter($request->only(['q', 'folder', 'jenis']))
             ->latest('id')->paginate(24)->withQueryString();
 
         return view('media.index', [
@@ -30,10 +30,10 @@ class MediaController extends Controller
         ]);
     }
 
-    /** Daftar JSON untuk modal pemilih media. */
+    /** Daftar JSON untuk modal pemilih media (bisa saring ?jenis=gambar|pdf). */
     public function pilih(Request $request): JsonResponse
     {
-        $hal = Media::filter($request->only(['q', 'folder']))->latest('id')->paginate(18);
+        $hal = Media::filter($request->only(['q', 'folder', 'jenis']))->latest('id')->paginate(18);
 
         return response()->json([
             'data' => $hal->getCollection()->map->untukPemilih()->values(),
@@ -45,18 +45,33 @@ class MediaController extends Controller
 
     public function store(Request $request): RedirectResponse|JsonResponse
     {
+        $jenisUnggah = $request->input('jenis_unggah'); // 'pdf' (form khusus PDF) atau null (gambar/campuran)
+        $aturanBerkas = $jenisUnggah === 'pdf'
+            ? ['file', 'mimes:pdf', 'max:'.Media::MAKS_PDF_KB]
+            : ['file', 'mimes:'.implode(',', Media::MIME_SEMUA), function (string $attr, mixed $file, \Closure $fail) {
+                if (! $file instanceof \Illuminate\Http\UploadedFile) {
+                    return;
+                }
+                $isPdf = $file->getMimeType() === 'application/pdf' || strtolower($file->getClientOriginalExtension()) === 'pdf';
+                $batasKb = $isPdf ? Media::MAKS_PDF_KB : Media::MAKS_KB;
+                if (($file->getSize() / 1024) > $batasKb) {
+                    $fail($isPdf ? 'Berkas PDF melebihi 10 MB.' : 'Gambar melebihi 4 MB.');
+                }
+            }];
+
         $request->validate([
             'berkas' => ['required', 'array', 'max:20'],
-            'berkas.*' => ['image', 'mimes:'.implode(',', Media::MIME), 'max:'.Media::MAKS_KB],
+            'berkas.*' => $aturanBerkas,
             'folder' => ['required', Rule::in(Media::FOLDER)],
             'judul' => ['nullable', 'array'],
             'judul.*' => ['nullable', 'string', 'max:150'],
         ], [
-            'berkas.required' => 'Pilih minimal satu gambar.',
-            'berkas.max' => 'Maksimal 20 gambar sekali unggah.',
-            'berkas.*.image' => 'Berkas :position bukan gambar.',
-            'berkas.*.mimes' => 'Berkas :position harus JPG, PNG, WEBP, atau GIF.',
-            'berkas.*.max' => 'Berkas :position melebihi 4 MB.',
+            'berkas.required' => $jenisUnggah === 'pdf' ? 'Pilih minimal satu berkas PDF.' : 'Pilih minimal satu berkas.',
+            'berkas.max' => 'Maksimal 20 berkas sekali unggah.',
+            'berkas.*.mimes' => $jenisUnggah === 'pdf'
+                ? 'Berkas :position harus berformat PDF.'
+                : 'Berkas :position harus JPG, PNG, WEBP, GIF, atau PDF.',
+            'berkas.*.max' => 'Berkas :position melebihi batas ukuran.',
         ], ['folder' => 'folder']);
 
         $judul = $request->input('judul', []);
@@ -67,8 +82,10 @@ class MediaController extends Controller
             return response()->json(['data' => $baru->map->untukPemilih()->values()], 201);
         }
 
+        $satuan = $jenisUnggah === 'pdf' ? 'berkas PDF' : 'berkas';
+
         return redirect()->route('media.index', ['folder' => $request->input('folder')])
-            ->with('sukses', $baru->count().' gambar berhasil diunggah ke folder '.$request->input('folder').'.');
+            ->with('sukses', $baru->count()." {$satuan} berhasil diunggah ke folder ".$request->input('folder').'.');
     }
 
     /**

@@ -9,15 +9,24 @@
   "use strict";
   const $ = (s, c = document) => c.querySelector(s);
 
-  let modal, bs, selesai = null, terpilih = null, halaman = 1, timer;
+  let modal, bs, selesai = null, terpilih = null, halaman = 1, timer, jenisAktif = "gambar";
 
   function kartu(item) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "mp-item"; b.setAttribute("role", "option");
     b.title = `${item.judul} · ${item.ukuran}${item.dimensi ? " · " + item.dimensi : ""}`;
-    const img = document.createElement("img"); img.src = item.url; img.alt = item.alt || ""; img.loading = "lazy";
+    if (item.is_pdf) {
+      const box = document.createElement("div");
+      box.className = "d-flex flex-column align-items-center justify-content-center bg-light text-danger w-100";
+      box.style.height = "110px";
+      box.innerHTML = '<i class="bi bi-file-earmark-pdf-fill" style="font-size:2.4rem;"></i><small class="fw-semibold mt-1">PDF · ' + (item.ukuran || "") + '</small>';
+      b.append(box);
+    } else {
+      const img = document.createElement("img"); img.src = item.url; img.alt = item.alt || ""; img.loading = "lazy";
+      b.append(img);
+    }
     const s = document.createElement("span"); s.textContent = item.judul;
-    b.append(img, s);
+    b.append(s);
     b.addEventListener("click", () => pilih(item, b));
     b.addEventListener("dblclick", () => { pilih(item, b); pakai(); });
     return b;
@@ -34,13 +43,13 @@
   async function muat(ulang) {
     if (ulang) { halaman = 1; $("#mpGrid").innerHTML = ""; }
     const st = $("#mpStatus"); st.hidden = false; st.textContent = "Memuat…";
-    const q = new URLSearchParams({ q: $("#mpCari").value.trim(), folder: $("#mpFolder").value, page: halaman });
+    const q = new URLSearchParams({ q: $("#mpCari").value.trim(), folder: $("#mpFolder").value, jenis: jenisAktif, page: halaman });
     try {
       const r = await fetch(`${modal.dataset.url}?${q}`, { headers: { Accept: "application/json" }, credentials: "same-origin" });
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();
       j.data.forEach((it) => $("#mpGrid").append(kartu(it)));
-      st.textContent = j.total === 0 ? "Belum ada gambar. Unggah gambar baru atau ubah pencarian." : "";
+      st.textContent = j.total === 0 ? (jenisAktif === "pdf" ? "Belum ada berkas PDF. Unggah PDF baru atau ubah pencarian." : "Belum ada gambar. Unggah gambar baru atau ubah pencarian.") : "";
       st.hidden = j.total !== 0;
       $("#mpLagi").hidden = !j.berikutnya;
     } catch (e) {
@@ -52,8 +61,9 @@
     if (!files.length) return;
     const fd = new FormData();
     Array.from(files).forEach((f) => fd.append("berkas[]", f));
-    fd.append("folder", $("#mpFolder").value || modal.dataset.folderAwal || "Umum");
-    const st = $("#mpStatus"); st.hidden = false; st.textContent = `Mengunggah ${files.length} gambar…`;
+    fd.append("folder", $("#mpFolder").value || modal.dataset.folderAwal || (jenisAktif === "pdf" ? "Dokumen" : "Umum"));
+    if (jenisAktif === "pdf") fd.append("jenis_unggah", "pdf");
+    const st = $("#mpStatus"); st.hidden = false; st.textContent = `Mengunggah ${files.length} berkas…`;
     try {
       const r = await fetch(modal.dataset.unggah, {
         method: "POST", body: fd, credentials: "same-origin",
@@ -104,10 +114,21 @@
   function pilihMedia(opt = {}) {
     if (!siapkan()) return Promise.resolve(null);
     terpilih = null;
+    jenisAktif = opt.jenis === "pdf" ? "pdf" : "gambar";
+    const isPdf = jenisAktif === "pdf";
+    $("#mediaPemilihLabel").innerHTML = isPdf
+      ? '<i class="bi bi-file-earmark-pdf text-danger"></i> Pilih PDF dari Media &amp; Library'
+      : '<i class="bi bi-images text-success"></i> Pilih dari Media &amp; Library';
+    $("#mpCari").placeholder = isPdf ? "Cari dokumen PDF…" : "Cari gambar…";
     $("#mpPakai").disabled = true;
-    $("#mpTerpilih").textContent = "Belum ada gambar dipilih.";
+    $("#mpPakai").innerHTML = isPdf ? '<i class="bi bi-check2-circle"></i> Gunakan PDF' : '<i class="bi bi-check2-circle"></i> Gunakan Gambar';
+    $("#mpTerpilih").textContent = isPdf ? "Belum ada berkas PDF dipilih." : "Belum ada gambar dipilih.";
+    const inp = $("#mpBerkas");
+    const lbl = $("#mpBerkasLabel");
+    if (inp) inp.accept = isPdf ? "application/pdf,.pdf" : "image/jpeg,image/png,image/webp,image/gif";
+    if (lbl) lbl.innerHTML = isPdf ? '<i class="bi bi-cloud-arrow-up"></i> Unggah PDF Baru' : '<i class="bi bi-cloud-arrow-up"></i> Unggah Gambar Baru';
     $("#mpFolder").value = opt.folder || "";
-    modal.dataset.folderAwal = opt.folder || "Umum";
+    modal.dataset.folderAwal = opt.folder || (isPdf ? "Dokumen" : "Umum");
     muat(true);
     return new Promise((res) => { selesai = res; bs.show(); });
   }
@@ -119,12 +140,12 @@
     const t = e.target.closest("[data-pilih-media]");
     if (!t) return;
     e.preventDefault();
-    const item = await pilihMedia({ folder: t.dataset.folder });
+    const item = await pilihMedia({ folder: t.dataset.folder, jenis: t.dataset.jenis });
     if (!item) return;
     const inp = t.dataset.input && document.querySelector(t.dataset.input);
     if (inp) inp.value = item.id;
     const prev = t.dataset.preview && document.querySelector(t.dataset.preview);
-    if (prev) prev.src = item.url;
+    if (prev && !item.is_pdf) prev.src = item.url;
     t.dispatchEvent(new CustomEvent("media:dipilih", { bubbles: true, detail: item }));
   });
 })();
