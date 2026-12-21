@@ -1,7 +1,11 @@
 /* ==========================================================================
    Smart Desa — media.js · Halaman Media Library.
-     1. Unggah: tarik-lepas / pilih banyak berkas → pratinjau antrean + cek ukuran → kirim natif.
-     2. Rincian: modal diisi dari data-media kartu (judul, alt, folder, URL, info) + salin URL.
+     1. Unggah: tarik-lepas / pilih banyak berkas → antrean. Setiap gambar baru langsung
+        dibuka di editor (crop, filter, watermark, kompresi — media-editor.js); bisa
+        "Pakai Gambar Asli". Gambar di antrean bisa diedit ulang / dibuang. Berkas hasil
+        dimasukkan kembali ke <input type=file> (DataTransfer) + judul[] → kirim natif.
+     2. Rincian: modal diisi dari data-media kartu + salin URL + "Edit Gambar"
+        (timpa file / simpan sebagai media baru → fetch ke media.ganti-gambar).
      3. Hapus satuan & massal: popup SD.confirm.
    ========================================================================== */
 (function () {
@@ -10,52 +14,123 @@
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
   const MAKS = 4 * 1024 * 1024;
   const konfirmasi = (opt) => (window.SD && window.SD.confirm ? window.SD.confirm(opt) : Promise.resolve(window.confirm(opt.message || opt.title)));
+  const peringatan = (title, message) => (window.SD && window.SD.alert ? window.SD.alert({ title, message }) : alert(message));
+  const judulDariNama = (n) => n.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, (c) => c.toUpperCase());
+  const bisaEdit = (f) => /^image\/(jpeg|png|webp)$/.test(f.type) && window.SD && window.SD.editorGambar;
 
   document.addEventListener("DOMContentLoaded", () => {
-    /* 1. Unggah */
-    const drop = $("#mediaDrop"), input = $("#mdBerkas"), antre = $("#mediaAntre"), kirim = $("#mdKirim"), jumlah = $("#mdJumlah");
-    if (drop && input) {
-      const tampil = () => {
-        const files = Array.from(input.files || []);
-        antre.innerHTML = "";
-        antre.hidden = files.length === 0;
-        let salah = 0;
-        files.forEach((f) => {
-          const fig = document.createElement("figure");
-          const besar = f.size > MAKS || !/^image\//.test(f.type);
-          if (besar) { fig.classList.add("is-error"); salah++; }
-          const img = document.createElement("img");
-          img.src = URL.createObjectURL(f); img.alt = "";
-          const cap = document.createElement("figcaption");
-          cap.textContent = (besar ? "⚠ " : "") + f.name;
-          fig.append(img, cap);
-          antre.append(fig);
+    /* 1. Unggah ------------------------------------------------------------ */
+    const drop = $("#mediaDrop"), input = $("#mdBerkas"), wadah = $("#mediaAntre"), kirim = $("#mdKirim"), jumlah = $("#mdJumlah");
+    const antrean = []; // { file, judul, diedit }
+
+    function sinkron() {
+      const dt = new DataTransfer();
+      antrean.forEach((a) => dt.items.add(a.file));
+      input.files = dt.files;
+      $("#mdJudul").innerHTML = "";
+      antrean.forEach((a) => {
+        const h = document.createElement("input");
+        h.type = "hidden"; h.name = "judul[]"; h.value = a.judul;
+        $("#mdJudul").append(h);
+      });
+      gambar();
+    }
+
+    function gambar() {
+      wadah.innerHTML = "";
+      wadah.hidden = antrean.length === 0;
+      $("#mdHint").hidden = antrean.length === 0 || !window.SD.editorGambar;
+      let salah = 0;
+      antrean.forEach((a, i) => {
+        const fig = document.createElement("figure");
+        const tidakSah = a.file.size > MAKS || !/^image\//.test(a.file.type);
+        if (tidakSah) { fig.classList.add("is-error"); salah++; }
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(a.file); img.alt = "";
+        const cap = document.createElement("figcaption");
+        cap.textContent = (tidakSah ? "⚠ " : "") + a.judul;
+        cap.title = `${a.judul} · ${Math.max(1, Math.round(a.file.size / 1024))} KB`;
+        const aksi = document.createElement("div");
+        aksi.className = "media-antre__aksi";
+        if (bisaEdit(a.file)) {
+          const e = document.createElement("button");
+          e.type = "button"; e.className = "media-antre__edit"; e.title = "Edit gambar"; e.setAttribute("aria-label", "Edit " + a.judul);
+          e.innerHTML = '<i class="bi bi-crop"></i>';
+          e.addEventListener("click", () => edit([i]));
+          aksi.append(e);
+        }
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "media-antre__buang"; b.title = "Buang dari antrean"; b.setAttribute("aria-label", "Buang " + a.judul);
+        b.innerHTML = '<i class="bi bi-x-lg"></i>';
+        b.addEventListener("click", () => { antrean.splice(i, 1); sinkron(); });
+        aksi.append(b);
+        fig.append(img, cap, aksi);
+        if (a.diedit) {
+          const t = document.createElement("span");
+          t.className = "badge-soft is-active"; t.textContent = "Diedit";
+          fig.append(t);
+        }
+        wadah.append(fig);
+      });
+      kirim.disabled = antrean.length === 0 || antrean.length > 20 || salah > 0;
+      jumlah.textContent = antrean.length ? `(${antrean.length})` : "";
+      return salah;
+    }
+
+    /* Buka editor berurutan untuk indeks yang diberikan */
+    async function edit(indeks) {
+      const bisa = indeks.filter((i) => antrean[i] && bisaEdit(antrean[i].file));
+      for (let n = 0; n < bisa.length; n++) {
+        const a = antrean[bisa[n]];
+        const hasil = await window.SD.editorGambar.buka({
+          sumber: a.file, judul: a.judul, mode: "unggah", antrean: bisa.length > 1 ? `${n + 1}/${bisa.length}` : "",
         });
-        kirim.disabled = files.length === 0 || files.length > 20 || salah > 0;
-        jumlah.textContent = files.length ? `(${files.length})` : "";
-        if (salah && window.SD) window.SD.alert({ title: "Ada berkas yang tidak valid", message: `${salah} berkas bukan gambar atau melebihi 4 MB (ditandai merah). Pilih ulang berkas.` });
-        else if (files.length > 20 && window.SD) window.SD.alert({ title: "Terlalu banyak berkas", message: "Maksimal 20 gambar sekali unggah." });
-      };
-      input.addEventListener("change", tampil);
+        if (!hasil) break; // Batal → hentikan antrean edit, sisanya tetap asli
+        if (hasil.judul) a.judul = hasil.judul;
+        if (hasil.file) { a.file = hasil.file; a.diedit = true; }
+        sinkron();
+      }
+    }
+
+    function tambah(files) {
+      const awal = antrean.length;
+      Array.from(files).forEach((f) => antrean.push({ file: f, judul: judulDariNama(f.name), diedit: false }));
+      if (antrean.length > 20) {
+        antrean.splice(20);
+        peringatan("Terlalu banyak berkas", "Maksimal 20 gambar sekali unggah; sisanya tidak dimasukkan.");
+      }
+      sinkron();
+      const salah = antrean.slice(awal).filter((a) => a.file.size > MAKS || !/^image\//.test(a.file.type)).length;
+      if (salah) { peringatan("Ada berkas yang tidak valid", `${salah} berkas bukan gambar atau melebihi 4 MB (ditandai merah). Edit untuk mengecilkan, atau buang dari antrean.`); }
+      // Langsung buka editor untuk gambar yang baru ditambahkan
+      edit(antrean.map((_, i) => i).filter((i) => i >= awal));
+    }
+
+    if (drop && input) {
+      const pilih = document.createElement("input");
+      pilih.type = "file"; pilih.multiple = true; pilih.accept = input.accept; pilih.className = "visually-hidden";
+      drop.append(pilih);
+      drop.htmlFor = "";
+      drop.addEventListener("click", (e) => { if (e.target !== pilih) { e.preventDefault(); pilih.click(); } });
+      pilih.addEventListener("change", () => { tambah(pilih.files); pilih.value = ""; });
       ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("is-over"); }));
       ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("is-over"); }));
-      drop.addEventListener("drop", (e) => {
-        if (!e.dataTransfer || !e.dataTransfer.files.length) return;
-        input.files = e.dataTransfer.files;
-        tampil();
-      });
-      $("#unggahForm").addEventListener("submit", () => {
+      drop.addEventListener("drop", (e) => { if (e.dataTransfer && e.dataTransfer.files.length) tambah(e.dataTransfer.files); });
+      $("#unggahForm").addEventListener("submit", (e) => {
+        if (!antrean.length) { e.preventDefault(); return; }
         kirim.disabled = true;
         kirim.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Mengunggah…';
       });
     }
 
-    /* 2. Rincian */
+    /* 2. Rincian ----------------------------------------------------------- */
     const modal = $("#detailModal");
+    let aktif = null;
     modal && modal.addEventListener("show.bs.modal", (ev) => {
       const t = ev.relatedTarget;
       if (!t || !t.dataset.media) return;
       const d = JSON.parse(t.dataset.media);
+      aktif = d;
       $("#dtGambar").src = d.url; $("#dtGambar").alt = d.alt || d.judul;
       $("#detailForm").action = d.action;
       $("#dtJudul").value = d.judul || "";
@@ -70,7 +145,40 @@
       $("#dtBuka").href = d.url;
       const hapus = $("#dtHapusForm");
       if (hapus) { hapus.action = d.hapus; hapus.dataset.nama = d.judul; }
+      const ed = $("#dtEdit");
+      if (ed) ed.hidden = /gif/.test(d.mime || "");
     });
+
+    const tombolEdit = $("#dtEdit");
+    tombolEdit && tombolEdit.addEventListener("click", async () => {
+      if (!aktif || !window.SD.editorGambar) return;
+      const d = aktif;
+      window.bootstrap.Modal.getOrCreateInstance(modal).hide();
+      await new Promise((r) => modal.addEventListener("hidden.bs.modal", r, { once: true }));
+      const hasil = await window.SD.editorGambar.buka({ sumber: d.url + (d.url.includes("?") ? "&" : "?") + "v=" + Date.now(), judul: d.judul, mode: "media" });
+      if (!hasil || !hasil.file) return;
+      const hdr = $("#dtHeader");
+      const fd = new FormData();
+      fd.append("berkas", hasil.file);
+      fd.append("judul", hasil.judul);
+      fd.append("mode", hasil.mode || "timpa");
+      try {
+        const r = await fetch(hdr.dataset.ganti.replace("__ID__", d.id), {
+          method: "POST", body: fd, credentials: "same-origin",
+          headers: { Accept: "application/json", "X-CSRF-TOKEN": hdr.dataset.csrf },
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.data) {
+          const items = j.errors ? Object.values(j.errors).flat() : [j.message || "Gagal menyimpan hasil edit."];
+          window.SD.alert ? window.SD.alert({ title: "Gagal menyimpan", items }) : alert(items.join("\n"));
+          return;
+        }
+        window.location.reload();
+      } catch (e) {
+        peringatan("Gagal menyimpan", "Periksa koneksi lalu coba lagi.");
+      }
+    });
+
     const salin = $("#dtSalin");
     salin && salin.addEventListener("click", async () => {
       const v = $("#dtUrl").value;
@@ -81,7 +189,7 @@
     const form = $("#detailForm");
     if (form && window.SD && window.SD.formGuard) window.SD.formGuard(form, { entity: "media", isEdit: true, detail: () => $("#dtJudul").value });
 
-    /* 3. Hapus */
+    /* 3. Hapus ------------------------------------------------------------- */
     const hapusForm = $("#dtHapusForm");
     hapusForm && hapusForm.addEventListener("submit", async (e) => {
       if (hapusForm.dataset.ok) return;
@@ -94,15 +202,15 @@
     });
 
     const cek = $$(".media-item__cek"), bar = $("#bulkBar"), count = $("#bulkCount");
-    const sinkron = () => {
+    const sinkronPilih = () => {
       const n = cek.filter((c) => c.checked).length;
       cek.forEach((c) => c.closest(".media-item").classList.toggle("is-selected", c.checked));
       if (bar) bar.classList.toggle("show", n > 0);
       if (count) count.textContent = n;
     };
-    cek.forEach((c) => c.addEventListener("change", sinkron));
+    cek.forEach((c) => c.addEventListener("change", sinkronPilih));
     const batal = $("#bulkBatal");
-    batal && batal.addEventListener("click", () => { cek.forEach((c) => (c.checked = false)); sinkron(); });
+    batal && batal.addEventListener("click", () => { cek.forEach((c) => (c.checked = false)); sinkronPilih(); });
     const bulk = $("#bulkHapus");
     bulk && bulk.addEventListener("click", async () => {
       const n = cek.filter((c) => c.checked).length;

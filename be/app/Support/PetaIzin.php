@@ -48,7 +48,7 @@ class PetaIzin
         'pengaturan-surat.edit' => 'lihat',
         'pengaturan-web.edit' => 'lihat',
         // terbitkan massal = mengubah status artikel
-        'artikel.terbit-terpilih' => 'ubah',
+        'artikel.terbit-terpilih' => 'ubah', 'media.ganti-gambar' => 'ubah',
         'jenis-surat.template' => 'lihat',
         'jenis-surat.pratinjau' => 'lihat',   // POST pratinjau, tidak menyimpan
         'jenis-surat.favorit' => 'ubah',

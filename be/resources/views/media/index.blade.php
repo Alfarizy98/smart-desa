@@ -57,6 +57,8 @@
                   <input type="file" id="mdBerkas" name="berkas[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="visually-hidden" />
                 </label>
                 <div class="media-antre" id="mediaAntre" hidden></div>
+                <div id="mdJudul"></div>
+                <div class="form-hint mt-2" id="mdHint" hidden><i class="bi bi-magic"></i> Klik <i class="bi bi-crop"></i> pada gambar untuk crop, filter, watermark &amp; kompresi sebelum diunggah.</div>
                 @if ($errors->hasAny(['berkas', 'berkas.*']))
                   <div class="text-danger small mt-2">{{ collect($errors->get('berkas'))->merge(collect($errors->getMessages())->filter(fn ($v, $k) => str_starts_with($k, 'berkas.'))->flatten())->first() }}</div>
                 @endif
@@ -149,7 +151,7 @@
   <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-xl">
       <div class="modal-content">
-        <div class="modal-header">
+        <div class="modal-header" data-ganti="{{ route('media.ganti-gambar', '__ID__') }}" id="dtHeader" data-csrf="{{ csrf_token() }}">
           <h5 class="modal-title d-flex align-items-center gap-2" id="detailLabel"><i class="bi bi-image text-success"></i> Rincian Media</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
@@ -204,6 +206,9 @@
             @endif
           </div>
           <div class="d-flex gap-2">
+            @if ($bolehUbah)
+              <button type="button" class="btn btn-soft" id="dtEdit"><i class="bi bi-crop"></i> Edit Gambar</button>
+            @endif
             <a class="btn btn-ghost" id="dtBuka" href="#" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Buka</a>
             <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Tutup</button>
             @if ($bolehUbah)
@@ -216,6 +221,11 @@
   </div>
 @endpush
 
+@push('modals')
+  @include('media._editor')
+@endpush
+
 @push('scripts')
+  <script src="{{ asset('assets/js/media-editor.js') }}"></script>
   <script src="{{ asset('assets/js/media.js') }}"></script>
 @endpush

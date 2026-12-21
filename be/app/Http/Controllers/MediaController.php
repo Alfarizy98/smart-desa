@@ -49,6 +49,8 @@ class MediaController extends Controller
             'berkas' => ['required', 'array', 'max:20'],
             'berkas.*' => ['image', 'mimes:'.implode(',', Media::MIME), 'max:'.Media::MAKS_KB],
             'folder' => ['required', Rule::in(Media::FOLDER)],
+            'judul' => ['nullable', 'array'],
+            'judul.*' => ['nullable', 'string', 'max:150'],
         ], [
             'berkas.required' => 'Pilih minimal satu gambar.',
             'berkas.max' => 'Maksimal 20 gambar sekali unggah.',
@@ -57,8 +59,9 @@ class MediaController extends Controller
             'berkas.*.max' => 'Berkas :position melebihi 4 MB.',
         ], ['folder' => 'folder']);
 
+        $judul = $request->input('judul', []);
         $baru = $this->simpanAman(fn () => DB::transaction(fn () => collect($request->file('berkas'))
-            ->map(fn ($f) => Media::simpanUnggahan($f, $request->input('folder'), $request->user()?->id))), 'media');
+            ->map(fn ($f, $i) => Media::simpanUnggahan($f, $request->input('folder'), $request->user()?->id, $judul[$i] ?? null))), 'media');
 
         if ($request->wantsJson()) {
             return response()->json(['data' => $baru->map->untukPemilih()->values()], 201);
@@ -66,6 +69,34 @@ class MediaController extends Controller
 
         return redirect()->route('media.index', ['folder' => $request->input('folder')])
             ->with('sukses', $baru->count().' gambar berhasil diunggah ke folder '.$request->input('folder').'.');
+    }
+
+    /**
+     * Hasil editor gambar untuk media yang sudah ada:
+     *   timpa → file diganti; tautan di sampul/isi artikel, halaman, hero ikut ke path baru.
+     *   baru  → disimpan sebagai media baru (perlu izin tambah).
+     */
+    public function gantiGambar(Request $request, Media $media): JsonResponse
+    {
+        $d = $request->validate([
+            'berkas' => ['required', 'image', 'mimes:'.implode(',', Media::MIME), 'max:'.Media::MAKS_KB],
+            'judul' => ['required', 'string', 'max:150'],
+            'mode' => ['required', Rule::in(['timpa', 'baru'])],
+        ], ['berkas.max' => 'Hasil edit melebihi 4 MB. Kecilkan lebar maksimal atau kualitas.'], ['berkas' => 'gambar', 'judul' => 'nama media']);
+
+        if ($d['mode'] === 'baru') {
+            abort_unless($request->user()?->can('artikel.tambah'), 403);
+            $baru = $this->simpanAman(fn () => tap(
+                Media::simpanUnggahan($request->file('berkas'), $media->folder, $request->user()?->id, $d['judul']),
+                fn (Media $m) => $m->update(['alt' => $media->alt])
+            ), 'media');
+
+            return response()->json(['pesan' => "Disimpan sebagai media baru \"{$baru->judul}\".", 'data' => $baru->untukPemilih()], 201);
+        }
+
+        $this->simpanAman(fn () => $media->timpaBerkas($request->file('berkas'), $d['judul']), 'media');
+
+        return response()->json(['pesan' => "Gambar \"{$media->judul}\" berhasil diperbarui.", 'data' => $media->fresh()->untukPemilih()]);
     }
 
     public function update(Request $request, Media $media): RedirectResponse

@@ -238,6 +238,7 @@ Route::resource('kategori-artikel', ArtikelKategoriController::class)->only(['in
 Route::resource('halaman-statis', HalamanStatisController::class)->except(['show'])
     ->parameters(['halaman-statis' => 'halaman']);
 Route::get('media/pilih', [MediaController::class, 'pilih'])->name('media.pilih');
+Route::post('media/{media}/gambar', [MediaController::class, 'gantiGambar'])->name('media.ganti-gambar');
 Route::delete('media/terpilih', [MediaController::class, 'destroyTerpilih'])->name('media.destroy-terpilih');
 Route::resource('media', MediaController::class)->only(['index', 'store', 'update', 'destroy'])
     ->parameters(['media' => 'media']);

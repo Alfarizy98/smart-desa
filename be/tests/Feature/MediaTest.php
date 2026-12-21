@@ -21,7 +21,7 @@ class MediaTest extends TestCase
     {
         parent::setUp();
         Storage::fake('public');
-        $this->seed(AplikasiWebSeeder::class);
+        $this->seed([\Database\Seeders\IdentitasDesaSeeder::class, AplikasiWebSeeder::class]);
     }
 
     private function unggah(int $n = 1, string $folder = 'Kegiatan'): void
@@ -142,6 +142,61 @@ class MediaTest extends TestCase
         $this->assertContains('Gambar hero beranda', $m->pemakaian());
     }
 
+    public function test_unggah_hasil_editor_dengan_judul_per_berkas(): void
+    {
+        $this->post(route('media.store'), [
+            'berkas' => [UploadedFile::fake()->image('musdes.webp', 1280, 720), UploadedFile::fake()->image('b.jpg')],
+            'judul' => ['Musyawarah Desa: APBDes 2027', ''],
+            'folder' => 'Kegiatan',
+        ])->assertSessionHas('sukses');
+        $this->assertSame(['Musyawarah Desa: APBDes 2027', 'B'], Media::orderBy('id')->pluck('judul')->all());
+        $this->assertSame([1280, 720], [Media::first()->lebar, Media::first()->tinggi]);
+    }
+
+    public function test_edit_gambar_timpa_mengalihkan_tautan_dan_simpan_baru(): void
+    {
+        $this->unggah();
+        $m = Media::first();
+        $lama = $m->path;
+        // Dipakai sebagai sampul + di isi artikel + hero
+        $this->post(route('artikel.store'), $this->dataArtikel(['gambar_media' => $m->id, 'isi' => '<p>x</p><img src="'.$m->url_relatif.'" alt="">']));
+        $this->put(route('pengaturan-web.update'), ['judul_hero' => 'Sistem Informasi Desa', 'artikel_per_halaman' => 9, 'gambar_hero_media' => $m->id]);
+
+        $this->postJson(route('media.ganti-gambar', $m), [
+            'berkas' => UploadedFile::fake()->image('hasil.webp', 973, 407), 'judul' => 'Kerja Bakti (crop)', 'mode' => 'timpa',
+        ])->assertOk()->assertJsonPath('data.dimensi', '973×407');
+
+        $m->refresh();
+        $this->assertNotSame($lama, $m->path);
+        $this->assertSame('Kerja Bakti (crop)', $m->judul);
+        Storage::disk('public')->assertMissing($lama);
+        Storage::disk('public')->assertExists($m->path);
+        $a = Artikel::where('judul', 'Panen Raya Padi')->first();
+        $this->assertSame($m->path, $a->gambar);
+        $this->assertStringContainsString($m->path, $a->isi);
+        $this->assertStringNotContainsString($lama, $a->isi);
+        $this->assertSame($m->path, PengaturanWeb::ambil()->gambar_hero);
+
+        // Simpan sebagai media baru → media lama tidak berubah
+        $this->postJson(route('media.ganti-gambar', $m), [
+            'berkas' => UploadedFile::fake()->image('bw.jpg', 800, 800), 'judul' => 'Kerja Bakti B&W', 'mode' => 'baru',
+        ])->assertCreated();
+        $this->assertSame(2, Media::count());
+        $this->assertSame('Kerja Bakti (crop)', $m->fresh()->judul);
+        $this->assertSame('Kegiatan', Media::latest('id')->first()->folder);
+
+        $this->postJson(route('media.ganti-gambar', $m), ['judul' => '', 'mode' => 'x'])->assertUnprocessable()
+            ->assertJsonValidationErrors(['berkas', 'judul', 'mode']);
+    }
+
+    public function test_halaman_media_memuat_editor(): void
+    {
+        $this->unggah();
+        $this->get(route('media.index'))->assertOk()
+            ->assertSee('id="editorGambar"', false)->assertSee('Rasio Crop')->assertSee('Watermark Desa')
+            ->assertSee('© Desa Sukamaju', false)->assertSee('Edit Gambar');
+    }
+
     public function test_form_memuat_pemilih_dan_izin(): void
     {
         $this->get(route('artikel.create'))->assertOk()->assertSee('id="mediaPemilih"', false)->assertSee('Pilih dari Media Library');
@@ -154,6 +209,8 @@ class MediaTest extends TestCase
         $this->get(route('media.index'))->assertOk()->assertDontSee('Unggah Gambar</button>', false);
         $this->getJson(route('media.pilih'))->assertOk();
         $this->post(route('media.store'), ['folder' => 'Umum'])->assertForbidden();
+        $contoh = Media::create(['judul' => 'Contoh', 'path' => 'media/contoh.jpg', 'nama_file' => 'contoh.jpg', 'mime' => 'image/jpeg', 'ukuran' => 1]);
+        $this->post(route('media.ganti-gambar', $contoh), [])->assertForbidden();
 
         $lain = $this->buatPengguna($this->buatPeran('Lain', ['penduduk' => ['lihat']]));
         $this->actingAs($lain);

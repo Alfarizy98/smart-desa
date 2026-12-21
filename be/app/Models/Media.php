@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -53,6 +54,36 @@ class Media extends Model
             'tinggi' => $dimensi[1] ?: null,
             'user_id' => $userId,
         ]);
+    }
+
+    /** Ganti isi berkas (hasil editor); semua tautan ke path lama dialihkan ke path baru. */
+    public function timpaBerkas(UploadedFile $file, string $judul): void
+    {
+        $lama = $this->path;
+        $baru = $file->store('media/'.now()->format('Y/m'), 'public');
+        $dimensi = @getimagesize($file->getRealPath()) ?: [null, null];
+
+        DB::transaction(function () use ($lama, $baru, $file, $judul, $dimensi) {
+            $this->update([
+                'judul' => $judul, 'path' => $baru, 'mime' => (string) $file->getMimeType(),
+                'ukuran' => (int) $file->getSize(), 'lebar' => $dimensi[0] ?: null, 'tinggi' => $dimensi[1] ?: null,
+            ]);
+            static::alihkanTautan($lama, $baru);
+        });
+        Storage::disk('public')->delete($lama);
+    }
+
+    /** Ganti path lama → baru di sampul & isi artikel, isi halaman statis, gambar hero. */
+    public static function alihkanTautan(string $lama, string $baru): void
+    {
+        Artikel::where('gambar', $lama)->update(['gambar' => $baru]);
+        foreach ([Artikel::class, HalamanStatis::class] as $kelas) {
+            $kelas::where('isi', 'like', '%'.$lama.'%')->get(['id', 'isi'])->each(
+                fn ($m) => $kelas::whereKey($m->id)->update(['isi' => str_replace($lama, $baru, $m->isi)])
+            );
+        }
+        $web = PengaturanWeb::query()->where('gambar_hero', $lama)->first();
+        $web?->update(['gambar_hero' => $baru]);
     }
 
     /** true bila path milik Media Library (file tidak boleh dihapus oleh pemakainya). */

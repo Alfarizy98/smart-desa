@@ -2213,3 +2213,41 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 .mp-item.is-active::after { content: "\F26E"; font-family: "bootstrap-icons"; position: absolute; top: .35rem; right: .35rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--sd-primary); color: #fff; display: grid; place-items: center; font-size: 1rem; }
 .mp-status { text-align: center; color: var(--sd-text-muted); font-size: .85rem; padding: 1rem 0 .2rem; }
 .btn-media-pilih { white-space: nowrap; }
+
+/* Editor gambar Media Library */
+.ed-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 560px; }
+.ed-panggung { background: #16181b; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; gap: 1rem; }
+.ed-kanvas { position: relative; overflow: hidden; touch-action: none; user-select: none; }
+.ed-kanvas canvas { display: block; }
+.ed-crop { position: absolute; border: 2px solid var(--sd-accent-amber); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); cursor: move; outline: none;
+  background-image: linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.35)), linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.35)), linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.35)), linear-gradient(90deg, rgba(255,255,255,.35), rgba(255,255,255,.35));
+  background-size: 100% 1px, 100% 1px, 1px 100%, 1px 100%; background-position: 0 33.33%, 0 66.66%, 33.33% 0, 66.66% 0; background-repeat: no-repeat; }
+.ed-crop:focus-visible { border-color: #fff; }
+.ed-handle { position: absolute; width: 16px; height: 16px; background: var(--sd-accent-amber); border: 2px solid #16181b; border-radius: 3px; }
+.ed-handle[data-h="nw"] { left: -9px; top: -9px; cursor: nwse-resize; }
+.ed-handle[data-h="ne"] { right: -9px; top: -9px; cursor: nesw-resize; }
+.ed-handle[data-h="sw"] { left: -9px; bottom: -9px; cursor: nesw-resize; }
+.ed-handle[data-h="se"] { right: -9px; bottom: -9px; cursor: nwse-resize; }
+.ed-wm { position: absolute; right: 2.2%; bottom: 2%; font-size: .8rem; font-weight: 600; pointer-events: none; white-space: nowrap; }
+.ed-wm.is-putih { color: rgba(255,255,255,.9); text-shadow: 0 0 6px rgba(0,0,0,.6); }
+.ed-wm.is-hitam { color: rgba(0,0,0,.8); text-shadow: 0 0 6px rgba(255,255,255,.7); }
+.ed-petunjuk { color: rgba(255,255,255,.65); font-size: .82rem; margin: 0; text-align: center; }
+.ed-panel { padding: 1.25rem 1.4rem; overflow-y: auto; max-height: calc(100vh - 180px); border-left: 1px solid var(--sd-border); }
+.ed-seksi { padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--sd-border); }
+.ed-seksi:last-child { border-bottom: 0; margin-bottom: 0; }
+.ed-judul { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sd-text-muted); margin-bottom: .6rem; }
+.ed-seg { display: flex; width: 100%; flex-wrap: wrap; }
+.ed-seg { flex-wrap: nowrap; }
+.ed-seg label { flex: 1 1 0; min-width: 0; text-align: center; justify-content: center; white-space: nowrap; font-size: .8rem; padding-left: .3rem !important; padding-right: .3rem !important; }
+.ed-info { margin-top: .75rem; padding: .75rem .9rem; border-radius: var(--sd-radius-sm); background: var(--sd-bg); font-size: .84rem; display: grid; gap: .3rem; }
+.ed-info div { display: flex; justify-content: space-between; gap: .5rem; }
+.ed-info span { color: var(--sd-text-muted); }
+.media-antre figure .media-antre__aksi { position: absolute; top: .3rem; right: .3rem; display: flex; gap: .25rem; }
+.media-antre figure .media-antre__aksi button { width: 26px; height: 26px; border: 0; border-radius: 50%; background: rgba(255,255,255,.95); box-shadow: var(--sd-shadow-sm); display: grid; place-items: center; font-size: .8rem; padding: 0; }
+.media-antre figure .media-antre__edit { color: var(--sd-primary); }
+.media-antre figure .media-antre__buang { color: var(--sd-accent-rose); }
+.media-antre figure .badge-soft { position: absolute; left: .3rem; top: .3rem; font-size: .62rem; }
+@media (max-width: 991.98px) {
+  .ed-layout { grid-template-columns: 1fr; }
+  .ed-panel { max-height: none; border-left: 0; border-top: 1px solid var(--sd-border); }
+}
