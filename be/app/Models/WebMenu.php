@@ -29,16 +29,19 @@ class WebMenu extends Model
 
     public const LUAR = 'Tautan Luar';
 
+    public const JDIH = 'JDIH';
+
     /** Menu utama tanpa tujuan (href "#") — hanya wadah dropdown submenu. */
     public const TANPA = 'Tanpa Tautan';
 
-    public const TIPE = [self::BERANDA, self::HALAMAN, self::KATEGORI, self::LUAR, self::TANPA];
+    public const TIPE = [self::BERANDA, self::HALAMAN, self::KATEGORI, self::JDIH, self::LUAR, self::TANPA];
 
     /** tipe => kelas badge (selaras FE). */
     public const BADGE = [
         self::BERANDA => 'is-active',
         self::HALAMAN => 'is-moved',
         self::KATEGORI => 'is-pending',
+        self::JDIH => 'is-info',
         self::LUAR => 'is-purple',
         self::TANPA => 'is-inactive',
     ];

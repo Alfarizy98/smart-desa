@@ -12,7 +12,7 @@
   <div class="mb-3" id="{{ $p }}TipeWrap">
     <label class="form-label req d-block">Tautan</label>
     @php
-      $tipeOpsi = [['Halaman', 'Halaman Statis', 'bi-file-earmark-text'], ['Kategori', 'Kategori Artikel', 'bi-tags'], ['Luar', 'Tautan Luar', 'bi-box-arrow-up-right'], ['Beranda', 'Beranda', 'bi-house-door']];
+      $tipeOpsi = [['Halaman', 'Halaman Statis', 'bi-file-earmark-text'], ['Kategori', 'Kategori Artikel', 'bi-tags'], ['Jdih', 'JDIH', 'bi-bank2'], ['Luar', 'Tautan Luar', 'bi-box-arrow-up-right'], ['Beranda', 'Beranda', 'bi-house-door']];
       if (! $induk) {
           array_unshift($tipeOpsi, ['Tanpa', 'Tanpa Tautan', 'bi-hash']);
       }

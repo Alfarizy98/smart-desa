@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Artikel;
 use App\Models\ArtikelKategori;
 use App\Models\HalamanStatis;
+use App\Models\JdihDokumen;
 use App\Models\Keluarga;
 use App\Models\PemerintahDesa;
 use App\Models\Penduduk;
@@ -14,7 +15,9 @@ use App\Models\Media;
 use App\Models\WebSection;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Situs web publik desa (tanpa login): beranda, daftar berita, detail artikel,
@@ -194,6 +197,89 @@ class WebController extends Controller
             'halaman' => $halaman,
             'terkini' => Artikel::tayang()->with('kategori')->terbaru()->limit(5)->get(),
         ]);
+    }
+
+    /** Daftar produk hukum JDIH publik (hanya status_publikasi = Terbit). */
+    public function jdih(Request $request): View
+    {
+        $q = trim((string) $request->query('q', ''));
+        $jenis = (string) $request->query('jenis', '');
+        $tahun = (string) $request->query('tahun', '');
+        $status = (string) $request->query('status_hukum', '');
+
+        $dokumen = JdihDokumen::where('status_publikasi', 'Terbit')
+            ->filter([
+                'q' => $q,
+                'jenis' => in_array($jenis, JdihDokumen::JENIS, true) ? $jenis : null,
+                'tahun' => ctype_digit($tahun) ? $tahun : null,
+                'status_hukum' => array_key_exists($status, JdihDokumen::STATUS_HUKUM) ? $status : null,
+            ])
+            ->urut(null, null)
+            ->paginate(12)
+            ->withQueryString();
+
+        $daftarTahun = JdihDokumen::where('status_publikasi', 'Terbit')
+            ->select('tahun')->distinct()->orderByDesc('tahun')->pluck('tahun');
+
+        $ringkas = [
+            'total' => JdihDokumen::where('status_publikasi', 'Terbit')->count(),
+            'berlaku' => JdihDokumen::where('status_publikasi', 'Terbit')->where('status_hukum', 'Berlaku')->count(),
+        ];
+
+        return view('web.jdih', [
+            'dokumen' => $dokumen,
+            'daftarTahun' => $daftarTahun,
+            'ringkas' => $ringkas,
+            'q' => $q,
+            'jenisAktif' => $jenis,
+            'tahunAktif' => $tahun,
+            'statusAktif' => $status,
+            'terkini' => Artikel::tayang()->with('kategori')->terbaru()->limit(5)->get(),
+        ]);
+    }
+
+    /** Rincian satu dokumen JDIH publik. */
+    public function jdihDetail(string $slug): View
+    {
+        $dokumen = JdihDokumen::where('status_publikasi', 'Terbit')
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $terkait = JdihDokumen::where('status_publikasi', 'Terbit')
+            ->whereKeyNot($dokumen->id)
+            ->where('jenis', $dokumen->jenis)
+            ->urut(null, null)
+            ->limit(5)
+            ->get();
+
+        return view('web.jdih-detail', [
+            'dokumen' => $dokumen,
+            'terkait' => $terkait,
+            'terkini' => Artikel::tayang()->with('kategori')->terbaru()->limit(5)->get(),
+        ]);
+    }
+
+    /** Unduh atau pratinjau (?stream=1) PDF dokumen JDIH publik. */
+    public function jdihUnduh(Request $request, string $slug): Response
+    {
+        $dokumen = JdihDokumen::where('status_publikasi', 'Terbit')
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        if (! $dokumen->file_pdf || ! Storage::disk('public')->exists($dokumen->file_pdf)) {
+            abort(404, 'Berkas PDF dokumen JDIH belum tersedia.');
+        }
+
+        $namaUnduh = $dokumen->file_nama_asli ?: ($dokumen->slug.'.pdf');
+
+        if ($request->boolean('stream')) {
+            return response()->file(Storage::disk('public')->path($dokumen->file_pdf), [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="'.addslashes($namaUnduh).'"',
+            ]);
+        }
+
+        return Storage::disk('public')->download($dokumen->file_pdf, $namaUnduh);
     }
 
     /** Ringkasan kependudukan (data hidup) — angka agregat saja, tanpa data pribadi. */

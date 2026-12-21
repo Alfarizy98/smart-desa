@@ -120,4 +120,49 @@ class JdihTest extends TestCase
         $this->get(route('jdih.create'))->assertForbidden();
         $this->post(route('jdih.store'), $this->inputValid())->assertForbidden();
     }
+
+    public function test_jdih_tampil_di_web_publik_dan_bisa_ditambahkan_ke_menu_navbar(): void
+    {
+        Storage::fake('public');
+
+        // Buat 1 dokumen Terbit (dengan PDF) & 1 dokumen Draf
+        $pdf = UploadedFile::fake()->create('perdes-publik.pdf', 100, 'application/pdf');
+        $this->post(route('jdih.store'), $this->inputValid([
+            'judul' => 'Perdes Publik Transparansi Desa',
+            'status_publikasi' => 'Terbit',
+            'file_pdf' => $pdf,
+        ]));
+        $this->post(route('jdih.store'), $this->inputValid([
+            'nomor' => '99 Tahun 2026',
+            'judul' => 'Rancangan Draf Internal',
+            'status_publikasi' => 'Draf',
+        ]));
+
+        $terbit = JdihDokumen::where('judul', 'Perdes Publik Transparansi Desa')->firstOrFail();
+        $draf = JdihDokumen::where('judul', 'Rancangan Draf Internal')->firstOrFail();
+
+        // Tambahkan menu navbar bertipe JDIH
+        $this->post(route('menu-web.store'), [
+            'judul' => 'Produk Hukum (JDIH)',
+            'tipe_tautan' => 'JDIH',
+            'status' => 'Aktif',
+        ])->assertRedirect(route('menu-web.index'))->assertSessionHas('sukses');
+
+        // Akses publik tanpa login
+        auth()->logout();
+
+        $this->get(route('web.jdih'))->assertOk()
+            ->assertSee('Produk Hukum (JDIH)')
+            ->assertSee('Perdes Publik Transparansi Desa')
+            ->assertDontSee('Rancangan Draf Internal');
+
+        $this->get(route('web.jdih.detail', $terbit->slug))->assertOk()
+            ->assertSee('Perdes Publik Transparansi Desa')
+            ->assertSee('perdes-publik.pdf');
+        $this->get(route('web.jdih.unduh', $terbit->slug))->assertOk();
+
+        // Draf tidak boleh diakses publik
+        $this->get(route('web.jdih.detail', $draf->slug))->assertNotFound();
+        $this->get(route('web.jdih.unduh', $draf->slug))->assertNotFound();
+    }
 }

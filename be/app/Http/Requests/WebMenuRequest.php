@@ -78,6 +78,7 @@ class WebMenuRequest extends FormRequest
             WebMenu::BERANDA => '/',
             WebMenu::HALAMAN => HalamanStatis::findOrFail($d['halaman_id'])->path,
             WebMenu::KATEGORI => '/kategori/'.ArtikelKategori::findOrFail($d['kategori_id'])->slug,
+            WebMenu::JDIH => '/jdih',
             WebMenu::LUAR => $d['url_luar'],
             WebMenu::TANPA => '#',
         };
