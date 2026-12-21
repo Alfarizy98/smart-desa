@@ -9,14 +9,6 @@
             <h1>Cetak <span>Surat</span></h1>
             <p>Klik kategori surat untuk melihat daftar surat yang tersedia di {{ $identitasDesa->sebutan_desa }} {{ $identitasDesa->nama_desa }}.</p>
           </div>
-          <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('kategori-surat.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2">
-              <i class="bi bi-folder2-open"></i> Atur Kategori
-            </a>
-            <a href="{{ route('jenis-surat.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2">
-              <i class="bi bi-gear"></i> Pengaturan Surat
-            </a>
-          </div>
         </div>
 
         @if (session('sukses'))

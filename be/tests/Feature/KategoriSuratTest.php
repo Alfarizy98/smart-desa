@@ -68,8 +68,7 @@ class KategoriSuratTest extends TestCase
         $this->get(route('cetak-surat.index'))->assertOk()
             ->assertSee('data-cat-card', false)
             ->assertSee('Surat Keterangan')
-            ->assertSee('Surat Keterangan Penghasilan')
-            ->assertSee('Atur Kategori');
+            ->assertSee('Surat Keterangan Penghasilan');
 
         // Filter di Pengaturan Surat berdasarkan kategori
         $this->get(route('jenis-surat.index', ['kategori' => $kat->id]))->assertOk()
