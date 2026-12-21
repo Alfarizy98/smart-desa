@@ -53,8 +53,6 @@
     <link href="{{ route('web.tema.css', $temaWeb->tema->slug) }}?v={{ $temaWeb->tema->versi }}.{{ filemtime($cssTema) }}" rel="stylesheet" />
   @endif
   <style>:root { {!! $temaWeb->variabelCss() !!} }</style>
-  {{-- Pasang kelas animasi sebelum render pertama agar elemen tidak "berkedip" tampil dulu --}}
-  <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) document.documentElement.classList.add("ws-anim");</script>
 </head>
 <body class="ws tema-{{ $temaWeb->tema->slug }} @yield('body_class')" @if ($web->gambar_hero_url) style="--ws-hero-gambar: url('{{ $web->gambar_hero_url }}')" @endif>
   <a class="visually-hidden-focusable ws-skip" href="#konten">Lewati ke konten</a>

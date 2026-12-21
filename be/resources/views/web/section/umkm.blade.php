@@ -1,9 +1,9 @@
 {{-- Produk UMKM warga: kartu produk + pesan via WhatsApp --}}
 @use('App\Models\WebSection', 'WS')
-<section class="ws-section ws-section--alt ws-latar ws-latar--umkm" id="sec-umkm">
+<section class="ws-section ws-section--alt" id="sec-umkm">
   <div class="container">
     @include('web.section._kepala', ['kpTengah' => true, 'kpDesk' => 'Dukung usaha warga: pesan langsung ke pemiliknya lewat WhatsApp.'])
-    <div class="row g-4" data-animasi-anak>
+    <div class="row g-4">
       @foreach ($d['item'] ?? $s->o('item') as $p)
         @php
           $wa = WS::nomorWa($p['wa'] ?? null);

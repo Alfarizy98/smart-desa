@@ -61,7 +61,7 @@
         </h2>
 
         @forelse ($dokumen as $d)
-          <article class="card border-0 shadow-sm rounded-3 mb-3">
+          <article class="card ws-card-polos mb-3">
             <div class="card-body p-4">
               <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
                 <div class="d-flex flex-wrap align-items-center gap-2">
@@ -119,9 +119,9 @@
 
       <aside class="col-lg-4">
         <div class="ws-sticky">
-          <div class="card border-0 shadow-sm rounded-3 mb-4">
+          <div class="card ws-card-polos mb-4">
             <div class="card-body">
-              <h2 class="h6 fw-bold mb-2"><i class="bi bi-bank2 text-success me-1"></i> Tentang JDIH Desa</h2>
+              <h2 class="h6 fw-bold mb-2">Tentang JDIH Desa</h2>
               <p class="small text-muted mb-0">
                 Jaringan Dokumentasi dan Informasi Hukum (JDIH) menyediakan akses terbuka terhadap Peraturan Desa, Peraturan Kepala Desa, dan Keputusan Kepala Desa sesuai standar metadata Permenkumham No. 8 Tahun 2019.
               </p>

@@ -21,19 +21,19 @@
     @endif
     <div class="ws-hero__isi">
       <div class="container">
-        <img class="ws-hero__logo ws-masuk" style="--i:0" src="{{ $desa->logo_url ?? asset('assets/img/logo-icon.png') }}" alt="Logo {{ $namaDesa }}" />
-        <h1 class="ws-hero__judul ws-masuk" style="--i:1">{{ $judulHero }}</h1>
+        <img class="ws-hero__logo" src="{{ $desa->logo_url ?? asset('assets/img/logo-icon.png') }}" alt="Logo {{ $namaDesa }}" />
+        <h1 class="ws-hero__judul">{{ $judulHero }}</h1>
         @if ($wilayahHero)
-          <div class="ws-hero__wilayah ws-masuk" style="--i:2">{{ $wilayahHero }}</div>
+          <div class="ws-hero__wilayah">{{ $wilayahHero }}</div>
         @endif
 
-        <form class="ws-cari ws-masuk" style="--i:3" action="{{ route('web.berita') }}" method="get" role="search">
+        <form class="ws-cari" action="{{ route('web.berita') }}" method="get" role="search">
           <label for="wsCari" class="visually-hidden">Cari berita</label>
           <input type="search" id="wsCari" name="q" placeholder="Cari..." maxlength="100" />
           <button type="submit" aria-label="Cari"><i class="bi bi-search"></i></button>
         </form>
 
-        <nav class="ws-pintas" aria-label="Pintasan" data-animasi-anak="masuk" data-jeda-awal="550">
+        <nav class="ws-pintas" aria-label="Pintasan">
           @foreach ($pintasan as [$judul, $url, $ikon, $warna])
             <a href="{{ $url }}">@include('web._ikon-desa', ['nama' => $ikon, 'warna' => $warna])<span>{{ $judul }}</span></a>
           @endforeach

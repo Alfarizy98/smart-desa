@@ -10,8 +10,9 @@
   <div class="carousel-inner">
     @foreach ($sorotan as $i => $a)
       <div @class(['carousel-item', 'active' => $i === 0])>
-        <a class="ws-slide" href="{{ $a->url }}">
-          <img src="{{ $a->sampul_url }}" alt="" @if ($i > 0) loading="lazy" @endif />
+        {{-- Tanpa foto: slide polos (latar warna tema), bukan gambar pengganti di bawah gradasi gelap --}}
+        <a @class(['ws-slide', 'is-polos' => ! $a->punya_sampul]) href="{{ $a->url }}">
+          @if ($a->punya_sampul)<img src="{{ $a->sampul_url }}" alt="" @if ($i > 0) loading="lazy" @endif />@endif
           <div class="ws-slide__isi">
             <span class="ws-chip ws-chip--solid">{{ $a->kategori->nama }}</span>
             <h3 class="ws-clamp-2">{{ $a->judul }}</h3>

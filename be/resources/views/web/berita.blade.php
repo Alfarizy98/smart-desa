@@ -57,7 +57,9 @@
 
         @forelse ($artikel as $a)
           <article class="ws-baris">
-            <a class="ws-baris__img" href="{{ $a->url }}" tabindex="-1" aria-hidden="true"><img src="{{ $a->sampul_url }}" alt="" loading="lazy" /></a>
+            @if ($a->punya_sampul)
+              <a class="ws-baris__img" href="{{ $a->url }}" tabindex="-1" aria-hidden="true"><img src="{{ $a->sampul_url }}" alt="" loading="lazy" /></a>
+            @endif
             <div class="flex-grow-1">
               <span class="ws-chip" style="{{ $a->kategori->gaya_badge }}">{{ $a->kategori->nama }}</span>
               <h3><a href="{{ $a->url }}">{{ $a->judul }}</a></h3>
@@ -87,13 +89,16 @@
           <h2 class="ws-sidebar-title">Berita Terpopuler</h2>
           @forelse ($populer as $p)
             <a class="ws-populer" href="{{ $p->url }}">
-              <div class="ws-populer__img">
-                <img src="{{ $p->sampul_url }}" alt="" loading="lazy" />
-                <span class="ws-chip" style="{{ $p->kategori->gaya_badge }}">{{ $p->kategori->nama }}</span>
-                <span class="ws-populer__dilihat"><i class="bi bi-eye"></i> {{ number_format($p->dilihat, 0, ',', '.') }}</span>
-              </div>
+              @if ($p->punya_sampul)
+                <div class="ws-populer__img">
+                  <img src="{{ $p->sampul_url }}" alt="" loading="lazy" />
+                  <span class="ws-chip" style="{{ $p->kategori->gaya_badge }}">{{ $p->kategori->nama }}</span>
+                  <span class="ws-populer__dilihat"><i class="bi bi-eye"></i> {{ number_format($p->dilihat, 0, ',', '.') }}</span>
+                </div>
+              @endif
               <h4 class="ws-clamp-2">{{ $p->judul }}</h4>
               <div class="ws-meta">
+                @unless ($p->punya_sampul)<span><i class="bi bi-eye"></i>{{ number_format($p->dilihat, 0, ',', '.') }} kali dilihat</span>@endunless
                 <span><i class="bi bi-calendar3"></i>{{ $p->tanggal_terbit?->translatedFormat('d M Y') }}</span>
                 <span><i class="bi bi-person"></i>{{ $p->penulis }}</span>
               </div>

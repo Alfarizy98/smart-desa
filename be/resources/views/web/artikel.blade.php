@@ -42,8 +42,11 @@
   <div class="container ws-tarik pb-5">
     <div class="row g-5">
       <article class="col-lg-8 ws-artikel">
-        <div class="ws-artikel__gambar">
-          <img src="{{ $artikel->sampul_url }}" alt="{{ $artikel->gambar || $artikel->sampulPratinjau ? ($artikel->keterangan_gambar ?: 'Gambar: '.$artikel->judul) : '' }}" />
+        {{-- Tanpa foto: info kategori/tanggal tampil sebagai baris meta biasa (tanpa gambar pengganti) --}}
+        <div @class(['ws-artikel__gambar', 'is-polos' => ! $artikel->punya_sampul])>
+          @if ($artikel->punya_sampul)
+            <img src="{{ $artikel->sampul_url }}" alt="{{ $artikel->keterangan_gambar ?: 'Gambar: '.$artikel->judul }}" />
+          @endif
           @if ($artikel->gambar)
             <a class="ws-artikel__lihat" href="{{ $artikel->sampul_url }}" target="_blank" rel="noopener"><i class="bi bi-arrows-fullscreen"></i> Lihat Gambar</a>
           @endif

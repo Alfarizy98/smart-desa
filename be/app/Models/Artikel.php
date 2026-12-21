@@ -165,6 +165,12 @@ class Artikel extends Model
      * URL gambar sampul; tanpa gambar → SVG gradasi warna kategori + inisial judul,
      * agar kartu tetap rapi.
      */
+    /** Ada foto sampul asli (unggahan / pratinjau editor)? Tanpa foto → tampilan publik tanpa blok gambar. */
+    public function getPunyaSampulAttribute(): bool
+    {
+        return (bool) ($this->sampulPratinjau || $this->gambar);
+    }
+
     public function getSampulUrlAttribute(): string
     {
         if ($this->sampulPratinjau) {

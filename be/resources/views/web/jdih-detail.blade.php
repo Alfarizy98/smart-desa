@@ -19,10 +19,10 @@
   <div class="container ws-tarik pb-5">
     <div class="row g-5">
       <div class="col-lg-8">
-        <div class="card border-0 shadow-sm rounded-3 mb-4">
+        <div class="card ws-card-polos mb-4">
           <div class="card-body p-4">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-3 border-bottom">
-              <h2 class="h6 fw-bold mb-0"><i class="bi bi-bank2 text-success me-1"></i> Metadata Produk Hukum</h2>
+              <h2 class="h6 fw-bold mb-0">Metadata Produk Hukum</h2>
               <span class="badge {{ $dokumen->status_hukum === 'Berlaku' ? 'text-bg-success' : ($dokumen->status_hukum === 'Diubah' ? 'text-bg-warning' : 'text-bg-secondary') }}">{{ $dokumen->status_hukum }}</span>
             </div>
 
@@ -49,10 +49,10 @@
         </div>
 
         @if ($dokumen->abstrak || $dokumen->catatan)
-          <div class="card border-0 shadow-sm rounded-3 mb-4">
+          <div class="card ws-card-polos mb-4">
             <div class="card-body p-4">
               @if ($dokumen->abstrak)
-                <h2 class="h6 fw-bold mb-2"><i class="bi bi-journal-text text-success me-1"></i> Abstrak / Materi Pokok</h2>
+                <h2 class="h6 fw-bold mb-2">Abstrak / Materi Pokok</h2>
                 <p class="text-muted mb-3" style="white-space: pre-line;">{{ $dokumen->abstrak }}</p>
               @endif
               @if ($dokumen->catatan)
@@ -64,7 +64,7 @@
         @endif
 
         @if ($dokumen->file_pdf)
-          <div class="card border-0 shadow-sm rounded-3">
+          <div class="card ws-card-polos">
             <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
               <div class="d-flex align-items-center gap-3">
                 <i class="bi bi-file-earmark-pdf-fill text-danger fs-2"></i>

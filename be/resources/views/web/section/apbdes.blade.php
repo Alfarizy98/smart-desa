@@ -10,14 +10,14 @@
   ];
   $kel = ['pendapatan' => ['Pendapatan', 'bi-arrow-down-left-circle', 'is-masuk'], 'belanja' => ['Belanja', 'bi-arrow-up-right-circle', 'is-keluar']];
 @endphp
-<section class="ws-section ws-latar ws-latar--apbdes" id="sec-apbdes">
+<section class="ws-section" id="sec-apbdes">
   <div class="container">
     @include('web.section._kepala', [
       'kpJudul' => $s->judul_tampil.($tahun ? ' '.$tahun : ''),
       'kpDesk' => 'Anggaran pendapatan dan belanja '.strtolower($desa->sebutan_desa).' beserta realisasinya, terbuka untuk seluruh warga.',
     ])
 
-    <div class="row g-3 mb-4" data-animasi-anak>
+    <div class="row g-3 mb-4">
       @foreach ($kel as $k => [$label, $ikon, $kelas])
         <div class="col-md-4">
           <div class="ws-apb-ringkas {{ $kelas }}">
@@ -47,7 +47,7 @@
       @foreach ($kel as $k => [$label, $ikon, $kelas])
         @continue(empty($kelompokData[$k]))
         @php $maks = max(1, collect($kelompokData[$k])->max('anggaran')); @endphp
-        <div class="col-lg-6" data-animasi="{{ $k === 'pendapatan' ? 'kiri' : 'kanan' }}">
+        <div class="col-lg-6">
           <div class="ws-kartu h-100">
             <h3><i class="bi {{ $ikon }}"></i> Rincian {{ $label }}</h3>
             <ul class="ws-apb-rinci {{ $kelas }}">
