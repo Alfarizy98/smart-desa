@@ -121,3 +121,12 @@
   .org-card { box-shadow: none; break-inside: avoid; }
   .sotk-garis, .org-card__jabatan, .sotk-badge, .org-card__foto { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* 8. Gaya tenang (selaras web.css "GAYA TENANG"): sudut kecil, tanpa bayangan/efek angkat */
+.sotk-kanvas { border-radius: 8px; box-shadow: none; }
+.sotk-alat__btn { border-radius: 6px; }
+.org-card { border-radius: 4px; box-shadow: none; transition: border-color .15s; }
+.org-card:hover { transform: none; box-shadow: none; border-color: var(--sotk-navy); }
+.org-card--kades { box-shadow: none; }
+.sotk-badge { border-radius: 4px; box-shadow: none; letter-spacing: .04em; }
+.sotk-daftar__judul span { border-radius: 4px; }

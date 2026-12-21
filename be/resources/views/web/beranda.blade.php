@@ -10,7 +10,7 @@
 @section('body_class', 'ws-beranda')
 
 @section('content')
-  {{-- ===== Hero: logo, judul (efek ketik), wilayah, cari ringkas, pintasan kartu putih ===== --}}
+  {{-- ===== Hero: logo, judul, wilayah, cari ringkas, pintasan kartu putih ===== --}}
   @php
     $judulHero = trim(($web->judul_hero ?: 'Sistem Informasi Desa').' '.($desa->nama_desa ?: ''));
     $wilayahHero = collect([$desa->nama_kecamatan ? 'Kec. '.$desa->nama_kecamatan : null, $desa->nama_kabupaten ? 'Kab. '.$desa->nama_kabupaten : null])->filter()->implode(' ');
@@ -22,7 +22,7 @@
     <div class="ws-hero__isi">
       <div class="container">
         <img class="ws-hero__logo ws-masuk" style="--i:0" src="{{ $desa->logo_url ?? asset('assets/img/logo-icon.png') }}" alt="Logo {{ $namaDesa }}" />
-        <h1 class="ws-hero__judul ws-masuk" style="--i:1" aria-label="{{ $judulHero }}"><span data-ketik aria-hidden="true">{{ $judulHero }}</span><span class="ws-kursor" aria-hidden="true">|</span></h1>
+        <h1 class="ws-hero__judul ws-masuk" style="--i:1">{{ $judulHero }}</h1>
         @if ($wilayahHero)
           <div class="ws-hero__wilayah ws-masuk" style="--i:2">{{ $wilayahHero }}</div>
         @endif

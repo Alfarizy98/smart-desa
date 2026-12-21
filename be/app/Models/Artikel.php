@@ -179,11 +179,10 @@ class Artikel extends Model
             ->filter(fn ($k) => preg_match('/^[a-z0-9]/i', $k))->take(2)
             ->map(fn ($k) => strtoupper($k[0]))->implode('') ?: 'SD';
         $w = rawurlencode($warna);
+        // Sampul pengganti polos: latar abu muda + inisial kecil berwarna kategori
         $svg = "<svg xmlns='http://www.w3.org/2000/svg' width='800' height='500' viewBox='0 0 800 500'>"
-            ."<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='{$w}'/><stop offset='1' stop-color='{$w}' stop-opacity='.55'/></linearGradient></defs>"
-            ."<rect width='800' height='500' fill='url(%23g)'/>"
-            ."<circle cx='690' cy='90' r='150' fill='white' fill-opacity='.08'/><circle cx='120' cy='460' r='120' fill='white' fill-opacity='.08'/>"
-            ."<text x='50%' y='54%' font-family='Arial' font-weight='700' font-size='150' fill='white' fill-opacity='.9' text-anchor='middle' dominant-baseline='middle'>{$inisial}</text></svg>";
+            ."<rect width='800' height='500' fill='%23eef1ef'/>"
+            ."<text x='50%' y='52%' font-family='Arial' font-weight='700' font-size='64' fill='{$w}' fill-opacity='.55' text-anchor='middle' dominant-baseline='middle'>{$inisial}</text></svg>";
 
         return 'data:image/svg+xml;utf8,'.str_replace(['"', '#'], ["'", '%23'], $svg);
     }

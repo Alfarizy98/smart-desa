@@ -195,7 +195,7 @@ class WebController extends Controller
     /** Contoh aparatur desa saat tabel pemerintah_desa masih kosong. */
     private function dummyAparatur()
     {
-        $avatar = fn (string $inisial, string $warna) => "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='240' height='240' fill='{$warna}'/><text x='50%' y='54%' font-family='Arial,sans-serif' font-size='78' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'>{$inisial}</text></svg>";
+        $avatar = fn (string $inisial, string $warna) => "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='240' height='240' fill='%23e6ebe8'/><text x='50%' y='54%' font-family='Arial,sans-serif' font-size='60' font-weight='600' fill='%235f6f66' text-anchor='middle' dominant-baseline='middle'>{$inisial}</text></svg>";
 
         return collect([
             ['H. Sudirman, S.Sos', 'Kepala Desa', $avatar('HS', '%23198754')],

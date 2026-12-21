@@ -89,7 +89,7 @@ class PemerintahDesa extends Model
             return Storage::disk('public')->url($this->foto);
         }
 
-        return "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='80' height='80' rx='18' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='30' fill='white' text-anchor='middle' dominant-baseline='middle'>"
+        return "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' fill='%23e6ebe8'/><text x='50%' y='54%' font-family='Arial' font-size='22' font-weight='600' fill='%235f6f66' text-anchor='middle' dominant-baseline='middle'>"
             .e($this->inisial).'</text></svg>';
     }
 
