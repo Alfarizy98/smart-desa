@@ -291,4 +291,51 @@ class AplikasiWebTest extends TestCase
         $a = Artikel::first();
         $this->delete(route('artikel.destroy', $a))->assertForbidden();
     }
+    public function test_editor_artikel_seo_tag_pratinjau_dan_tetap_di_editor(): void
+    {
+        $this->get(route('artikel.create'))->assertOk()
+            ->assertSee('Analisis Konten')->assertSee('SEO &amp; Pratinjau Tautan', false)->assertSee('id="aePratinjau"', false);
+
+        // Simpan dengan SEO + tag (tag dirapikan & unik) → tetap di editor
+        $this->post(route('artikel.store'), $this->dataArtikel([
+            'tag' => ' Gotong Royong, jembatan ,gotong royong,,Infrastruktur ',
+            'kata_kunci' => 'gotong royong', 'meta_judul' => 'Gotong Royong Jembatan Desa Sukamaju',
+            'meta_deskripsi' => 'Warga desa bergotong royong memperbaiki jembatan penghubung dusun.',
+            'keterangan_gambar' => 'Warga bekerja bakti', 'tetap_di_editor' => '1',
+        ]))->assertSessionHas('sukses');
+        $a = Artikel::where('slug', 'gotong-royong-perbaikan-jembatan')->firstOrFail();
+        $this->assertSame(['Gotong Royong', 'jembatan', 'Infrastruktur'], $a->tag);
+        $this->assertSame('gotong royong', $a->kata_kunci);
+        $this->assertSame('Gotong Royong Jembatan Desa Sukamaju', $a->judul_seo);
+
+        // Halaman publik: judul & deskripsi SEO, tag, keterangan; pencarian tag
+        $this->get(route('web.artikel', $a->slug))->assertOk()
+            ->assertSee('<title>Gotong Royong Jembatan Desa Sukamaju', false)
+            ->assertSee('content="Warga desa bergotong royong memperbaiki jembatan penghubung dusun."', false)
+            ->assertSee('#Infrastruktur');
+        $this->get(route('web.berita', ['q' => 'Infrastruktur']))->assertOk()->assertSee('Gotong Royong Perbaikan Jembatan');
+
+        // Ubah + tetap_di_editor → kembali ke halaman edit; tanpa → ke daftar
+        $this->put(route('artikel.update', $a), $this->dataArtikel(['judul' => $a->judul, 'slug' => $a->slug, 'tetap_di_editor' => '1']))
+            ->assertRedirect(route('artikel.edit', $a));
+        $this->assertNull($a->fresh()->tag);
+        $this->put(route('artikel.update', $a), $this->dataArtikel(['judul' => $a->judul, 'slug' => $a->slug]))
+            ->assertRedirect(route('artikel.index'));
+
+        // Validasi: maks 10 tag, judul SEO maks 70
+        $this->from(route('artikel.create'))->post(route('artikel.store'), $this->dataArtikel([
+            'judul' => 'Lain', 'tag' => implode(',', range(1, 11)), 'meta_judul' => str_repeat('a', 71),
+        ]))->assertSessionHasErrors(['tag', 'meta_judul']);
+
+        // Pratinjau: dirender dengan tampilan web, TIDAK menyimpan, draf pun bisa
+        $jumlah = Artikel::count();
+        $this->post(route('artikel.pratinjau'), $this->dataArtikel([
+            'judul' => 'Draf Rahasia Belum Terbit', 'status' => 'Draf', 'isi' => '<p>Isi draf</p><script>alert(1)</script>', 'tag' => 'Uji',
+        ]))->assertOk()->assertSee('Mode Pratinjau')->assertSee('Draf Rahasia Belum Terbit')
+            ->assertSee('noindex', false)->assertDontSee('<script>alert(1)</script>', false)->assertSee('#Uji');
+        $this->put(route('artikel.pratinjau'), $this->dataArtikel(['artikel_id' => $a->id, 'judul' => 'Judul Ubahan']))
+            ->assertOk()->assertSee('Judul Ubahan');
+        $this->assertSame($jumlah, Artikel::count());
+        $this->assertSame('Gotong Royong Perbaikan Jembatan', $a->fresh()->judul);
+    }
 }

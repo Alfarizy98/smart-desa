@@ -230,6 +230,7 @@ Route::resource('hak-akses', HakAksesController::class)->only(['index', 'store',
     ->parameters(['hak-akses' => 'hakAkses']);
 
 /* ------------------------------------------- Aplikasi Web (pengelola situs publik) */
+Route::match(['post', 'put'], 'artikel/pratinjau', [ArtikelController::class, 'pratinjau'])->name('artikel.pratinjau');
 Route::put('artikel/terpilih/terbit', [ArtikelController::class, 'terbitkanTerpilih'])->name('artikel.terbit-terpilih');
 Route::delete('artikel/terpilih', [ArtikelController::class, 'destroyTerpilih'])->name('artikel.destroy-terpilih');
 Route::resource('artikel', ArtikelController::class)->except(['show']);

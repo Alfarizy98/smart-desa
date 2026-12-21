@@ -22,7 +22,11 @@ class Artikel extends Model
         'utama' => 'boolean',
         'tanggal_terbit' => 'date',
         'dilihat' => 'integer',
+        'tag' => 'array',
     ];
+
+    /** Sampul sementara (data URI) untuk pratinjau sebelum disimpan. */
+    public ?string $sampulPratinjau = null;
 
     public const STATUS = ['Draf', 'Terbit'];
 
@@ -120,6 +124,37 @@ class Artikel extends Model
         return $this->ringkasan ?: Str::limit(HtmlBersih::teks($this->isi), 160);
     }
 
+    /** Judul untuk <title> & berbagi: judul SEO bila diisi. */
+    public function getJudulSeoAttribute(): string
+    {
+        return $this->meta_judul ?: (string) $this->judul;
+    }
+
+    /** Deskripsi meta: isian SEO → ringkasan → awal isi (maks. 160). */
+    public function getDeskripsiSeoAttribute(): string
+    {
+        return Str::limit($this->meta_deskripsi ?: $this->cuplikan, 160);
+    }
+
+    /** Status tampilan untuk editor: Draf / Terjadwal / Tayang / Tersembunyi (kategori nonaktif). @return array{0:string,1:string} [label, kelas badge-soft] */
+    public function statusTampil(): array
+    {
+        if (! $this->exists || ! $this->isTerbit()) {
+            return ['Draf', 'is-inactive'];
+        }
+        if ($this->tanggal_terbit && $this->tanggal_terbit->isFuture()) {
+            return ['Terjadwal', 'is-pending'];
+        }
+
+        return $this->kategori?->isAktif() ? ['Tayang', 'is-active'] : ['Tersembunyi', 'is-dead'];
+    }
+
+    /** Semua tag yang pernah dipakai (saran isian). @return list<string> */
+    public static function semuaTag(): array
+    {
+        return static::whereNotNull('tag')->pluck('tag')->flatten()->filter()->unique(fn ($t) => mb_strtolower($t))->sort()->values()->all();
+    }
+
     /** Menit baca (±200 kata/menit). */
     public function getMenitBacaAttribute(): int
     {
@@ -132,6 +167,9 @@ class Artikel extends Model
      */
     public function getSampulUrlAttribute(): string
     {
+        if ($this->sampulPratinjau) {
+            return $this->sampulPratinjau;
+        }
         if ($this->gambar) {
             return asset('storage/'.$this->gambar);
         }

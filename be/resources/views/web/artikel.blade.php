@@ -5,18 +5,27 @@
   $teksBagi = rawurlencode($artikel->judul.' — '.$tautan);
 @endphp
 
-@section('title', $artikel->judul)
-@section('meta_description', \Illuminate\Support\Str::limit($artikel->cuplikan, 160))
+@section('title', ($pratinjau ?? false ? '[Pratinjau] ' : '').$artikel->judul_seo)
+@section('meta_description', $artikel->deskripsi_seo)
 
 @push('meta')
   <meta property="og:type" content="article" />
   <meta property="og:url" content="{{ $tautan }}" />
-  <meta property="og:description" content="{{ \Illuminate\Support\Str::limit($artikel->cuplikan, 160) }}" />
+  <meta property="og:title" content="{{ $artikel->judul_seo }}" />
+  <meta property="og:description" content="{{ $artikel->deskripsi_seo }}" />
+  @if ($artikel->kata_kunci || $artikel->tag)<meta name="keywords" content="{{ collect([$artikel->kata_kunci, ...($artikel->tag ?? [])])->filter()->implode(', ') }}" />@endif
+  @if ($pratinjau ?? false)<meta name="robots" content="noindex, nofollow" />@endif
   @if ($artikel->gambar)<meta property="og:image" content="{{ $artikel->sampul_url }}" />@endif
   <link rel="canonical" href="{{ $tautan }}" />
 @endpush
 
 @section('content')
+  @if ($pratinjau ?? false)
+    <div class="ws-pratinjau" role="status">
+      <i class="bi bi-eye"></i> <strong>Mode Pratinjau</strong> — tampilan ini belum disimpan dan tidak terlihat pengunjung.
+      <button type="button" onclick="window.close()">Tutup Pratinjau</button>
+    </div>
+  @endif
   <section class="ws-band ws-band--ringkas">
     <div class="container">
       <ol class="ws-crumb" aria-label="Breadcrumb">
@@ -34,7 +43,7 @@
     <div class="row g-5">
       <article class="col-lg-8 ws-artikel">
         <div class="ws-artikel__gambar">
-          <img src="{{ $artikel->sampul_url }}" alt="{{ $artikel->gambar ? 'Gambar: '.$artikel->judul : '' }}" />
+          <img src="{{ $artikel->sampul_url }}" alt="{{ $artikel->gambar || $artikel->sampulPratinjau ? ($artikel->keterangan_gambar ?: 'Gambar: '.$artikel->judul) : '' }}" />
           @if ($artikel->gambar)
             <a class="ws-artikel__lihat" href="{{ $artikel->sampul_url }}" target="_blank" rel="noopener"><i class="bi bi-arrows-fullscreen"></i> Lihat Gambar</a>
           @endif
@@ -46,6 +55,10 @@
           </div>
         </div>
 
+        @if ($artikel->keterangan_gambar && ($artikel->gambar || $artikel->sampulPratinjau))
+          <p class="ws-artikel__ket"><i class="bi bi-camera"></i> {{ $artikel->keterangan_gambar }}</p>
+        @endif
+
         <h1>{{ $artikel->judul }}</h1>
         <div class="ws-artikel__oleh">Oleh <strong>{{ $artikel->penulis }}</strong></div>
 
@@ -56,6 +69,14 @@
           <i class="bi bi-tag"></i> Kategori:
           <a href="{{ route('web.kategori', $artikel->kategori->slug) }}" class="ws-chip" style="{{ $artikel->kategori->gaya_badge }}">{{ $artikel->kategori->nama }}</a>
         </div>
+        @if ($artikel->tag)
+          <div class="ws-tag ws-tag--daftar">
+            <i class="bi bi-hash"></i> Tag:
+            @foreach ($artikel->tag as $t)
+              <a href="{{ route('web.berita', ['q' => $t]) }}" class="ws-chip">#{{ $t }}</a>
+            @endforeach
+          </div>
+        @endif
       </article>
 
       <aside class="col-lg-4">

@@ -89,6 +89,8 @@
         plugins: "advlist lists link image table code autolink",
         // Tombol "Media": sisipkan gambar dari Media Library (media-pemilih.js)
         setup: (ed) => {
+          // Beri tahu artikel-editor.js (statistik, analisis, simpan otomatis)
+          ed.on("init input change keyup SetContent Undo Redo", () => document.dispatchEvent(new CustomEvent("isi:berubah")));
           if (!window.SD || !window.SD.pilihMedia) return;
           ed.ui.registry.addButton("medialib", {
             icon: "gallery", text: "Media", tooltip: "Sisipkan gambar dari Media Library",
@@ -144,6 +146,7 @@
         }
         return kosong ? [entity === "halaman" ? "Isi Halaman" : "Isi Artikel"] : [];
       },
+      onSubmit() { document.dispatchEvent(new CustomEvent(entity + ":kirim")); },
       detail() {
         const status = $('input[name="status"]:checked', form);
         return [judul && judul.value.trim(), status && status.value].filter(Boolean).join(" — ");

@@ -359,3 +359,11 @@ html.ws-anim [data-animasi-anak] > .tampil { opacity: 1; transform: none; }
 /* Setelah muncul, kembalikan transisi hover bawaan kartu pintasan */
 html.ws-anim .ws-pintas > a.selesai { transition: .2s; transition-delay: 0ms; will-change: auto; }
 html.ws-anim .ws-pintas > a.selesai:hover { transform: translateY(-4px); }
+
+/* Artikel: keterangan foto, daftar tag, banner pratinjau editor */
+.ws-artikel__ket { margin: .6rem 0 0; font-size: .82rem; color: var(--ws-muted, #6c757d); font-style: italic; }
+.ws-artikel__ket .bi { font-style: normal; margin-right: .25rem; }
+.ws-tag--daftar { margin-top: .75rem; padding-top: 0; border-top: 0; }
+.ws-pratinjau { position: sticky; top: 0; z-index: 1040; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem; padding: .55rem 1rem; background: #fff3cd; color: #664d03; font-size: .88rem; border-bottom: 1px solid #ffe69c; }
+.ws-pratinjau button { margin-left: .5rem; border: 1px solid #664d03; background: transparent; color: inherit; border-radius: 999px; padding: .15rem .8rem; font-size: .8rem; font-weight: 600; }
+.ws-pratinjau button:hover { background: #664d03; color: #fff3cd; }

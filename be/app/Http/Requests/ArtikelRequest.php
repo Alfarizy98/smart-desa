@@ -29,6 +29,11 @@ class ArtikelRequest extends FormRequest
         if ($this->filled('judul')) {
             $rapi['judul'] = preg_replace('/\s+/', ' ', trim((string) $this->input('judul')));
         }
+        // Tag: dipisah koma (Tom Select) → daftar unik, rapi
+        $tag = $this->input('tag');
+        $tag = is_array($tag) ? $tag : explode(',', (string) $tag);
+        $rapi['tag'] = collect($tag)->map(fn ($t) => preg_replace('/\s+/', ' ', trim((string) $t)))->filter()
+            ->unique(fn ($t) => mb_strtolower($t))->values()->all();
         // Slug kosong → dari judul; selalu dinormalkan (huruf kecil + tanda hubung)
         $rapi['slug'] = Str::slug((string) ($this->filled('slug') ? $this->input('slug') : $this->input('judul')));
         $this->merge($rapi);
@@ -49,6 +54,12 @@ class ArtikelRequest extends FormRequest
             'hapus_gambar' => ['boolean'],
             'gambar_media' => ['nullable', 'integer', 'exists:media,id'],
             'ringkasan' => ['nullable', 'string', 'max:300'],
+            'keterangan_gambar' => ['nullable', 'string', 'max:200'],
+            'tag' => ['array', 'max:10'],
+            'tag.*' => ['string', 'max:40'],
+            'kata_kunci' => ['nullable', 'string', 'max:80'],
+            'meta_judul' => ['nullable', 'string', 'max:70'],
+            'meta_deskripsi' => ['nullable', 'string', 'max:170'],
             'isi' => ['required', 'string', 'max:500000', function (string $a, mixed $v, Closure $fail) {
                 if (HtmlBersih::teks(HtmlBersih::bersihkan((string) $v)) === '' && ! str_contains((string) $v, '<img')) {
                     $fail('Isi artikel wajib diisi.');
@@ -66,6 +77,12 @@ class ArtikelRequest extends FormRequest
             'tanggal_terbit' => 'tanggal terbit',
             'gambar' => 'gambar sampul',
             'isi' => 'isi artikel',
+            'keterangan_gambar' => 'keterangan foto',
+            'tag' => 'tag',
+            'tag.*' => 'tag',
+            'kata_kunci' => 'kata kunci utama',
+            'meta_judul' => 'judul SEO',
+            'meta_deskripsi' => 'deskripsi meta',
         ];
     }
 
@@ -75,6 +92,7 @@ class ArtikelRequest extends FormRequest
             'slug.regex' => 'Slug hanya huruf kecil, angka, dan tanda hubung.',
             'slug.unique' => 'Slug ":input" sudah dipakai artikel lain. Ubah judul atau slug.',
             'gambar.max' => 'Ukuran gambar sampul maksimal 2 MB.',
+            'tag.max' => 'Maksimal 10 tag per artikel.',
         ];
     }
 }

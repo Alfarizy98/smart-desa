@@ -72,7 +72,7 @@ class WebController extends Controller
         $artikel = Artikel::tayang()->with('kategori')->terbaru()
             ->when($kategoriAktif, fn ($x) => $x->where('kategori_id', $kategoriAktif->id))
             ->when($q !== '', fn ($x) => $x->where(fn ($w) => $w
-                ->where('judul', 'like', "%{$q}%")->orWhere('ringkasan', 'like', "%{$q}%")->orWhere('isi', 'like', "%{$q}%")))
+                ->where('judul', 'like', "%{$q}%")->orWhere('ringkasan', 'like', "%{$q}%")->orWhere('isi', 'like', "%{$q}%")->orWhere('tag', 'like', "%{$q}%")))
             ->paginate(PengaturanWeb::ambil()->artikel_per_halaman ?: 9)
             ->withQueryString();
 

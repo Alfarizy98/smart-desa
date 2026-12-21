@@ -9,8 +9,10 @@ use App\Models\ArtikelKategori;
 use App\Support\HtmlBersih;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /** Aplikasi Web → Artikel (berita/pengumuman web publik). */
@@ -56,7 +58,51 @@ class ArtikelController extends Controller
         return view('artikel.form', [
             'artikel' => $artikel,
             'kategori' => ArtikelKategori::orderBy('nama')->get(),
+            'semuaTag' => Artikel::semuaTag(),
             'activeKey' => 'artikel',
+        ]);
+    }
+
+    /**
+     * Pratinjau isian form TANPA menyimpan: dirender memakai tampilan web publik
+     * (artikel baru maupun ubahan). Dibuka di tab baru dari editor.
+     */
+    public function pratinjau(Request $request): View
+    {
+        $asal = $request->integer('artikel_id') ? Artikel::find($request->integer('artikel_id')) : null;
+        $kategori = ArtikelKategori::find($request->integer('kategori_id')) ?? $asal?->kategori ?? ArtikelKategori::orderBy('id')->first();
+        abort_unless($kategori, 422, 'Buat kategori artikel terlebih dahulu.');
+
+        $a = new Artikel([
+            'judul' => trim((string) $request->input('judul')) ?: 'Judul artikel',
+            'slug' => Str::slug((string) ($request->input('slug') ?: $request->input('judul'))) ?: 'pratinjau',
+            'penulis' => $request->input('penulis') ?: $request->user()?->name,
+            'ringkasan' => $request->input('ringkasan'),
+            'isi' => HtmlBersih::bersihkan((string) $request->input('isi')),
+            'keterangan_gambar' => $request->input('keterangan_gambar'),
+            'tag' => array_values(array_filter(array_map('trim', explode(',', (string) $request->input('tag'))))),
+            'meta_judul' => $request->input('meta_judul'),
+            'meta_deskripsi' => $request->input('meta_deskripsi'),
+            'gambar' => $request->boolean('hapus_gambar') ? null : $asal?->gambar,
+            'dilihat' => $asal?->dilihat ?? 0,
+        ]);
+        $a->tanggal_terbit = rescue(fn () => Carbon::createFromFormat('Y-m-d', (string) $request->input('tanggal_terbit')), today(), false);
+        $a->setRelation('kategori', $kategori);
+        if ($request->filled('gambar_media') && ($m = Media::find($request->integer('gambar_media')))) {
+            $a->gambar = $m->path;
+        } elseif ($request->hasFile('gambar') && $request->file('gambar')->isValid() && str_starts_with((string) $request->file('gambar')->getMimeType(), 'image/')
+            && $request->file('gambar')->getSize() <= 2 * 1024 * 1024) {
+            $f = $request->file('gambar');
+            $a->sampulPratinjau = 'data:'.$f->getMimeType().';base64,'.base64_encode((string) file_get_contents($f->getRealPath()));
+        }
+
+        $lain = Artikel::tayang()->with('kategori')->terbaru()->when($asal, fn ($q) => $q->whereKeyNot($asal->id));
+
+        return view('web.artikel', [
+            'artikel' => $a,
+            'terkait' => (clone $lain)->where('kategori_id', $kategori->id)->limit(5)->get(),
+            'terkini' => $lain->limit(5)->get(),
+            'pratinjau' => true,
         ]);
     }
 
@@ -70,7 +116,9 @@ class ArtikelController extends Controller
             return $artikel;
         }), 'artikel');
 
-        return redirect()->route('artikel.index')->with('sukses', "Artikel \"{$a->judul}\" berhasil disimpan.");
+        return $request->boolean('tetap_di_editor')
+            ? redirect()->route('artikel.edit', $a)->with('sukses', "Artikel \"{$a->judul}\" berhasil disimpan.")
+            : redirect()->route('artikel.index')->with('sukses', "Artikel \"{$a->judul}\" berhasil disimpan.");
     }
 
     public function update(ArtikelRequest $request, Artikel $artikel): RedirectResponse
@@ -80,7 +128,9 @@ class ArtikelController extends Controller
             $artikel->save();
         }), 'artikel');
 
-        return redirect()->route('artikel.index')->with('sukses', "Artikel \"{$artikel->judul}\" berhasil diperbarui.");
+        return $request->boolean('tetap_di_editor')
+            ? redirect()->route('artikel.edit', $artikel)->with('sukses', "Artikel \"{$artikel->judul}\" berhasil diperbarui.")
+            : redirect()->route('artikel.index')->with('sukses', "Artikel \"{$artikel->judul}\" berhasil diperbarui.");
     }
 
     /** Isi atribut dari request: HTML dibersihkan, tanggal terbit otomatis, gambar sampul. */
@@ -96,6 +146,11 @@ class ArtikelController extends Controller
             'status' => $d['status'],
             'utama' => $d['utama'],
             'ringkasan' => ($d['ringkasan'] ?? null) ?: null,
+            'keterangan_gambar' => ($d['keterangan_gambar'] ?? null) ?: null,
+            'tag' => ($d['tag'] ?? []) ?: null,
+            'kata_kunci' => ($d['kata_kunci'] ?? null) ?: null,
+            'meta_judul' => ($d['meta_judul'] ?? null) ?: null,
+            'meta_deskripsi' => ($d['meta_deskripsi'] ?? null) ?: null,
             'isi' => HtmlBersih::bersihkan($d['isi']),
             // Terbit tanpa tanggal → hari ini. Draf boleh menyimpan tanggal rencana terbit.
             'tanggal_terbit' => ($d['tanggal_terbit'] ?? null) ?: ($d['status'] === 'Terbit' ? today()->toDateString() : null),

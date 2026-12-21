@@ -51,6 +51,7 @@ class PetaIzin
         'artikel.terbit-terpilih' => 'ubah', 'media.ganti-gambar' => 'ubah',
         'jenis-surat.template' => 'lihat',
         'jenis-surat.pratinjau' => 'lihat',   // POST pratinjau, tidak menyimpan
+        'artikel.pratinjau' => 'lihat',       // pratinjau editor artikel, tidak menyimpan
         'jenis-surat.favorit' => 'ubah',
         // cetak surat = membuat surat baru, semua langkahnya "tambah"
         'cetak-surat.form' => 'tambah',

@@ -219,6 +219,7 @@
        beforeValidate()  hook sebelum checkValidity (mis. setCustomValidity)
        extraCheck()  → array label field tidak valid di luar HTML5 (mis. radio)
        detail()      → teks ringkas data (mis. "Nama — NIK") di popup konfirmasi
+       onSubmit(form) hook tepat sebelum form dikirim (mis. hapus draf lokal)
        confirm       false = lewati popup konfirmasi (form langkah antara yang
                      TIDAK menyimpan, mis. cetak surat langkah 2 → editor).
                      Popup error validasi tetap tampil.
@@ -289,6 +290,7 @@
         b.disabled = true;
         b.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Menyimpan…';
       });
+      if (opt.onSubmit) opt.onSubmit(form);
       HTMLFormElement.prototype.submit.call(form);
     });
   }

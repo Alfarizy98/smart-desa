@@ -88,7 +88,7 @@ npx serve .        # atau: php -S localhost:3000
 | Kematian | ✅ list + form | ✅ CRUD (`/admin/kematian`) |
 | Calon Pemilih (laporan turunan) | ✅ | ✅ (`/admin/calon-pemilih`): query dari penduduk per tanggal pemilihan, filter + urut + ekspor Excel/PDF (tanpa tabel) |
 | Layanan Surat | ✅ 10 halaman | ✅ langkah 0–8 selesai (lihat di bawah) |
-| Artikel + Kategori Artikel | ✅ list + form | ✅ (`/admin/artikel`, `/admin/kategori-artikel`): CRUD, editor TinyMCE, gambar sampul, terbit/hapus massal, jadwal terbit; HTML dibersihkan (`HtmlBersih`) |
+| Artikel + Kategori Artikel | ✅ list + form | ✅ (`/admin/artikel`, `/admin/kategori-artikel`): CRUD, editor TinyMCE, gambar sampul, terbit/hapus massal, jadwal terbit; editor profesional: panel Terbitkan, analisis SEO & keterbacaan, pratinjau Google/media sosial, tag, judul & deskripsi SEO, keterangan foto, simpan otomatis + pulihkan draf, pratinjau tanpa menyimpan; HTML dibersihkan (`HtmlBersih`) |
 | Media Library | — | ✅ (`/admin/media`, menu tersendiri di sidebar): pustaka gambar (folder Artikel/Kegiatan/Umum), unggah tarik-lepas banyak file, judul + teks alternatif, hapus dilindungi bila masih dipakai; modal **Pilih dari Media Library** di sampul artikel, editor isi (tombol "Media" TinyMCE), dan hero web. Izin mengikuti modul Artikel |
 | Halaman Statis, Menu Navbar, Pengaturan Web | — (menu navbar ✅) | ✅ (`/admin/halaman-statis`, `/admin/menu-web`, `/admin/pengaturan-web`): menu 2 tingkat + urutan, slug tersinkron ke menu, hero/sekilas info/sambutan/media sosial |
 | Situs web publik | — | ✅ `/`, `/berita`, `/kategori/{slug}`, `/artikel/{slug}`, `/halaman/{slug}`: beranda gaya portal desa, halaman berita/artikel gaya portal berita (slider, daftar bernomor, terpopuler, bagikan) |
