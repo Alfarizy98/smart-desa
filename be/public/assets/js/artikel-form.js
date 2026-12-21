@@ -91,6 +91,8 @@
         setup: (ed) => {
           // Beri tahu artikel-editor.js (statistik, analisis, simpan otomatis)
           ed.on("init input change keyup SetContent Undo Redo", () => document.dispatchEvent(new CustomEvent("isi:berubah")));
+          // Komponen design system (editor-komponen.js): tombol "Komponen" + toolbar konteks
+          if (window.SD && window.SD.komponenEditor) window.SD.komponenEditor.pasang(ed);
           if (!window.SD || !window.SD.pilihMedia) return;
           ed.ui.registry.addButton("medialib", {
             icon: "gallery", text: "Media", tooltip: "Sisipkan gambar dari Media Library",
@@ -105,7 +107,7 @@
         toolbar:
           "undo redo | blocks | bold italic underline | " +
           "alignleft aligncenter alignright alignjustify | bullist numlist | " +
-          "link medialib image table | code",
+          "komponen | link medialib image table | code",
         block_formats: "Paragraf=p; Judul 2=h2; Judul 3=h3; Judul 4=h4; Kutipan=blockquote",
         branding: false,
         promotion: false,
@@ -113,7 +115,11 @@
         license_key: "gpl",
         relative_urls: false,
         convert_urls: false,
-        content_style: "body { font-family: Inter, Arial, sans-serif; font-size: 15px; line-height: 1.7; } img { max-width: 100%; height: auto; }",
+        // Gaya komponen sama dengan web publik (konten.css di dalam .ws-isi)
+        content_css: ["https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css", document.querySelector('meta[name="sd-konten-css"]')?.content].filter(Boolean),
+        body_class: "ws-isi",
+        extended_valid_elements: "details[class|open],summary[class]",
+        content_style: "body { font-family: Inter, Arial, sans-serif; font-size: 15px; line-height: 1.7; color: #26343d; } img { max-width: 100%; height: auto; } blockquote:not(.sd-kutipan) { border-left: 4px solid #198754; background: #e8f5ee; padding: .8rem 1rem; margin: 1rem 0; } table:not(.sd-tabel) td, table:not(.sd-tabel) th { border: 1px solid #e3e8ec; padding: .4rem .6rem; }",
       });
     }
 

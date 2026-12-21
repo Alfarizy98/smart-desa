@@ -338,4 +338,30 @@ class AplikasiWebTest extends TestCase
         $this->assertSame($jumlah, Artikel::count());
         $this->assertSame('Gotong Royong Perbaikan Jembatan', $a->fresh()->judul);
     }
+    public function test_komponen_editor_lolos_pembersih_dan_tampil_di_web(): void
+    {
+        $this->get(route('artikel.create'))->assertOk()
+            ->assertSee('assets/js/editor-komponen.js', false)->assertSee('assets/css/konten.css', false);
+        $this->get(route('halaman-statis.create'))->assertOk()->assertSee('assets/js/editor-komponen.js', false);
+
+        $isi = '<p>Pembuka</p>'
+            .'<div class="sd-k sd-kotak sd-kotak--penting" onclick="alert(1)"><p class="sd-kotak__judul">Penting</p><p>Batas 31 Januari</p></div>'
+            .'<details class="sd-k sd-faq" open ontoggle="alert(2)"><summary>Syarat?</summary><p>KTP dan KK.</p></details>'
+            .'<ul class="sd-k sd-acara"><li><span class="sd-acara__label">Tempat</span><span>Balai Desa</span></li></ul>'
+            .'<p class="sd-k sd-tombol-wrap"><a class="sd-tombol" href="javascript:alert(3)">Daftar</a></p>';
+        $this->post(route('artikel.store'), $this->dataArtikel(['judul' => 'Uji Komponen', 'isi' => $isi]))->assertSessionHas('sukses');
+        $a = Artikel::where('slug', 'uji-komponen')->firstOrFail();
+
+        $this->assertStringContainsString('class="sd-k sd-kotak sd-kotak--penting"', $a->isi);
+        $this->assertStringContainsString('<details class="sd-k sd-faq" open', $a->isi);
+        $this->assertStringContainsString('<summary>Syarat?</summary>', $a->isi);
+        $this->assertStringNotContainsString('onclick', $a->isi);
+        $this->assertStringNotContainsString('ontoggle', $a->isi);
+        $this->assertStringNotContainsString('javascript:', $a->isi);
+
+        $this->get(route('web.artikel', $a->slug))->assertOk()
+            ->assertSee('assets/css/konten.css', false)
+            ->assertSee('<div class="ws-isi">', false)
+            ->assertSee('sd-kotak--penting', false)->assertSee('Balai Desa');
+    }
 }

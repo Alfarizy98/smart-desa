@@ -2344,3 +2344,28 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 .ae-pulih small { font-size: .78rem; }
 [data-theme="dark"] .ae-pulih { background: #2b2410; border-color: #5c4a14; color: #f3d27a; }
 [data-theme="dark"] .ae-pulih__ikon { background: #3d3214; }
+
+/* ==========================================================================
+   Katalog komponen editor (.ek-*) — editor-komponen.js
+   Pratinjau memakai konten.css asli (diperkecil) → sama dengan web desa.
+   ========================================================================== */
+.ek-alat { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.ek-alat .search-inline { position: relative; flex: 1 1 240px; max-width: 320px; }
+.ek-alat .search-inline i { position: absolute; left: .95rem; top: 50%; transform: translateY(-50%); color: var(--sd-text-soft); pointer-events: none; }
+.ek-alat .search-inline .form-control { padding-left: 2.4rem; border-radius: var(--sd-radius-pill); background: var(--sd-surface-2); border-color: transparent; }
+.ek-alat .search-inline .form-control:focus { background: var(--sd-surface); border-color: var(--sd-primary-soft-2); box-shadow: 0 0 0 4px rgba(var(--sd-primary-rgb), .1); }
+.ek-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+.ek-item { display: flex; flex-direction: column; text-align: left; padding: 0; border: 1px solid var(--sd-border); border-radius: var(--sd-radius); background: var(--sd-surface); overflow: hidden; transition: border-color var(--sd-speed) var(--sd-ease), box-shadow var(--sd-speed) var(--sd-ease), transform var(--sd-speed) var(--sd-ease); }
+.ek-item[hidden] { display: none; }
+.ek-item:hover, .ek-item:focus-visible { border-color: var(--sd-primary); box-shadow: var(--sd-shadow); transform: translateY(-2px); outline: none; }
+.ek-item__pratinjau { position: relative; height: 150px; overflow: hidden; background: #fff; border-bottom: 1px solid var(--sd-border); padding: .75rem; pointer-events: none; }
+.ek-item__pratinjau::after { content: ""; position: absolute; inset: auto 0 0 0; height: 36px; background: linear-gradient(transparent, #fff); }
+.ek-item__skala { width: 181.8%; transform: scale(.55); transform-origin: top left; font-size: 15px; line-height: 1.6; color: #26343d; }
+.ek-item__skala .sd-k { margin: 0; }
+.ek-item__info { display: flex; align-items: center; gap: .65rem; padding: .7rem .85rem; }
+.ek-item__info strong { display: block; font-size: .88rem; color: var(--sd-heading); }
+.ek-item__info small { display: block; font-size: .74rem; color: var(--sd-text-muted); line-height: 1.35; }
+.ek-item__ikon { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 1rem; }
+
+.ek-pengantar { font-size: .84rem; color: var(--sd-text-muted); margin: 0 0 .9rem; }
+.ek-pengantar .bi { color: #e0a100; }

@@ -31,6 +31,7 @@ final class HtmlBersih
         'a' => ['href', 'title', 'target', 'rel'],
         'img' => ['src', 'alt', 'title', 'width', 'height'],
         'figure' => [], 'figcaption' => [],
+        'details' => ['open'], 'summary' => [],
         'table' => ['border', 'cellpadding', 'cellspacing', 'width'],
         'caption' => [], 'colgroup' => [], 'col' => ['span', 'width'],
         'thead' => [], 'tbody' => [], 'tfoot' => [], 'tr' => [],
