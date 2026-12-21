@@ -3,7 +3,7 @@
    web-menu.js · Halaman Menu Navbar — versi Laravel.
 
      1. Field kondisional target (Halaman/Kategori/Tautan Luar) mengikuti Tipe Tautan
-        (.cond-group.show) + `required` hanya pada field yang tampil.
+        (.cond-group.show) + `required` & `disabled` disinkronkan juga dengan Tom Select.
      2. Modal Ubah diisi dari data-menu tombol baris. Menu tetap (Beranda) → tipe dikunci.
         Induk ditentukan halaman (Menu Navbar = utama, Sub Menu X = submenu X) lewat input hidden.
      3. Modal Hapus: data-action + data-nama.
@@ -15,8 +15,27 @@
   const $  = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
 
+  function setDisabled(field, disabled) {
+    if (!field) return;
+    field.disabled = disabled;
+    if (field.tomselect) {
+      if (disabled) field.tomselect.disable();
+      else field.tomselect.enable();
+    }
+  }
+
+  function setSelectValue(field, value) {
+    if (!field) return;
+    const str = value !== null && value !== undefined ? String(value) : "";
+    field.value = str;
+    if (field.tomselect) {
+      field.tomselect.setValue(str, true);
+    }
+  }
+
   function wire(p) {
-    const radios = $$('input[name="tipe_tautan"]', $(`#${p}TipeGroup`));
+    const group = $(`#${p}TipeGroup`);
+    const radios = group ? $$('input[name="tipe_tautan"]', group) : [];
     const groups = {
       "Halaman Statis": [$(`#${p}GrpHalaman`), $(`#${p}Halaman`)],
       "Kategori Artikel": [$(`#${p}GrpKategori`), $(`#${p}Kategori`)],
@@ -27,8 +46,11 @@
       const v = c ? c.value : "";
       Object.entries(groups).forEach(([key, [grp, field]]) => {
         const aktif = key === v;
-        grp && grp.classList.toggle("show", aktif);
-        if (field) { field.required = aktif; field.disabled = !aktif; }
+        if (grp) grp.classList.toggle("show", aktif);
+        if (field) {
+          field.required = aktif;
+          setDisabled(field, !aktif);
+        }
       });
     }
     radios.forEach((r) => r.addEventListener("change", sync));
@@ -40,8 +62,8 @@
     $(`#${p}Judul`).value = d.judul || "";
     const tipe = $$(`#${p}TipeGroup input`).find((r) => r.value === d.tipe_tautan);
     if (tipe) tipe.checked = true;
-    if (d.halaman_id) $(`#${p}Halaman`).value = String(d.halaman_id);
-    if (d.kategori_id) $(`#${p}Kategori`).value = String(d.kategori_id);
+    if (d.halaman_id) setSelectValue($(`#${p}Halaman`), d.halaman_id);
+    if (d.kategori_id) setSelectValue($(`#${p}Kategori`), d.kategori_id);
     $(`#${p}Url`).value = d.url_luar || "";
     $(`#${p}TabBaru`).checked = d.buka_tab_baru === undefined ? true : !!(d.buka_tab_baru && d.buka_tab_baru !== "0");
     $(`#${p}St${d.status === "Nonaktif" ? "Nonaktif" : "Aktif"}`).checked = true;
@@ -52,6 +74,9 @@
     const syncAm = wire("am");
     const syncEm = wire("em");
 
+    // Sinkronkan ulang setelah select.js (Tom Select) selesai inisialisasi
+    setTimeout(() => { syncAm(); syncEm(); }, 0);
+
     const editModal = $("#editMenuModal");
     const bukaEdit = (d) => {
       isi("em", d, syncEm);
@@ -61,7 +86,13 @@
       const tetap = !!d.tetap;
       $("#emTipeWrap").classList.toggle("d-none", tetap);
       $("#emTetapInfo").classList.toggle("d-none", !tetap);
-      if (tetap) ["#emGrpHalaman", "#emGrpKategori", "#emGrpLuar"].forEach((s) => $(s).classList.remove("show"));
+      if (tetap) {
+        ["#emGrpHalaman", "#emGrpKategori", "#emGrpLuar"].forEach((s) => $(s)?.classList.remove("show"));
+        ["#emHalaman", "#emKategori", "#emUrl"].forEach((s) => {
+          const el = $(s);
+          if (el) { el.required = false; setDisabled(el, true); }
+        });
+      }
     };
     editModal && editModal.addEventListener("show.bs.modal", (ev) => {
       const t = ev.relatedTarget;
@@ -69,10 +100,12 @@
     });
 
     const addModal = $("#addMenuModal");
+    addModal && addModal.addEventListener("show.bs.modal", () => syncAm());
     addModal && addModal.addEventListener("hidden.bs.modal", () => {
       const f = $("#addMenuForm");
-      f.reset(); f.classList.remove("was-validated");
-      syncAm();
+      f.reset();
+      f.classList.remove("was-validated");
+      setTimeout(() => syncAm(), 0);
     });
 
     const del = $("#deleteMenuModal");

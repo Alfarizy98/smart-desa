@@ -129,13 +129,73 @@
         </div>
 @endsection
 
+@push('styles')
+  <style>
+    .wm-modal-dialog { max-width: 560px; }
+    .wm-modal-body { padding: 1.25rem 1.35rem; }
+    .wm-parent-info {
+      display: flex; align-items: flex-start; gap: .55rem;
+      padding: .65rem .85rem; border-radius: 10px;
+      background: #f8faf9; border: 1px solid #e2e8f0;
+      font-size: .85rem; color: #475569; line-height: 1.45;
+    }
+    .wm-parent-info i { margin-top: .1rem; font-size: 1rem; flex: none; }
+    .wm-tipe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .5rem;
+    }
+    .wm-tipe-item input {
+      position: absolute; opacity: 0; pointer-events: none;
+    }
+    .wm-tipe-item label {
+      display: flex; align-items: center; gap: .45rem;
+      width: 100%; height: 100%; min-height: 42px;
+      padding: .5rem .7rem; margin: 0;
+      border-radius: 10px; border: 1px solid #e2e8f0;
+      background: #f8fafc; color: #475569;
+      font-size: .84rem; font-weight: 500; line-height: 1.2;
+      cursor: pointer; user-select: none;
+      transition: background .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
+    }
+    .wm-tipe-item label i { font-size: .95rem; flex: none; opacity: .85; }
+    .wm-tipe-item label:hover {
+      background: #fff; border-color: #cbd5e1; color: #0f172a;
+    }
+    .wm-tipe-item input:checked + label {
+      background: #eef6f1; border-color: #198754; color: #146c43; font-weight: 600;
+      box-shadow: 0 0 0 2px rgba(25, 135, 84, .12);
+    }
+    .wm-tipe-item input:checked + label i { opacity: 1; color: #198754; }
+    .wm-tipe-item input:focus-visible + label {
+      outline: 2px solid #198754; outline-offset: 2px;
+    }
+    /* Susun label di atas input/select agar tidak terpotong 2 baris di samping dropdown */
+    .wm-modal-body .cond-group.wm-cond.show {
+      display: block;
+    }
+    .wm-modal-body .cond-group.wm-cond .form-label {
+      display: block; margin-bottom: .35rem;
+    }
+    .wm-modal-body .cond-group.wm-cond .ts-wrapper {
+      width: 100%;
+    }
+    .wm-status-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    @media (max-width: 575.98px) {
+      .wm-tipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+@endpush
+
 @push('modals')
   <div class="modal fade" id="addMenuModal" tabindex="-1" aria-labelledby="addMenuLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered wm-modal-dialog">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title d-flex align-items-center gap-2" id="addMenuLabel"><i class="bi bi-plus-square text-success"></i> Tambah {{ $label }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        <div class="modal-header align-items-center">
+          <h5 class="modal-title d-flex align-items-center gap-2 m-0" id="addMenuLabel"><i class="bi bi-plus-square text-success"></i> Tambah {{ $label }}</h5>
+          <button type="button" class="btn-close m-0" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
         <form id="addMenuForm" method="post" action="{{ route('menu-web.store') }}" novalidate>
           @csrf
@@ -151,11 +211,11 @@
   </div>
 
   <div class="modal fade" id="editMenuModal" tabindex="-1" aria-labelledby="editMenuLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered wm-modal-dialog">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title d-flex align-items-center gap-2" id="editMenuLabel"><i class="bi bi-pencil text-success"></i> Ubah {{ $label }}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        <div class="modal-header align-items-center">
+          <h5 class="modal-title d-flex align-items-center gap-2 m-0" id="editMenuLabel"><i class="bi bi-pencil text-success"></i> Ubah {{ $label }}</h5>
+          <button type="button" class="btn-close m-0" data-bs-dismiss="modal" aria-label="Tutup"></button>
         </div>
         <form id="editMenuForm" method="post" action="#" novalidate>
           @csrf @method('PUT')
@@ -194,5 +254,5 @@
 @endpush
 
 @push('scripts')
-  <script src="{{ asset('assets/js/web-menu.js') }}"></script>
+  <script src="{{ asset('assets/js/web-menu.js') }}?v={{ filemtime(public_path('assets/js/web-menu.js')) }}"></script>
 @endpush
