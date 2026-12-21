@@ -34,7 +34,7 @@ class PetaIzin
         'pengaduan' => 'pengaduan',
         'laporan' => 'laporan',
         'statistik' => 'statistik',
-        'pengaturan' => 'pengaturan',
+        'pengaturan' => 'pengaturan', 'tema' => 'pengaturan',
         'pengguna' => 'pengguna', 'hak-akses' => 'pengguna',
         'artikel' => 'artikel', 'kategori-artikel' => 'artikel',
         'media' => 'artikel', 'halaman-statis' => 'web_menu', 'menu-web' => 'web_menu', 'pengaturan-web' => 'web_menu',
@@ -45,6 +45,8 @@ class PetaIzin
         // halaman form tunggal (tanpa index): buka = lihat, simpan (PUT) = ubah
         'identitas-desa.edit' => 'lihat',
         'pengaturan.edit' => 'lihat',
+        // tema: pratinjau hanya melihat; pasang .zip / aktifkan / lisensi / sesuaikan = ubah pengaturan
+        'tema.pratinjau' => 'lihat', 'tema.pratinjau-selesai' => 'lihat', 'tema.unggah' => 'ubah', 'tema.destroy' => 'ubah',
         'pengaturan-surat.edit' => 'lihat',
         'pengaturan-web.edit' => 'lihat',
         // terbitkan massal = mengubah status artikel

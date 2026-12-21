@@ -1,0 +1,40 @@
+/* ==========================================================================
+   Senja Nusantara (premium) — navbar kaca terang, judul serif, ornamen senja
+   ========================================================================== */
+/* Navbar terang berkaca */
+.tema-senja .ws-nav { background: rgba(255, 248, 241, .86); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); border-bottom: 1px solid color-mix(in srgb, var(--ws-green) 18%, transparent); box-shadow: 0 8px 28px rgba(59, 18, 6, .08); }
+.tema-senja .ws-menu .nav-link { color: var(--ws-dark) !important; font-weight: 600; }
+.tema-senja .ws-menu .nav-link:hover, .tema-senja .ws-menu .nav-link.active, .tema-senja .ws-menu .show > .nav-link { background: var(--ws-green-soft); color: var(--ws-green) !important; }
+.tema-senja .ws-menu .ws-menu__rumah { background: linear-gradient(135deg, var(--ws-green), var(--ws-green-2)); color: #fff !important; }
+.tema-senja .ws-menu .ws-menu__rumah:hover, .tema-senja .ws-menu .ws-menu__rumah.active { background: linear-gradient(135deg, var(--ws-green-dark), var(--ws-green)) !important; color: #fff !important; }
+.tema-senja .ws-brand { color: var(--ws-dark) !important; }
+.tema-senja .ws-brand small { color: color-mix(in srgb, var(--ws-dark) 60%, transparent); }
+.tema-senja .ws-nav .navbar-toggler { border-color: color-mix(in srgb, var(--ws-dark) 25%, transparent); filter: invert(1) hue-rotate(180deg); }
+@media (max-width: 991.98px) {
+  .tema-senja .ws-menu .dropdown-menu.ws-kaca { background: color-mix(in srgb, var(--ws-green) 6%, #fff); border-color: color-mix(in srgb, var(--ws-green) 15%, transparent); }
+  .tema-senja .ws-menu .ws-kaca .dropdown-item { color: var(--ws-dark); }
+}
+
+/* Hero: lapisan senja + judul serif */
+.tema-senja .ws-hero::after { background: linear-gradient(180deg, rgba(59, 18, 6, .35) 0%, rgba(194, 65, 12, .22) 50%, rgba(59, 18, 6, .78) 100%); }
+.tema-senja .ws-hero__judul { font-family: var(--ws-font-judul), serif; text-transform: none; letter-spacing: 0; font-weight: 700; font-size: clamp(2.1rem, 5vw, 3.6rem); }
+.tema-senja .ws-hero__logo { border-radius: 50%; }
+.tema-senja .ws-pintas a { border-radius: var(--ws-radius); box-shadow: 0 10px 30px rgba(59, 18, 6, .22); }
+.tema-senja .ws-pintas a:hover { box-shadow: 0 16px 36px rgba(194, 65, 12, .35); }
+
+/* Judul seksi berornamen */
+.tema-senja .ws-title { font-family: var(--ws-font-judul), serif; font-weight: 700; letter-spacing: 0; }
+.tema-senja .ws-title::after { content: ""; display: block; width: 72px; height: 4px; border-radius: 4px; margin-top: .7rem; background: linear-gradient(90deg, var(--ws-green), var(--ws-amber)); }
+.tema-senja .text-center .ws-title::after, .tema-senja .text-center.ws-title::after { margin-inline: auto; }
+.tema-senja .ws-eyebrow { color: var(--ws-green); letter-spacing: .2em; }
+
+/* Kartu & tombol */
+.tema-senja .ws-card, .tema-senja .ws-kartu { border-color: color-mix(in srgb, var(--ws-green) 12%, #fff); box-shadow: 0 12px 34px rgba(59, 18, 6, .07); }
+.tema-senja .ws-card:hover { box-shadow: 0 18px 44px rgba(194, 65, 12, .16); }
+.tema-senja .ws-btn--primary { background: linear-gradient(135deg, var(--ws-green), var(--ws-green-2)); }
+.tema-senja .ws-section--dark { background: radial-gradient(circle at 85% 15%, color-mix(in srgb, var(--ws-green-2) 35%, transparent), transparent 45%), linear-gradient(135deg, var(--ws-dark), var(--ws-green-dark)); }
+.tema-senja .ws-ticker__label { background: linear-gradient(135deg, var(--ws-green), var(--ws-amber)); color: #fff; }
+
+/* Footer gradasi senja */
+.tema-senja .ws-footer { background: radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--ws-green) 30%, transparent), transparent 40%), linear-gradient(160deg, var(--ws-dark), var(--ws-darker)); }
+.tema-senja .ws-footer__title { color: var(--ws-amber); }

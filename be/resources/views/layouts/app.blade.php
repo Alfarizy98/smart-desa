@@ -186,10 +186,17 @@
           <li class="sidebar__section-label">Sistem</li>
           @if($bisa('pengaturan'))
           <li class="sidebar__item">
-            <a href="{{ route('pengaturan.edit') }}" class="sidebar__link @if(($activeKey ?? '') === 'pengaturan') active @endif" @if(($activeKey ?? '') === 'pengaturan') aria-current="page" @endif>
+            @php $aturAktif = in_array($activeKey ?? '', ['pengaturan', 'tema'], true); @endphp
+            <a href="#pengaturanMenu" class="sidebar__link" data-bs-toggle="collapse" role="button"
+               aria-expanded="{{ $aturAktif ? 'true' : 'false' }}" aria-controls="pengaturanMenu">
               <i class="bi bi-gear-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Pengaturan</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
             </a>
+            <ul class="sidebar__submenu collapse @if($aturAktif) show @endif" id="pengaturanMenu">
+              <li class="sidebar__item"><a href="{{ route('pengaturan.edit') }}" class="sidebar__link @if(($activeKey ?? '') === 'pengaturan') active @endif" @if(($activeKey ?? '') === 'pengaturan') aria-current="page" @endif><span class="sidebar__link-text">Pengaturan Umum</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('tema.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'tema') active @endif" @if(($activeKey ?? '') === 'tema') aria-current="page" @endif><span class="sidebar__link-text">Tema Web</span></a></li>
+            </ul>
           </li>
           @endif
           @if($bisa('pengguna'))
@@ -269,6 +276,8 @@
                     'statistik' => ['Statistik', 'Indeks Desa'],
                     'pengaduan' => ['Layanan Mandiri', 'Pengaduan Warga'],
                     'pengguna' => ['Sistem', 'Pengguna'],
+                    'tema' => ['Pengaturan', 'Tema Web'],
+                    'pengaturan' => ['Pengaturan', 'Pengaturan Umum'],
                     'akun' => ['Sistem', 'Profil Saya'],
                     'notifikasi' => ['Sistem', 'Notifikasi'],
                     'artikel' => ['Aplikasi Web', 'Artikel'],

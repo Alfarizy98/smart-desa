@@ -8,6 +8,8 @@
   $sistem = PengaturanSistem::ambil();
   $web = PengaturanWeb::ambil();
   $menuNav = WebMenu::navbar();
+  $temaWeb = \App\Support\Tema\TemaAktif::sekarang();
+  $cssTema = $temaWeb->tema->berkasCss();
   $sebutan = $desa->sebutan_desa;
   $namaDesa = $desa->nama_desa ? "{$sebutan} {$desa->nama_desa}" : ($sistem->nama_aplikasi ?: 'Smart Desa');
   $logoDesa = $desa->logo_url ?? asset('assets/img/logo-icon.png');
@@ -41,16 +43,28 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="{{ $temaWeb->urlFont() }}" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
   <link href="{{ asset('assets/css/web.css') }}" rel="stylesheet" />
   <link href="{{ asset('assets/css/konten.css') }}" rel="stylesheet" />
+  {{-- Tema web (Pengaturan → Tema Web): CSS paket tema + token warna/font hasil penyesuaian --}}
+  @if ($cssTema)
+    <link href="{{ route('web.tema.css', $temaWeb->tema->slug) }}?v={{ $temaWeb->tema->versi }}.{{ filemtime($cssTema) }}" rel="stylesheet" />
+  @endif
+  <style>:root { {!! $temaWeb->variabelCss() !!} }</style>
   {{-- Pasang kelas animasi sebelum render pertama agar elemen tidak "berkedip" tampil dulu --}}
   <script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) document.documentElement.classList.add("ws-anim");</script>
 </head>
-<body class="ws @yield('body_class')" @if ($web->gambar_hero_url) style="--ws-hero-gambar: url('{{ $web->gambar_hero_url }}')" @endif>
+<body class="ws tema-{{ $temaWeb->tema->slug }} @yield('body_class')" @if ($web->gambar_hero_url) style="--ws-hero-gambar: url('{{ $web->gambar_hero_url }}')" @endif>
   <a class="visually-hidden-focusable ws-skip" href="#konten">Lewati ke konten</a>
+  @if ($temaWeb->pratinjau)
+    <div class="ws-pratinjau ws-pratinjau--tema" role="status">
+      <i class="bi bi-palette"></i> <span>Pratinjau tema <strong>{{ $temaWeb->tema->nama }}</strong>@if ($temaWeb->tema->premium) <span class="ws-pratinjau__lencana">Premium</span>@endif — hanya Anda yang melihat tampilan ini.</span>
+      <a href="{{ route('tema.index') }}#tema-{{ $temaWeb->tema->slug }}">Kelola Tema</a>
+      <a href="{{ route('tema.pratinjau-selesai') }}">Akhiri Pratinjau</a>
+    </div>
+  @endif
 
 
   {{-- ===== Navbar: menu di tengah, Beranda = ikon rumah, chevron pada dropdown ===== --}}

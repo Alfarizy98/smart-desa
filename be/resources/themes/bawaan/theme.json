@@ -1,0 +1,12 @@
+{
+  "nama": "Hijau Desa",
+  "slug": "bawaan",
+  "versi": "1.0.0",
+  "penulis": "Smart Desa",
+  "deskripsi": "Tema resmi Smart Desa: hijau asri, navbar gelap, kartu putih bersih. Cocok untuk semua desa.",
+  "premium": false,
+  "fitur": ["Navbar gelap", "Dropdown kaca", "Hero foto penuh", "Kartu pintasan"],
+  "warna": { "utama": "#198754", "utama_2": "#34b877", "gelap": "#0f3b2b", "aksen": "#f5a524", "latar": "#f5f7f8" },
+  "font": { "isi": "Inter", "judul": "Inter" },
+  "radius": 16
+}

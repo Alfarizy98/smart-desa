@@ -1,0 +1,3 @@
+/* Biru Samudra — tambahan kecil di atas token warna */
+.tema-samudra .ws-hero::after { background: linear-gradient(180deg, rgba(11,37,69,.45), rgba(11,107,203,.18) 55%, rgba(11,37,69,.7)); }
+.tema-samudra .ws-section--dark { background: linear-gradient(135deg, var(--ws-dark), var(--ws-green-dark)); }

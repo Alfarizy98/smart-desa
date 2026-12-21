@@ -7,7 +7,8 @@
    Semua komponen memakai kelas akar .sd-k + .sd-<nama>.
    ========================================================================== */
 .ws-isi {
-  --k-hijau: #198754; --k-hijau-tua: #0f5132; --k-hijau-muda: #e8f5ee;
+  /* ikut tema web bila ada (--ws-*), cadangan = hijau Smart Desa (editor admin) */
+  --k-hijau: var(--ws-green, #198754); --k-hijau-tua: var(--ws-green-dark, #0f5132); --k-hijau-muda: var(--ws-green-soft, #e8f5ee);
   --k-biru: #0d6efd; --k-biru-muda: #e7f0ff;
   --k-kuning: #b97f00; --k-kuning-muda: #fff6e0;
   --k-merah: #c92a3a; --k-merah-muda: #fdecee;

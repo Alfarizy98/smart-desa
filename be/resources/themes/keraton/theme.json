@@ -1,0 +1,13 @@
+{
+  "nama": "Keraton Emas",
+  "slug": "keraton",
+  "versi": "1.0.0",
+  "penulis": "Smart Desa Studio",
+  "deskripsi": "Mewah dan berwibawa: biru malam berpadu emas, judul serif klasik Cormorant, bingkai tipis keemasan. Untuk desa adat, desa budaya, atau pemerintahan yang ingin tampil megah.",
+  "premium": true,
+  "harga": "Rp 950.000",
+  "fitur": ["Palet biru malam & emas", "Judul serif Cormorant", "Bingkai garis emas", "Navbar bergaris ganda", "Eyebrow berornamen"],
+  "warna": { "utama": "#b8862b", "utama_2": "#e6c068", "gelap": "#0b1733", "aksen": "#e6c068", "latar": "#f7f4ec" },
+  "font": { "isi": "DM Sans", "judul": "Cormorant Garamond" },
+  "radius": 6
+}

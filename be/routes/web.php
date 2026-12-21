@@ -34,6 +34,8 @@ use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\PengaduanController;
 use App\Http\Controllers\SyaratSuratController;
 use App\Http\Controllers\WilayahController;
+use App\Http\Controllers\TemaController;
+use App\Http\Controllers\TemaAsetController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,6 +49,9 @@ Route::name('web.')->controller(WebController::class)->group(function () {
     Route::get('artikel/{slug}', 'artikel')->where('slug', '[a-z0-9-]+')->name('artikel');
     Route::get('halaman/{slug}', 'halaman')->where('slug', '[a-z0-9-]+')->name('halaman');
 });
+// CSS & aset tema yang sedang dipakai (premium tidak tersaji tanpa lisensi/pratinjau)
+Route::get('tema/{slug}/tema.css', [TemaAsetController::class, 'css'])->where('slug', '[a-z0-9-]+')->name('web.tema.css');
+Route::get('tema/{slug}/aset/{jalur}', [TemaAsetController::class, 'aset'])->where(['slug' => '[a-z0-9-]+', 'jalur' => '[A-Za-z0-9._/-]+'])->name('web.tema.aset');
 
 /* ------------------------------------------------------------------ Masuk */
 Route::middleware('guest')->group(function () {
@@ -222,6 +227,16 @@ Route::prefix('pengaduan')->name('pengaduan.')->controller(PengaduanController::
 /* ------------------------------------------------- Sistem: pengaturan, pengguna & hak akses */
 Route::get('pengaturan', [PengaturanSistemController::class, 'edit'])->name('pengaturan.edit');
 Route::put('pengaturan', [PengaturanSistemController::class, 'update'])->name('pengaturan.update');
+// Pengaturan → Tema Web
+Route::get('tema', [TemaController::class, 'index'])->name('tema.index');
+Route::post('tema', [TemaController::class, 'unggah'])->name('tema.unggah');
+Route::get('tema/pratinjau/selesai', [TemaController::class, 'akhiriPratinjau'])->name('tema.pratinjau-selesai');
+Route::get('tema/{slug}/pratinjau', [TemaController::class, 'pratinjau'])->name('tema.pratinjau');
+Route::put('tema/{slug}/aktifkan', [TemaController::class, 'aktifkan'])->name('tema.aktifkan');
+Route::put('tema/{slug}/lisensi', [TemaController::class, 'lisensi'])->name('tema.lisensi');
+Route::put('tema/{slug}/opsi', [TemaController::class, 'opsi'])->name('tema.opsi');
+Route::put('tema/{slug}/reset', [TemaController::class, 'reset'])->name('tema.reset');
+Route::delete('tema/{slug}', [TemaController::class, 'destroy'])->name('tema.destroy');
 Route::put('pengguna/{pengguna}/kata-sandi', [PenggunaController::class, 'resetPassword'])->name('pengguna.reset-password');
 Route::put('pengguna/{pengguna}/hak-akses', [PenggunaController::class, 'aturHakAkses'])->name('pengguna.hak-akses');
 Route::resource('pengguna', PenggunaController::class)->only(['index', 'store', 'update', 'destroy'])
