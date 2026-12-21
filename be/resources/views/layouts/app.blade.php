@@ -166,6 +166,14 @@
             </a>
           </li>
           @endif
+          @if($bisa('jdih'))
+          <li class="sidebar__item">
+            <a href="{{ route('jdih.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'jdih') active @endif" @if(($activeKey ?? '') === 'jdih') aria-current="page" @endif>
+              <i class="bi bi-bank2" aria-hidden="true"></i>
+              <span class="sidebar__link-text">JDIH</span>
+            </a>
+          </li>
+          @endif
           @if($bisa('laporan'))
           <li class="sidebar__item">
             <a href="{{ route('laporan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'laporan') active @endif" @if(($activeKey ?? '') === 'laporan') aria-current="page" @endif>

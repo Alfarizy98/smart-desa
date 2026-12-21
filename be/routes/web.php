@@ -16,6 +16,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\IdentitasDesaController;
 use App\Http\Controllers\IndeksDesaController;
 use App\Http\Controllers\JabatanController;
+use App\Http\Controllers\JdihController;
 use App\Http\Controllers\JenisSuratController;
 use App\Http\Controllers\KodeIsianController;
 use App\Http\Controllers\KelahiranController;
@@ -214,6 +215,10 @@ Route::resource('statistik', IndeksDesaController::class)->except('show');
 Route::get('laporan', [LaporanController::class, 'index'])->name('laporan.index');
 Route::get('laporan/ekspor/{format}', [LaporanController::class, 'ekspor'])
     ->whereIn('format', ['excel', 'pdf'])->name('laporan.ekspor');
+
+/* ------------------------------------------- JDIH: Produk Hukum Desa */
+Route::get('jdih/{jdih}/unduh', [JdihController::class, 'unduh'])->whereNumber('jdih')->name('jdih.unduh');
+Route::resource('jdih', JdihController::class)->parameters(['jdih' => 'jdih']);
 
 /* ------------------------- Pengaduan warga: lihat, tanggapi, ubah status, ekspor */
 Route::prefix('pengaduan')->name('pengaduan.')->controller(PengaduanController::class)->group(function () {
