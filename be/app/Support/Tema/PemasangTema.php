@@ -21,6 +21,39 @@ final class PemasangTema
 
     public static function pasang(string $zipPath): Tema
     {
+        [$tema, $isi] = self::baca($zipPath);
+
+        $tujuan = rtrim((string) config('tema.folder_unggahan'), '/\\').DIRECTORY_SEPARATOR.$tema->slug;
+        $sementara = $tujuan.'.baru-'.bin2hex(random_bytes(4));
+        File::ensureDirectoryExists($sementara);
+        foreach ($isi as $relatif => $data) {
+            File::ensureDirectoryExists(dirname($sementara.'/'.$relatif));
+            file_put_contents($sementara.'/'.$relatif, $data);
+        }
+
+        // Ganti versi lama (bila ada) secara atomik
+        if (is_dir($tujuan)) {
+            File::deleteDirectory($tujuan);
+        }
+        rename($sementara, $tujuan);
+        KatalogTema::lupakan();
+
+        return Tema::dariFolder($tujuan, 'unggahan') ?? self::tolak('Tema terpasang tetapi gagal dibaca.');
+    }
+
+    /** Periksa paket tanpa memasang (dipakai tema:paket sebelum dijual). */
+    public static function periksa(string $zipPath): Tema
+    {
+        return self::baca($zipPath)[0];
+    }
+
+    /**
+     * Baca & validasi seluruh isi paket SEBELUM menulis apa pun.
+     *
+     * @return array{0: Tema, 1: array<string, string>} tema + [jalur relatif => isi berkas]
+     */
+    private static function baca(string $zipPath): array
+    {
         $zip = new ZipArchive;
         if ($zip->open($zipPath) !== true) {
             self::tolak('Berkas bukan arsip .zip yang valid.');
@@ -35,7 +68,7 @@ final class PemasangTema
             $awalan = null;
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $n = str_replace('\\', '/', (string) $zip->getNameIndex($i));
-                if (preg_match('#^([^/]+/)?theme\.json$#', $n, $m)) {
+                if (preg_match('#^([^/]+/)?theme\.json$#', $n, $m) && ! str_starts_with($n, '__MACOSX/')) {
                     $awalan = $m[1] ?? '';
                     break;
                 }
@@ -49,13 +82,12 @@ final class PemasangTema
             if (! $tema) {
                 self::tolak('theme.json tidak valid: wajib ada "nama" dan "slug" (huruf kecil, angka, tanda hubung).');
             }
-            $bawaan = KatalogTema::semua()->get($tema->slug);
-            if ($bawaan && $bawaan->sumber === 'bawaan') {
+            $ada = KatalogTema::semua()->get($tema->slug);
+            if ($ada && $ada->sumber === 'bawaan') {
                 self::tolak("Slug \"{$tema->slug}\" dipakai tema bawaan dan tidak bisa ditimpa.");
             }
 
-            // Kumpulkan & periksa semua entri sebelum menulis apa pun
-            $entri = [];
+            $isi = [];
             $total = 0;
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $st = $zip->statIndex($i);
@@ -64,7 +96,7 @@ final class PemasangTema
                     continue;
                 }
                 $relatif = substr($nama, strlen($awalan));
-                if (str_starts_with($relatif, '__MACOSX/') || basename($relatif) === '.DS_Store') {
+                if (str_starts_with($nama, '__MACOSX/') || str_starts_with($relatif, '__MACOSX/') || basename($relatif) === '.DS_Store') {
                     continue;
                 }
                 if ($relatif === '' || str_contains($relatif, '..') || str_starts_with($relatif, '/') || preg_match('#[^A-Za-z0-9._/-]#', $relatif)) {
@@ -78,37 +110,20 @@ final class PemasangTema
                 if ($total > self::MAKS_TOTAL) {
                     self::tolak('Isi paket tema terlalu besar (maks. 25 MB setelah diekstrak).');
                 }
-                $entri[$i] = $relatif;
-            }
-
-            $tujuan = rtrim((string) config('tema.folder_unggahan'), '/\\').DIRECTORY_SEPARATOR.$tema->slug;
-            $sementara = $tujuan.'.baru-'.bin2hex(random_bytes(4));
-            File::ensureDirectoryExists($sementara);
-            foreach ($entri as $i => $relatif) {
-                $isi = $zip->getFromIndex($i);
-                if ($isi === false) {
-                    File::deleteDirectory($sementara);
+                $data = $zip->getFromIndex($i);
+                if ($data === false) {
                     self::tolak("Gagal membaca {$relatif} dari paket.");
                 }
-                if (strtolower(pathinfo($relatif, PATHINFO_EXTENSION)) === 'css' && preg_match('/@import\s+(?!url\(\s*["\']?https:\/\/fonts\.googleapis\.com\/|["\']https:\/\/fonts\.googleapis\.com\/)|expression\s*\(|javascript:|behavior\s*:/i', $isi)) {
-                    File::deleteDirectory($sementara);
+                if ($ext === 'css' && preg_match('/@import\s+(?!url\(\s*["\']?https:\/\/fonts\.googleapis\.com\/|["\']https:\/\/fonts\.googleapis\.com\/)|expression\s*\(|javascript:|behavior\s*:/i', $data)) {
                     self::tolak("CSS {$relatif} memuat @import/expression/javascript yang tidak diizinkan.");
                 }
-                File::ensureDirectoryExists(dirname($sementara.'/'.$relatif));
-                file_put_contents($sementara.'/'.$relatif, $isi);
+                $isi[$relatif] = $data;
             }
         } finally {
             $zip->close();
         }
 
-        // Ganti versi lama (bila ada) secara atomik
-        if (is_dir($tujuan)) {
-            File::deleteDirectory($tujuan);
-        }
-        rename($sementara, $tujuan);
-        KatalogTema::lupakan();
-
-        return Tema::dariFolder($tujuan, 'unggahan') ?? self::tolak('Tema terpasang tetapi gagal dibaca.');
+        return [$tema, $isi];
     }
 
     public static function hapus(Tema $tema): void

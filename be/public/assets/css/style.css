@@ -2415,15 +2415,14 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 .tm-mock__kaki { display: flex; gap: 6%; padding: 3% 5%; margin-top: 4%; background: var(--m-g); }
 .tm-mock__kaki span { height: 4px; width: 22%; border-radius: 2px; background: rgba(255,255,255,.35); }
 .tm-mock__kaki span:first-child { background: var(--m-a); width: 12%; }
-/* ciri khas tema premium di miniatur */
-.tm-mock--senja .tm-mock__nav { background: rgba(255,255,255,.92); border-bottom-color: var(--m-u2); }
-.tm-mock--senja .tm-mock__nav b { background: var(--m-u); }
-.tm-mock--senja .tm-mock__nav span { background: color-mix(in srgb, var(--m-g) 45%, #fff); }
-.tm-mock--senja .tm-mock__hero { background: linear-gradient(170deg, color-mix(in srgb, var(--m-u) 55%, transparent), color-mix(in srgb, var(--m-g) 85%, transparent)), linear-gradient(120deg, #f0b37e, #c96f4a 55%, #6d3b2b); }
-.tm-mock--keraton .tm-mock__nav { border-bottom: 2px solid var(--m-a); }
-.tm-mock--keraton .tm-mock__judul { color: color-mix(in srgb, var(--m-a) 60%, #fff); letter-spacing: .06em; }
-.tm-mock--keraton .tm-mock__hero::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--m-a) 70%, transparent); border-radius: var(--m-rk); pointer-events: none; }
-.tm-mock--keraton .tm-mock__tombol { background: var(--m-a); color: var(--m-g); }
+/* petunjuk miniatur dari theme.json → "pratinjau": {"navbar": "terang", "bingkai": true} */
+.tm-mock--nav-terang .tm-mock__nav { background: rgba(255,255,255,.94); border-bottom-color: var(--m-u2); }
+.tm-mock--nav-terang .tm-mock__nav b { background: var(--m-u); }
+.tm-mock--nav-terang .tm-mock__nav span { background: color-mix(in srgb, var(--m-g) 45%, #fff); }
+.tm-mock--bingkai .tm-mock__nav { border-bottom: 2px solid var(--m-a); }
+.tm-mock--bingkai .tm-mock__judul { color: color-mix(in srgb, var(--m-a) 60%, #fff); letter-spacing: .06em; }
+.tm-mock--bingkai .tm-mock__hero::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--m-a) 70%, transparent); border-radius: var(--m-rk); pointer-events: none; }
+.tm-mock--bingkai .tm-mock__tombol { background: var(--m-a); color: var(--m-g); }
 
 /* ---- Kartu tema aktif ---- */
 .tm-aktif { overflow: hidden; }

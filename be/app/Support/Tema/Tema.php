@@ -15,7 +15,8 @@ namespace App\Support\Tema;
  *   "fitur": ["Navbar terang", "Judul serif"],
  *   "warna": {"utama": "#c2410c", "utama_2": "#f59e0b", "gelap": "#3b1408", "aksen": "#eab308", "latar": "#fffaf3"},
  *   "font": {"isi": "Plus Jakarta Sans", "judul": "Playfair Display"},
- *   "radius": 20
+ *   "radius": 20,
+ *   "pratinjau": {"navbar": "terang", "bingkai": true}   ← petunjuk miniatur di admin (opsional)
  * }
  */
 final class Tema
@@ -62,6 +63,8 @@ final class Tema
         public readonly int $radius,
         public readonly string $folder,
         public readonly string $sumber, // bawaan | unggahan
+        /** @var array{navbar?:string, bingkai?:bool} petunjuk miniatur admin */
+        public readonly array $pratinjau = [],
     ) {}
 
     /** Baca & validasi manifest; null bila tidak valid. */
@@ -116,7 +119,20 @@ final class Tema
             radius: self::radiusSah($m['radius'] ?? null) ? (int) $m['radius'] : self::STANDAR['radius'],
             folder: $folder,
             sumber: $sumber,
+            pratinjau: array_filter([
+                'navbar' => in_array($m['pratinjau']['navbar'] ?? null, ['gelap', 'terang'], true) ? $m['pratinjau']['navbar'] : null,
+                'bingkai' => (bool) ($m['pratinjau']['bingkai'] ?? false),
+            ]),
         );
+    }
+
+    /** Kelas CSS miniatur admin dari petunjuk "pratinjau" di theme.json. */
+    public function kelasMiniatur(): string
+    {
+        return implode(' ', array_filter([
+            ($this->pratinjau['navbar'] ?? null) === 'terang' ? 'tm-mock--nav-terang' : null,
+            ! empty($this->pratinjau['bingkai']) ? 'tm-mock--bingkai' : null,
+        ]));
     }
 
     public function berkasCss(): ?string

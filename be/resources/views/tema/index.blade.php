@@ -100,7 +100,7 @@
         <section class="card tm-aktif mb-4" id="temaAktif">
           <div class="row g-0">
             <div class="col-lg-5 tm-aktif__pratinjau">
-              @include('tema._mock', ['nilai' => $aktif['nilai'], 'slug' => $ta->slug])
+              @include('tema._mock', ['nilai' => $aktif['nilai'], 'tema' => $ta])
             </div>
             <div class="col-lg-7">
               <div class="tm-aktif__isi">
@@ -150,7 +150,7 @@
             @php $t = $d['tema']; $lis = $d['lisensi']; @endphp
             <article class="tm-kartu {{ $d['aktif'] ? 'is-aktif' : '' }}" id="tema-{{ $t->slug }}" data-jenis="{{ $t->premium ? 'premium' : 'gratis' }}">
               <div class="tm-kartu__pratinjau">
-                @include('tema._mock', ['nilai' => $d['nilai'], 'slug' => $t->slug])
+                @include('tema._mock', ['nilai' => $d['nilai'], 'tema' => $t])
                 <div class="tm-kartu__lencana">
                   @if ($d['aktif'])<span class="badge-soft is-active"><i class="bi bi-check2-circle"></i> Dipakai</span>@endif
                   @if ($t->premium)
@@ -290,7 +290,7 @@
                 <div class="col-xl-5">
                   <div class="tm-langsung">
                     <div class="tm-langsung__label"><i class="bi bi-display"></i> Pratinjau langsung</div>
-                    @include('tema._mock', ['nilai' => $nilaiForm, 'slug' => $ta->slug, 'id' => 'tmMockLangsung'])
+                    @include('tema._mock', ['nilai' => $nilaiForm, 'tema' => $ta, 'id' => 'tmMockLangsung'])
                   </div>
                 </div>
               </div>
@@ -319,7 +319,9 @@
                     <li><i class="bi bi-brush"></i> <span>Pakai token <code>--ws-green</code>, <code>--ws-dark</code>, <code>--ws-amber</code>, <code>--ws-radius</code>, <code>--ws-font-judul</code> agar penyesuaian warna/font dari admin tetap berlaku.</span></li>
                     <li><i class="bi bi-bullseye"></i> <span>Awali selektor dengan <code>.tema-&lt;slug&gt;</code>, mis. <code>.tema-senja .ws-nav</code>.</span></li>
                     <li><i class="bi bi-image"></i> <span>Aset dipanggil relatif dari CSS: <code>url(aset/motif.svg)</code>.</span></li>
+                    <li><i class="bi bi-file-earmark-zip"></i> <span>Bungkus &amp; periksa paket: <code>php artisan tema:paket ../../tema-premium/senja</code> → <code>dist/senja-1.0.0.zip</code>.</span></li>
                     <li><i class="bi bi-key"></i> <span>Penjual menerbitkan lisensi per domain: <code>php artisan tema:lisensi senja sukamaju.desa.id --pembeli="Desa Sukamaju"</code>.</span></li>
+                    <li><i class="bi bi-shield-lock"></i> <span>Simpan sumber tema premium <strong>di luar repo aplikasi</strong> agar tidak ikut terbagi ke desa lain.</span></li>
                   </ul>
                 </div>
                 <div class="col-lg-7">
@@ -336,7 +338,8 @@
   "warna": { "utama": "#c2410c", "utama_2": "#f59e0b",
              "gelap": "#3b1206", "aksen": "#eab308", "latar": "#fff8f1" },
   "font": { "isi": "Plus Jakarta Sans", "judul": "Playfair Display" },
-  "radius": 22
+  "radius": 22,
+  "pratinjau": { "navbar": "terang" }
 }</pre>
                   <div class="form-hint">Font yang didukung: {{ implode(', ', $font) }}.</div>
                 </div>

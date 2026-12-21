@@ -103,7 +103,7 @@ npx serve .        # atau: php -S localhost:3000
 | Pengguna & Hak Akses | ✅ | ✅ (`/admin/pengguna`, `/admin/hak-akses`): matriks izin per modul × aksi (lihat/tambah/ubah/hapus), izin khusus per pengguna |
 | Profil Saya | — | ✅ (`/admin/akun`): ubah data akun & kata sandi |
 | Pengaturan Sistem | — | ✅ (`/admin/pengaturan`): brand/logo, regional, keamanan login, kontak bantuan, mode pemeliharaan |
-| Tema Web | — | ✅ (`/admin/tema`, Pengaturan → Tema Web): koleksi tema (bawaan `resources/themes`, unggahan `.zip` → `storage/app/tema`), pratinjau khusus admin, sesuaikan warna/font/sudut dengan pratinjau langsung, **tema premium berlisensi** (ECDSA, per domain, opsional masa berlaku). Penjual: `php artisan tema:kunci` (sekali) lalu `php artisan tema:lisensi <tema> <domain> --pembeli= --sampai=`; kunci privat hanya di mesin penjual |
+| Tema Web | — | ✅ (`/admin/tema`, Pengaturan → Tema Web): koleksi tema (bawaan `resources/themes`, unggahan `.zip` → `storage/app/tema`), pratinjau khusus admin, sesuaikan warna/font/sudut dengan pratinjau langsung, **tema premium berlisensi** (ECDSA, per domain, opsional masa berlaku). Repo hanya berisi tema gratis; sumber tema premium disimpan di luar repo dan dijual sebagai .zip. Penjual: `php artisan tema:kunci` (sekali), `php artisan tema:paket <folder-tema>` (buat & periksa .zip), `php artisan tema:lisensi <tema> <domain> --pembeli= --sampai=`; kunci privat hanya di mesin penjual |
 | Notifikasi (lonceng topbar) | ✅ (dummy) | ✅ (`/admin/notifikasi`): diturunkan dari data — permohonan surat menunggu diperiksa/TTD & pengaduan baru, sesuai hak akses; "Tandai dibaca" per pengguna |
 | Halaman informasi footer | — | ✅ `/admin/privasi`, `/admin/ketentuan`, `/admin/bantuan` (panduan modul sesuai hak akses + FAQ) |
 

@@ -1,13 +1,13 @@
 {{--
   Miniatur web desa untuk kartu tema & pratinjau langsung penyesuaian.
   Warna/font/radius lewat variabel CSS → bisa diubah JS (data-mock) tanpa render ulang.
-  $nilai = ['warna' => [...], 'font' => [...], 'radius' => n], $slug = slug tema
+  $nilai = ['warna' => [...], 'font' => [...], 'radius' => n], $tema = objek Tema (untuk petunjuk miniatur)
 --}}
 @php
   $w = $nilai['warna'];
   $gaya = "--m-u: {$w['utama']}; --m-u2: {$w['utama_2']}; --m-g: {$w['gelap']}; --m-a: {$w['aksen']}; --m-l: {$w['latar']}; --m-r: {$nilai['radius']}px; --m-fi: '{$nilai['font']['isi']}'; --m-fj: '{$nilai['font']['judul']}';";
 @endphp
-<div class="tm-mock tm-mock--{{ $slug }}" style="{{ $gaya }}" @isset($id) id="{{ $id }}" @endisset aria-hidden="true">
+<div class="tm-mock {{ isset($tema) ? $tema->kelasMiniatur() : '' }}" style="{{ $gaya }}" @isset($id) id="{{ $id }}" @endisset aria-hidden="true">
   <div class="tm-mock__nav"><b></b><span></span><span></span><span></span><span></span></div>
   <div class="tm-mock__hero">
     <i class="tm-mock__logo"></i>
