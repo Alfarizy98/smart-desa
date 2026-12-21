@@ -1,0 +1,123 @@
+/* ==========================================================================
+   Smart Desa — Bagan SOTK Pemerintah Desa (admin: Info Desa → SOTK, publik: /sotk)
+   Padanan utilitas Tailwind pada spesifikasi layout ditulis sebagai CSS biasa
+   (proyek tidak memakai Tailwind). Garis penghubung: sotk-bagan.js (SVG overlay).
+   ========================================================================== */
+.sotk {
+  --sotk-dongker: #0f2d4a;
+  --sotk-navy: #1e3a5f;
+  --sotk-emas: #fbbf24;
+  --sotk-emas-tua: #d97706;
+  --sotk-hijau: #059669;   /* emerald-600 */
+  --sotk-hijau-tua: #065f46; /* emerald-800 */
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* 1. Toolbar mode tampilan ------------------------------------------------ */
+.sotk-alat { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.sotk-alat__btn {
+  display: inline-flex; align-items: center; gap: .4rem;
+  border: 1px solid #cbd5e1; background: #fff; color: var(--sotk-navy);
+  font-size: .8125rem; font-weight: 600; padding: .4rem .85rem; border-radius: 999px; cursor: pointer;
+}
+.sotk-alat__btn:hover { border-color: var(--sotk-navy); }
+.sotk-alat__btn.is-aktif { background: var(--sotk-navy); border-color: var(--sotk-navy); color: #fff; }
+.sotk-alat__btn:focus-visible { outline: 3px solid rgba(30, 58, 95, .35); outline-offset: 2px; }
+.sotk-alat__hint { font-size: .75rem; color: #64748b; margin-left: auto; }
+
+/* 2. Kanvas bagan (overflow-x-auto; min-w-[1640px] max-w-[1720px] rounded-3xl p-10) */
+.sotk-gulir { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: .5rem; }
+.sotk-kanvas {
+  position: relative;
+  min-width: 1640px; max-width: 1720px; margin: 0 auto;
+  background: #fff; border: 1px solid #e2e8f0; border-radius: 1.5rem;
+  padding: 2.5rem; box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+}
+.sotk-garis { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+.sotk-isi { position: relative; z-index: 2; }
+
+/* 3. Susunan tingkat ------------------------------------------------------ */
+.sotk-tengah { display: flex; justify-content: center; }
+.sotk-t1 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-bottom: 4rem; }
+.sotk-t1__bpd { display: flex; justify-content: flex-end; padding-right: 2.5rem; transform: translateY(4rem); }
+.sotk-t2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; margin-bottom: 3.5rem; }
+.sotk-t2__sekdes { display: flex; justify-content: flex-start; padding-left: 3.5rem; }
+.sotk-t3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; align-items: start; margin-bottom: 3rem; }
+.sotk-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; justify-items: center; }
+.sotk-kolom { display: flex; flex-direction: column; gap: 1.75rem; }
+.sotk-sayap-kanan { display: flex; flex-direction: column; gap: 2rem; }
+.sotk-kadus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; margin-top: 2.5rem; }
+.sotk-grid3--kadus { column-gap: 1rem; row-gap: 2.75rem; }
+
+.sotk-badge {
+  background: var(--sotk-dongker); color: var(--sotk-emas);
+  border: 2px solid var(--sotk-emas); border-radius: 999px;
+  padding: .55rem 1.4rem; font-size: .75rem; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(15, 45, 74, .18);
+}
+
+/* 4. Kartu seragam (w 240px, min-h 98px, horizontal) ---------------------- */
+.org-card {
+  display: flex; align-items: stretch; text-align: left;
+  width: 240px; min-height: 98px; padding: 0;
+  background: #fff; border: 1px solid #cbd5e1; border-radius: .6rem; overflow: hidden;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .08); cursor: pointer; font: inherit; color: inherit;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.org-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 23, 42, .14); }
+.org-card:focus-visible { outline: 3px solid rgba(217, 119, 6, .55); outline-offset: 2px; }
+.org-card__foto { width: 58px; flex-shrink: 0; object-fit: cover; background: var(--sotk-navy); align-self: stretch; height: auto; min-height: 98px; }
+.org-card__info { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.org-card__jabatan {
+  background: var(--sotk-navy); color: #fff; font-size: 9.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .02em; line-height: 1.25; padding: 5px 8px;
+}
+.org-card__isi { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px 7px; }
+.org-card__nama { font-size: 10.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; line-height: 1.375; overflow-wrap: anywhere; word-break: break-word; }
+.org-card__nipd { font-size: 8.5px; color: #475569; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: nowrap; }
+.org-card__hp { font-size: 9px; font-weight: 600; color: var(--sotk-hijau-tua); white-space: nowrap; }
+.org-card__hp .bi { color: var(--sotk-hijau); }
+.org-card [hidden] { display: none !important; }
+
+.org-card--kades { border: 2px solid var(--sotk-emas-tua); box-shadow: 0 6px 16px rgba(217, 119, 6, .2); }
+.org-card--kades .org-card__jabatan { background: var(--sotk-dongker); border-bottom: 2px solid var(--sotk-emas); }
+.org-card.is-lowong .org-card__nama { color: #94a3b8; font-style: italic; }
+
+/* 5. Mode daftar ---------------------------------------------------------- */
+.sotk-daftar__grup + .sotk-daftar__grup { margin-top: 1.75rem; }
+.sotk-daftar__judul {
+  display: flex; align-items: center; gap: .5rem; margin-bottom: .85rem;
+  font-size: .85rem; font-weight: 800; color: var(--sotk-dongker); text-transform: uppercase; letter-spacing: .04em;
+}
+.sotk-daftar__judul span { background: var(--sotk-dongker); color: var(--sotk-emas); font-size: .7rem; border-radius: 999px; padding: .1rem .5rem; }
+.sotk-daftar__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; justify-items: center; }
+
+/* 6. Modal detail --------------------------------------------------------- */
+.sotk-modal .modal-content { border: 0; border-radius: 1rem; overflow: hidden; }
+.sotk-modal__kepala {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  background: var(--sotk-dongker); border-bottom: 3px solid var(--sotk-emas); padding: .85rem 1.1rem;
+}
+.sotk-modal__jabatan { color: var(--sotk-emas); font-weight: 800; font-size: .8rem; letter-spacing: .05em; text-transform: uppercase; }
+.sotk-modal__badan { display: flex; gap: 1.1rem; align-items: flex-start; }
+.sotk-modal__foto { width: 112px; height: 140px; object-fit: cover; border-radius: .6rem; background: var(--sotk-navy); flex-shrink: 0; }
+.sotk-modal__info { min-width: 0; flex: 1; }
+.sotk-modal__nama { font-size: 1.05rem; font-weight: 800; text-transform: uppercase; color: #0f172a; margin: 0 0 .15rem; overflow-wrap: anywhere; }
+.sotk-modal__kategori { font-size: .78rem; color: #64748b; margin-bottom: .75rem; }
+.sotk-modal__dl { margin: 0 0 .9rem; }
+.sotk-modal__dl > div { margin-bottom: .45rem; }
+.sotk-modal__dl dt { font-size: .7rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+.sotk-modal__dl dd { margin: 0; font-weight: 600; color: #0f172a; }
+.sotk-modal__hp { color: var(--sotk-hijau-tua) !important; }
+.sotk-modal__aksi { display: flex; flex-wrap: wrap; gap: .5rem; }
+@media (max-width: 420px) { .sotk-modal__badan { flex-direction: column; align-items: center; text-align: center; } .sotk-modal__aksi { justify-content: center; } }
+
+/* 7. Cetak: bagan utuh tanpa scroll --------------------------------------- */
+@media print {
+  .sotk-alat, .sotk-daftar { display: none !important; }
+  .sotk-gulir { overflow: visible; }
+  .sotk-kanvas { box-shadow: none; }
+  .org-card { box-shadow: none; break-inside: avoid; }
+  .sotk-garis, .org-card__jabatan, .sotk-badge, .org-card__foto { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

@@ -30,7 +30,7 @@ class PetaIzin
         'permohonan-surat' => 'surat_permohonan',
         'surat' => 'surat_arsip', 'persyaratan-surat' => 'surat_arsip',
         'identitas-desa' => 'wilayah', 'wilayah' => 'wilayah',
-        'pemerintah-desa' => 'pemdes', 'jabatan' => 'pemdes',
+        'pemerintah-desa' => 'pemdes', 'jabatan' => 'pemdes', 'sotk' => 'pemdes',
         'pengaduan' => 'pengaduan',
         'jdih' => 'jdih',
         'laporan' => 'laporan',
@@ -45,6 +45,7 @@ class PetaIzin
     public const AKSI_KHUSUS = [
         // halaman form tunggal (tanpa index): buka = lihat, simpan (PUT) = ubah
         'identitas-desa.edit' => 'lihat',
+        'sotk.edit' => 'lihat',
         'pengaturan.edit' => 'lihat',
         // tema: pratinjau hanya melihat; pasang .zip / aktifkan / lisensi / sesuaikan = ubah pengaturan
         'tema.pratinjau' => 'lihat', 'tema.pratinjau-selesai' => 'lihat', 'tema.unggah' => 'ubah', 'tema.destroy' => 'ubah',

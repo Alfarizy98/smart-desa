@@ -2830,3 +2830,18 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 .ab-blok.is-belum-tampil .ab-blok__lencana { display: inline-block; }
 .ab-blok.is-belum-tampil:not(.is-aktif) { border-style: dashed; }
 @media (max-width: 575.98px) { .ab-blok__lencana { display: none !important; } }
+
+/* ==========================================================================
+   30. FORM SOTK (Info Desa → SOTK: kartu isian per slot bagan)
+   Bagan & modal detailnya ada di assets/css/sotk.css (dipakai juga situs publik).
+   ========================================================================== */
+.sotk-slot { height: 100%; padding: .9rem 1rem 1rem; border: 1px solid var(--sd-border); border-radius: var(--sd-radius-sm); background: var(--sd-surface); transition: border-color .15s, opacity .15s; }
+.sotk-slot:focus-within { border-color: rgba(var(--sd-primary-rgb), .45); }
+.sotk-slot__kepala { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
+.sotk-slot__kode { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .68rem; color: var(--sd-text-soft); background: var(--sd-surface-2); border-radius: 6px; padding: .1rem .4rem; }
+.sotk-slot__judul { font-size: .84rem; font-weight: 700; color: var(--sd-heading); text-transform: uppercase; }
+.sotk-slot__foto { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+.sotk-slot__foto img { width: 46px; height: 58px; object-fit: cover; border-radius: 8px; background: #1e3a5f; flex-shrink: 0; }
+.sotk-slot.is-lowong { background: var(--sd-surface-2); border-style: dashed; }
+.sotk-slot.is-lowong .sotk-slot__isi { opacity: .55; }
+.sotk-pratinjau { overflow: hidden; }

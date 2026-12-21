@@ -12,6 +12,7 @@ use App\Models\Penduduk;
 use App\Models\PengaturanWeb;
 use App\Models\IdentitasDesa;
 use App\Models\Media;
+use App\Models\Sotk;
 use App\Models\WebSection;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
@@ -299,6 +300,12 @@ class WebController extends Controller
             'halaman' => $halaman,
             'terkini' => Artikel::tayang()->with('kategori')->terbaru()->limit(5)->get(),
         ]);
+    }
+
+    /** Bagan Struktur Organisasi & Tata Kerja (SOTK) Pemerintah Desa — dikelola di Admin → Info Desa → SOTK. */
+    public function sotk(): View
+    {
+        return view('web.sotk', ['slot' => Sotk::semua()]);
     }
 
     /** Daftar produk hukum JDIH publik (hanya status_publikasi = Terbit). */

@@ -1,0 +1,196 @@
+/* ==========================================================================
+   Smart Desa — Bagan SOTK: mesin garis penghubung (SVG overlay), mode
+   bagan/daftar, dan modal detail profil (salin No. HP + WhatsApp).
+   Markup: resources/views/sotk/_bagan.blade.php. Hanya UX — tidak memuat data.
+   API: window.SotkBagan.gambar() → gambar ulang garis (mis. setelah data berubah).
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  const WARNA = "#1e3a5f";
+
+  function drawConnectorLines() {
+    const wadah = document.getElementById("treeViewContainer");
+    const svg = document.getElementById("connectorSvg");
+    const grup = document.getElementById("connectorPaths");
+    if (!wadah || !svg || !grup || !wadah.offsetParent) return; // tersembunyi → lewati
+
+    const asal = wadah.getBoundingClientRect();
+    const ox = asal.left + wadah.clientLeft;
+    const oy = asal.top + wadah.clientTop;
+    const box = (id) => {
+      const el = wadah.querySelector(`#treeContent [data-node-id="${id}"]`);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const left = r.left - ox, top = r.top - oy;
+      return { left, top, right: left + r.width, bottom: top + r.height, cx: left + r.width / 2, cy: top + r.height / 2 };
+    };
+
+    svg.setAttribute("width", wadah.clientWidth);
+    svg.setAttribute("height", wadah.clientHeight);
+    svg.setAttribute("viewBox", `0 0 ${wadah.clientWidth} ${wadah.clientHeight}`);
+    grup.replaceChildren();
+
+    const garis = (titik, { panah = false, putus = false } = {}) => {
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", titik.map((t, i) => `${i ? "L" : "M"} ${Math.round(t[0]) + 0.5} ${Math.round(t[1]) + 0.5}`).join(" "));
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke", WARNA);
+      p.setAttribute("stroke-width", "2");
+      p.setAttribute("stroke-linecap", "square");
+      if (putus) p.setAttribute("stroke-dasharray", "6,5");
+      if (panah) p.setAttribute("marker-end", "url(#arrowNavy)");
+      grup.appendChild(p);
+    };
+    const turunKe = (x, dariY, kartu) => kartu && garis([[x, dariY], [x, kartu.top - 1]], { panah: true });
+
+    const kades = box("kades");
+    if (!kades) return;
+    const spineX = kades.cx;
+
+    // 1. Kepala Desa ↔ Ketua BPD (putus-putus, siku 90°)
+    const bpd = box("bpd");
+    if (bpd) garis([[kades.left, kades.cy], [bpd.cx, kades.cy], [bpd.cx, bpd.top]], { putus: true });
+
+    // Kadus: baris & bus horizontal
+    const kl = [1, 2, 3, 4, 5, 6, 7].map((i) => box("kadus_l" + i));
+    const kr = [1, 2, 3, 4, 5, 6, 7].map((i) => box("kadus_r" + i));
+    const badge = box("badge_kadus");
+    const baris = [kl.slice(0, 3).concat(kr.slice(0, 3)), kl.slice(3, 6).concat(kr.slice(3, 6)), [kl[6], kr[6]]]
+      .map((r) => r.filter(Boolean));
+    const atas = (r) => Math.min(...r.map((b) => b.top));
+    const bawah = (r) => Math.max(...r.map((b) => b.bottom));
+    const bus = [];
+    if (badge && baris[0].length) bus[0] = (badge.bottom + atas(baris[0])) / 2;
+    if (baris[0].length && baris[1].length) bus[1] = (bawah(baris[0]) + atas(baris[1])) / 2;
+    if (baris[1].length && baris[2].length) bus[2] = (bawah(baris[1]) + atas(baris[2])) / 2;
+
+    // 2. Poros vertikal utama: kades → badge (panah), badge → bus Kadus baris 3 (berhenti tepat)
+    if (badge) {
+      garis([[spineX, kades.bottom], [spineX, badge.top - 1]], { panah: true });
+      const ujung = bus[2] ?? bus[1] ?? bus[0];
+      if (ujung !== undefined) garis([[spineX, badge.bottom], [spineX, ujung]]);
+    }
+
+    // 3. Sekretaris Desa
+    const sekdes = box("sekdes");
+    if (sekdes) garis([[spineX, sekdes.cy], [sekdes.left - 1, sekdes.cy]], { panah: true });
+
+    // 4. Bus Kasi & Kaur + 5. Kasi → Staf
+    const kasi = [1, 2, 3].map((i) => box("kasi_left_" + i));
+    const kaur = [1, 2, 3].map((i) => box("kaur_right_" + i));
+    const t3 = kasi.concat(kaur).filter(Boolean);
+    if (t3.length) {
+      const busY3 = Math.min(...t3.map((b) => b.top)) - 22;
+      const xs = t3.map((b) => b.cx);
+      garis([[Math.min(...xs, spineX), busY3], [Math.max(...xs, spineX), busY3]]);
+      t3.forEach((b) => turunKe(b.cx, busY3, b));
+    }
+    kasi.forEach((k, i) => {
+      const staf = box("staff_left_" + (i + 1));
+      if (k && staf) garis([[k.cx, k.bottom], [staf.cx, staf.top - 1]], { panah: true });
+    });
+
+    // 6. Cleaning Service
+    const cleaning = box("cleaning");
+    if (cleaning) garis([[spineX, cleaning.cy], [cleaning.left - 1, cleaning.cy]], { panah: true });
+
+    // 7. Pelaksana kewilayahan: tiap bus + panah ke tiap kartu barisnya
+    baris.forEach((r, i) => {
+      if (bus[i] === undefined || !r.length) return;
+      const xs = r.map((b) => b.cx);
+      garis([[Math.min(...xs, spineX), bus[i]], [Math.max(...xs, spineX), bus[i]]]);
+      r.forEach((b) => turunKe(b.cx, bus[i], b));
+    });
+  }
+
+  /* Gambar ulang di frame berikutnya (digabung bila dipanggil beruntun) */
+  let antre = 0;
+  const gambar = () => { cancelAnimationFrame(antre); antre = requestAnimationFrame(drawConnectorLines); };
+  window.SotkBagan = { gambar, drawConnectorLines };
+
+  /* Modal detail */
+  function bukaDetail(d) {
+    const modalEl = document.getElementById("sotkDetail");
+    if (!modalEl || !window.bootstrap) return;
+    const $ = (id) => document.getElementById(id);
+    $("sotkDetailJabatan").textContent = d.jabatan || "";
+    $("sotkDetailJudul").textContent = d.nama || "";
+    $("sotkDetailKategori").textContent = d.kategori || "";
+    $("sotkDetailFoto").src = d.foto || "data:,";
+    $("sotkDetailFoto").alt = d.nama ? "Foto " + d.nama : "";
+    $("sotkDetailNipd").textContent = d.nipd || "";
+    $("sotkDetailNipdBaris").hidden = !d.nipd;
+    $("sotkDetailHp").textContent = d.hp || "";
+    $("sotkDetailHpBaris").hidden = !d.hp;
+    $("sotkDetailAksi").hidden = !d.hp;
+    const wa = $("sotkDetailWa");
+    wa.hidden = !d.wa;
+    wa.href = d.wa ? "https://wa.me/" + encodeURIComponent(d.wa) : "#";
+    const salin = $("sotkDetailSalin");
+    salin.dataset.hp = d.hp || "";
+    salin.querySelector("span").textContent = "Salin No. HP";
+    window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+  }
+
+  async function salinTeks(teks) {
+    try {
+      await navigator.clipboard.writeText(teks);
+      return true;
+    } catch (e) {
+      const ta = Object.assign(document.createElement("textarea"), { value: teks });
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand && document.execCommand("copy");
+      ta.remove();
+      return !!ok;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const akar = document.getElementById("sotk");
+    if (!akar) return;
+
+    // Klik kartu → detail
+    akar.addEventListener("click", (e) => {
+      const kartu = e.target.closest(".org-card[data-detail]");
+      if (!kartu) return;
+      try { bukaDetail(JSON.parse(kartu.dataset.detail)); } catch (err) { /* data rusak → abaikan */ }
+    });
+
+    // Salin No. HP
+    const salin = document.getElementById("sotkDetailSalin");
+    if (salin) salin.addEventListener("click", async () => {
+      const ok = await salinTeks(salin.dataset.hp || "");
+      salin.querySelector("span").textContent = ok ? "Tersalin!" : "Gagal menyalin";
+    });
+
+    // Mode bagan / daftar
+    akar.querySelectorAll("[data-sotk-mode]").forEach((btn) => btn.addEventListener("click", () => {
+      const mode = btn.dataset.sotkMode;
+      akar.querySelectorAll("[data-sotk-mode]").forEach((b) => {
+        const aktif = b === btn;
+        b.classList.toggle("is-aktif", aktif);
+        b.setAttribute("aria-pressed", aktif ? "true" : "false");
+      });
+      akar.querySelectorAll("[data-sotk-view]").forEach((v) => { v.hidden = v.dataset.sotkView !== mode; });
+      if (mode === "bagan") gambar();
+    }));
+
+    // Redraw: mount, resize (debounce), cetak, font siap, gambar foto termuat
+    gambar();
+    let tunda = 0;
+    window.addEventListener("resize", () => { clearTimeout(tunda); tunda = setTimeout(gambar, 120); });
+    window.addEventListener("beforeprint", drawConnectorLines);
+    window.addEventListener("afterprint", gambar);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(gambar);
+    window.addEventListener("load", gambar);
+    akar.querySelectorAll("img").forEach((img) => { if (!img.complete) img.addEventListener("load", gambar, { once: true }); });
+    if ("ResizeObserver" in window) {
+      const isi = document.getElementById("treeContent");
+      if (isi) new ResizeObserver(gambar).observe(isi);
+    }
+  });
+})();

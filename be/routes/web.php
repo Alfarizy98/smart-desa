@@ -31,6 +31,7 @@ use App\Http\Controllers\PendudukController;
 use App\Http\Controllers\PengaturanSistemController;
 use App\Http\Controllers\PengaturanSuratController;
 use App\Http\Controllers\PermohonanSuratController;
+use App\Http\Controllers\SotkController;
 use App\Http\Controllers\SuratController;
 use App\Http\Controllers\HakAksesController;
 use App\Http\Controllers\PenggunaController;
@@ -51,6 +52,7 @@ Route::name('web.')->controller(WebController::class)->group(function () {
     Route::get('kategori/{slug}', 'berita')->where('slug', '[a-z0-9-]+')->name('kategori');
     Route::get('artikel/{slug}', 'artikel')->where('slug', '[a-z0-9-]+')->name('artikel');
     Route::get('halaman/{slug}', 'halaman')->where('slug', '[a-z0-9-]+')->name('halaman');
+    Route::get('sotk', 'sotk')->name('sotk'); // bagan Struktur Organisasi Pemerintah Desa
     Route::get('jdih', 'jdih')->name('jdih');
     Route::get('jdih/{slug}', 'jdihDetail')->where('slug', '[a-z0-9-]+')->name('jdih.detail');
     Route::get('jdih/{slug}/unduh', 'jdihUnduh')->where('slug', '[a-z0-9-]+')->name('jdih.unduh');
@@ -150,6 +152,11 @@ Route::get('pemerintah-desa/ekspor/{format}', [PemerintahDesaController::class, 
 Route::put('pemerintah-desa/{pemerintah_desa}/urutan', [PemerintahDesaController::class, 'urutan'])->name('pemerintah-desa.urutan');
 Route::get('pemerintah-desa/{pemerintah_desa}/biodata', [PemerintahDesaController::class, 'biodata'])->name('pemerintah-desa.biodata');
 Route::resource('pemerintah-desa', PemerintahDesaController::class)->except(['show']);
+
+/* ------------------------------ Info Desa: SOTK (bagan struktur organisasi) */
+// Satu halaman form (semua slot bagan) + simpan; tampil publik di route('web.sotk').
+Route::get('sotk', [SotkController::class, 'edit'])->name('sotk.edit');
+Route::put('sotk', [SotkController::class, 'update'])->name('sotk.update');
 
 /* ---------------------------------------------------- Info Desa: Jabatan (master) */
 Route::get('jabatan/ekspor/{format}', [JabatanController::class, 'ekspor'])

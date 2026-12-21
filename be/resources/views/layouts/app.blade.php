@@ -115,7 +115,7 @@
 
           @if($bisa('wilayah') || $bisa('pemdes'))
           <li class="sidebar__item">
-            @php $infoAktif = in_array($activeKey ?? '', ['identitas-desa', 'wilayah', 'pemerintah-desa', 'jabatan'], true); @endphp
+            @php $infoAktif = in_array($activeKey ?? '', ['identitas-desa', 'wilayah', 'pemerintah-desa', 'jabatan', 'sotk'], true); @endphp
             <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="{{ $infoAktif ? 'true' : 'false' }}" aria-controls="infoMenu">
               <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Info Desa</span>
@@ -126,6 +126,7 @@
               @if($bisa('wilayah'))<li class="sidebar__item"><a href="{{ route('wilayah.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'wilayah') active @endif" @if(($activeKey ?? '') === 'wilayah') aria-current="page" @endif><span class="sidebar__link-text">Wilayah Administratif</span></a></li>@endif
               @if($bisa('pemdes'))<li class="sidebar__item"><a href="{{ route('pemerintah-desa.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'pemerintah-desa') active @endif" @if(($activeKey ?? '') === 'pemerintah-desa') aria-current="page" @endif><span class="sidebar__link-text">Pemerintah Desa</span></a></li>@endif
               @if($bisa('pemdes'))<li class="sidebar__item"><a href="{{ route('jabatan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'jabatan') active @endif" @if(($activeKey ?? '') === 'jabatan') aria-current="page" @endif><span class="sidebar__link-text">Jabatan</span></a></li>@endif
+              @if($bisa('pemdes'))<li class="sidebar__item"><a href="{{ route('sotk.edit') }}" class="sidebar__link @if(($activeKey ?? '') === 'sotk') active @endif" @if(($activeKey ?? '') === 'sotk') aria-current="page" @endif><span class="sidebar__link-text">SOTK</span></a></li>@endif
             </ul>
           </li>
           @endif
@@ -275,6 +276,7 @@
                     'wilayah' => ['Info Desa', 'Wilayah Administratif'],
                     'pemerintah-desa' => ['Info Desa', 'Pemerintah Desa'],
                     'jabatan' => ['Info Desa', 'Jabatan'],
+                    'sotk' => ['Info Desa', 'SOTK'],
                     'jenis-surat' => ['Layanan Surat', 'Pengaturan Surat'],
                     'kode-isian' => ['Layanan Surat', 'Kode Isian'],
                     'cetak-surat' => ['Layanan Surat', 'Cetak Surat'],
