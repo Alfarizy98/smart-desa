@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 300" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Kertas tulisan + pena bulu: artikel -->
+  <g transform="rotate(-9 120 170)">
+    <rect x="40" y="70" width="160" height="200" rx="10" fill="#000" fill-opacity=".12"/>
+    <path d="M64 102h100" stroke-width="7"/>
+    <path d="M64 128h112M64 146h112M64 164h112M64 182h80M64 208h112M64 226h112M64 244h60" stroke-width="3"/>
+  </g>
+  <path d="M330 18c-64 22-112 92-130 178 34-40 92-86 130-178z" fill="#000" fill-opacity=".35"/>
+  <path d="M330 18L176 252"/>
+  <path d="M176 252l-10 22 20-12"/>
+  <path d="M286 70l-30 6M266 104l-30 4M246 138l-26 2" stroke-width="3"/>
+</svg>

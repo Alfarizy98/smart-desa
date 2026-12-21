@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice">
+  <!-- Lanskap desa: matahari, bukit, sawah berundak, rumah panggung, kelapa -->
+  <circle cx="1220" cy="70" r="38" fill="#000" fill-opacity=".35"/>
+  <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-opacity=".6">
+    <path d="M1080 60l9 7 9-7M1120 38l7 6 7-6M330 70l9 7 9-7M368 52l7 6 7-6"/>
+  </g>
+  <path d="M0 170C180 110 320 118 480 150s280-52 460-40 300 60 500 20v130H0z" fill="#000" fill-opacity=".35"/>
+  <g fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" stroke-opacity=".55">
+    <path d="M520 168c90 18 160-26 260-36s150 20 250 24"/>
+    <path d="M500 186c110 16 170-24 280-32s170 18 270 22"/>
+    <path d="M480 204c120 14 190-20 300-26s180 14 290 18"/>
+  </g>
+  <path d="M0 214c240-40 420-22 620-14s380-30 580-15 180 12 240 8v67H0z" fill="#000" fill-opacity=".8"/>
+  <g fill="#000">
+    <path d="M960 178l34-28 34 28z"/><rect x="968" y="178" width="52" height="22" rx="2"/>
+    <path d="M974 200v18M1014 200v18" stroke="#000" stroke-width="4"/>
+    <path d="M1046 186l26-22 26 22z"/><rect x="1052" y="186" width="40" height="18" rx="2"/>
+    <path d="M1058 204v14M1086 204v14" stroke="#000" stroke-width="4"/>
+    <path d="M150 204l28-24 28 24z"/><rect x="156" y="204" width="44" height="18" rx="2"/>
+  </g>
+  <g fill="none" stroke="#000" stroke-width="5" stroke-linecap="round">
+    <path d="M300 214c4-40 2-70-8-104M1300 206c-2-44 4-80 16-110"/>
+  </g>
+  <g fill="none" stroke="#000" stroke-width="4" stroke-linecap="round">
+    <path d="M292 110c-24-10-44-4-58 10M292 110c-14-20-34-26-54-22M292 110c10-20 30-28 52-24M292 110c22-6 42 2 56 18M292 110c-4 16-14 30-28 40"/>
+    <path d="M1316 96c-24-8-44 0-56 14M1316 96c-12-20-32-28-52-24M1316 96c12-18 32-24 54-18M1316 96c22-2 40 8 52 24M1316 96c0 16-8 32-20 44"/>
+  </g>
+</svg>

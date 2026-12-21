@@ -57,7 +57,7 @@
   @endif
 
   {{-- ===== Berita & Pengumuman (slider + daftar bernomor) ===== --}}
-  <section class="ws-section">
+  <section class="ws-section ws-latar ws-latar--kabar">
     <div class="container">
       <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4" data-animasi="naik">
         <div>
@@ -96,7 +96,7 @@
   </section>
 
   {{-- ===== Serba serbi desa ===== --}}
-  <section class="ws-section ws-section--alt">
+  <section class="ws-section ws-section--alt ws-latar ws-latar--desa">
     <div class="container">
       <div class="row g-4 align-items-stretch">
         <div class="col-lg-4" data-animasi="kiri">
@@ -155,7 +155,7 @@
 
   {{-- ===== Aparatur desa ===== --}}
   @if ($aparatur->isNotEmpty())
-    <section class="ws-section ws-section--dark">
+    <section class="ws-section ws-section--dark ws-latar ws-latar--pemerintahan">
       <div class="container">
         <div data-animasi="naik">
         <span class="ws-eyebrow"><i class="bi bi-people"></i> Pemerintahan</span>
@@ -178,7 +178,7 @@
   @endif
 
   {{-- ===== Berita desa (grid) ===== --}}
-  <section class="ws-section">
+  <section class="ws-section ws-latar ws-latar--artikel">
     <div class="container">
       <div class="text-center mb-4" data-animasi="naik">
         <span class="ws-eyebrow"><i class="bi bi-journal-text"></i> Artikel</span>

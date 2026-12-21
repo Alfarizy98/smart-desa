@@ -419,3 +419,53 @@ html.ws-anim .ws-pintas > a.selesai:hover { transform: translateY(-4px); }
 .ws-pratinjau--tema a { margin-left: .4rem; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; padding: .15rem .85rem; font-size: .8rem; font-weight: 600; color: #fff !important; }
 .ws-pratinjau--tema a:hover { background: #fff; color: #1f2937 !important; }
 .ws-pratinjau__lencana { display: inline-block; margin-left: .3rem; padding: .05rem .5rem; border-radius: 999px; background: linear-gradient(135deg, #f5a524, #eab308); color: #1f2937; font-size: .7rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+
+/* =============================================================================
+   LATAR SECTION BERANDA — ilustrasi sesuai isi section (kecuali hero).
+   SVG dipakai sebagai mask → warnanya ikut variabel tema (--ws-green/--ws-amber).
+   ============================================================================= */
+.ws-latar { position: relative; isolation: isolate; overflow: hidden; }
+.ws-latar > .container { position: relative; z-index: 1; }
+.ws-latar::before, .ws-latar::after { content: ""; position: absolute; z-index: 0; pointer-events: none; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-position: center; mask-position: center; }
+
+/* Berita & Pengumuman — pengeras suara balai desa + lembar koran */
+.ws-latar--kabar {
+  background:
+    radial-gradient(48rem 26rem at 100% 0, rgba(var(--ws-green-rgb), .07), transparent 65%),
+    radial-gradient(36rem 22rem at 0 100%, color-mix(in srgb, var(--ws-amber) 9%, transparent), transparent 70%),
+    #fff;
+}
+.ws-latar--kabar::before { top: 5.5rem; right: -7rem; width: 400px; height: 360px; background: var(--ws-green); opacity: .085; -webkit-mask-image: url(../img/latar/kabar-toa.svg); mask-image: url(../img/latar/kabar-toa.svg); }
+.ws-latar--kabar::after { left: -3rem; bottom: -1.5rem; width: 300px; height: 230px; background: var(--ws-green); opacity: .07; transform: rotate(-8deg); -webkit-mask-image: url(../img/latar/kabar-koran.svg); mask-image: url(../img/latar/kabar-koran.svg); }
+
+/* Serba serbi desa (profil & statistik) — lanskap desa: sawah, bukit, rumah panggung */
+.ws-latar--desa {
+  padding-bottom: 8.5rem;
+  background:
+    radial-gradient(40rem 22rem at 85% 10%, color-mix(in srgb, var(--ws-amber) 10%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--ws-bg), color-mix(in srgb, var(--ws-green) 5%, var(--ws-bg)));
+}
+.ws-latar--desa::before { left: 0; right: 0; bottom: 0; height: 260px; background: var(--ws-green); opacity: .13; -webkit-mask-image: url(../img/latar/desa-lanskap.svg); mask-image: url(../img/latar/desa-lanskap.svg); -webkit-mask-size: cover; mask-size: cover; -webkit-mask-position: bottom center; mask-position: bottom center; }
+.ws-latar--desa::after { inset: 0; background-image: radial-gradient(rgba(var(--ws-green-rgb), .12) 1.2px, transparent 1.4px); background-size: 22px 22px; -webkit-mask-image: linear-gradient(180deg, #000, transparent 55%); mask-image: linear-gradient(180deg, #000, transparent 55%); -webkit-mask-size: auto; mask-size: auto; }
+
+/* Aparatur (pemerintahan) — motif batik kawung + balai desa beratap joglo */
+.ws-latar--pemerintahan::before { inset: 0; background: #fff; opacity: .05; -webkit-mask-image: url(../img/latar/kawung.svg); mask-image: url(../img/latar/kawung.svg); -webkit-mask-repeat: repeat; mask-repeat: repeat; -webkit-mask-size: 84px; mask-size: 84px; -webkit-mask-position: 0 0; mask-position: 0 0; }
+.ws-latar--pemerintahan::after { right: 4%; top: 1.6rem; width: 400px; height: 230px; background: var(--ws-amber); opacity: .16; -webkit-mask-image: url(../img/latar/balai-joglo.svg); mask-image: url(../img/latar/balai-joglo.svg); -webkit-mask-position: top right; mask-position: top right; }
+
+/* Berita desa (artikel) — kertas bergaris, pena bulu, kamera liputan */
+.ws-latar--artikel {
+  background:
+    linear-gradient(90deg, transparent calc(6% - 1px), color-mix(in srgb, var(--ws-amber) 28%, transparent) calc(6% - 1px) 6%, transparent 6%),
+    repeating-linear-gradient(180deg, transparent 0 33px, rgba(var(--ws-green-rgb), .055) 33px 34px),
+    #fff;
+}
+.ws-latar--artikel::before { top: 1rem; right: -1.5rem; width: 360px; height: 300px; background: var(--ws-green); opacity: .08; -webkit-mask-image: url(../img/latar/artikel-pena.svg); mask-image: url(../img/latar/artikel-pena.svg); }
+.ws-latar--artikel::after { left: 1.5%; bottom: 1.5rem; width: 220px; height: 170px; background: var(--ws-green); opacity: .07; transform: rotate(8deg); -webkit-mask-image: url(../img/latar/artikel-kamera.svg); mask-image: url(../img/latar/artikel-kamera.svg); }
+
+@media (max-width: 991.98px) {
+  .ws-latar--kabar::before, .ws-latar--artikel::before { width: 230px; height: 200px; right: -3rem; opacity: .06; }
+  .ws-latar--kabar::after, .ws-latar--artikel::after { width: 170px; height: 130px; opacity: .05; }
+  .ws-latar--pemerintahan::after { width: 220px; height: 130px; right: -1rem; top: 1rem; opacity: .1; }
+  .ws-latar--desa { padding-bottom: 6rem; }
+  .ws-latar--desa::before { height: 150px; }
+}

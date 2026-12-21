@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none" stroke="#000" stroke-width="1.6">
+  <!-- Motif batik kawung (tile) -->
+  <ellipse cx="22" cy="22" rx="16" ry="8.5" transform="rotate(45 22 22)"/>
+  <ellipse cx="58" cy="22" rx="16" ry="8.5" transform="rotate(-45 58 22)"/>
+  <ellipse cx="22" cy="58" rx="16" ry="8.5" transform="rotate(-45 22 58)"/>
+  <ellipse cx="58" cy="58" rx="16" ry="8.5" transform="rotate(45 58 58)"/>
+  <circle cx="40" cy="40" r="3" fill="#000"/>
+  <circle cx="0" cy="0" r="3" fill="#000"/><circle cx="80" cy="0" r="3" fill="#000"/>
+  <circle cx="0" cy="80" r="3" fill="#000"/><circle cx="80" cy="80" r="3" fill="#000"/>
+  <circle cx="22" cy="22" r="1.6" fill="#000"/><circle cx="58" cy="22" r="1.6" fill="#000"/>
+  <circle cx="22" cy="58" r="1.6" fill="#000"/><circle cx="58" cy="58" r="1.6" fill="#000"/>
+</svg>

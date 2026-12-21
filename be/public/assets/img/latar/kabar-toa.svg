@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Pengeras suara (toa) balai desa: pengumuman -->
+  <path d="M200 112v238M165 350h70M150 122h100"/>
+  <circle cx="200" cy="104" r="8" fill="#000"/>
+  <path d="M158 110v24l-58 26V84z" fill="#000" fill-opacity=".35"/>
+  <ellipse cx="100" cy="122" rx="9" ry="38"/>
+  <path d="M242 110v24l58 26V84z" fill="#000" fill-opacity=".35"/>
+  <ellipse cx="300" cy="122" rx="9" ry="38"/>
+  <path d="M74 96q-16 26 0 52M52 78q-30 44 0 88M30 60q-44 62 0 124"/>
+  <path d="M326 96q16 26 0 52M348 78q30 44 0 88M370 60q44 62 0 124"/>
+  <path d="M182 200h36M186 240h28M190 280h20" stroke-width="3"/>
+</svg>

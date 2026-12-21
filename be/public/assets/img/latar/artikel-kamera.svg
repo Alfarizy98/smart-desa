@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Kamera: liputan kegiatan -->
+  <path d="M70 40l14-22h52l14 22"/>
+  <rect x="14" y="40" width="192" height="116" rx="18"/>
+  <circle cx="110" cy="98" r="38" fill="#000" fill-opacity=".2"/>
+  <circle cx="110" cy="98" r="20"/>
+  <circle cx="170" cy="64" r="6" fill="#000"/>
+  <path d="M32 62h24"/>
+</svg>
