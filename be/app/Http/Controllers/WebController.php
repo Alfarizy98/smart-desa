@@ -76,35 +76,33 @@ class WebController extends Controller
             case 'aparatur':
                 $aparatur = PemerintahDesa::aktif()->with('jabatan')->orderBy('urutan')->orderBy('id')->get();
 
-                return $aparatur->isEmpty() ? null : ['aparatur' => $aparatur];
+                return ['aparatur' => $aparatur->isNotEmpty() ? $aparatur : $this->dummyAparatur(), 'dummy' => $aparatur->isEmpty()];
             case 'artikel':
                 return ['grid' => $tayang()->limit((int) $s->o('jumlah'))->get()];
             case 'galeri':
                 $foto = Media::query()->when($s->o('folder'), fn ($q, $f) => $q->where('folder', $f))
                     ->latest('id')->limit((int) $s->o('jumlah'))->get();
 
-                return $foto->isEmpty() ? null : ['foto' => $foto];
+                return ['foto' => $foto->isNotEmpty() ? $foto : $this->dummyGaleri(), 'dummy' => $foto->isEmpty()];
             case 'peta':
                 return $this->dataPeta($s);
             case 'apbdes':
+                return $this->dataApbdes($s);
             case 'umkm':
-                return $s->perluIsi() ? null : [];
+                return $this->dataUmkm($s);
         }
 
         return null;
     }
 
-    private function dataPeta(WebSection $s): ?array
+    private function dataPeta(WebSection $s): array
     {
         $desa = IdentitasDesa::ambil();
-        $peta = $besar = null;
-        if ($desa->latitude && $desa->longitude) {
-            $lat = (float) $desa->latitude;
-            $lng = (float) $desa->longitude;
-            $d = WebSection::ZOOM[$s->o('zoom')] ?? WebSection::ZOOM['sedang'];
-            $peta = 'https://www.openstreetmap.org/export/embed.html?bbox='.($lng - $d * 1.6).'%2C'.($lat - $d).'%2C'.($lng + $d * 1.6).'%2C'.($lat + $d).'&layer=mapnik&marker='.$lat.'%2C'.$lng;
-            $besar = "https://www.openstreetmap.org/?mlat={$lat}&mlon={$lng}#map=15/{$lat}/{$lng}";
-        }
+        $lat = $desa->latitude ? (float) $desa->latitude : -6.9175;
+        $lng = $desa->longitude ? (float) $desa->longitude : 107.6191;
+        $d = WebSection::ZOOM[$s->o('zoom')] ?? WebSection::ZOOM['sedang'];
+        $peta = 'https://www.openstreetmap.org/export/embed.html?bbox='.($lng - $d * 1.6).'%2C'.($lat - $d).'%2C'.($lng + $d * 1.6).'%2C'.($lat + $d).'&layer=mapnik&marker='.$lat.'%2C'.$lng;
+        $besar = "https://www.openstreetmap.org/?mlat={$lat}&mlon={$lng}#map=15/{$lat}/{$lng}";
 
         $wilayah = null;
         if ($s->o('tampil_wilayah')) {
@@ -112,17 +110,120 @@ class WebController extends Controller
             if ($dusun->isNotEmpty()) {
                 $rekap = Wilayah::rekap();
                 $daftar = $dusun->map(fn ($w) => ['nama' => (str_starts_with(strtolower($w->nama), 'dusun') ? '' : 'Dusun ').$w->nama] + ($rekap[$w->id] ?? []))->all();
-                $wilayah = [
-                    'dusun' => $dusun->count(),
-                    'rw' => (int) collect($daftar)->sum('rw'),
-                    'rt' => (int) collect($daftar)->sum('rt'),
-                    'daftar' => $daftar,
-                    'maks' => max(1, (int) collect($daftar)->max('jiwa')),
+            } else {
+                $daftar = [
+                    ['nama' => 'Dusun Melati', 'rw' => 2, 'rt' => 6, 'kk' => 145, 'jiwa' => 482],
+                    ['nama' => 'Dusun Kenanga', 'rw' => 2, 'rt' => 5, 'kk' => 128, 'jiwa' => 416],
+                    ['nama' => 'Dusun Mawar', 'rw' => 2, 'rt' => 5, 'kk' => 112, 'jiwa' => 368],
+                    ['nama' => 'Dusun Cempaka', 'rw' => 1, 'rt' => 4, 'kk' => 94, 'jiwa' => 305],
                 ];
             }
+            $wilayah = [
+                'dusun' => count($daftar),
+                'rw' => (int) collect($daftar)->sum('rw'),
+                'rt' => (int) collect($daftar)->sum('rt'),
+                'daftar' => $daftar,
+                'maks' => max(1, (int) collect($daftar)->max('jiwa')),
+            ];
         }
 
-        return $peta || $wilayah ? ['peta' => $peta, 'petaBesar' => $besar, 'wilayah' => $wilayah] : null;
+        return ['peta' => $peta, 'petaBesar' => $besar, 'wilayah' => $wilayah];
+    }
+
+    private function dataApbdes(WebSection $s): array
+    {
+        $pendapatan = $s->o('pendapatan') ?: [];
+        $belanja = $s->o('belanja') ?: [];
+        $dummy = empty($pendapatan) && empty($belanja);
+
+        if ($dummy) {
+            $pendapatan = [
+                ['uraian' => 'Dana Desa (DD)', 'anggaran' => 1050000000, 'realisasi' => 820000000],
+                ['uraian' => 'Alokasi Dana Desa (ADD)', 'anggaran' => 480000000, 'realisasi' => 360000000],
+                ['uraian' => 'Pendapatan Asli Desa (PADes)', 'anggaran' => 120000000, 'realisasi' => 85000000],
+            ];
+            $belanja = [
+                ['uraian' => 'Bidang Penyelenggaraan Pemerintahan Desa', 'anggaran' => 490000000, 'realisasi' => 380000000],
+                ['uraian' => 'Bidang Pelaksanaan Pembangunan Desa', 'anggaran' => 680000000, 'realisasi' => 520000000],
+                ['uraian' => 'Bidang Pemberdayaan Masyarakat', 'anggaran' => 260000000, 'realisasi' => 195000000],
+                ['uraian' => 'Bidang Pembinaan Kemasyarakatan', 'anggaran' => 140000000, 'realisasi' => 110000000],
+            ];
+        }
+
+        $hitung = function (array $rows): array {
+            $a = (float) collect($rows)->sum(fn ($r) => (float) ($r['anggaran'] ?? 0));
+            $r = (float) collect($rows)->sum(fn ($r) => (float) ($r['realisasi'] ?? 0));
+
+            return ['anggaran' => $a, 'realisasi' => $r, 'persen' => $a > 0 ? round($r / $a * 100, 1) : 0];
+        };
+
+        $rekap = [
+            'pendapatan' => $hitung($pendapatan),
+            'belanja' => $hitung($belanja),
+        ];
+        $rekap['selisih'] = $rekap['pendapatan']['anggaran'] - $rekap['belanja']['anggaran'];
+
+        return [
+            'dummy' => $dummy,
+            'tahun' => $s->o('tahun') ?: ($dummy ? (int) now()->year : null),
+            'sumber' => $s->o('sumber') ?: ($dummy ? 'Data contoh — perbarui angka resmi melalui Admin → Section Beranda' : null),
+            'pendapatan' => $pendapatan,
+            'belanja' => $belanja,
+            'rekap' => $rekap,
+        ];
+    }
+
+    private function dataUmkm(WebSection $s): array
+    {
+        $item = $s->o('item') ?: [];
+        $dummy = empty($item);
+
+        if ($dummy) {
+            $item = [
+                ['nama' => 'Keripik Singkong Balado', 'pemilik' => 'UMKM Ibu Siti', 'kategori' => 'Kuliner', 'harga' => 'Rp 15.000', 'wa' => '081234567890', 'gambar' => null, 'deskripsi' => 'Olahan singkong pilihan hasil kebun warga dengan bumbu balado renyah.'],
+                ['nama' => 'Kopi Robusta Sangrai Desa', 'pemilik' => 'Kelompok Tani Makmur', 'kategori' => 'Minuman', 'harga' => 'Rp 35.000', 'wa' => '081234567891', 'gambar' => null, 'deskripsi' => 'Biji kopi robusta petik merah disangrai tradisional khas pegunungan desa.'],
+                ['nama' => 'Anyaman Bambu Tradisional', 'pemilik' => 'Pengrajin Dusun Melati', 'kategori' => 'Kerajinan', 'harga' => 'Rp 45.000', 'wa' => '081234567892', 'gambar' => null, 'deskripsi' => 'Keranjang dan tampah bambu buatan tangan yang rapi dan tahan lama.'],
+                ['nama' => 'Madu Hutan Asli 250ml', 'pemilik' => 'Koperasi Tani Lestari', 'kategori' => 'Hasil Alam', 'harga' => 'Rp 75.000', 'wa' => '081234567893', 'gambar' => null, 'deskripsi' => 'Madu murni hasil panen lestari warga tanpa campuran pemanis buatan.'],
+            ];
+        }
+
+        return ['item' => $item, 'dummy' => $dummy];
+    }
+
+    /** Contoh aparatur desa saat tabel pemerintah_desa masih kosong. */
+    private function dummyAparatur()
+    {
+        $avatar = fn (string $inisial, string $warna) => "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='240' height='240' fill='{$warna}'/><text x='50%' y='54%' font-family='Arial,sans-serif' font-size='78' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'>{$inisial}</text></svg>";
+
+        return collect([
+            ['H. Sudirman, S.Sos', 'Kepala Desa', $avatar('HS', '%23198754')],
+            ['Ujang Suherman', 'Sekretaris Desa', $avatar('US', '%23146c43')],
+            ['Siti Nurjanah', 'Kaur Keuangan', $avatar('SN', '%230f5132')],
+            ['Asep Sunarya', 'Kepala Dusun I', $avatar('AS', '%2320c997')],
+        ])->map(fn ($r) => (object) [
+            'nama_lengkap' => $r[0],
+            'foto_url' => $r[2],
+            'jabatan' => (object) ['nama' => $r[1]],
+        ]);
+    }
+
+    /** Contoh galeri kegiatan saat Media Library masih kosong. */
+    private function dummyGaleri()
+    {
+        $svg = fn (string $judul, string $c1, string $c2) => "data:image/svg+xml;utf8,".rawurlencode(
+            "<svg xmlns='http://www.w3.org/2000/svg' width='800' height='600'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='{$c1}'/><stop offset='100%' stop-color='{$c2}'/></linearGradient></defs><rect width='800' height='600' fill='url(#g)'/><circle cx='660' cy='120' r='90' fill='rgba(255,255,255,0.12)'/><circle cx='140' cy='480' r='130' fill='rgba(255,255,255,0.08)'/><text x='50%' y='50%' font-family='Arial,sans-serif' font-size='32' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'>{$judul}</text></svg>"
+        );
+
+        return collect([
+            ['Musyawarah Perencanaan Pembangunan Desa', '#198754', '#0f5132'],
+            ['Gotong Royong Kebersihan Dusun', '#0d6efd', '#084298'],
+            ['Pelayanan Administrasi Terpadu', '#20c997', '#146c43'],
+            ['Kegiatan Posyandu & Kesehatan Warga', '#6f42c1', '#432874'],
+        ])->map(fn ($r) => (object) [
+            'judul' => $r[0],
+            'alt' => $r[0],
+            'url' => $svg($r[0], $r[1], $r[2]),
+        ]);
     }
 
     /** Ikon pintasan di hero: halaman statis yang terbit (urut menu) + Berita. */

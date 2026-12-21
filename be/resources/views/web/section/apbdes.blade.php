@@ -1,8 +1,13 @@
 {{-- Transparansi APBDes: ringkasan + rincian anggaran vs realisasi --}}
 @use('App\Models\WebSection', 'WS')
 @php
-  $rk = $s->rekapApbdes();
-  $tahun = $s->o('tahun');
+  $rk = $d['rekap'] ?? $s->rekapApbdes();
+  $tahun = $d['tahun'] ?? $s->o('tahun');
+  $sumber = $d['sumber'] ?? $s->o('sumber');
+  $kelompokData = [
+      'pendapatan' => $d['pendapatan'] ?? $s->o('pendapatan'),
+      'belanja' => $d['belanja'] ?? $s->o('belanja'),
+  ];
   $kel = ['pendapatan' => ['Pendapatan', 'bi-arrow-down-left-circle', 'is-masuk'], 'belanja' => ['Belanja', 'bi-arrow-up-right-circle', 'is-keluar']];
 @endphp
 <section class="ws-section ws-latar ws-latar--apbdes" id="sec-apbdes">
@@ -40,13 +45,13 @@
 
     <div class="row g-4">
       @foreach ($kel as $k => [$label, $ikon, $kelas])
-        @continue(! $s->o($k))
-        @php $maks = max(1, collect($s->o($k))->max('anggaran')); @endphp
+        @continue(empty($kelompokData[$k]))
+        @php $maks = max(1, collect($kelompokData[$k])->max('anggaran')); @endphp
         <div class="col-lg-6" data-animasi="{{ $k === 'pendapatan' ? 'kiri' : 'kanan' }}">
           <div class="ws-kartu h-100">
             <h3><i class="bi {{ $ikon }}"></i> Rincian {{ $label }}</h3>
             <ul class="ws-apb-rinci {{ $kelas }}">
-              @foreach ($s->o($k) as $r)
+              @foreach ($kelompokData[$k] as $r)
                 @php $p = $r['anggaran'] > 0 && $r['realisasi'] !== null ? round($r['realisasi'] / $r['anggaran'] * 100) : null; @endphp
                 <li>
                   <div class="d-flex justify-content-between gap-2">
@@ -64,8 +69,8 @@
         </div>
       @endforeach
     </div>
-    @if ($s->o('sumber'))
-      <p class="ws-apb-sumber"><i class="bi bi-info-circle"></i> Sumber: {{ $s->o('sumber') }}</p>
+    @if ($sumber)
+      <p class="ws-apb-sumber"><i class="bi bi-info-circle"></i> Sumber: {{ $sumber }}</p>
     @endif
   </div>
 </section>

@@ -24,7 +24,7 @@
       @endforeach
     </div>
     @unless ($induk)
-      <div class="form-hint">"Tanpa Tautan" (#) = menu pembungkus dropdown; tampil di navbar setelah punya submenu aktif.</div>
+      <div class="form-hint">"Tanpa Tautan" (#) = menu pembungkus dropdown; tetap tampil di navbar walau belum punya submenu.</div>
     @endunless
   </div>
   <div class="cond-group mb-3" id="{{ $p }}GrpHalaman">

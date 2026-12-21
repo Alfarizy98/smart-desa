@@ -4,7 +4,7 @@
   <div class="container">
     @include('web.section._kepala', ['kpTengah' => true, 'kpDesk' => 'Dukung usaha warga: pesan langsung ke pemiliknya lewat WhatsApp.'])
     <div class="row g-4" data-animasi-anak>
-      @foreach ($s->o('item') as $p)
+      @foreach ($d['item'] ?? $s->o('item') as $p)
         @php
           $wa = WS::nomorWa($p['wa'] ?? null);
           $pesan = 'Halo, saya tertarik dengan '.$p['nama'].' yang tampil di web '.strtolower($desa->sebutan_desa).' '.$desa->nama_desa.'.';

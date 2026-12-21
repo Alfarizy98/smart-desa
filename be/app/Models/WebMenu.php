@@ -93,14 +93,12 @@ class WebMenu extends Model
         return $hasil;
     }
 
-    /** Navbar publik: menu utama aktif + submenu aktif. Menu "Tanpa Tautan" tanpa submenu aktif disembunyikan. */
+    /** Navbar publik: semua menu utama aktif + submenu aktif (tetap tampil walau belum punya submenu). */
     public static function navbar(): Collection
     {
         return static::whereNull('induk_id')->where('status', 'Aktif')
             ->with(['anak' => fn ($q) => $q->where('status', 'Aktif')])
-            ->orderBy('urutan')->orderBy('id')->get()
-            ->reject(fn (self $m) => $m->tipe_tautan === self::TANPA && $m->anak->isEmpty())
-            ->values();
+            ->orderBy('urutan')->orderBy('id')->get();
     }
 
     public function scopeUtama(Builder $q): Builder

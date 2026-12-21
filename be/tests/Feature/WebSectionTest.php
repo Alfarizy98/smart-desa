@@ -33,10 +33,17 @@ class WebSectionTest extends TestCase
         return collect($kunci)->mapWithKeys(fn ($k) => [$k => strpos($html, 'id="sec-'.$k.'"')])->all();
     }
 
-    public function test_bawaan_empat_section_lama_aktif_dan_baru_mati(): void
+    public function test_bawaan_semua_delapan_section_aktif(): void
     {
-        $this->assertSame(['kabar', 'tentang', 'aparatur', 'artikel', 'galeri', 'peta', 'apbdes', 'umkm'], $this->urutanSekarang());
-        $this->assertSame(['kabar', 'tentang', 'aparatur', 'artikel'], WebSection::tampil()->pluck('kunci')->all());
+        $semua = ['kabar', 'tentang', 'aparatur', 'artikel', 'galeri', 'peta', 'apbdes', 'umkm'];
+        $this->assertSame($semua, $this->urutanSekarang());
+        $this->assertSame($semua, WebSection::tampil()->pluck('kunci')->all());
+
+        // Semua 8 section tetap dirender di beranda (pakai data dummy bila belum diisi)
+        $html = $this->get('/')->assertOk()->getContent();
+        foreach ($semua as $k) {
+            $this->assertStringContainsString('id="sec-'.$k.'"', $html);
+        }
 
         $this->get(route('section-beranda.index'))->assertOk()
             ->assertSee('Susunan Halaman Depan')->assertSee('Transparansi APBDes')->assertSee('Produk UMKM')
@@ -89,9 +96,9 @@ class WebSectionTest extends TestCase
 
     public function test_apbdes_menyimpan_angka_dan_tampil_ringkasan(): void
     {
-        // Kosong → aktif tetapi tidak dirender
-        $this->put(route('section-beranda.update', 'apbdes'), ['aktif' => '1'])->assertSessionHas('sukses', fn ($m) => str_contains($m, 'Belum ada data anggaran'));
-        $this->get('/')->assertDontSee('id="sec-apbdes"', false);
+        // Kosong → tetap dirender dengan data dummy
+        $this->put(route('section-beranda.update', 'apbdes'), ['aktif' => '1'])->assertSessionHas('sukses');
+        $this->get('/')->assertSee('id="sec-apbdes"', false)->assertSee('Dana Desa (DD)');
 
         $this->put(route('section-beranda.update', 'apbdes'), [
             'aktif' => '1', 'tahun' => 2026, 'sumber' => 'Perdes APBDes 2026',
@@ -147,9 +154,9 @@ class WebSectionTest extends TestCase
     public function test_galeri_dan_peta(): void
     {
         Storage::fake('public');
-        // Galeri tanpa foto → tidak dirender
+        // Galeri tanpa foto → tetap dirender dengan data dummy
         $this->put(route('section-beranda.update', 'galeri'), ['aktif' => '1', 'folder' => 'Kegiatan', 'jumlah' => 4]);
-        $this->get('/')->assertDontSee('id="sec-galeri"', false);
+        $this->get('/')->assertSee('id="sec-galeri"', false)->assertSee('Musyawarah Perencanaan Pembangunan Desa');
         foreach (['a', 'b', 'c'] as $n) {
             Media::simpanUnggahan(UploadedFile::fake()->image("{$n}.jpg"), 'Kegiatan', null, "Kegiatan {$n}");
         }

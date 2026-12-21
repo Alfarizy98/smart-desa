@@ -111,9 +111,6 @@
                       @if (! $induk && ! $m->isTetap())
                         <div class="small"><a href="{{ route('menu-web.submenu', $m) }}" class="text-muted-2"><i class="bi bi-arrow-return-right"></i> {{ $m->anak_count ? $m->anak_count.' submenu' : 'Belum ada submenu' }}</a></div>
                       @endif
-                      @if (! $induk && $m->tipe_tautan === WebMenu::TANPA && ! $m->anak_count)
-                        <div class="small text-warning"><i class="bi bi-info-circle"></i> Belum tampil di navbar — tambahkan submenu.</div>
-                      @endif
                     </td>
                     <td><span class="badge-soft {{ WebMenu::BADGE[$m->tipe_tautan] ?? 'is-inactive' }}">{{ $m->tipe_tautan }}</span></td>
                     <td class="mono text-muted-2">

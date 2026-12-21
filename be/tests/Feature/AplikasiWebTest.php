@@ -96,12 +96,13 @@ class AplikasiWebTest extends TestCase
         $this->put(route('menu-web.status', $sejarah));
         $this->assertSame('Aktif', $sejarah->fresh()->status);
 
-        // Menu utama "Tanpa Tautan": target '#', tersembunyi sampai punya submenu aktif
+        // Menu utama "Tanpa Tautan": target '#', tetap tampil di navbar walau belum punya submenu
         $this->post(route('menu-web.store'), ['judul' => 'Data Desa', 'tipe_tautan' => WebMenu::TANPA, 'status' => 'Aktif', '_modal' => 'tambah'])
             ->assertRedirect(route('menu-web.index'));
         $data = WebMenu::where('judul', 'Data Desa')->first();
         $this->assertSame('#', $data->target);
-        $this->assertNotContains('Data Desa', WebMenu::navbar()->pluck('judul'));
+        $this->assertContains('Data Desa', WebMenu::navbar()->pluck('judul'));
+        $this->get('/')->assertSee('Data Desa');
         $this->post(route('menu-web.store'), [
             'judul' => 'Statistik', 'tipe_tautan' => WebMenu::KATEGORI, 'kategori_id' => $this->kat('berita')->id,
             'induk_id' => $data->id, 'status' => 'Aktif', '_modal' => 'tambah',
