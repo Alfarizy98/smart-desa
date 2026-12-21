@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\JenisSurat;
+use App\Models\KategoriSurat;
 use App\Models\Penduduk;
 use App\Models\Surat;
 use App\Models\Wilayah;
@@ -77,6 +78,84 @@ class CetakSuratTest extends TestCase
 
         $tanpaTemplate = JenisSurat::where('aktif', true)->whereNull('template_html')->first();
         $this->get(route('cetak-surat.form', $tanpaTemplate))->assertNotFound();
+    }
+
+    /** Nama grup di halaman Cetak Surat => nama-nama jenis di dalamnya, sesuai urutan tampil. */
+    private function grupCetak(array $query = []): array
+    {
+        $grup = $this->get(route('cetak-surat.index', $query))->assertOk()->viewData('kategoriGrup');
+
+        return $grup->mapWithKeys(fn ($g) => [$g['nama'] => $g['surat']->pluck('nama')->all()])->all();
+    }
+
+    public function test_index_mengelompokkan_per_kategori_aktif_sesuai_urutan(): void
+    {
+        $keterangan = KategoriSurat::where('nama', 'Surat Keterangan')->firstOrFail();
+        $pengantar = KategoriSurat::where('nama', 'Surat Pengantar')->firstOrFail();
+        $this->usaha->update(['kategori_surat_id' => $keterangan->id]);
+        $this->sktm->update(['kategori_surat_id' => $keterangan->id]);
+        $domisili = JenisSurat::where('nama', 'Surat Keterangan Domisili')->firstOrFail(); // aktif
+        $domisili->update(['kategori_surat_id' => $pengantar->id]);
+
+        // Pengantar dipindah ke paling atas
+        $pengantar->update(['urutan' => 0]);
+        $grup = $this->grupCetak();
+
+        $this->assertSame(
+            ['Surat Pengantar', 'Surat Keterangan', 'Kependudukan & Peristiwa', 'Lainnya', 'Tanpa Kategori'],
+            array_keys($grup)
+        );
+        $this->assertSame(['Surat Keterangan Domisili'], $grup['Surat Pengantar']);
+        $this->assertEqualsCanonicalizing([$this->usaha->nama, $this->sktm->nama], $grup['Surat Keterangan']);
+        $this->assertSame([], $grup['Lainnya']); // kategori kosong tetap tampil tanpa pencarian
+        $this->assertNotContains($this->usaha->nama, $grup['Tanpa Kategori']);
+        $this->assertNotContains('Keterangan Kepemilikan Tanah', array_merge(...array_values($grup))); // jenis nonaktif
+    }
+
+    public function test_jenis_di_kategori_nonaktif_masuk_tanpa_kategori(): void
+    {
+        $pengantar = KategoriSurat::where('nama', 'Surat Pengantar')->firstOrFail();
+        $domisili = JenisSurat::where('nama', 'Surat Keterangan Domisili')->firstOrFail(); // aktif
+        $domisili->update(['kategori_surat_id' => $pengantar->id]);
+        $pengantar->update(['aktif' => false]);
+
+        $grup = $this->grupCetak();
+
+        $this->assertArrayNotHasKey('Surat Pengantar', $grup);
+        $this->assertContains('Surat Keterangan Domisili', $grup['Tanpa Kategori']);
+    }
+
+    public function test_pencarian_menyembunyikan_kategori_tanpa_hasil(): void
+    {
+        $keterangan = KategoriSurat::where('nama', 'Surat Keterangan')->firstOrFail();
+        $this->sktm->update(['kategori_surat_id' => $keterangan->id]);
+
+        $res = $this->get(route('cetak-surat.index', ['q' => 'Tidak Mampu']))->assertOk();
+        $this->assertSame(1, $res->viewData('totalSurat'));
+        $this->assertSame(['Surat Keterangan' => [$this->sktm->nama]], $this->grupCetak(['q' => 'Tidak Mampu']));
+
+        $this->get(route('cetak-surat.index', ['q' => 'tidak-ada-surat-ini']))->assertOk()
+            ->assertSee('Tidak ada jenis surat aktif yang cocok');
+    }
+
+    public function test_jenis_nonaktif_tidak_bisa_dicetak(): void
+    {
+        $this->usaha->update(['aktif' => false]);
+
+        $this->get(route('cetak-surat.form', $this->usaha))->assertNotFound();
+        $this->post(route('cetak-surat.draf', $this->usaha), $this->draf())->assertNotFound();
+        $this->get(route('cetak-surat.editor', $this->usaha))->assertNotFound();
+        $this->post(route('cetak-surat.terbit', $this->usaha), ['isi_html' => '<p>x</p>'])->assertNotFound();
+        $this->assertSame(0, Surat::count());
+    }
+
+    public function test_draf_tersimpan_terisi_ulang_saat_kembali_ke_form(): void
+    {
+        $this->post(route('cetak-surat.draf', $this->usaha), $this->draf(['keperluan' => 'Syarat bantuan modal']));
+
+        $this->get(route('cetak-surat.form', $this->usaha))->assertOk()
+            ->assertSee('Syarat bantuan modal')
+            ->assertSee('Siti Aminah');
     }
 
     public function test_form_menampilkan_nomor_berikutnya_dan_isian_manual_dari_template(): void

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\JenisSurat;
+use App\Models\KategoriSurat;
 use Database\Seeders\JenisSuratSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -187,6 +188,61 @@ class JenisSuratTest extends TestCase
 
         $this->delete(route('jenis-surat.destroy', $j))->assertRedirect(route('jenis-surat.index'));
         $this->assertNull($j->fresh());
+    }
+
+    /* ---------------------------------------------------- kategori surat */
+
+    public function test_store_dan_update_menyimpan_kategori_atau_mengosongkannya(): void
+    {
+        $kat = KategoriSurat::where('nama', 'Surat Keterangan')->firstOrFail();
+
+        $this->post(route('jenis-surat.store'), $this->dataValid(['kategori_surat_id' => $kat->id]))
+            ->assertSessionDoesntHaveErrors();
+        $baru = $this->jenis('Surat Keterangan Penghasilan');
+        $this->assertSame($kat->id, $baru->kategori_surat_id);
+
+        // Pilihan "- Tanpa Kategori -" mengirim string kosong -> null
+        $this->put(route('jenis-surat.update', $baru), $this->dataValid(['kategori_surat_id' => '']))
+            ->assertSessionHas('sukses');
+        $this->assertNull($baru->fresh()->kategori_surat_id);
+    }
+
+    public function test_store_menolak_kategori_yang_tidak_ada(): void
+    {
+        $this->post(route('jenis-surat.store'), $this->dataValid(['kategori_surat_id' => 999999]))
+            ->assertSessionHasErrors('kategori_surat_id');
+
+        $this->assertNull(JenisSurat::where('nama', 'Surat Keterangan Penghasilan')->first());
+    }
+
+    public function test_filter_kategori_dan_tanpa_kategori(): void
+    {
+        $baris = fn (string $nama) => 'aria-label="Pilih '.e($nama).'"';
+        $kat = KategoriSurat::where('nama', 'Surat Pengantar')->firstOrFail();
+        $this->jenis('Pengantar Permohonan KTP')->update(['kategori_surat_id' => $kat->id]);
+
+        $this->get(route('jenis-surat.index', ['kategori' => $kat->id]))->assertOk()
+            ->assertSee($baris('Pengantar Permohonan KTP'), false)
+            ->assertDontSee($baris('Surat Keterangan Domisili'), false)
+            ->assertSee('<span class="badge-soft is-info">Surat Pengantar</span>', false);
+
+        $this->get(route('jenis-surat.index', ['kategori' => 'kosong']))->assertOk()
+            ->assertSee($baris('Surat Keterangan Domisili'), false)
+            ->assertDontSee($baris('Pengantar Permohonan KTP'), false);
+    }
+
+    public function test_pratinjau_template_mengembalikan_html_hasil_merge(): void
+    {
+        $j = $this->jenis('Keterangan Kematian');
+
+        $this->postJson(route('jenis-surat.pratinjau', $j), ['template_html' => '<p>Surat: [nama_surat]</p>'])
+            ->assertOk()
+            ->assertJsonPath('html', fn (string $html) => str_contains($html, 'Keterangan Kematian')
+                && ! str_contains($html, '[nama_surat]'));
+
+        // Aplikasi merender error validasi sebagai redirect + session (bukan 422) di luar api/*
+        $this->post(route('jenis-surat.pratinjau', $j), ['nik' => '123'])
+            ->assertSessionHasErrors('nik');
     }
 
     public function test_store_gagal_sistem_kembali_dengan_flash_gagal(): void
