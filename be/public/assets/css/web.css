@@ -167,7 +167,10 @@ body.ws {
 .ws-card__lanjut { margin-top: auto; font-weight: 700; font-size: .85rem; color: var(--ws-green) !important; }
 
 /* ---------- Header halaman (band) ---------- */
-.ws-band { background: linear-gradient(120deg, var(--ws-dark) 0%, #146c47 60%, #1f9d64 100%); color: #fff; padding: 2.6rem 0 4.4rem; position: relative; overflow: hidden; }
+/* Jarak atas = jarak teks terakhir ke konten yang menumpang (--ws-tarik) → seimbang */
+.ws-band { --ws-ruang: 2.25rem; --ws-tarik: 2.8rem; background: linear-gradient(120deg, var(--ws-dark) 0%, #146c47 60%, #1f9d64 100%); color: #fff; padding: var(--ws-ruang) 0 calc(var(--ws-ruang) + var(--ws-tarik)); position: relative; overflow: hidden; }
+.ws-band--ringkas { --ws-ruang: 1.4rem; }
+.ws-band--ringkas .ws-crumb { font-size: .88rem; }
 .ws-band::before { content: ""; position: absolute; right: -80px; top: -80px; width: 320px; height: 320px; border-radius: 50%; background: rgba(255,255,255,.06); }
 .ws-band h1 { font-weight: 800; font-size: clamp(1.5rem, 3vw, 2.2rem); margin: .4rem 0 0; position: relative; }
 .ws-band p { color: rgba(255,255,255,.78); margin: .4rem 0 0; position: relative; }
@@ -175,7 +178,10 @@ body.ws {
 .ws-crumb li + li::before { content: "/"; margin-right: .4rem; opacity: .6; }
 .ws-crumb a:hover { color: #fff; }
 .ws-crumb li:last-child { color: #fff; font-weight: 600; }
-.ws-band + .ws-tarik { margin-top: -2.8rem; position: relative; z-index: 1; }
+.ws-band + .ws-tarik { margin-top: calc(-1 * var(--ws-tarik, 2.8rem)); position: relative; z-index: 1; display: flow-root; } /* flow-root: margin negatif .row tidak bocor keluar */
+.ws-crumb { line-height: 1.5; }
+.ws-crumb a { color: rgba(255,255,255,.8); }
+@media (max-width: 575.98px) { .ws-band { --ws-ruang: 1.6rem; } .ws-band--ringkas { --ws-ruang: 1.1rem; } }
 
 /* ---------- Daftar berita (halaman /berita) ---------- */
 .ws-cari-bar { display: flex; gap: .5rem; background: #fff; border-radius: 14px; padding: .5rem; box-shadow: var(--ws-shadow); border: 1px solid var(--ws-line); }
@@ -322,3 +328,6 @@ body.ws > main { flex: 1 0 auto; }
   .ws-pintas { gap: .7rem; }
   .ws-pintas a { width: calc(33.333% - .5rem); height: 96px; font-size: .78rem; }
 }
+
+/* Sidebar teks (tanpa kartu) di halaman statis: turunkan agar tidak menumpuk di atas band hijau */
+@media (min-width: 992px) { .ws-sisi-turun { padding-top: 4.2rem; } }

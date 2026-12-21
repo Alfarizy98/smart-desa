@@ -24,7 +24,7 @@
           <div class="ws-tag mt-4"><i class="bi bi-clock-history"></i> Diperbarui {{ $halaman->updated_at?->translatedFormat('d F Y') }}</div>
         </div>
       </div>
-      <aside class="col-lg-4">
+      <aside class="col-lg-4 ws-sisi-turun">
         <div class="ws-sticky">
           <h2 class="ws-sidebar-title">Berita Terkini</h2>
           @include('web._nomor', ['daftar' => $terkini])

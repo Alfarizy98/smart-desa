@@ -17,12 +17,14 @@
 @endpush
 
 @section('content')
-  <section class="ws-band">
+  <section class="ws-band ws-band--ringkas">
     <div class="container">
       <ol class="ws-crumb" aria-label="Breadcrumb">
         <li><a href="{{ route('web.beranda') }}">Beranda</a></li>
         <li><a href="{{ route('web.berita') }}">Berita</a></li>
-        <li><a href="{{ route('web.kategori', $artikel->kategori->slug) }}">{{ $artikel->kategori->nama }}</a></li>
+        @if (strcasecmp($artikel->kategori->nama, 'Berita') !== 0)
+          <li><a href="{{ route('web.kategori', $artikel->kategori->slug) }}">{{ $artikel->kategori->nama }}</a></li>
+        @endif
         <li>Detail Berita</li>
       </ol>
     </div>
