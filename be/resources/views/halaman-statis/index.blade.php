@@ -48,7 +48,8 @@
                 <tr>
                   <th scope="col">No</th>
                   <th scope="col">Judul</th>
-                  <th scope="col">Alamat</th>
+                  <th scope="col">Tipe</th>
+                  <th scope="col">Alamat / Tujuan</th>
                   <th scope="col">Menu Navbar</th>
                   <th scope="col">Diperbarui</th>
                   <th scope="col">Status</th>
@@ -57,15 +58,24 @@
               </thead>
               <tbody>
                 @forelse ($halaman as $h)
-                  @php $nMenu = $dipakaiMenu[$h->path] ?? 0; @endphp
+                  @php
+                    $nMenu = $dipakaiMenu[$h->path] ?? 0;
+                    $tipe = $h->tipe_tautan ?: \App\Models\HalamanStatis::KONTEN;
+                  @endphp
                   <tr>
                     <td class="text-muted-2">{{ $loop->iteration }}</td>
                     <td>
                       <div class="fw-semibold">{{ $h->judul }}</div>
                       @if ($h->ringkasan)<div class="small text-muted-2">{{ \Illuminate\Support\Str::limit($h->ringkasan, 90) }}</div>@endif
                     </td>
+                    <td><span class="badge-soft {{ \App\Models\HalamanStatis::BADGE[$tipe] ?? 'is-moved' }}">{{ $tipe }}</span></td>
                     <td class="mono">
-                      @if ($h->isTerbit())<a class="text-reset" href="{{ $h->url }}" target="_blank" rel="noopener" title="Buka di web">{{ $h->path }}</a>@else{{ $h->path }}@endif
+                      @if ($h->isTerbit())
+                        <a class="text-reset" href="{{ $h->href_tujuan }}" target="_blank" rel="noopener" title="Buka di web">{{ $h->isTautan() ? $h->target : $h->path }}</a>
+                      @else
+                        {{ $h->isTautan() ? $h->target : $h->path }}
+                      @endif
+                      @if ($h->isTautan() && $h->buka_tab_baru)<i class="bi bi-box-arrow-up-right small ms-1" title="Dibuka di tab baru"></i>@endif
                     </td>
                     <td>@if ($nMenu)<span class="badge-soft is-moved"><i class="bi bi-link-45deg"></i> {{ $nMenu }} menu</span>@else<span class="text-soft small">Belum ditautkan</span>@endif</td>
                     <td class="text-nowrap text-muted-2">{{ $h->updated_at?->translatedFormat('d M Y') }}</td>
@@ -73,7 +83,7 @@
                     <td class="text-end">
                       <div class="d-inline-flex gap-1">
                         @if ($h->isTerbit())
-                          <a class="btn btn-icon btn-ghost border-0" href="{{ $h->url }}" target="_blank" rel="noopener" title="Lihat di web" aria-label="Lihat {{ $h->judul }} di web"><i class="bi bi-box-arrow-up-right"></i></a>
+                          <a class="btn btn-icon btn-ghost border-0" href="{{ $h->href_tujuan }}" target="_blank" rel="noopener" title="Lihat di web" aria-label="Lihat {{ $h->judul }} di web"><i class="bi bi-box-arrow-up-right"></i></a>
                         @endif
                         @if ($bolehUbah)
                           <a class="btn btn-icon btn-ghost border-0" href="{{ route('halaman-statis.edit', $h) }}" title="Ubah" aria-label="Ubah {{ $h->judul }}"><i class="bi bi-pencil"></i></a>
@@ -88,7 +98,7 @@
                     </td>
                   </tr>
                 @empty
-                  <tr><td colspan="7"><div class="empty-state"><i class="bi bi-file-earmark-text"></i><p>{{ request()->hasAny(['q', 'status']) ? 'Tidak ada halaman yang cocok.' : 'Belum ada halaman statis. Klik "Tambah Halaman".' }}</p></div></td></tr>
+                  <tr><td colspan="8"><div class="empty-state"><i class="bi bi-file-earmark-text"></i><p>{{ request()->hasAny(['q', 'status']) ? 'Tidak ada halaman yang cocok.' : 'Belum ada halaman statis. Klik "Tambah Halaman".' }}</p></div></td></tr>
                 @endforelse
               </tbody>
             </table>

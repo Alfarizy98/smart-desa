@@ -238,8 +238,8 @@ class WebController extends Controller
             'layanan' => ['layanan', '#7048e8'], 'galeri' => ['galeri', '#2f9e44'],
             'kontak' => ['kontak', '#0c8599'],
         ];
-        $hasil = HalamanStatis::terbit()->orderBy('id')->limit(7)->get(['judul', 'slug'])
-            ->map(fn ($h) => [$h->judul, $h->url, ...($ikon[$h->slug] ?? ['dokumen', '#495057'])])->all();
+        $hasil = HalamanStatis::terbit()->orderBy('id')->limit(7)->get(['judul', 'slug', 'tipe_tautan', 'target', 'buka_tab_baru'])
+            ->map(fn ($h) => [$h->judul, $h->href_tujuan, ...($ikon[$h->slug] ?? ['dokumen', '#495057'])])->all();
         array_splice($hasil, min(3, count($hasil)), 0, [['Arsip Berita', route('web.berita'), 'arsip-berita', '#f08c00']]);
 
         return $hasil;
@@ -292,9 +292,15 @@ class WebController extends Controller
         ]);
     }
 
-    public function halaman(string $slug): View
+    public function halaman(string $slug): View|\Illuminate\Http\RedirectResponse
     {
         $halaman = HalamanStatis::terbit()->where('slug', $slug)->firstOrFail();
+
+        if ($halaman->isTautan()) {
+            return $halaman->tipe_tautan === HalamanStatis::LUAR
+                ? redirect()->away((string) $halaman->target)
+                : redirect($halaman->target ?: '/');
+        }
 
         return view('web.halaman', [
             'halaman' => $halaman,

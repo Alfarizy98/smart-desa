@@ -3,15 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\HalamanStatisRequest;
+use App\Models\ArtikelKategori;
 use App\Models\HalamanStatis;
 use App\Models\WebMenu;
-use App\Support\HtmlBersih;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-/** Aplikasi Web → Halaman Statis (profil, sejarah, visi-misi, …). */
+/** Aplikasi Web → Halaman Statis (profil, sejarah, visi-misi, … atau tautan). */
 class HalamanStatisController extends Controller
 {
     public function index(Request $request): View
@@ -29,17 +29,25 @@ class HalamanStatisController extends Controller
 
     public function create(): View
     {
-        return view('halaman-statis.form', ['halaman' => new HalamanStatis(['status' => 'Terbit']), 'activeKey' => 'halaman-statis']);
+        return view('halaman-statis.form', [
+            'halaman' => new HalamanStatis(['status' => 'Terbit', 'tipe_tautan' => HalamanStatis::KONTEN]),
+            'kategori' => ArtikelKategori::orderBy('nama')->get(['id', 'nama', 'slug', 'status']),
+            'activeKey' => 'halaman-statis',
+        ]);
     }
 
     public function edit(HalamanStatis $halaman): View
     {
-        return view('halaman-statis.form', ['halaman' => $halaman, 'activeKey' => 'halaman-statis']);
+        return view('halaman-statis.form', [
+            'halaman' => $halaman,
+            'kategori' => ArtikelKategori::orderBy('nama')->get(['id', 'nama', 'slug', 'status']),
+            'activeKey' => 'halaman-statis',
+        ]);
     }
 
     public function store(HalamanStatisRequest $request): RedirectResponse
     {
-        $h = $this->simpanAman(fn () => HalamanStatis::create($this->data($request)), 'halaman');
+        $h = $this->simpanAman(fn () => HalamanStatis::create($request->dataHalaman()), 'halaman');
 
         return redirect()->route('halaman-statis.index')->with('sukses', "Halaman \"{$h->judul}\" berhasil disimpan.");
     }
@@ -49,7 +57,7 @@ class HalamanStatisController extends Controller
     {
         $this->simpanAman(fn () => DB::transaction(function () use ($request, $halaman) {
             $lama = $halaman->path;
-            $halaman->update($this->data($request));
+            $halaman->update($request->dataHalaman());
             WebMenu::where('tipe_tautan', WebMenu::HALAMAN)->where('target', $lama)->update(['target' => $halaman->path]);
         }), 'halaman');
 
@@ -65,14 +73,5 @@ class HalamanStatisController extends Controller
         $halaman->delete();
 
         return redirect()->route('halaman-statis.index')->with('sukses', "Halaman \"{$halaman->judul}\" berhasil dihapus.");
-    }
-
-    private function data(HalamanStatisRequest $request): array
-    {
-        $d = $request->validated();
-        $d['isi'] = HtmlBersih::bersihkan($d['isi']);
-        $d['ringkasan'] = ($d['ringkasan'] ?? null) ?: null;
-
-        return $d;
     }
 }

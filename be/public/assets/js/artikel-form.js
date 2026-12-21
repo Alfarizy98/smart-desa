@@ -145,6 +145,11 @@
         }
       },
       extraCheck() {
+        const tipeHalaman = $('input[name="tipe_tautan"]:checked', form)?.value || "Konten";
+        if (entity === "halaman" && tipeHalaman !== "Konten") {
+          if (isiError) isiError.classList.remove("d-block");
+          return [];
+        }
         const kosong = isiKosong();
         if (isiError) {
           isiError.classList.toggle("d-block", kosong);
