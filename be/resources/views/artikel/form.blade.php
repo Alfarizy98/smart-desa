@@ -230,7 +230,7 @@
                            src="{{ $artikel->gambar ? $artikel->sampul_url : $kosongSvg }}" />
                     </div>
                     <div class="d-grid gap-2 mt-2">
-                      <button type="button" class="btn btn-soft btn-sm btn-media-pilih" data-pilih-media data-input="#fmGambarMedia" data-preview="#coverPreview" data-folder="Artikel"><i class="bi bi-images"></i> Pilih dari Media Library</button>
+                      <button type="button" class="btn btn-soft btn-sm btn-media-pilih" data-pilih-media data-input="#fmGambarMedia" data-preview="#coverPreview" data-folder="Gambar"><i class="bi bi-images"></i> Pilih dari Media &amp; Library</button>
                       <label class="btn btn-ghost btn-sm mb-0" for="fmGambar"><i class="bi bi-upload"></i> {{ $artikel->gambar ? 'Unggah Gambar Lain' : 'Unggah dari Komputer' }}</label>
                     </div>
                     <input type="file" id="fmGambar" name="gambar" accept="image/jpeg,image/png,image/webp" class="d-none" />

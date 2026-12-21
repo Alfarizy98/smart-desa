@@ -61,7 +61,7 @@
                              src="{{ $web->gambar_hero_url ?? $kosong }}" />
                         <div>
                           <div class="d-flex flex-wrap gap-2 mb-1">
-                            <button type="button" class="btn btn-soft btn-sm btn-media-pilih" data-pilih-media data-input="#fmHeroMedia" data-preview="#heroPreview" data-folder="Kegiatan"><i class="bi bi-images"></i> Pilih dari Media Library</button>
+                            <button type="button" class="btn btn-soft btn-sm btn-media-pilih" data-pilih-media data-input="#fmHeroMedia" data-preview="#heroPreview" data-folder="Gambar"><i class="bi bi-images"></i> Pilih dari Media &amp; Library</button>
                             <label class="btn btn-ghost btn-sm mb-0" for="fmGambarHero"><i class="bi bi-upload"></i> Unggah dari Komputer</label>
                           </div>
                           <input type="file" id="fmGambarHero" name="gambar_hero" accept="image/jpeg,image/png,image/webp" class="d-none js-photo" data-preview="#heroPreview" />

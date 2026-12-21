@@ -80,7 +80,8 @@ class WebController extends Controller
             case 'artikel':
                 return ['grid' => $tayang()->limit((int) $s->o('jumlah'))->get()];
             case 'galeri':
-                $foto = Media::query()->when($s->o('folder'), fn ($q, $f) => $q->where('folder', $f))
+                $foto = Media::query()->where('mime', 'like', 'image/%')
+                    ->when($s->o('folder'), fn ($q, $f) => $q->where('folder', $f))
                     ->latest('id')->limit((int) $s->o('jumlah'))->get();
 
                 return ['foto' => $foto->isNotEmpty() ? $foto : $this->dummyGaleri(), 'dummy' => $foto->isEmpty()];

@@ -28,7 +28,7 @@ class PengaturanWebController extends Controller
             // Unggahan baru masuk Media Library (folder Umum) · atau pilih dari Media Library · atau hapus
             $lama = $web->gambar_hero;
             if ($request->hasFile('gambar_hero')) {
-                $data['gambar_hero'] = Media::simpanUnggahan($request->file('gambar_hero'), 'Umum', $request->user()?->id, 'Gambar hero beranda')->path;
+                $data['gambar_hero'] = Media::simpanUnggahan($request->file('gambar_hero'), 'Gambar', $request->user()?->id, 'Gambar hero beranda')->path;
             } elseif ($request->filled('gambar_hero_media')) {
                 $data['gambar_hero'] = Media::findOrFail($request->integer('gambar_hero_media'))->path;
             } elseif ($request->boolean('hapus_gambar_hero')) {

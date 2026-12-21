@@ -160,7 +160,7 @@ class ArtikelController extends Controller
         // File milik Media Library tidak pernah dihapus dari sini (bisa dipakai tempat lain).
         $lama = $artikel->gambar;
         if ($request->hasFile('gambar')) {
-            $artikel->gambar = Media::simpanUnggahan($request->file('gambar'), 'Artikel', $request->user()?->id, $d['judul'])->path;
+            $artikel->gambar = Media::simpanUnggahan($request->file('gambar'), 'Gambar', $request->user()?->id, $d['judul'])->path;
         } elseif (! empty($d['gambar_media'])) {
             $artikel->gambar = Media::findOrFail($d['gambar_media'])->path;
         } elseif ($d['hapus_gambar']) {

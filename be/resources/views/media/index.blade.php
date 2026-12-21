@@ -8,8 +8,7 @@
   $bolehUbah = auth()->user()?->can('artikel.ubah');
   $bolehHapus = auth()->user()?->can('artikel.hapus');
   $folderAktif = request('folder');
-  $jenisAktif = request('jenis');
-  $ikonFolder = ['Artikel' => 'bi-newspaper', 'Kegiatan' => 'bi-camera', 'Dokumen' => 'bi-file-earmark-pdf', 'Umum' => 'bi-folder2'];
+  $ikonFolder = ['Gambar' => 'bi-image', 'PDF' => 'bi-file-earmark-pdf'];
 @endphp
 
 @section('content')
@@ -31,16 +30,16 @@
         @endif
 
         <div class="row g-3 mb-4">
-          <div class="col-6 col-lg-3">
+          <div class="col-12 col-md-4">
             <a class="stat-chip text-reset text-decoration-none" href="{{ route('media.index') }}">
               <span class="stat-chip__icon tint-green"><i class="bi bi-images"></i></span>
               <div><div class="stat-chip__value">{{ number_format($stats['total'], 0, ',', '.') }}</div><div class="stat-chip__label">Total Berkas · {{ $stats['ukuran'] }}</div></div>
             </a>
           </div>
           @foreach (Media::FOLDER as $i => $f)
-            <div class="col-6 col-lg-3">
+            <div class="col-6 col-md-4">
               <a class="stat-chip text-reset text-decoration-none" href="{{ route('media.index', ['folder' => $f]) }}" title="Tampilkan folder {{ $f }}">
-                <span class="stat-chip__icon {{ ['tint-blue', 'tint-amber', 'tint-rose', 'tint-purple'][$i % 4] }}"><i class="bi {{ $ikonFolder[$f] ?? 'bi-folder2' }}"></i></span>
+                <span class="stat-chip__icon {{ ['tint-blue', 'tint-rose'][$i % 2] }}"><i class="bi {{ $ikonFolder[$f] ?? 'bi-folder2' }}"></i></span>
                 <div><div class="stat-chip__value">{{ $stats['per_folder'][$f] ?? 0 }}</div><div class="stat-chip__label">Folder {{ $f }}</div></div>
               </a>
             </div>
@@ -71,7 +70,7 @@
                     <label class="form-label req" for="pdfFolder">Folder</label>
                     <select class="form-select" id="pdfFolder" name="folder">
                       @foreach (Media::FOLDER as $f)
-                        <option @selected(old('folder', 'Dokumen') === $f)>{{ $f }}</option>
+                        <option @selected(old('folder', 'PDF') === $f)>{{ $f }}</option>
                       @endforeach
                     </select>
                   </div>
@@ -107,7 +106,7 @@
                     <label class="form-label req" for="mdFolder">Simpan ke folder</label>
                     <select class="form-select" id="mdFolder" name="folder" style="min-width:200px">
                       @foreach (Media::FOLDER as $f)
-                        <option @selected(old('folder', $folderAktif ?: 'Kegiatan') === $f)>{{ $f }}</option>
+                        <option @selected(old('folder', $folderAktif ?: 'Gambar') === $f)>{{ $f }}</option>
                       @endforeach
                     </select>
                   </div>
@@ -123,21 +122,13 @@
             <div class="table-toolbar">
               <form class="search-inline" method="get" action="{{ route('media.index') }}" role="search">
                 @if ($folderAktif)<input type="hidden" name="folder" value="{{ $folderAktif }}" />@endif
-                @if ($jenisAktif)<input type="hidden" name="jenis" value="{{ $jenisAktif }}" />@endif
                 <i class="bi bi-search" aria-hidden="true"></i>
                 <input type="search" class="form-control" name="q" value="{{ request('q') }}" placeholder="Cari judul atau nama file…" aria-label="Cari media" />
               </form>
-              <div class="d-flex flex-wrap gap-2">
-                <div class="segmented flex-wrap" role="group" aria-label="Filter jenis berkas">
-                  @foreach (['' => 'Semua Tipe', 'gambar' => 'Gambar', 'pdf' => 'PDF'] as $nilai => $label)
-                    <a href="{{ route('media.index', array_filter(['jenis' => $nilai, 'folder' => $folderAktif, 'q' => request('q')])) }}" class="btn btn-sm {{ (string) $jenisAktif === (string) $nilai ? 'btn-primary' : 'btn-ghost' }}">{{ $label }}</a>
-                  @endforeach
-                </div>
-                <div class="segmented flex-wrap" role="group" aria-label="Filter folder">
-                  @foreach (['' => 'Semua'] + array_combine(Media::FOLDER, Media::FOLDER) as $nilai => $label)
-                    <a href="{{ route('media.index', array_filter(['folder' => $nilai, 'jenis' => $jenisAktif, 'q' => request('q')])) }}" class="btn btn-sm {{ (string) $folderAktif === (string) $nilai ? 'btn-primary' : 'btn-ghost' }}">{{ $label }}</a>
-                  @endforeach
-                </div>
+              <div class="segmented flex-wrap" role="group" aria-label="Filter folder">
+                @foreach (['' => 'Semua'] + array_combine(Media::FOLDER, Media::FOLDER) as $nilai => $label)
+                  <a href="{{ route('media.index', array_filter(['folder' => $nilai, 'q' => request('q')])) }}" class="btn btn-sm {{ (string) $folderAktif === (string) $nilai ? 'btn-primary' : 'btn-ghost' }}">{{ $label }}</a>
+                @endforeach
               </div>
             </div>
           </div>

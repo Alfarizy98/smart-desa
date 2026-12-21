@@ -25,7 +25,7 @@ class Media extends Model
 
     protected $casts = ['ukuran' => 'integer', 'lebar' => 'integer', 'tinggi' => 'integer'];
 
-    public const FOLDER = ['Artikel', 'Kegiatan', 'Dokumen', 'Umum'];
+    public const FOLDER = ['Gambar', 'PDF'];
 
     public const MIME = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
@@ -48,17 +48,18 @@ class Media extends Model
     }
 
     /** Simpan berkas unggahan ke disk public (media/TAHUN/BULAN) + catat di pustaka. */
-    public static function simpanUnggahan(UploadedFile $file, string $folder = 'Umum', ?int $userId = null, ?string $judul = null): self
+    public static function simpanUnggahan(UploadedFile $file, string $folder = 'Gambar', ?int $userId = null, ?string $judul = null): self
     {
         $path = $file->store('media/'.now()->format('Y/m'), 'public');
         $mime = (string) $file->getMimeType();
         $isPdf = $mime === 'application/pdf' || strtolower($file->getClientOriginalExtension()) === 'pdf';
         $dimensi = $isPdf ? [null, null] : (@getimagesize($file->getRealPath()) ?: [null, null]);
         $asli = $file->getClientOriginalName();
+        $folderBawaan = $isPdf ? 'PDF' : 'Gambar';
 
         return static::create([
             'judul' => Str::limit($judul ?: Str::headline(pathinfo($asli, PATHINFO_FILENAME)), 150, ''),
-            'folder' => in_array($folder, self::FOLDER, true) ? $folder : 'Umum',
+            'folder' => in_array($folder, self::FOLDER, true) ? $folder : $folderBawaan,
             'path' => $path,
             'nama_file' => Str::limit($asli, 200, ''),
             'mime' => $isPdf ? 'application/pdf' : $mime,

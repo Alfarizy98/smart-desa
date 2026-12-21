@@ -131,7 +131,7 @@ class WebSectionTest extends TestCase
     public function test_umkm_gambar_dari_media_library_dan_tombol_whatsapp(): void
     {
         Storage::fake('public');
-        $m = Media::simpanUnggahan(UploadedFile::fake()->image('keripik.jpg', 800, 600), 'Umum', null, 'Keripik');
+        $m = Media::simpanUnggahan(UploadedFile::fake()->image('keripik.jpg', 800, 600), 'Gambar', null, 'Keripik');
 
         $this->put(route('section-beranda.update', 'umkm'), ['aktif' => '1', 'item' => [
             ['nama' => 'Keripik Singkong', 'pemilik' => 'Bu Siti', 'kategori' => 'Kuliner', 'harga' => 'Rp 15.000', 'wa' => '0812-3456-7890', 'gambar' => $m->path, 'deskripsi' => 'Renyah'],
@@ -155,13 +155,13 @@ class WebSectionTest extends TestCase
     {
         Storage::fake('public');
         // Galeri tanpa foto → tetap dirender dengan data dummy
-        $this->put(route('section-beranda.update', 'galeri'), ['aktif' => '1', 'folder' => 'Kegiatan', 'jumlah' => 4]);
+        $this->put(route('section-beranda.update', 'galeri'), ['aktif' => '1', 'folder' => 'Gambar', 'jumlah' => 4]);
         $this->get('/')->assertSee('id="sec-galeri"', false)->assertSee('Musyawarah Perencanaan Pembangunan Desa');
         foreach (['a', 'b', 'c'] as $n) {
-            Media::simpanUnggahan(UploadedFile::fake()->image("{$n}.jpg"), 'Kegiatan', null, "Kegiatan {$n}");
+            Media::simpanUnggahan(UploadedFile::fake()->image("{$n}.jpg"), 'Gambar', null, "Kegiatan {$n}");
         }
-        Media::simpanUnggahan(UploadedFile::fake()->image('lain.jpg'), 'Umum', null, 'Foto Umum');
-        $r = $this->get('/')->assertSee('id="sec-galeri"', false)->assertSee('data-galeri', false)->assertSee('Kegiatan c')->assertDontSee('Foto Umum');
+        Media::simpanUnggahan(UploadedFile::fake()->create('dokumen.pdf', 100, 'application/pdf'), 'PDF', null, 'Dokumen PDF');
+        $r = $this->get('/')->assertSee('id="sec-galeri"', false)->assertSee('data-galeri', false)->assertSee('Kegiatan c')->assertDontSee('Dokumen PDF');
         $this->assertCount(3, $r->viewData('data')['galeri']['foto']);
 
         // Peta: koordinat dari Identitas Desa + rekap wilayah

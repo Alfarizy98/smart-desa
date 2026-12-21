@@ -61,7 +61,7 @@
     if (!files.length) return;
     const fd = new FormData();
     Array.from(files).forEach((f) => fd.append("berkas[]", f));
-    fd.append("folder", $("#mpFolder").value || modal.dataset.folderAwal || (jenisAktif === "pdf" ? "Dokumen" : "Umum"));
+    fd.append("folder", $("#mpFolder").value || modal.dataset.folderAwal || (jenisAktif === "pdf" ? "PDF" : "Gambar"));
     if (jenisAktif === "pdf") fd.append("jenis_unggah", "pdf");
     const st = $("#mpStatus"); st.hidden = false; st.textContent = `Mengunggah ${files.length} berkas…`;
     try {
@@ -128,7 +128,7 @@
     if (inp) inp.accept = isPdf ? "application/pdf,.pdf" : "image/jpeg,image/png,image/webp,image/gif";
     if (lbl) lbl.innerHTML = isPdf ? '<i class="bi bi-cloud-arrow-up"></i> Unggah PDF Baru' : '<i class="bi bi-cloud-arrow-up"></i> Unggah Gambar Baru';
     $("#mpFolder").value = opt.folder || "";
-    modal.dataset.folderAwal = opt.folder || (isPdf ? "Dokumen" : "Umum");
+    modal.dataset.folderAwal = opt.folder || (isPdf ? "PDF" : "Gambar");
     muat(true);
     return new Promise((res) => { selesai = res; bs.show(); });
   }

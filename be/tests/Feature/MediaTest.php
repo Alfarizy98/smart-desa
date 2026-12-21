@@ -24,7 +24,7 @@ class MediaTest extends TestCase
         $this->seed([\Database\Seeders\IdentitasDesaSeeder::class, AplikasiWebSeeder::class]);
     }
 
-    private function unggah(int $n = 1, string $folder = 'Kegiatan'): void
+    private function unggah(int $n = 1, string $folder = 'Gambar'): void
     {
         $berkas = collect(range(1, $n))->map(fn ($i) => UploadedFile::fake()->image("kerja-bakti-{$i}.jpg", 1200, 800))->all();
         $this->post(route('media.store'), ['berkas' => $berkas, 'folder' => $folder])->assertSessionHas('sukses');
@@ -43,15 +43,15 @@ class MediaTest extends TestCase
         $this->get(route('media.index'))->assertOk()->assertSee('Media &amp; Library', false)->assertSee('Belum ada berkas');
 
         $this->unggah(3);
-        $this->assertSame(3, Media::where('folder', 'Kegiatan')->count());
+        $this->assertSame(3, Media::where('folder', 'Gambar')->count());
         $m = Media::first();
         $this->assertSame('Kerja Bakti 1', $m->judul);
         $this->assertSame([1200, 800], [$m->lebar, $m->tinggi]);
         $this->assertSame($this->admin->id, $m->user_id);
         Storage::disk('public')->assertExists($m->path);
 
-        $this->get(route('media.index', ['folder' => 'Kegiatan']))->assertOk()->assertSee('Kerja Bakti 2');
-        $this->assertSame(0, $this->get(route('media.index', ['folder' => 'Artikel']))->viewData('media')->total());
+        $this->get(route('media.index', ['folder' => 'Gambar']))->assertOk()->assertSee('Kerja Bakti 2');
+        $this->assertSame(0, $this->get(route('media.index', ['folder' => 'PDF']))->viewData('media')->total());
         $this->assertSame(1, $this->get(route('media.index', ['q' => 'bakti 3']))->viewData('media')->total());
     }
 
@@ -61,7 +61,7 @@ class MediaTest extends TestCase
             'berkas' => [UploadedFile::fake()->create('script.txt', 100, 'text/plain'), UploadedFile::fake()->image('besar.jpg')->size(5000)],
             'folder' => 'Rahasia',
         ])->assertSessionHasErrors(['berkas.0', 'berkas.1', 'folder']);
-        $this->post(route('media.store'), ['folder' => 'Umum'])->assertSessionHasErrors('berkas');
+        $this->post(route('media.store'), ['folder' => 'Gambar'])->assertSessionHasErrors('berkas');
         $this->assertSame(0, Media::count());
     }
 
@@ -71,16 +71,16 @@ class MediaTest extends TestCase
         $this->post(route('media.store'), [
             'berkas' => [$pdf],
             'judul' => ['Perdes APBDes 2026'],
-            'folder' => 'Dokumen',
+            'folder' => 'PDF',
             'jenis_unggah' => 'pdf',
         ])->assertSessionHas('sukses');
 
         $m = Media::where('judul', 'Perdes APBDes 2026')->firstOrFail();
         $this->assertTrue($m->isPdf());
-        $this->assertSame('Dokumen', $m->folder);
+        $this->assertSame('PDF', $m->folder);
 
         // Endpoint pilih dengan jenis=pdf hanya mengembalikan PDF
-        $this->unggah(1, 'Kegiatan');
+        $this->unggah(1, 'Gambar');
         $this->getJson(route('media.pilih', ['jenis' => 'pdf']))->assertOk()
             ->assertJsonPath('total', 1)
             ->assertJsonPath('data.0.id', $m->id)
@@ -111,24 +111,24 @@ class MediaTest extends TestCase
 
     public function test_pemilih_json_dan_unggah_via_fetch(): void
     {
-        $this->unggah(2, 'Artikel');
-        $this->getJson(route('media.pilih', ['folder' => 'Artikel']))->assertOk()
+        $this->unggah(2, 'Gambar');
+        $this->getJson(route('media.pilih', ['folder' => 'Gambar']))->assertOk()
             ->assertJsonPath('total', 2)->assertJsonStructure(['data' => [['id', 'judul', 'alt', 'url', 'url_relatif', 'ukuran', 'dimensi']], 'berikutnya']);
 
-        $res = $this->postJson(route('media.store'), ['berkas' => [UploadedFile::fake()->image('baru.png')], 'folder' => 'Umum'])
+        $res = $this->postJson(route('media.store'), ['berkas' => [UploadedFile::fake()->image('baru.png')], 'folder' => 'Gambar'])
             ->assertCreated()->assertJsonPath('data.0.judul', 'Baru');
         $this->assertStringStartsWith('/storage/media/', $res->json('data.0.url_relatif'));
 
-        $this->postJson(route('media.store'), ['berkas' => [UploadedFile::fake()->create('x.txt', 1)], 'folder' => 'Umum'])->assertUnprocessable();
+        $this->postJson(route('media.store'), ['berkas' => [UploadedFile::fake()->create('x.txt', 1)], 'folder' => 'Gambar'])->assertUnprocessable();
     }
 
     public function test_ubah_judul_alt_folder(): void
     {
         $this->unggah();
         $m = Media::first();
-        $this->put(route('media.update', $m), ['judul' => 'Gotong Royong RT 03', 'alt' => 'Warga membersihkan saluran', 'folder' => 'Artikel'])
+        $this->put(route('media.update', $m), ['judul' => 'Gotong Royong RT 03', 'alt' => 'Warga membersihkan saluran', 'folder' => 'PDF'])
             ->assertSessionHas('sukses');
-        $this->assertSame(['Gotong Royong RT 03', 'Warga membersihkan saluran', 'Artikel'], [$m->fresh()->judul, $m->fresh()->alt, $m->fresh()->folder]);
+        $this->assertSame(['Gotong Royong RT 03', 'Warga membersihkan saluran', 'PDF'], [$m->fresh()->judul, $m->fresh()->alt, $m->fresh()->folder]);
         $this->put(route('media.update', $m), ['judul' => '', 'folder' => 'X'])->assertSessionHasErrors(['judul', 'folder']);
     }
 
@@ -173,7 +173,7 @@ class MediaTest extends TestCase
         $a = Artikel::where('judul', 'Panen Raya Padi')->first();
         $m = Media::where('path', $a->gambar)->first();
         $this->assertNotNull($m);
-        $this->assertSame(['Artikel', 'Panen Raya Padi'], [$m->folder, $m->judul]);
+        $this->assertSame(['Gambar', 'Panen Raya Padi'], [$m->folder, $m->judul]);
     }
 
     public function test_hero_pengaturan_web_dari_media(): void
@@ -191,7 +191,7 @@ class MediaTest extends TestCase
         $this->post(route('media.store'), [
             'berkas' => [UploadedFile::fake()->image('musdes.webp', 1280, 720), UploadedFile::fake()->image('b.jpg')],
             'judul' => ['Musyawarah Desa: APBDes 2027', ''],
-            'folder' => 'Kegiatan',
+            'folder' => 'Gambar',
         ])->assertSessionHas('sukses');
         $this->assertSame(['Musyawarah Desa: APBDes 2027', 'B'], Media::orderBy('id')->pluck('judul')->all());
         $this->assertSame([1280, 720], [Media::first()->lebar, Media::first()->tinggi]);
@@ -227,7 +227,7 @@ class MediaTest extends TestCase
         ])->assertCreated();
         $this->assertSame(2, Media::count());
         $this->assertSame('Kerja Bakti (crop)', $m->fresh()->judul);
-        $this->assertSame('Kegiatan', Media::latest('id')->first()->folder);
+        $this->assertSame('Gambar', Media::latest('id')->first()->folder);
 
         $this->postJson(route('media.ganti-gambar', $m), ['judul' => '', 'mode' => 'x'])->assertUnprocessable()
             ->assertJsonValidationErrors(['berkas', 'judul', 'mode']);
@@ -243,7 +243,7 @@ class MediaTest extends TestCase
 
     public function test_form_memuat_pemilih_dan_izin(): void
     {
-        $this->get(route('artikel.create'))->assertOk()->assertSee('id="mediaPemilih"', false)->assertSee('Pilih dari Media Library');
+        $this->get(route('artikel.create'))->assertOk()->assertSee('id="mediaPemilih"', false)->assertSee('Pilih dari Media &amp; Library', false);
         $this->get(route('halaman-statis.create'))->assertOk()->assertSee('id="mediaPemilih"', false);
         $this->get(route('pengaturan-web.edit'))->assertOk()->assertSee('id="mediaPemilih"', false);
 
@@ -252,7 +252,7 @@ class MediaTest extends TestCase
         $this->actingAs($baca);
         $this->get(route('media.index'))->assertOk()->assertDontSee('Unggah Gambar</button>', false);
         $this->getJson(route('media.pilih'))->assertOk();
-        $this->post(route('media.store'), ['folder' => 'Umum'])->assertForbidden();
+        $this->post(route('media.store'), ['folder' => 'Gambar'])->assertForbidden();
         $contoh = Media::create(['judul' => 'Contoh', 'path' => 'media/contoh.jpg', 'nama_file' => 'contoh.jpg', 'mime' => 'image/jpeg', 'ukuran' => 1]);
         $this->post(route('media.ganti-gambar', $contoh), [])->assertForbidden();
 

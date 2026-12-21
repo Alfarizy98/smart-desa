@@ -212,7 +212,7 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                       @if (auth()->user()?->can('artikel.lihat'))
                         <button type="button" class="btn btn-soft btn-sm d-inline-flex align-items-center gap-2" id="btnPilihPdfMedia"
-                                data-pilih-media data-jenis="pdf" data-folder="Dokumen" data-input="#fmFileMedia">
+                                data-pilih-media data-jenis="pdf" data-folder="PDF" data-input="#fmFileMedia">
                           <i class="bi bi-file-earmark-pdf text-danger"></i> Pilih PDF dari Media &amp; Library
                         </button>
                         <span class="text-muted-2 small">atau unggah langsung:</span>
