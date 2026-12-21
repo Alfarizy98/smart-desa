@@ -7,7 +7,7 @@
         <div class="page-head">
           <div>
             <h1>Cetak <span>Surat</span></h1>
-            <p>Arahkan kursor atau klik kategori surat untuk melihat daftar surat yang tersedia di {{ $identitasDesa->sebutan_desa }} {{ $identitasDesa->nama_desa }}.</p>
+            <p>Klik kategori surat untuk melihat daftar surat yang tersedia di {{ $identitasDesa->sebutan_desa }} {{ $identitasDesa->nama_desa }}.</p>
           </div>
           <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('kategori-surat.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2">
@@ -60,7 +60,7 @@
             <strong>{{ $kategoriGrup->count() }}</strong> kategori · <strong>{{ $totalSurat }}</strong> surat aktif
             @if ($q !== '') untuk pencarian “<strong>{{ $q }}</strong>”@endif
           </span>
-          <span class="text-muted-2 small d-none d-md-inline"><i class="bi bi-hand-index-thumb me-1"></i> Arahkan kursor ke kategori untuk membuka daftar surat</span>
+          <span class="text-muted-2 small d-none d-md-inline"><i class="bi bi-hand-index-thumb me-1"></i> Klik kategori untuk membuka daftar surat</span>
         </div>
 
         @forelse ($kategoriGrup as $grup)

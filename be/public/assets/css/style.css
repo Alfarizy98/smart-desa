@@ -2171,7 +2171,7 @@ button.status-pill { cursor: pointer; font-family: inherit; }
   transform: translateY(-2px);
 }
 
-/* Kartu Kategori Cetak Surat (dropdown otomatis saat hover / klik) */
+/* Kartu Kategori Cetak Surat (dropdown terbuka saat diklik; hover hanya sorotan) */
 .surat-cat-card {
   background: var(--sd-surface);
   border: 1px solid var(--sd-border);
@@ -2225,16 +2225,13 @@ button.status-pill { cursor: pointer; font-family: inherit; }
   border-top: 1px solid transparent;
   transition: border-color .2s ease;
 }
-.surat-cat-card.is-open .surat-cat-card__body,
-.surat-cat-card:hover .surat-cat-card__body {
+.surat-cat-card.is-open .surat-cat-card__body {
   grid-template-rows: 1fr;
 }
-.surat-cat-card.is-open .surat-cat-card__inner,
-.surat-cat-card:hover .surat-cat-card__inner {
+.surat-cat-card.is-open .surat-cat-card__inner {
   border-top-color: var(--sd-border);
 }
-.surat-cat-card.is-open .surat-cat-card__chev,
-.surat-cat-card:hover .surat-cat-card__chev {
+.surat-cat-card.is-open .surat-cat-card__chev {
   transform: rotate(180deg);
   color: var(--sd-primary);
 }
