@@ -9,6 +9,9 @@ use App\Models\Keluarga;
 use App\Models\PemerintahDesa;
 use App\Models\Penduduk;
 use App\Models\PengaturanWeb;
+use App\Models\IdentitasDesa;
+use App\Models\Media;
+use App\Models\WebSection;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,29 +25,101 @@ class WebController extends Controller
     public function beranda(): View
     {
         $web = PengaturanWeb::ambil();
-        $tayang = fn () => Artikel::tayang()->with('kategori')->terbaru();
-
-        $sorotan = $tayang()->where('utama', true)->limit(5)->get();
-        if ($sorotan->isEmpty()) {
-            $sorotan = $tayang()->limit(5)->get();
-        }
-
         $kategori = ArtikelKategori::aktif()->orderBy('id')
             ->withCount(['artikel as tayang_count' => fn ($q) => $q->tayang()])->get();
-        $pengumuman = $kategori->firstWhere('slug', 'pengumuman');
+
+        // Hanya section aktif yang datanya diambil; section tanpa isi dilewati
+        $data = [];
+        $section = WebSection::tampil()->filter(function (WebSection $s) use (&$data, $web, $kategori) {
+            $d = $this->dataSection($s, $web, $kategori);
+            if ($d === null) {
+                return false;
+            }
+            $data[$s->kunci] = $d;
+
+            return true;
+        })->values();
 
         return view('web.beranda', [
-            'sorotan' => $sorotan,
-            'terbaru' => $tayang()->limit(5)->get(),
-            'pengumuman' => $pengumuman ? $tayang()->where('kategori_id', $pengumuman->id)->limit(5)->get() : collect(),
-            'kategoriPengumuman' => $pengumuman,
-            'grid' => $tayang()->limit(6)->get(),
+            'section' => $section,
+            'data' => $data,
             'kategori' => $kategori,
-            'aparatur' => $web->tampil_aparatur
-                ? PemerintahDesa::aktif()->with('jabatan')->orderBy('urutan')->orderBy('id')->get() : collect(),
-            'statistik' => $web->tampil_statistik ? $this->statistik() : null,
             'pintasan' => $this->pintasan(),
         ]);
+    }
+
+    /** Data satu section; null = tidak dirender (tidak ada isi). */
+    private function dataSection(WebSection $s, PengaturanWeb $web, $kategori): ?array
+    {
+        $tayang = fn () => Artikel::tayang()->with('kategori')->terbaru();
+
+        switch ($s->kunci) {
+            case 'kabar':
+                $n = (int) $s->o('jumlah');
+                $sorotan = $tayang()->where('utama', true)->limit(5)->get();
+                if ($sorotan->isEmpty()) {
+                    $sorotan = $tayang()->limit(5)->get();
+                }
+                $pengumuman = $kategori->firstWhere('slug', 'pengumuman');
+
+                return [
+                    'sorotan' => $sorotan,
+                    'terbaru' => $tayang()->limit($n)->get(),
+                    'pengumuman' => $pengumuman ? $tayang()->where('kategori_id', $pengumuman->id)->limit($n)->get() : collect(),
+                    'kategoriPengumuman' => $pengumuman,
+                ];
+            case 'tentang':
+                return ['statistik' => $web->tampil_statistik ? $this->statistik() : null];
+            case 'aparatur':
+                $aparatur = PemerintahDesa::aktif()->with('jabatan')->orderBy('urutan')->orderBy('id')->get();
+
+                return $aparatur->isEmpty() ? null : ['aparatur' => $aparatur];
+            case 'artikel':
+                return ['grid' => $tayang()->limit((int) $s->o('jumlah'))->get()];
+            case 'galeri':
+                $foto = Media::query()->when($s->o('folder'), fn ($q, $f) => $q->where('folder', $f))
+                    ->latest('id')->limit((int) $s->o('jumlah'))->get();
+
+                return $foto->isEmpty() ? null : ['foto' => $foto];
+            case 'peta':
+                return $this->dataPeta($s);
+            case 'apbdes':
+            case 'umkm':
+                return $s->perluIsi() ? null : [];
+        }
+
+        return null;
+    }
+
+    private function dataPeta(WebSection $s): ?array
+    {
+        $desa = IdentitasDesa::ambil();
+        $peta = $besar = null;
+        if ($desa->latitude && $desa->longitude) {
+            $lat = (float) $desa->latitude;
+            $lng = (float) $desa->longitude;
+            $d = WebSection::ZOOM[$s->o('zoom')] ?? WebSection::ZOOM['sedang'];
+            $peta = 'https://www.openstreetmap.org/export/embed.html?bbox='.($lng - $d * 1.6).'%2C'.($lat - $d).'%2C'.($lng + $d * 1.6).'%2C'.($lat + $d).'&layer=mapnik&marker='.$lat.'%2C'.$lng;
+            $besar = "https://www.openstreetmap.org/?mlat={$lat}&mlon={$lng}#map=15/{$lat}/{$lng}";
+        }
+
+        $wilayah = null;
+        if ($s->o('tampil_wilayah')) {
+            $dusun = Wilayah::where('level', 'dusun')->where('locked', false)->orderBy('urutan')->orderBy('id')->get(['id', 'nama']);
+            if ($dusun->isNotEmpty()) {
+                $rekap = Wilayah::rekap();
+                $daftar = $dusun->map(fn ($w) => ['nama' => (str_starts_with(strtolower($w->nama), 'dusun') ? '' : 'Dusun ').$w->nama] + ($rekap[$w->id] ?? []))->all();
+                $wilayah = [
+                    'dusun' => $dusun->count(),
+                    'rw' => (int) collect($daftar)->sum('rw'),
+                    'rt' => (int) collect($daftar)->sum('rt'),
+                    'daftar' => $daftar,
+                    'maks' => max(1, (int) collect($daftar)->max('jiwa')),
+                ];
+            }
+        }
+
+        return $peta || $wilayah ? ['peta' => $peta, 'petaBesar' => $besar, 'wilayah' => $wilayah] : null;
     }
 
     /** Ikon pintasan di hero: halaman statis yang terbit (urut menu) + Berita. */

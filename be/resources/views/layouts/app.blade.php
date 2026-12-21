@@ -133,7 +133,7 @@
           @if($bisa('artikel') || $bisa('web_menu'))
           <li class="sidebar__item">
             @php
-              $webAktif = in_array($activeKey ?? '', ['artikel', 'kategori-artikel', 'halaman-statis', 'menu-web', 'pengaturan-web'], true);
+              $webAktif = in_array($activeKey ?? '', ['artikel', 'kategori-artikel', 'halaman-statis', 'menu-web', 'pengaturan-web', 'section-beranda'], true);
               $webItem = fn (string $key, string $rute, string $label) => '<li class="sidebar__item"><a href="'.e(route($rute)).'" class="sidebar__link'.(($activeKey ?? '') === $key ? ' active" aria-current="page' : '').'"><span class="sidebar__link-text">'.e($label).'</span></a></li>';
             @endphp
             <a href="#webMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="{{ $webAktif ? 'true' : 'false' }}" aria-controls="webMenu">
@@ -143,7 +143,7 @@
             </a>
             <ul class="sidebar__submenu collapse @if($webAktif) show @endif" id="webMenu">
               @if($bisa('artikel')){!! $webItem('artikel', 'artikel.index', 'Artikel') !!}{!! $webItem('kategori-artikel', 'kategori-artikel.index', 'Kategori Artikel') !!}@endif
-              @if($bisa('web_menu')){!! $webItem('halaman-statis', 'halaman-statis.index', 'Halaman Statis') !!}{!! $webItem('menu-web', 'menu-web.index', 'Menu Navbar') !!}{!! $webItem('pengaturan-web', 'pengaturan-web.edit', 'Pengaturan Web') !!}@endif
+              @if($bisa('web_menu')){!! $webItem('halaman-statis', 'halaman-statis.index', 'Halaman Statis') !!}{!! $webItem('menu-web', 'menu-web.index', 'Menu Navbar') !!}{!! $webItem('section-beranda', 'section-beranda.index', 'Section Beranda') !!}{!! $webItem('pengaturan-web', 'pengaturan-web.edit', 'Pengaturan Web') !!}@endif
               <li class="sidebar__item"><a href="{{ route('web.beranda') }}" class="sidebar__link" target="_blank" rel="noopener"><span class="sidebar__link-text">Lihat Situs Publik <i class="bi bi-box-arrow-up-right small"></i></span></a></li>
             </ul>
           </li>
@@ -286,6 +286,7 @@
                     'halaman-statis' => ['Aplikasi Web', 'Halaman Statis'],
                     'menu-web' => ['Aplikasi Web', 'Menu Navbar'],
                     'pengaturan-web' => ['Aplikasi Web', 'Pengaturan Web'],
+                    'section-beranda' => ['Aplikasi Web', 'Section Beranda'],
                     'privasi' => ['Informasi', 'Kebijakan Privasi'],
                     'ketentuan' => ['Informasi', 'Ketentuan Penggunaan'],
                     'bantuan' => ['Informasi', 'Bantuan'],

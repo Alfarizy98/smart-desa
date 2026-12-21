@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round">
+  <!-- Garis kontur topografi + penanda lokasi + kompas: peta wilayah -->
+  <path d="M60 210c20-90 120-150 230-140s200 70 220 150-60 160-190 170S40 300 60 210z"/>
+  <path d="M110 214c14-64 92-108 180-100s156 52 170 112-50 118-150 124-214-70-200-136z"/>
+  <path d="M160 218c10-40 66-70 132-64s110 34 118 74-38 76-108 80-152-44-142-90z"/>
+  <path d="M214 222c6-20 40-36 80-32s66 20 70 42-24 42-66 44-90-24-84-54z"/>
+  <path d="M10 360c80-30 150 20 240-6s170-60 340-10" stroke-dasharray="2 10"/>
+  <path d="M300 214c0-26 20-44 40-44s40 18 40 44c0 30-40 66-40 66s-40-36-40-66z" fill="#000" fill-opacity=".45" stroke-width="4"/>
+  <circle cx="340" cy="212" r="12" fill="#000"/>
+  <g transform="translate(520 70)" stroke-width="3">
+    <circle r="34"/>
+    <path d="M0-44v88M-44 0h88"/>
+    <path d="M0-30l8 22h-16z" fill="#000"/>
+  </g>
+</svg>

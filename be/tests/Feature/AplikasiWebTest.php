@@ -272,7 +272,6 @@ class AplikasiWebTest extends TestCase
         $web = PengaturanWeb::ambil();
         $this->assertSame('Selamat Datang', $web->judul_hero);
         $this->assertSame(['Info A', 'Info B'], $web->daftarInfo());
-        $this->assertFalse((bool) $web->tampil_aparatur);
         $this->assertSame('https://wa.me/6281234567890', $web->mediaSosial()['WhatsApp'][0]);
         Storage::disk('public')->assertExists($web->gambar_hero);
 

@@ -84,6 +84,7 @@ class Media extends Model
         }
         $web = PengaturanWeb::query()->where('gambar_hero', $lama)->first();
         $web?->update(['gambar_hero' => $baru]);
+        WebSection::alihkanGambarUmkm($lama, $baru);
     }
 
     /** true bila path milik Media Library (file tidak boleh dihapus oleh pemakainya). */
@@ -146,6 +147,11 @@ class Media extends Model
         if (Schema::hasTable('pengaturan_web') && PengaturanWeb::query()->where('gambar_hero', $this->path)->exists()) {
             $hasil[] = 'Gambar hero beranda';
         }
+        foreach (WebSection::produkUmkm() as $p) {
+            if (($p['gambar'] ?? null) === $this->path) {
+                $hasil[] = "Produk UMKM \"{$p['nama']}\"";
+            }
+        }
 
         return $hasil;
     }
@@ -155,7 +161,7 @@ class Media extends Model
     {
         return [
             'id' => $this->id, 'judul' => $this->judul, 'alt' => $this->alt ?: $this->judul,
-            'folder' => $this->folder, 'url' => $this->url, 'url_relatif' => $this->url_relatif,
+            'folder' => $this->folder, 'path' => $this->path, 'url' => $this->url, 'url_relatif' => $this->url_relatif,
             'ukuran' => $this->ukuran_label, 'dimensi' => $this->dimensi,
             'nama_file' => $this->nama_file, 'tanggal' => $this->created_at?->translatedFormat('d M Y'),
         ];

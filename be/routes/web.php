@@ -8,6 +8,7 @@ use App\Http\Controllers\PengaturanWebController;
 use App\Http\Controllers\WebController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\WebMenuController;
+use App\Http\Controllers\WebSectionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CalonPemilihController;
 use App\Http\Controllers\CetakSuratController;
@@ -265,5 +266,9 @@ Route::resource('menu-web', WebMenuController::class)->only(['index', 'store', '
     ->parameters(['menu-web' => 'menu']);
 Route::get('pengaturan-web', [PengaturanWebController::class, 'edit'])->name('pengaturan-web.edit');
 Route::put('pengaturan-web', [PengaturanWebController::class, 'update'])->name('pengaturan-web.update');
+Route::get('section-beranda', [WebSectionController::class, 'index'])->name('section-beranda.index');
+Route::put('section-beranda', [WebSectionController::class, 'simpan'])->name('section-beranda.simpan');
+Route::get('section-beranda/{kunci}/edit', [WebSectionController::class, 'edit'])->name('section-beranda.edit')->where('kunci', '[a-z]+');
+Route::put('section-beranda/{kunci}', [WebSectionController::class, 'update'])->name('section-beranda.update')->where('kunci', '[a-z]+');
 
 }); // akhir grup auth + izin

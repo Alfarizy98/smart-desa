@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 320" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Warung beratap kanopi + bakul anyaman + tas belanja: usaha warga -->
+  <path d="M40 90h220l-12-42H52z" fill="#000" fill-opacity=".35"/>
+  <path d="M40 90c0 16 22 16 22 0 0 16 22 16 22 0 0 16 22 16 22 0 0 16 22 16 22 0 0 16 22 16 22 0 0 16 22 16 22 0 0 16 22 16 22 0 0 16 22 16 22 0 0 16 22 16 22 0"/>
+  <path d="M56 104v170M244 104v170M40 274h220"/>
+  <path d="M70 200h160M70 200v74M230 200v74" stroke-width="3"/>
+  <g transform="translate(110 196)" stroke-width="3">
+    <path d="M-30 0c0-22 60-22 60 0"/>
+    <path d="M-34 0h68l-8 30h-52z" fill="#000" fill-opacity=".3"/>
+    <path d="M-28 10h56M-24 20h48M-18 0l6 30M-4 0l2 30M10 0l-2 30M24 0l-6 30"/>
+  </g>
+  <g transform="translate(340 220)">
+    <path d="M-40 -40h80l8 100h-96z" fill="#000" fill-opacity=".25"/>
+    <path d="M-18 -40v-12a18 18 0 0 1 36 0v12"/>
+    <path d="M-12 10l10 10 18-22" stroke-width="5"/>
+  </g>
+</svg>

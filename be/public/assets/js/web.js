@@ -117,3 +117,72 @@
     }, true);
   });
 })();
+/* Lightbox galeri beranda: <div data-galeri> <button class="ws-galeri__item" data-src data-judul> */
+(function () {
+  "use strict";
+  const galeri = document.querySelector("[data-galeri]");
+  if (!galeri) return;
+  const item = Array.from(galeri.querySelectorAll("[data-src]"));
+  if (!item.length) return;
+
+  const kotak = document.createElement("div");
+  kotak.className = "ws-lightbox";
+  kotak.hidden = true;
+  kotak.setAttribute("role", "dialog");
+  kotak.setAttribute("aria-modal", "true");
+  kotak.setAttribute("aria-label", "Foto galeri");
+  kotak.innerHTML =
+    '<button type="button" class="ws-lightbox__tutup" aria-label="Tutup"><i class="bi bi-x-lg"></i></button>' +
+    '<button type="button" class="ws-lightbox__prev" aria-label="Foto sebelumnya"><i class="bi bi-chevron-left"></i></button>' +
+    '<figure><img alt="" /><figcaption><span></span><small></small></figcaption></figure>' +
+    '<button type="button" class="ws-lightbox__next" aria-label="Foto berikutnya"><i class="bi bi-chevron-right"></i></button>';
+  document.body.appendChild(kotak);
+  const img = kotak.querySelector("img");
+  const judul = kotak.querySelector("figcaption span");
+  const urut = kotak.querySelector("figcaption small");
+  let aktif = 0;
+  let asal = null;
+
+  const tampil = (i) => {
+    aktif = (i + item.length) % item.length;
+    const b = item[aktif];
+    img.src = b.dataset.src;
+    img.alt = b.dataset.judul || "";
+    judul.textContent = b.dataset.judul || "";
+    urut.textContent = `${aktif + 1} / ${item.length}`;
+  };
+  const buka = (i) => {
+    asal = document.activeElement;
+    tampil(i);
+    kotak.hidden = false;
+    document.body.style.overflow = "hidden";
+    kotak.querySelector(".ws-lightbox__tutup").focus();
+  };
+  const tutup = () => {
+    kotak.hidden = true;
+    document.body.style.overflow = "";
+    if (asal) asal.focus();
+  };
+
+  item.forEach((b, i) => b.addEventListener("click", () => buka(i)));
+  kotak.addEventListener("click", (e) => {
+    if (e.target.closest(".ws-lightbox__tutup") || e.target === kotak) tutup();
+    else if (e.target.closest(".ws-lightbox__prev")) tampil(aktif - 1);
+    else if (e.target.closest(".ws-lightbox__next")) tampil(aktif + 1);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (kotak.hidden) return;
+    if (e.key === "Escape") tutup();
+    else if (e.key === "ArrowLeft") tampil(aktif - 1);
+    else if (e.key === "ArrowRight") tampil(aktif + 1);
+  });
+  // Geser di layar sentuh
+  let x0 = null;
+  kotak.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  kotak.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) tampil(aktif + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+})();

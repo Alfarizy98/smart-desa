@@ -95,7 +95,7 @@ class WebPublikTest extends TestCase
 
     public function test_bagian_beranda_mengikuti_pengaturan(): void
     {
-        PengaturanWeb::query()->first()->update(['tampil_statistik' => false, 'tampil_aparatur' => false, 'sekilas_info' => null]);
+        PengaturanWeb::query()->first()->update(['tampil_statistik' => false, 'sekilas_info' => null]);
         $this->get('/')->assertOk()->assertDontSee('Statistik Desa')->assertDontSee('Sekilas Info');
     }
 

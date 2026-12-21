@@ -122,12 +122,13 @@
                     </div>
                     <div class="col-12">
                       <label class="form-label d-block">Bagian yang Ditampilkan</label>
-                      @foreach (['tampil_statistik' => 'Ringkasan statistik penduduk (angka agregat)', 'tampil_aparatur' => 'Aparatur desa (foto & jabatan perangkat aktif)', 'tampil_peta' => 'Peta lokasi kantor desa (dari koordinat Identitas Desa)'] as $f => $label)
+                      @foreach (['tampil_statistik' => 'Ringkasan statistik penduduk di section Serba Serbi Desa', 'tampil_peta' => 'Peta lokasi kantor desa di footer (dari koordinat Identitas Desa)'] as $f => $label)
                         <div class="form-check form-switch">
                           <input class="form-check-input" type="checkbox" role="switch" id="fm_{{ $f }}" name="{{ $f }}" value="1" @checked($cek($f)) />
                           <label class="form-check-label" for="fm_{{ $f }}">{{ $label }}</label>
                         </div>
                       @endforeach
+                      <div class="form-hint mt-2"><i class="bi bi-layout-text-window"></i> Urutan section beranda dan section lain (Aparatur, Galeri, Peta, APBDes, UMKM) diatur di <a href="{{ route('section-beranda.index') }}">Section Beranda</a>.</div>
                     </div>
                   </div>
                 </div>

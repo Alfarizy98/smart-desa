@@ -37,7 +37,7 @@ class PetaIzin
         'pengaturan' => 'pengaturan', 'tema' => 'pengaturan',
         'pengguna' => 'pengguna', 'hak-akses' => 'pengguna',
         'artikel' => 'artikel', 'kategori-artikel' => 'artikel',
-        'media' => 'artikel', 'halaman-statis' => 'web_menu', 'menu-web' => 'web_menu', 'pengaturan-web' => 'web_menu',
+        'media' => 'artikel', 'halaman-statis' => 'web_menu', 'menu-web' => 'web_menu', 'pengaturan-web' => 'web_menu', 'section-beranda' => 'web_menu',
     ];
 
     /** Pengecualian aturan umum aksi. */

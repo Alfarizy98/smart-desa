@@ -16,7 +16,6 @@ class PengaturanWebRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'tampil_aparatur' => $this->boolean('tampil_aparatur'),
             'tampil_statistik' => $this->boolean('tampil_statistik'),
             'tampil_peta' => $this->boolean('tampil_peta'),
             'hapus_gambar_hero' => $this->boolean('hapus_gambar_hero'),
@@ -37,7 +36,6 @@ class PengaturanWebRequest extends FormRequest
             'judul_sambutan' => ['nullable', 'string', 'max:120'],
             'sambutan' => ['nullable', 'string', 'max:2000'],
             'artikel_per_halaman' => ['required', 'integer', Rule::in(PengaturanWeb::PER_HALAMAN)],
-            'tampil_aparatur' => ['boolean'],
             'tampil_statistik' => ['boolean'],
             'tampil_peta' => ['boolean'],
             'facebook' => $url,
