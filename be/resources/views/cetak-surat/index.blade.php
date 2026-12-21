@@ -31,15 +31,18 @@
                 </select>
               </div>
               <div class="col-lg-5">
-                <form class="d-flex gap-2" method="get" action="{{ route('cetak-surat.index') }}" role="search">
-                  <div class="search-inline flex-grow-1">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                    <input type="search" class="form-control" name="q" value="{{ $q }}"
-                           placeholder="Saring nama surat atau kode…" aria-label="Saring surat" />
+                <label class="form-label" for="saringSurat">Saring Nama Surat atau Kode</label>
+                <form class="d-flex align-items-center gap-2" method="get" action="{{ route('cetak-surat.index') }}" role="search">
+                  <div class="position-relative flex-grow-1">
+                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted-2" aria-hidden="true"></i>
+                    <input type="search" class="form-control ps-5" id="saringSurat" name="q" value="{{ $q }}"
+                           placeholder="Ketik nama surat atau kode…" aria-label="Saring surat" style="height: 40px;" />
                   </div>
-                  <button class="btn btn-primary" type="submit">Cari</button>
+                  <button class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-1 px-3 flex-shrink-0" type="submit" style="height: 40px;">
+                    <i class="bi bi-search"></i><span>Cari</span>
+                  </button>
                   @if ($q !== '')
-                    <a class="btn btn-ghost" href="{{ route('cetak-surat.index') }}" title="Reset pencarian"><i class="bi bi-arrow-counterclockwise"></i></a>
+                    <a class="btn btn-ghost d-inline-flex align-items-center justify-content-center flex-shrink-0" href="{{ route('cetak-surat.index') }}" title="Reset pencarian" style="height: 40px; width: 40px;"><i class="bi bi-arrow-counterclockwise"></i></a>
                   @endif
                 </form>
               </div>
