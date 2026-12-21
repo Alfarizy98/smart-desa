@@ -102,3 +102,18 @@
 
   document.querySelectorAll("[data-animasi], [data-animasi-anak]").forEach((el) => io.observe(el));
 })();
+/* Navbar desktop: klik menu induk (punya halaman sendiri) → buka halamannya;
+   dropdown sudah terbuka lewat hover. Di HP klik tetap membuka/menutup dropdown. */
+(function () {
+  "use strict";
+  const desktop = window.matchMedia("(min-width: 992px)");
+  document.querySelectorAll(".ws-menu [data-ke]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (!desktop.matches) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (a.dataset.keTab) window.open(a.dataset.ke, "_blank", "noopener");
+      else window.location.href = a.dataset.ke;
+    }, true);
+  });
+})();
