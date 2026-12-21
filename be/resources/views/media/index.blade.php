@@ -32,7 +32,7 @@
         <div class="row g-3 mb-4">
           <div class="col-12 col-md-4">
             <a class="stat-chip text-reset text-decoration-none" href="{{ route('media.index') }}">
-              <span class="stat-chip__icon tint-green"><i class="bi bi-images"></i></span>
+              <span class="stat-chip__icon tint-green"><i class="bi bi-collection-fill"></i></span>
               <div><div class="stat-chip__value">{{ number_format($stats['total'], 0, ',', '.') }}</div><div class="stat-chip__label">Total Berkas · {{ $stats['ukuran'] }}</div></div>
             </a>
           </div>
@@ -146,7 +146,7 @@
           <div class="card-body">
             @if ($media->isEmpty())
               <div class="empty-state">
-                <i class="bi bi-images"></i>
+                <i class="bi bi-collection-fill"></i>
                 <p>{{ request()->hasAny(['q', 'folder', 'jenis']) ? 'Tidak ada berkas yang cocok.' : 'Belum ada berkas. Klik "Unggah Gambar" atau "Unggah PDF" untuk menambahkan.' }}</p>
               </div>
             @else
