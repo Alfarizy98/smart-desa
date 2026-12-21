@@ -50,15 +50,16 @@ class WebController extends Controller
     /** Ikon pintasan di hero: halaman statis yang terbit (urut menu) + Berita. */
     private function pintasan(): array
     {
+        // [nama ikon di web/_ikon-desa, warna]; slug lain memakai ikon 'dokumen'
         $ikon = [
-            'profil-desa' => ['bi-house-heart-fill', '#e8590c'], 'sejarah-desa' => ['bi-hourglass-split', '#a0522d'],
-            'visi-misi' => ['bi-bullseye', '#e03131'], 'struktur-organisasi' => ['bi-diagram-3-fill', '#1c7ed6'],
-            'layanan' => ['bi-ui-checks-grid', '#7048e8'], 'galeri' => ['bi-images', '#2f9e44'],
-            'kontak' => ['bi-telephone-fill', '#0c8599'],
+            'profil-desa' => ['profil-desa', '#e8590c'], 'sejarah-desa' => ['sejarah-desa', '#a0522d'],
+            'visi-misi' => ['visi-misi', '#e03131'], 'struktur-organisasi' => ['struktur-organisasi', '#1c7ed6'],
+            'layanan' => ['layanan', '#7048e8'], 'galeri' => ['galeri', '#2f9e44'],
+            'kontak' => ['kontak', '#0c8599'],
         ];
         $hasil = HalamanStatis::terbit()->orderBy('id')->limit(7)->get(['judul', 'slug'])
-            ->map(fn ($h) => [$h->judul, $h->url, ...($ikon[$h->slug] ?? ['bi-file-earmark-text-fill', '#495057'])])->all();
-        array_splice($hasil, min(3, count($hasil)), 0, [['Arsip Berita', route('web.berita'), 'bi-archive-fill', '#f08c00']]);
+            ->map(fn ($h) => [$h->judul, $h->url, ...($ikon[$h->slug] ?? ['dokumen', '#495057'])])->all();
+        array_splice($hasil, min(3, count($hasil)), 0, [['Arsip Berita', route('web.berita'), 'arsip-berita', '#f08c00']]);
 
         return $hasil;
     }

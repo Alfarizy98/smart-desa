@@ -21,21 +21,21 @@
     @endif
     <div class="ws-hero__isi">
       <div class="container">
-        <img class="ws-hero__logo" src="{{ $desa->logo_url ?? asset('assets/img/logo-icon.png') }}" alt="Logo {{ $namaDesa }}" />
-        <h1 class="ws-hero__judul" aria-label="{{ $judulHero }}"><span data-ketik aria-hidden="true">{{ $judulHero }}</span><span class="ws-kursor" aria-hidden="true">|</span></h1>
+        <img class="ws-hero__logo ws-masuk" style="--i:0" src="{{ $desa->logo_url ?? asset('assets/img/logo-icon.png') }}" alt="Logo {{ $namaDesa }}" />
+        <h1 class="ws-hero__judul ws-masuk" style="--i:1" aria-label="{{ $judulHero }}"><span data-ketik aria-hidden="true">{{ $judulHero }}</span><span class="ws-kursor" aria-hidden="true">|</span></h1>
         @if ($wilayahHero)
-          <div class="ws-hero__wilayah">{{ $wilayahHero }}</div>
+          <div class="ws-hero__wilayah ws-masuk" style="--i:2">{{ $wilayahHero }}</div>
         @endif
 
-        <form class="ws-cari" action="{{ route('web.berita') }}" method="get" role="search">
+        <form class="ws-cari ws-masuk" style="--i:3" action="{{ route('web.berita') }}" method="get" role="search">
           <label for="wsCari" class="visually-hidden">Cari berita</label>
           <input type="search" id="wsCari" name="q" placeholder="Cari..." maxlength="100" />
           <button type="submit" aria-label="Cari"><i class="bi bi-search"></i></button>
         </form>
 
-        <nav class="ws-pintas" aria-label="Pintasan">
+        <nav class="ws-pintas" aria-label="Pintasan" data-animasi-anak="masuk" data-jeda-awal="550">
           @foreach ($pintasan as [$judul, $url, $ikon, $warna])
-            <a href="{{ $url }}"><i class="bi {{ $ikon }}" style="color: {{ $warna }}"></i><span>{{ $judul }}</span></a>
+            <a href="{{ $url }}">@include('web._ikon-desa', ['nama' => $ikon, 'warna' => $warna])<span>{{ $judul }}</span></a>
           @endforeach
         </nav>
       </div>
@@ -59,7 +59,7 @@
   {{-- ===== Berita & Pengumuman (slider + daftar bernomor) ===== --}}
   <section class="ws-section">
     <div class="container">
-      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4" data-animasi="naik">
         <div>
           <span class="ws-eyebrow"><i class="bi bi-newspaper"></i> Kabar Desa</span>
           <h2 class="ws-title mb-0">Berita &amp; Pengumuman</h2>
@@ -71,10 +71,10 @@
         <div class="ws-kosong"><i class="bi bi-newspaper"></i>Belum ada berita yang diterbitkan.</div>
       @else
         <div class="row g-4">
-          <div class="col-lg-7">
+          <div class="col-lg-7" data-animasi="kiri">
             @include('web._slider', ['sorotan' => $sorotan, 'id' => 'sorotanBeranda'])
           </div>
-          <div class="col-lg-5">
+          <div class="col-lg-5" data-animasi="kanan" data-jeda="150">
             <div class="ws-tabs" data-tabs role="tablist">
               <button type="button" class="active" data-tab="#tabTerbaru" role="tab" aria-selected="true">Terbaru</button>
               @if ($kategoriPengumuman)
@@ -99,7 +99,7 @@
   <section class="ws-section ws-section--alt">
     <div class="container">
       <div class="row g-4 align-items-stretch">
-        <div class="col-lg-4">
+        <div class="col-lg-4" data-animasi="kiri">
           <span class="ws-eyebrow"><i class="bi bi-stars"></i> Tentang Desa</span>
           <h2 class="ws-title">{{ $web->judul_sambutan ?: 'Serba Serbi Desa' }}</h2>
           @if ($web->sambutan)
@@ -111,7 +111,7 @@
           <a href="{{ route('web.berita') }}" class="ws-btn ws-btn--primary">Jelajahi Kabar Desa <i class="bi bi-arrow-right"></i></a>
         </div>
 
-        <div class="{{ $statistik ? 'col-md-6 col-lg-4' : 'col-lg-8' }}">
+        <div class="{{ $statistik ? 'col-md-6 col-lg-4' : 'col-lg-8' }}" data-animasi="naik" data-jeda="100">
           <div class="ws-kartu">
             <h3><i class="bi bi-tags"></i> Kategori Berita</h3>
             @if ($kategori->isEmpty())
@@ -128,14 +128,14 @@
 
         @if ($statistik)
           @php $tot = max(1, $statistik['laki'] + $statistik['perempuan']); $pl = round($statistik['laki'] / $tot * 100); @endphp
-          <div class="col-md-6 col-lg-4">
+          <div class="col-md-6 col-lg-4" data-animasi="naik" data-jeda="220">
             <div class="ws-kartu">
               <h3><i class="bi bi-bar-chart"></i> Statistik Desa</h3>
               <div class="ws-stat">
-                <div><strong>{{ number_format($statistik['penduduk'], 0, ',', '.') }}</strong><small>Penduduk</small></div>
-                <div><strong>{{ number_format($statistik['keluarga'], 0, ',', '.') }}</strong><small>Kepala Keluarga</small></div>
-                <div><strong>{{ number_format($statistik['laki'], 0, ',', '.') }}</strong><small>Laki-laki</small></div>
-                <div><strong>{{ number_format($statistik['perempuan'], 0, ',', '.') }}</strong><small>Perempuan</small></div>
+                <div><strong data-hitung="{{ $statistik['penduduk'] }}">{{ number_format($statistik['penduduk'], 0, ',', '.') }}</strong><small>Penduduk</small></div>
+                <div><strong data-hitung="{{ $statistik['keluarga'] }}">{{ number_format($statistik['keluarga'], 0, ',', '.') }}</strong><small>Kepala Keluarga</small></div>
+                <div><strong data-hitung="{{ $statistik['laki'] }}">{{ number_format($statistik['laki'], 0, ',', '.') }}</strong><small>Laki-laki</small></div>
+                <div><strong data-hitung="{{ $statistik['perempuan'] }}">{{ number_format($statistik['perempuan'], 0, ',', '.') }}</strong><small>Perempuan</small></div>
               </div>
               <div class="ws-bar" role="img" aria-label="Laki-laki {{ $pl }} persen, perempuan {{ 100 - $pl }} persen">
                 <span style="width: {{ $pl }}%"></span><span style="width: {{ 100 - $pl }}%"></span>
@@ -157,10 +157,12 @@
   @if ($aparatur->isNotEmpty())
     <section class="ws-section ws-section--dark">
       <div class="container">
+        <div data-animasi="naik">
         <span class="ws-eyebrow"><i class="bi bi-people"></i> Pemerintahan</span>
         <h2 class="ws-title">Aparatur {{ $desa->sebutan_desa }}</h2>
         <p class="ws-lead mb-4">Perangkat {{ strtolower($desa->sebutan_desa) }} yang siap melayani warga.</p>
-        <div class="ws-aparatur" tabindex="0" aria-label="Daftar aparatur desa, geser untuk melihat semua">
+        </div>
+        <div class="ws-aparatur" data-animasi-anak tabindex="0" aria-label="Daftar aparatur desa, geser untuk melihat semua">
           @foreach ($aparatur as $p)
             <div class="ws-aparatur__item">
               <img src="{{ $p->foto_url }}" alt="Foto {{ $p->nama_lengkap }}" loading="lazy" />
@@ -178,12 +180,12 @@
   {{-- ===== Berita desa (grid) ===== --}}
   <section class="ws-section">
     <div class="container">
-      <div class="text-center mb-4">
+      <div class="text-center mb-4" data-animasi="naik">
         <span class="ws-eyebrow"><i class="bi bi-journal-text"></i> Artikel</span>
         <h2 class="ws-title">Berita Desa</h2>
       </div>
       @if ($kategori->isNotEmpty())
-        <div class="ws-chips justify-content-center mb-4">
+        <div class="ws-chips justify-content-center mb-4" data-animasi="naik" data-jeda="100">
           <a href="{{ route('web.berita') }}" class="active">Semua</a>
           @foreach ($kategori as $k)
             <a href="{{ route('web.kategori', $k->slug) }}">{{ $k->nama }}</a>
@@ -193,7 +195,7 @@
       @if ($grid->isEmpty())
         <div class="ws-kosong"><i class="bi bi-journal-x"></i>Belum ada berita.</div>
       @else
-        <div class="row g-4">
+        <div class="row g-4" data-animasi-anak>
           @foreach ($grid as $a)
             <div class="col-md-6 col-lg-4">@include('web._kartu', ['a' => $a])</div>
           @endforeach

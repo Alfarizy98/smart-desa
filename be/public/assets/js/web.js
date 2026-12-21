@@ -64,3 +64,41 @@
     setTimeout(langkah, jeda);
   })();
 })();
+
+/* Animasi scroll: [data-animasi] muncul saat masuk layar; [data-animasi-anak] memunculkan anak-anaknya bergiliran;
+   [data-hitung] = angka menghitung naik. Dilewati bila prefers-reduced-motion. */
+(function () {
+  "use strict";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("ws-anim");
+
+  const fmt = new Intl.NumberFormat("id-ID");
+  const hitung = (el) => {
+    const target = parseInt(el.dataset.hitung, 10) || 0, mulai = performance.now(), lama = 1400;
+    (function frame(t) {
+      const p = Math.min(1, (t - mulai) / lama), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt.format(Math.round(target * e));
+      if (p < 1) requestAnimationFrame(frame);
+    })(mulai);
+  };
+
+  const tampilkan = (el) => {
+    if (el.hasAttribute("data-animasi-anak")) {
+      [...el.children].forEach((anak, i) => {
+        anak.style.setProperty("--jeda", (parseInt(el.dataset.jedaAwal, 10) || 0) + Math.min(i, 10) * 90 + "ms");
+        anak.classList.add("tampil");
+        anak.addEventListener("transitionend", () => anak.classList.add("selesai"), { once: true });
+      });
+    } else {
+      if (el.dataset.jeda) el.style.setProperty("--jeda", el.dataset.jeda + "ms");
+      el.classList.add("tampil");
+    }
+    el.querySelectorAll("[data-hitung]").forEach(hitung);
+  };
+
+  const io = new IntersectionObserver((entri) => {
+    entri.forEach((x) => { if (x.isIntersecting) { tampilkan(x.target); io.unobserve(x.target); } });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+
+  document.querySelectorAll("[data-animasi], [data-animasi-anak]").forEach((el) => io.observe(el));
+})();
