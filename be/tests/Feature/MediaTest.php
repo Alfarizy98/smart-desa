@@ -12,7 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/** Aplikasi Web → Media Library: unggah, ubah, hapus (dilindungi bila dipakai), pemilih JSON, integrasi artikel & hero. */
+/** Modul Media Library: unggah, ubah, hapus (dilindungi bila dipakai), pemilih JSON, integrasi artikel & hero. */
 class MediaTest extends TestCase
 {
     use RefreshDatabase;
