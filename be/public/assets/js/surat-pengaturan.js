@@ -82,6 +82,7 @@
       setVal($('[name="_id"]', f), d.id);
       setVal($('[name="nama"]', f), d.nama);
       setVal($('[name="kode_klasifikasi"]', f), d.kode_klasifikasi);
+      setVal($('[name="kategori_surat_id"]', f), d.kategori_surat_id || "");
       setVal($('[name="masa_berlaku"]', f), d.masa_berlaku || "-");
       setVal($('[name="lampiran"]', f), d.lampiran || "");
       $$('[name="status"]', f).forEach((r) => { r.checked = r.value === d.status; });

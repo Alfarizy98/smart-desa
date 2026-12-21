@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\CetakSuratRequest;
 use App\Models\IdentitasDesa;
 use App\Models\JenisSurat;
+use App\Models\KategoriSurat;
 use App\Models\Penduduk;
 use App\Models\PermohonanSurat;
 use App\Services\SuratService;
@@ -34,12 +35,45 @@ class CetakSuratController extends Controller
 
     public function index(Request $request): View
     {
-        $basis = JenisSurat::where('aktif', true);
+        $q = trim((string) $request->query('q', ''));
+        $basis = JenisSurat::with('kategori:id,nama,deskripsi,urutan,aktif')->where('aktif', true);
+        $semuaSurat = (clone $basis)->filter($request->only('q'))
+            ->urut($request->query('sort'), $request->query('dir'))
+            ->get();
+
+        // Kelompokkan surat aktif berdasarkan kategori aktif sesuai urutan;
+        // surat tanpa kategori (atau berkategori nonaktif) masuk ke "Lainnya / Tanpa Kategori".
+        $kategoriAktif = KategoriSurat::aktif()->urut()->get();
+        $grup = collect();
+
+        foreach ($kategoriAktif as $kat) {
+            $items = $semuaSurat->where('kategori_surat_id', $kat->id)->values();
+            if ($q !== '' && $items->isEmpty()) {
+                continue;
+            }
+            $grup->push([
+                'id' => 'kat-'.$kat->id,
+                'nama' => $kat->nama,
+                'deskripsi' => $kat->deskripsi,
+                'surat' => $items,
+            ]);
+        }
+
+        $idAktif = $kategoriAktif->pluck('id')->all();
+        $tanpaKategori = $semuaSurat->filter(fn (JenisSurat $s) => ! $s->kategori_surat_id || ! in_array($s->kategori_surat_id, $idAktif, true))->values();
+        if ($tanpaKategori->isNotEmpty()) {
+            $grup->push([
+                'id' => 'kat-lain',
+                'nama' => 'Tanpa Kategori',
+                'deskripsi' => 'Jenis surat yang belum dikelompokkan ke kategori.',
+                'surat' => $tanpaKategori,
+            ]);
+        }
 
         return view('cetak-surat.index', [
-            'jenis' => (clone $basis)->filter($request->only('q'))
-                ->urut($request->query('sort'), $request->query('dir'))
-                ->paginate(25)->withQueryString(),
+            'kategoriGrup' => $grup,
+            'totalSurat' => $semuaSurat->count(),
+            'q' => $q,
             'semua' => (clone $basis)->orderBy('nama')->get(['id', 'nama']),
             'identitasDesa' => IdentitasDesa::ambil(),
             'activeKey' => 'cetak-surat',

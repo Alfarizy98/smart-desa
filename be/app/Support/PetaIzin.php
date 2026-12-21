@@ -25,7 +25,7 @@ class PetaIzin
         'kartu-keluarga' => 'kk',
         'mutasi' => 'mutasi',
         'kelahiran' => 'peristiwa', 'kematian' => 'peristiwa',
-        'jenis-surat' => 'surat_pengaturan', 'kode-isian' => 'surat_pengaturan', 'pengaturan-surat' => 'surat_pengaturan',
+        'jenis-surat' => 'surat_pengaturan', 'kategori-surat' => 'surat_pengaturan', 'kode-isian' => 'surat_pengaturan', 'pengaturan-surat' => 'surat_pengaturan',
         'cetak-surat' => 'surat_cetak',
         'permohonan-surat' => 'surat_permohonan',
         'surat' => 'surat_arsip', 'persyaratan-surat' => 'surat_arsip',

@@ -29,6 +29,7 @@ class JenisSuratRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'max:150', Rule::unique('jenis_surat', 'nama')->ignore($jenis)],
             'kode_klasifikasi' => ['required', 'string', 'max:30'],
+            'kategori_surat_id' => ['nullable', 'integer', Rule::exists('kategori_surat', 'id')],
             'masa_berlaku' => ['nullable', Rule::in(JenisSurat::MASA_BERLAKU)],
             'lampiran' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(['Aktif', 'Nonaktif'])],
@@ -41,6 +42,7 @@ class JenisSuratRequest extends FormRequest
         return [
             'nama' => 'nama surat',
             'kode_klasifikasi' => 'kode / klasifikasi',
+            'kategori_surat_id' => 'kategori surat',
             'masa_berlaku' => 'masa berlaku',
         ];
     }
@@ -53,6 +55,7 @@ class JenisSuratRequest extends FormRequest
         return [
             'nama' => $v['nama'],
             'kode_klasifikasi' => $v['kode_klasifikasi'],
+            'kategori_surat_id' => $v['kategori_surat_id'] ?? null,
             'masa_berlaku' => $v['masa_berlaku'] ?? null,
             'lampiran' => JenisSurat::parseLampiran($v['lampiran'] ?? null) ?: null,
             'aktif' => $v['status'] === 'Aktif',

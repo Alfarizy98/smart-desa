@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             KematianSeeder::class,
             PengaturanSuratSeeder::class,
             JenisSuratSeeder::class,
+            KategoriSuratSeeder::class,
             SyaratSuratSeeder::class,
             KodeIsianSeeder::class,
             SuratSeeder::class,

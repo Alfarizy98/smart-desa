@@ -18,6 +18,7 @@ use App\Http\Controllers\IndeksDesaController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\JdihController;
 use App\Http\Controllers\JenisSuratController;
+use App\Http\Controllers\KategoriSuratController;
 use App\Http\Controllers\KodeIsianController;
 use App\Http\Controllers\KelahiranController;
 use App\Http\Controllers\KeluargaController;
@@ -171,6 +172,11 @@ Route::prefix('jenis-surat')->name('jenis-surat.')->controller(JenisSuratControl
 Route::resource('jenis-surat', JenisSuratController::class)
     ->only(['index', 'store', 'update', 'destroy'])
     ->parameters(['jenis-surat' => 'jenisSurat']);
+
+/* ---------------------------------- Layanan Surat: kategori pengelompokan surat */
+Route::resource('kategori-surat', KategoriSuratController::class)
+    ->only(['index', 'store', 'update', 'destroy'])
+    ->parameters(['kategori-surat' => 'kategoriSurat']);
 
 /* ------------------------------- Layanan Surat: kode isian kustom template */
 Route::get('kode-isian/daftar', [KodeIsianController::class, 'daftar'])->name('kode-isian.daftar');

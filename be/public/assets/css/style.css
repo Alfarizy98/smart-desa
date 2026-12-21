@@ -2171,6 +2171,74 @@ button.status-pill { cursor: pointer; font-family: inherit; }
   transform: translateY(-2px);
 }
 
+/* Kartu Kategori Cetak Surat (dropdown otomatis saat hover / klik) */
+.surat-cat-card {
+  background: var(--sd-surface);
+  border: 1px solid var(--sd-border);
+  border-radius: var(--sd-radius);
+  box-shadow: var(--sd-shadow-sm);
+  overflow: hidden;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.surat-cat-card:hover,
+.surat-cat-card.is-open {
+  border-color: rgba(var(--sd-primary-rgb), .35);
+  box-shadow: 0 8px 22px rgba(15, 34, 56, .08);
+}
+.surat-cat-card__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  padding: 1rem 1.25rem;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: var(--sd-heading);
+}
+.surat-cat-card__meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.surat-cat-card__meta strong {
+  display: block;
+  font-size: .98rem;
+  color: var(--sd-heading);
+}
+.surat-cat-card__meta small {
+  display: block;
+  font-size: .8rem;
+  color: var(--sd-text-muted);
+}
+.surat-cat-card__chev {
+  color: var(--sd-text-muted);
+  transition: transform .22s ease, color .2s ease;
+}
+.surat-cat-card__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .24s ease;
+}
+.surat-cat-card__inner {
+  overflow: hidden;
+  border-top: 1px solid transparent;
+  transition: border-color .2s ease;
+}
+.surat-cat-card.is-open .surat-cat-card__body,
+.surat-cat-card:hover .surat-cat-card__body {
+  grid-template-rows: 1fr;
+}
+.surat-cat-card.is-open .surat-cat-card__inner,
+.surat-cat-card:hover .surat-cat-card__inner {
+  border-top-color: var(--sd-border);
+}
+.surat-cat-card.is-open .surat-cat-card__chev,
+.surat-cat-card:hover .surat-cat-card__chev {
+  transform: rotate(180deg);
+  color: var(--sd-primary);
+}
+
 /* ==========================================================================
    Media Library (grid, unggah tarik-lepas, rincian) + modal pemilih media
    ========================================================================== */

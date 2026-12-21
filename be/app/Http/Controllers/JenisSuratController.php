@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\JenisSuratRequest;
 use App\Models\IdentitasDesa;
 use App\Models\JenisSurat;
+use App\Models\KategoriSurat;
 use App\Models\Penduduk;
 use App\Support\KodeIsianRegistry;
 use App\Support\SuratMerge;
@@ -28,11 +29,12 @@ class JenisSuratController extends Controller
             ? (int) $request->query('per_page') : 15;
 
         return view('jenis-surat.index', [
-            'jenis' => JenisSurat::query()
+            'jenis' => JenisSurat::with('kategori:id,nama')
                 ->filter($request->query())
                 ->urut($request->query('sort'), $request->query('dir'))
                 ->paginate($perPage)
                 ->withQueryString(),
+            'kategoriList' => KategoriSurat::urut()->get(['id', 'nama', 'aktif']),
             'stats' => JenisSurat::stats(),
             'masaBerlaku' => JenisSurat::MASA_BERLAKU,
             'identitasDesa' => IdentitasDesa::ambil(),

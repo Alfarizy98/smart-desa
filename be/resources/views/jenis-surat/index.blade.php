@@ -19,6 +19,9 @@
             <p>Kelola jenis dan template surat yang dilayani {{ $identitasDesa->sebutan_desa }} {{ $identitasDesa->nama_desa }}.</p>
           </div>
           <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-ghost d-inline-flex align-items-center gap-2" href="{{ route('kategori-surat.index') }}">
+              <i class="bi bi-folder2-open"></i> Kategori Surat
+            </a>
             <a class="btn btn-ghost d-inline-flex align-items-center gap-2" href="{{ route('persyaratan-surat.index') }}">
               <i class="bi bi-file-earmark-check"></i> Persyaratan
             </a>
@@ -73,6 +76,16 @@
           </div>
           <div class="card-body">
             <div class="row g-3">
+              <div class="col-12 col-md-4 col-lg-3">
+                <label class="form-label" for="fKategori">Kategori</label>
+                <select class="form-select" id="fKategori" name="kategori">
+                  <option value="">Semua Kategori</option>
+                  @foreach ($kategoriList as $k)
+                    <option value="{{ $k->id }}" @selected((string) request('kategori') === (string) $k->id)>{{ $k->nama }}</option>
+                  @endforeach
+                  <option value="kosong" @selected(request('kategori') === 'kosong')>Tanpa Kategori</option>
+                </select>
+              </div>
               <div class="col-6 col-md-4 col-lg-3">
                 <label class="form-label" for="fStatus">Status</label>
                 <select class="form-select" id="fStatus" name="status">
@@ -137,6 +150,7 @@
                   <th scope="col">No</th>
                   <th scope="col">Aksi</th>
                   <th scope="col"><a class="text-reset text-decoration-none" href="{{ $sortLink('nama') }}">Nama Surat <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
+                  <th scope="col">Kategori</th>
                   <th scope="col"><a class="text-reset text-decoration-none" href="{{ $sortLink('kode_klasifikasi') }}">Kode / Klasifikasi <i class="bi bi-arrow-down-up small text-soft"></i></a></th>
                   <th scope="col">Lampiran</th>
                   <th scope="col">Sumber</th>
@@ -156,7 +170,7 @@
                           <button class="btn btn-ghost" type="button" title="Ubah" aria-label="Ubah {{ $s->nama }}"
                                   data-bs-toggle="modal" data-bs-target="#editSuratModal"
                                   data-action="{{ route('jenis-surat.update', $s) }}"
-                                  data-jenis="{{ json_encode(['id' => $s->id, 'nama' => $s->nama, 'kode_klasifikasi' => $s->kode_klasifikasi, 'masa_berlaku' => $s->masa_berlaku ?? '-', 'lampiran' => $s->lampiran_teks, 'status' => $s->aktif ? 'Aktif' : 'Nonaktif', 'boleh_non_warga' => $s->boleh_non_warga]) }}"><i class="bi bi-pencil text-warning"></i></button>
+                                  data-jenis="{{ json_encode(['id' => $s->id, 'nama' => $s->nama, 'kode_klasifikasi' => $s->kode_klasifikasi, 'kategori_surat_id' => $s->kategori_surat_id, 'masa_berlaku' => $s->masa_berlaku ?? '-', 'lampiran' => $s->lampiran_teks, 'status' => $s->aktif ? 'Aktif' : 'Nonaktif', 'boleh_non_warga' => $s->boleh_non_warga]) }}"><i class="bi bi-pencil text-warning"></i></button>
                           <a class="btn btn-ghost" href="{{ route('jenis-surat.template', $s) }}" title="Ubah template" aria-label="Ubah template {{ $s->nama }}"><i class="bi bi-file-earmark-code text-primary"></i></a>
                         @endif
                         <form method="post" action="{{ route('jenis-surat.duplikat', $s) }}" class="d-inline">
@@ -182,13 +196,20 @@
                       {{ $s->nama }}
                       @if (! $s->template_html)<span class="badge-soft is-pending ms-1" title="Template belum disusun">Tanpa template</span>@endif
                     </td>
+                    <td>
+                      @if ($s->kategori)
+                        <span class="badge-soft is-info">{{ $s->kategori->nama }}</span>
+                      @else
+                        <span class="text-soft small">—</span>
+                      @endif
+                    </td>
                     <td class="mono">{{ $s->kode_klasifikasi }}</td>
                     <td class="text-muted-2 small">{{ $s->lampiran_teks ?: '—' }}</td>
                     <td><span class="badge-soft {{ $s->isSistem() ? 'is-inactive' : 'is-pending' }}">{{ $s->sumber }}</span></td>
                     <td><span class="badge-soft {{ $s->aktif ? 'is-active' : 'is-inactive' }}">{{ $s->aktif ? 'Aktif' : 'Nonaktif' }}</span></td>
                   </tr>
                 @empty
-                  <tr><td colspan="8">
+                  <tr><td colspan="9">
                     <div class="empty-state"><i class="bi bi-envelope-paper"></i><p>Tidak ada jenis surat yang cocok dengan filter.</p></div>
                   </td></tr>
                 @endforelse
@@ -240,6 +261,16 @@
                 <input type="text" class="form-control @if($modalError === $mode) @error('nama') is-invalid @enderror @endif" id="{{ $p }}Nama" name="nama" value="{{ $o('nama') }}"
                        placeholder="mis. Surat Keterangan Domisili" required maxlength="150" />
                 <x-ferr for="nama" pesan="Nama surat wajib diisi." />
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="{{ $p }}Kategori">Kategori Surat</label>
+                <select class="form-select" id="{{ $p }}Kategori" name="kategori_surat_id">
+                  <option value="">- Tanpa Kategori -</option>
+                  @foreach ($kategoriList as $k)
+                    <option value="{{ $k->id }}" @selected((string) $o('kategori_surat_id') === (string) $k->id)>{{ $k->nama }}{{ $k->aktif ? '' : ' (Nonaktif)' }}</option>
+                  @endforeach
+                </select>
+                <div class="form-hint">Dipakai untuk mengelompokkan surat di halaman Cetak Surat.</div>
               </div>
               <div class="row g-3 mb-3">
                 <div class="col-6">

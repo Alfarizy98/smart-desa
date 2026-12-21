@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
@@ -48,12 +49,20 @@ class JenisSurat extends Model
         return array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $teks)))));
     }
 
+    public function kategori(): BelongsTo
+    {
+        return $this->belongsTo(KategoriSurat::class, 'kategori_surat_id');
+    }
+
     public function scopeFilter(Builder $q, array $in): Builder
     {
         return $q
             ->when($in['q'] ?? null, fn ($q, $v) => $q->where(fn ($q) => $q
                 ->where('nama', 'like', "%{$v}%")
                 ->orWhere('kode_klasifikasi', 'like', "%{$v}%")))
+            ->when($in['kategori'] ?? null, fn ($q, $v) => $v === 'kosong'
+                ? $q->whereNull('kategori_surat_id')
+                : $q->where('kategori_surat_id', (int) $v))
             ->when($in['status'] ?? null, fn ($q, $v) => $q->where('aktif', $v === 'Aktif'))
             ->when($in['sumber'] ?? null, fn ($q, $v) => $q->where('sumber', $v));
     }
