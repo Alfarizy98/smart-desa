@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Pengaduan;
 use App\Models\PermohonanSurat;
 use App\Models\User;
+use App\Models\WargaAkun;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
@@ -13,7 +14,8 @@ use Illuminate\Support\HtmlString;
  * Notifikasi topbar = pekerjaan yang menunggu tindakan operator, diturunkan
  * langsung dari data (tanpa tabel notifikasi):
  *  - permohonan surat "Sedang Diperiksa" (perlu diproses) & "Menunggu Tandatangan";
- *  - pengaduan warga berstatus "Baru".
+ *  - pengaduan warga berstatus "Baru";
+ *  - pendaftar Layanan Mandiri yang menunggu kode OTP.
  * Hanya modul yang boleh dilihat pengguna yang ikut. Begitu statusnya berubah,
  * notifikasi hilang sendiri. "Belum dibaca" = masuk setelah users.notifikasi_dibaca_at.
  */
@@ -64,6 +66,20 @@ class Notifikasi
                     'waktu' => $p->created_at,
                     'url' => route('pengaduan.show', $p),
                     'baru' => ! $dibaca || $p->created_at?->gt($dibaca),
+                ]));
+        }
+
+        if ($user->boleh('warga_akun')) {
+            WargaAkun::with('penduduk')->where('status', WargaAkun::MENUNGGU)
+                ->latest('diminta_at')->limit(self::BATAS_SUMBER)->get()
+                ->each(fn (WargaAkun $a) => $item->push([
+                    'jenis' => 'Layanan Mandiri',
+                    'ikon' => 'bi-person-badge-fill',
+                    'tint' => 'tint-green',
+                    'teks' => new HtmlString('<b>'.e($a->penduduk->nama).'</b> meminta kode OTP Layanan Mandiri'),
+                    'waktu' => $a->diminta_at,
+                    'url' => route('warga-akun.index', ['q' => $a->penduduk->nik]),
+                    'baru' => ! $dibaca || $a->diminta_at->gt($dibaca),
                 ]));
         }
 

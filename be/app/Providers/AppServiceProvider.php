@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use App\Models\HakAkses;
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -17,10 +20,25 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Ability "modul.aksi" (mis. @can('penduduk.tambah')) → matriks hak akses pengguna.
-        Gate::before(function (User $user, string $ability) {
+        Gate::before(function ($user, string $ability) {
+            if (! $user instanceof User) {
+                return false; // akun warga tidak pernah punya izin admin
+            }
             [$modul, $aksi] = array_pad(explode('.', $ability, 2), 2, 'lihat');
 
             return isset(HakAkses::daftarModul()[$modul]) ? $user->boleh($modul, $aksi) : null;
+        });
+
+        // Form publik tanpa login: rem spam & tebak-tebakan. Batas per jam dibuat longgar
+        // karena satu alamat IP bisa dipakai banyak warga (Wi-Fi balai desa, operator seluler).
+        RateLimiter::for('layanan-publik', function (Request $request) {
+            $penuh = fn () => back()->withInput($request->except(['_token', 'lampiran', 'pin', 'pin_confirmation', 'otp']))
+                ->with('gagal', 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.');
+
+            return [
+                Limit::perMinute(8)->by('layanan-menit:'.$request->ip())->response($penuh),
+                Limit::perHour(60)->by('layanan-jam:'.$request->ip())->response($penuh),
+            ];
         });
     }
 }

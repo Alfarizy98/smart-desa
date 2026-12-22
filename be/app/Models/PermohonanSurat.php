@@ -8,8 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Permohonan surat dari warga/non-warga (layanan mandiri; sementara diinput
- * operator). Lihat migration untuk alur status.
+ * Permohonan surat dari warga/non-warga — dicatat operator
+ * atau diajukan sendiri lewat Layanan Mandiri (kolom `sumber`). Lihat migration untuk alur status.
  */
 class PermohonanSurat extends Model
 {
@@ -20,6 +20,10 @@ class PermohonanSurat extends Model
     protected $casts = [
         'tanggal_kirim' => 'datetime',
     ];
+
+    public const OPERATOR = 'Operator';
+
+    public const ONLINE = 'Online';
 
     public const BELUM_LENGKAP = 'Belum Lengkap';
 

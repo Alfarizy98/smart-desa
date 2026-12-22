@@ -23,6 +23,8 @@
           ['Kategori', 'Kategori Artikel', 'bi-tags'],
           ['Jdih', 'JDIH', 'bi-bank2'],
           ['Sotk', 'SOTK', 'bi-diagram-3'],
+          ['Pengaduan', 'Pengaduan', 'bi-megaphone'],
+          ['Mandiri', 'Layanan Mandiri', 'bi-person-badge'],
           ['Luar', 'Tautan Luar', 'bi-box-arrow-up-right'],
           ['Beranda', 'Beranda', 'bi-house-door'],
       ];

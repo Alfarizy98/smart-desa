@@ -175,6 +175,7 @@
                     <label class="form-label" for="statusCatatan">Catatan <span class="text-muted-2 fw-normal">(opsional)</span></label>
                     <textarea class="form-control @error('catatan') is-invalid @enderror" id="statusCatatan" name="catatan" rows="2" maxlength="500" placeholder="Mis. alasan penolakan / hasil tindak lanjut">{{ old('catatan') }}</textarea>
                     <x-ferr for="catatan" pesan="Catatan maksimal 500 karakter." />
+                    <div class="form-text"><i class="bi bi-eye"></i> Catatan dan tanggapan terlihat oleh pelapor di halaman cek status.</div>
                   </div>
                   <button type="submit" class="btn btn-soft w-100 d-inline-flex align-items-center justify-content-center gap-2">
                     <i class="bi bi-check2"></i> Simpan Status

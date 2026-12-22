@@ -12,7 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['izin' => \App\Http\Middleware\CekIzin::class]);
+        $middleware->alias(['izin' => \App\Http\Middleware\CekIzin::class, 'warga' => \App\Http\Middleware\WargaMasuk::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('beranda'));
     })

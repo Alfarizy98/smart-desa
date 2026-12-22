@@ -16,6 +16,8 @@ class Pengaduan extends Model
 
     protected $guarded = ['id'];
 
+    protected $hidden = ['kode_lacak'];
+
     protected $casts = [
         'anonim' => 'boolean',
         'tanggal_lapor' => 'date',
@@ -90,14 +92,24 @@ class Pengaduan extends Model
         return $this->lampiran ? basename($this->lampiran) : null;
     }
 
-    /** "PGD-2026-013" — nomor urut per tahun berikutnya (untuk layanan mandiri). */
+    /** "PGD-2026-013" — nomor urut per tahun berikutnya. */
     public static function kodeBaru(?int $tahun = null): string
     {
         $tahun ??= (int) now()->year;
-        $akhir = static::where('kode_tiket', 'like', "PGD-{$tahun}-%")->max('kode_tiket');
-        $urut = $akhir ? (int) substr($akhir, -3) + 1 : 1;
+        $awalan = "PGD-{$tahun}-";
+        // Dibandingkan sebagai angka: urutan teks salah begitu nomor melewati 999
+        $maks = static::where('kode_tiket', 'like', $awalan.'%')->pluck('kode_tiket')
+            ->map(fn ($k) => (int) substr($k, strlen($awalan)))->max() ?? 0;
 
-        return sprintf('PGD-%d-%03d', $tahun, $urut);
+        return sprintf('%s%03d', $awalan, $maks + 1);
+    }
+
+    /** Kode rahasia pelapor untuk cek status: 8 karakter tanpa huruf/angka yang mirip (0/O, 1/I/L). */
+    public static function kodeLacakBaru(): string
+    {
+        $huruf = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+        return collect(range(1, 8))->map(fn () => $huruf[random_int(0, strlen($huruf) - 1)])->implode('');
     }
 
     public function scopeFilter(Builder $q, array $in): Builder

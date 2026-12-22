@@ -27,6 +27,7 @@ class WebPublikTest extends TestCase
 
     public function test_beranda_publik_tanpa_login(): void
     {
+        WebMenu::create(['judul' => 'Situs Luar', 'tipe_tautan' => WebMenu::LUAR, 'target' => 'https://contoh.example.id', 'buka_tab_baru' => true, 'urutan' => 9, 'status' => 'Aktif']);
         $res = $this->get('/')->assertOk()
             ->assertSee('Sukamaju')
             ->assertSee('Berita &amp; Pengumuman', false)
@@ -36,7 +37,7 @@ class WebPublikTest extends TestCase
 
         // Navbar dari web_menu: aktif saja, submenu di dropdown, tautan luar tab baru
         $res->assertSee('Profil Desa')->assertSee('Sejarah Desa')
-            ->assertSee('href="https://lapor.go.id" target=_blank rel=noopener', false)
+            ->assertSee('href="https://contoh.example.id" target=_blank rel=noopener', false)
             ->assertDontSee('class="nav-link " href="'.url('/halaman/galeri').'"', false);
 
         // Sekilas info dari pengaturan

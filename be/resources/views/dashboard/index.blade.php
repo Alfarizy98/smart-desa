@@ -35,6 +35,25 @@
           </div>
         </div>
 
+        @if ($mintaOtp?->isNotEmpty())
+          <!-- ===== KODE OTP LAYANAN MANDIRI ===== -->
+          <section class="card mb-4" aria-labelledby="otpJudul">
+            <div class="card-header d-flex align-items-center justify-content-between gap-2">
+              <h2 class="card-title" id="otpJudul">Permintaan kode OTP Layanan Mandiri</h2>
+              <a class="small text-decoration-none" href="{{ route('warga-akun.index') }}">Semua akun warga</a>
+            </div>
+            <div class="card-body">
+              <p class="text-muted-2 small mb-2">Pastikan yang meminta benar orangnya (cocokkan KTP atau telepon dulu) sebelum memberikan kode.</p>
+              @foreach ($mintaOtp as $a)
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 py-2 @unless ($loop->last) border-bottom @endunless">
+                  @include('warga-akun._identitas', ['a' => $a])
+                  @include('warga-akun._kode', ['a' => $a])
+                </div>
+              @endforeach
+            </div>
+          </section>
+        @endif
+
         <!-- ===== KARTU STATISTIK ===== -->
         <div class="row g-3 mb-4">
           @foreach ($kartu as [$label, $tint, $ikon, $nilai, $baru, $kaki, $detail, $ekspor])

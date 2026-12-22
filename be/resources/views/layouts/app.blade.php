@@ -167,6 +167,14 @@
             </a>
           </li>
           @endif
+          @if($bisa('warga_akun'))
+          <li class="sidebar__item">
+            <a href="{{ route('warga-akun.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'warga-akun') active @endif" @if(($activeKey ?? '') === 'warga-akun') aria-current="page" @endif>
+              <i class="bi bi-person-badge-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Akun Warga</span>
+            </a>
+          </li>
+          @endif
           @if($bisa('jdih'))
           <li class="sidebar__item">
             <a href="{{ route('jdih.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'jdih') active @endif" @if(($activeKey ?? '') === 'jdih') aria-current="page" @endif>
@@ -285,6 +293,7 @@
                     'persyaratan-surat' => ['Layanan Surat', 'Daftar Persyaratan'],
                     'statistik' => ['Statistik', 'Indeks Desa'],
                     'pengaduan' => ['Layanan Mandiri', 'Pengaduan Warga'],
+                    'warga-akun' => ['Layanan Mandiri', 'Akun Warga'],
                     'pengguna' => ['Sistem', 'Pengguna'],
                     'tema' => ['Pengaturan', 'Tema Web'],
                     'pengaturan' => ['Pengaturan', 'Pengaturan Umum'],

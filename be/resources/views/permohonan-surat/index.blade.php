@@ -188,7 +188,8 @@
                       @endif
                     </div>
                   </td>
-                  <td>{!! $p->no_antrean ? '<span class="mono">'.e($p->no_antrean).'</span>' : '<span class="text-soft">-</span>' !!}</td>
+                  <td>{!! $p->no_antrean ? '<span class="mono">'.e($p->no_antrean).'</span>' : '<span class="text-soft">-</span>' !!}
+                    @if ($p->sumber === PS::ONLINE)<div><span class="badge-soft is-info" title="Diajukan warga lewat situs web">Online</span></div>@endif</td>
                   <td class="mono">{{ $p->nik_pemohon ?? '—' }}</td>
                   <td class="fw-semibold">{{ $p->nama_pemohon }}</td>
                   <td class="mono">{{ $p->no_hp ?? '—' }}</td>

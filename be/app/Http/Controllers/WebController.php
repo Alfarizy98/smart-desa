@@ -228,7 +228,7 @@ class WebController extends Controller
         ]);
     }
 
-    /** Ikon pintasan di hero: halaman statis yang terbit (urut menu) + Berita. */
+    /** Ikon pintasan di hero: halaman statis yang terbit (urut menu) + Berita + Pengaduan. */
     private function pintasan(): array
     {
         // [nama ikon di web/_ikon-desa, warna]; slug lain memakai ikon 'dokumen'
@@ -241,6 +241,7 @@ class WebController extends Controller
         $hasil = HalamanStatis::terbit()->orderBy('id')->limit(7)->get(['judul', 'slug', 'tipe_tautan', 'target', 'buka_tab_baru'])
             ->map(fn ($h) => [$h->judul, $h->href_tujuan, ...($ikon[$h->slug] ?? ['dokumen', '#495057'])])->all();
         array_splice($hasil, min(3, count($hasil)), 0, [['Arsip Berita', route('web.berita'), 'arsip-berita', '#f08c00']]);
+        $hasil[] = ['Pengaduan', route('web.pengaduan'), 'pengaduan', '#c2255c'];
 
         return $hasil;
     }

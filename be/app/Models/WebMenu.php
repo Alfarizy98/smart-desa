@@ -33,10 +33,14 @@ class WebMenu extends Model
 
     public const SOTK = 'SOTK';
 
+    public const PENGADUAN = 'Pengaduan';
+
+    public const MANDIRI = 'Layanan Mandiri';
+
     /** Menu utama tanpa tujuan (href "#") — hanya wadah dropdown submenu. */
     public const TANPA = 'Tanpa Tautan';
 
-    public const TIPE = [self::BERANDA, self::HALAMAN, self::KATEGORI, self::JDIH, self::SOTK, self::LUAR, self::TANPA];
+    public const TIPE = [self::BERANDA, self::HALAMAN, self::KATEGORI, self::JDIH, self::SOTK, self::PENGADUAN, self::MANDIRI, self::LUAR, self::TANPA];
 
     /** tipe => kelas badge (selaras FE). */
     public const BADGE = [
@@ -45,6 +49,8 @@ class WebMenu extends Model
         self::KATEGORI => 'is-pending',
         self::JDIH => 'is-info',
         self::SOTK => 'is-active',
+        self::PENGADUAN => 'is-info',
+        self::MANDIRI => 'is-info',
         self::LUAR => 'is-purple',
         self::TANPA => 'is-inactive',
     ];

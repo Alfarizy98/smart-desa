@@ -6,15 +6,15 @@ use App\Http\Requests\PermohonanSuratRequest;
 use App\Models\JenisSurat;
 use App\Models\PermohonanSurat;
 use App\Models\Penduduk;
+use App\Support\NomorUnik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
  * Permohonan Surat (langkah 6 modul Surat). Operator mencatat permohonan
- * (layanan mandiri warga menyusul bersama modul login), memeriksa, lalu
+ * (pengajuan oleh warga menyusul di Layanan Mandiri), memeriksa, lalu
  * memproses lewat alur Cetak Surat (?permohonan=ID). Penerbitan surat
  * memindahkan status ke Menunggu Tandatangan (SuratService::terbitkan).
  */
@@ -45,7 +45,7 @@ class PermohonanSuratController extends Controller
 
     public function store(PermohonanSuratRequest $request): RedirectResponse
     {
-        $p = $this->simpanAman(fn () => DB::transaction(fn () => PermohonanSurat::create($request->dataPermohonan() + [
+        $p = $this->simpanAman(fn () => NomorUnik::simpan(fn () => PermohonanSurat::create($request->dataPermohonan() + [
             'no_antrean' => PermohonanSurat::antreanBerikutnya(),
             'tanggal_kirim' => now(),
             'status' => PermohonanSurat::DIPERIKSA,

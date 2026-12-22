@@ -9,6 +9,7 @@ use App\Models\PemerintahDesa;
 use App\Models\Penduduk;
 use App\Models\PermohonanSurat;
 use App\Models\Surat;
+use App\Models\WargaAkun;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -77,6 +78,9 @@ class DashboardController extends Controller
             'terbaru' => Penduduk::with('wilayahRt.parent.parent')->latest('id')->limit(6)->get(),
             'aktivitas' => $this->aktivitas(),
             'permohonan' => $permohonan,
+            // Kode OTP hanya untuk petugas yang boleh memprosesnya, bukan peran lihat-saja
+            'mintaOtp' => $request->user()->can('warga_akun.ubah')
+                ? WargaAkun::with('penduduk')->perluKode()->latest('diminta_at')->limit(5)->get() : null,
             'jumlahPermohonan' => PermohonanSurat::whereIn('status', self::PERMOHONAN_TERBUKA)->count(),
             'wilayah' => [
                 'dusun' => Wilayah::where('level', 'dusun')->where('locked', false)->count(),

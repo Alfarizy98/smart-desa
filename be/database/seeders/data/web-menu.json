@@ -71,22 +71,22 @@
   },
   {
     "id": 8,
-    "judul": "Permohonan Surat Online",
-    "tipe_tautan": "Tautan Luar",
-    "target": "https://layanan.sukamaju.desa.id/surat",
-    "induk_id": 7,
-    "urutan": 1,
-    "buka_tab_baru": true,
+    "judul": "Layanan Mandiri",
+    "tipe_tautan": "Layanan Mandiri",
+    "target": "/layanan-mandiri",
+    "induk_id": null,
+    "urutan": 7,
+    "buka_tab_baru": false,
     "status": "Aktif"
   },
   {
     "id": 9,
     "judul": "Pengaduan Warga",
-    "tipe_tautan": "Tautan Luar",
-    "target": "https://lapor.go.id",
+    "tipe_tautan": "Pengaduan",
+    "target": "/pengaduan",
     "induk_id": 7,
     "urutan": 2,
-    "buka_tab_baru": true,
+    "buka_tab_baru": false,
     "status": "Aktif"
   },
   {

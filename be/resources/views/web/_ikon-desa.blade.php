@@ -22,6 +22,8 @@
     'galeri' => '<rect x="5" y="9" width="38" height="30" rx="3" '.$t.'/><circle cx="34" cy="17" r="3"/><path d="m10 27 7-8 7 7"/><path d="M5 30.5c10-3.5 26-3.5 38-1"/><path d="M10 35c7-2.5 21-2.5 28 0"/>',
     // Kentongan: alat komunikasi khas desa
     'kontak' => '<path d="M12 8h24M24 8v5"/><rect x="18" y="13" width="12" height="27" rx="6" '.$t.'/><path d="M24 19.5v14" stroke-width="3.2"/><path d="m33 31 7.5-7.5"/><circle cx="41.5" cy="22.5" r="2.2" fill="currentColor"/><path d="M13 22c-2 2.4-2 5.6 0 8M8.5 19c-3.5 4.2-3.5 9.8 0 14"/>',
+    // Pengeras suara
+    'pengaduan' => '<path d="M8 19h9l17-9v28l-17-9H8Z" '.$t.'/><path d="M13 29l3 11h5l-3-10"/><path d="M39 19c2 3 2 7 0 10"/>',
     // Cadangan: lembar halaman
     'dokumen' => '<path d="M12 6h17l7 7v29H12Z" '.$t.'/><path d="M29 6v7h7M17 20h14M17 26h14M17 32h9"/>',
   ];

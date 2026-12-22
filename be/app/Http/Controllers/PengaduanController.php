@@ -17,7 +17,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Pengaduan warga. Pengaduan masuk dari layanan mandiri (menyusul); admin
+ * Pengaduan warga. Pengaduan masuk dari situs publik (WebLayananController); admin
  * melihat, menanggapi, mengubah status, menghapus, dan mengekspor.
  */
 class PengaduanController extends Controller

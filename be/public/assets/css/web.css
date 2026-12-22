@@ -569,3 +569,53 @@ body.ws { font-size: 16px; line-height: 1.6; color: #1f2933; }
 .ws-pintas a { color: var(--ws-ink); }
 .ws-pintas .ws-ikon-desa { color: var(--ws-green) !important; }
 .ws-pintas a:hover { color: var(--ws-green); }
+
+/* =============================================================================
+   Layanan warga: /pengaduan & /layanan-mandiri
+   ============================================================================= */
+.ws-band--rata { --ws-tarik: 0rem; }
+.ws-sempit { max-width: 760px; }
+.ws-form fieldset + fieldset { margin-top: 2.25rem; }
+.ws-form fieldset + .ws-btn { margin-top: 1.75rem; }
+.ws-form legend { float: none; font-size: 1.15rem; font-weight: 700; margin-bottom: 1rem; }
+.ws-form .form-label { font-weight: 600; font-size: .92rem; margin-bottom: .3rem; }
+.ws-form .form-label span { font-weight: 400; color: var(--ws-muted); }
+.ws-form .form-control, .ws-form .form-select { border-radius: var(--ws-radius); padding-top: .55rem; padding-bottom: .55rem; }
+.ws-form .form-control:focus, .ws-form .form-select:focus, .ws-form .form-check-input:focus { border-color: var(--ws-green); box-shadow: 0 0 0 .2rem rgba(var(--ws-green-rgb), .18); }
+.ws-form .form-check-input:checked { background-color: var(--ws-green); border-color: var(--ws-green); }
+.ws-form .form-control::placeholder { color: #8a959e; text-transform: none; }
+.ws-btn:disabled { opacity: .65; }
+.ws-btn:focus-visible { outline: 3px solid rgba(var(--ws-green-rgb), .4); outline-offset: 2px; }
+.ws-jebakan { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ws-urutan { padding-left: 1.2rem; }
+.ws-urutan li { margin-bottom: .6rem; padding-left: .25rem; }
+.ws-urutan a, .ws-form .form-text a { color: var(--ws-green); text-decoration: underline; }
+.ws-tiket { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.5rem; border: 1px solid var(--ws-line); border-radius: var(--ws-radius); padding: 1rem 1.25rem; }
+.ws-tiket small { display: block; color: var(--ws-muted); }
+.ws-tiket strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ws-tiket .ws-btn { margin-left: auto; }
+@media (max-width: 575.98px) { .ws-tiket .ws-btn { margin-left: 0; } }
+.ws-status { font-weight: 600; font-size: .8rem; padding: .15rem .55rem; border-radius: 4px; background: #e7f1f8; color: #0b4f79; }
+.ws-status.is-diproses, .ws-status.is-sedang-diperiksa, .ws-status.is-menunggu-tandatangan { background: #fff3d6; color: #6b4a00; }
+.ws-status.is-selesai, .ws-status.is-siap-diambil, .ws-status.is-sudah-diambil { background: #ddf3e6; color: #0f5132; }
+.ws-status.is-ditolak, .ws-status.is-belum-lengkap { background: #fbe3e4; color: #842029; }
+.ws-status.is-dibatalkan { background: #e9ecef; color: #495057; }
+.ws-teks { white-space: pre-line; overflow-wrap: anywhere; margin: .35rem 0 0; }
+.ws-lampiran { max-width: 100%; max-height: 260px; margin-top: 1rem; border: 1px solid var(--ws-line); border-radius: var(--ws-radius); }
+.ws-tanggapan { padding: 1rem 0; border-bottom: 1px solid var(--ws-line); }
+.ws-tanggapan strong { color: var(--ws-ink); }
+.ws-akun { max-width: 460px; margin: 0 auto; padding: 2.5rem 0 4rem; }
+.ws-akun h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: .35rem; }
+.ws-akun__ket { color: var(--ws-muted); margin-bottom: 1.5rem; }
+.ws-akun .ws-btn { justify-content: center; }
+.ws-akun form > .ws-btn { width: 100%; }
+.ws-akun__lain { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--ws-line); }
+.ws-akun a.ws-tautan { color: var(--ws-green); text-decoration: underline; }
+.ws-tahap { display: flex; gap: .5rem; list-style: none; padding: 0; margin: 0 0 1.75rem; font-size: .85rem; color: var(--ws-muted); }
+.ws-tahap li { flex: 1; border-top: 3px solid var(--ws-line); padding-top: .45rem; }
+.ws-tahap .is-lewat, .ws-tahap .is-kini { border-color: var(--ws-green); }
+.ws-tahap .is-kini { color: var(--ws-ink); font-weight: 600; }
+.ws-ringkas { display: grid; grid-template-columns: auto 1fr; gap: .5rem 1.25rem; margin: 0 0 1.5rem; }
+.ws-ringkas dt { font-weight: 400; color: var(--ws-muted); }
+.ws-ringkas dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ws-kode-isi { font-size: 1.25rem; letter-spacing: .3em; font-variant-numeric: tabular-nums; }

@@ -42,6 +42,11 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        // Akun warga Layanan Mandiri
+        'warga' => [
+            'driver' => 'session',
+            'provider' => 'warga_akun',
+        ],
     ],
 
     /*
@@ -65,6 +70,10 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+        'warga_akun' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\WargaAkun::class,
         ],
 
         // 'users' => [

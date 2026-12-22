@@ -6,6 +6,9 @@ use App\Http\Controllers\ArtikelKategoriController;
 use App\Http\Controllers\HalamanStatisController;
 use App\Http\Controllers\PengaturanWebController;
 use App\Http\Controllers\WebController;
+use App\Http\Controllers\WebLayananController;
+use App\Http\Controllers\WebMandiriController;
+use App\Http\Controllers\WargaAkunController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\WebMenuController;
 use App\Http\Controllers\WebSectionController;
@@ -56,6 +59,33 @@ Route::name('web.')->controller(WebController::class)->group(function () {
     Route::get('jdih', 'jdih')->name('jdih');
     Route::get('jdih/{slug}', 'jdihDetail')->where('slug', '[a-z0-9-]+')->name('jdih.detail');
     Route::get('jdih/{slug}/unduh', 'jdihUnduh')->where('slug', '[a-z0-9-]+')->name('jdih.unduh');
+});
+// Pengaduan warga tanpa login: kirim + cek status
+Route::name('web.')->controller(WebLayananController::class)->group(function () {
+    Route::get('pengaduan', 'pengaduan')->name('pengaduan');
+    Route::get('pengaduan/status', 'statusPengaduan')->name('pengaduan.status');
+    Route::post('pengaduan/tutup', 'tutupStatus')->name('pengaduan.tutup');
+    Route::middleware('throttle:layanan-publik')->group(function () {
+        Route::post('pengaduan', 'kirimPengaduan')->name('pengaduan.kirim');
+        Route::post('pengaduan/status', 'cekPengaduan')->name('pengaduan.cek');
+    });
+});
+// Layanan Mandiri: akun warga (guard "warga", terpisah dari admin)
+Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriController::class)->group(function () {
+    Route::get('/', 'masuk');
+    Route::get('daftar', 'daftar')->name('.daftar');
+    Route::get('daftar/data-diri', 'dataDiri')->name('.data');
+    Route::get('daftar/kode', 'kode')->name('.kode');
+    Route::get('aktivasi', 'aktivasi')->name('.aktivasi');
+    Route::post('keluar', 'keluar')->name('.keluar');
+    Route::post('daftar', 'simpanNik')->name('.daftar.nik'); // hanya menyimpan ke session, tidak memeriksa apa pun
+    Route::middleware('throttle:layanan-publik')->group(function () {
+        Route::post('masuk', 'prosesMasuk')->name('.masuk');
+        Route::post('daftar/data-diri', 'simpanDataDiri')->name('.daftar.data');
+        Route::post('daftar/kode', 'ajukanKode')->name('.daftar.ajukan');
+        Route::post('aktivasi', 'prosesAktivasi')->name('.aktivasi.proses');
+    });
+    Route::get('beranda', 'beranda')->middleware('warga')->name('.beranda');
 });
 // CSS & aset tema yang sedang dipakai (premium tidak tersaji tanpa lisensi/pratinjau)
 Route::get('tema/{slug}/tema.css', [TemaAsetController::class, 'css'])->where('slug', '[a-z0-9-]+')->name('web.tema.css');
@@ -245,6 +275,11 @@ Route::prefix('pengaduan')->name('pengaduan.')->controller(PengaduanController::
     Route::post('{pengaduan}/tanggapan', 'tanggapan')->whereNumber('pengaduan')->name('tanggapan.store');
     Route::put('{pengaduan}/status', 'status')->whereNumber('pengaduan')->name('status');
 });
+
+/* --------------------------- Layanan Mandiri: akun warga & kode OTP pendaftaran */
+Route::get('warga-akun', [WargaAkunController::class, 'index'])->name('warga-akun.index');
+Route::put('warga-akun/{wargaAkun}/kode', [WargaAkunController::class, 'kodeBaru'])->name('warga-akun.kode');
+Route::put('warga-akun/{wargaAkun}/status', [WargaAkunController::class, 'status'])->name('warga-akun.status');
 
 /* ------------------------------------------------- Sistem: pengaturan, pengguna & hak akses */
 Route::get('pengaturan', [PengaturanSistemController::class, 'edit'])->name('pengaturan.edit');

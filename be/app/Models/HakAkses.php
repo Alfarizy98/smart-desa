@@ -47,6 +47,7 @@ class HakAkses extends Model
         ],
         'Layanan & Statistik' => [
             'pengaduan' => 'Pengaduan Warga',
+            'warga_akun' => 'Akun Layanan Mandiri (kode OTP warga)',
             'jdih' => 'JDIH (Produk Hukum)',
             'laporan' => 'Laporan & Rekap',
             'statistik' => 'Statistik (Indeks Desa)',
