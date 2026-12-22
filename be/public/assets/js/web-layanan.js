@@ -6,7 +6,11 @@
   document.querySelectorAll("[data-layanan-form]").forEach((form) => {
     const tombol = form.querySelector('[type="submit"]');
     const teks = tombol.textContent;
-    form.addEventListener("submit", () => {
+    form.addEventListener("submit", (e) => {
+      if (form.dataset.konfirmasi && !confirm(form.dataset.konfirmasi)) {
+        e.preventDefault();
+        return;
+      }
       tombol.disabled = true;
       tombol.textContent = "Memproses…";
     });
@@ -26,6 +30,56 @@
       kotak.querySelectorAll("input").forEach((i) => (i.disabled = cek.checked));
     };
     cek.addEventListener("change", sync);
+    window.addEventListener("pageshow", sync);
+    sync();
+  });
+
+  /* Tanggal lahir dd/mm/yyyy: garis miring terisi sendiri; kalender dibuka dari pilihan tahun */
+  document.querySelectorAll("[data-tanggal-lahir]").forEach((grup) => {
+    const input = grup.querySelector("input");
+    // Tanggal harus benar-benar ada: kalender diam-diam mengubah 31/02 menjadi 03/03
+    const sah = () => {
+      const [h, b, t] = input.value.split("/").map(Number);
+      const tgl = new Date(t, b - 1, h);
+      return /^\d{2}\/\d{2}\/\d{4}$/.test(input.value) && tgl.getDate() === h && tgl.getMonth() === b - 1 && tgl <= new Date();
+    };
+    input.addEventListener("change", (e) => {
+      if (!input.value || sah()) return;
+      input.setCustomValidity("Tanggal lahir tidak benar. Tulis seperti 17/08/1990.");
+      e.stopImmediatePropagation(); // jangan diteruskan ke kalender
+    });
+    grup.addEventListener("change.td", () => input.setCustomValidity(""));
+    input.addEventListener("input", (e) => {
+      input.setCustomValidity("");
+      if (e.inputType?.startsWith("delete") || input.selectionStart !== input.value.length) return;
+      // "5/" → "05/", lalu sisipkan garis miring setelah tanggal dan bulan
+      const angka = input.value.replace(/(^|\/)(\d)\//g, "$10$2/").replace(/\D/g, "").slice(0, 8);
+      input.value = angka.replace(/^(\d{2})(\d{0,2})(\d*)$/, (_, h, b, t) => h + "/" + b + (b.length === 2 ? "/" + t : ""));
+    });
+    if (typeof window.tempusDominus === "undefined") return; // CDN gagal: tetap bisa diketik
+    const kini = new Date();
+    const semula = input.value;
+    if (!sah()) input.value = "";
+    new window.tempusDominus.TempusDominus(grup, {
+      useCurrent: false,
+      viewDate: new Date(kini.getFullYear() - 30, 0, 1),
+      restrictions: { maxDate: kini },
+      localization: { locale: "id", format: "dd/MM/yyyy", dayViewHeaderFormat: { month: "long", year: "numeric" } },
+      display: {
+        theme: "light",
+        viewMode: sah() ? "calendar" : "decades",
+        components: { clock: false },
+        buttons: { today: false, clear: false, close: false },
+        icons: { type: "icons", up: "bi bi-chevron-up", down: "bi bi-chevron-down", previous: "bi bi-chevron-left", next: "bi bi-chevron-right" },
+      },
+    });
+    input.value = semula;
+  });
+
+  /* Ajukan surat: tampilkan persyaratan jenis yang dipilih saja */
+  document.querySelectorAll("[data-syarat-pilih]").forEach((pilih) => {
+    const sync = () => document.querySelectorAll("[data-syarat]").forEach((d) => (d.hidden = d.dataset.syarat !== pilih.value));
+    pilih.addEventListener("change", sync);
     window.addEventListener("pageshow", sync);
     sync();
   });

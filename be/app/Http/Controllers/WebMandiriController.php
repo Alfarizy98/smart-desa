@@ -9,6 +9,7 @@ use App\Models\WargaAkun;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -107,14 +108,14 @@ class WebMandiriController extends Controller
         $request->merge(['no_hp' => preg_replace('/[\s\-]/', '', (string) $request->input('no_hp'))]);
         $d = $request->validate([
             'nama' => ['required', 'string', 'max:150'],
-            'tanggal_lahir' => ['required', 'date_format:Y-m-d', 'before:today'],
+            'tanggal_lahir' => ['required', 'date_format:d/m/Y', 'before:today'],
             'no_kk' => ['required', 'digits:16'],
             'no_hp' => ['required', 'regex:'.self::HP],
-        ], ['no_hp.regex' => 'No. HP harus nomor seluler Indonesia (08… / +628…).'],
+        ], ['no_hp.regex' => 'No. HP harus nomor seluler Indonesia (08… / +628…).', 'tanggal_lahir.date_format' => 'Tulis tanggal lahir seperti 17/08/1990 (tanggal/bulan/tahun).'],
             ['nama' => 'nama lengkap', 'tanggal_lahir' => 'tanggal lahir', 'no_kk' => 'No. KK', 'no_hp' => 'no. HP']);
 
         $penduduk = Penduduk::semua()->where('nik', $nik)->where('no_kk', $d['no_kk'])
-            ->whereDate('tanggal_lahir', $d['tanggal_lahir'])->where('status_dasar', 'hidup')->first();
+            ->whereDate('tanggal_lahir', Carbon::createFromFormat('d/m/Y', $d['tanggal_lahir'])->toDateString())->where('status_dasar', 'hidup')->first();
         if (! $penduduk) {
             return back()->withInput()->with('gagal', 'NIK, No. KK, dan tanggal lahir tidak cocok dengan data desa. Periksa kembali, atau hubungi kantor desa bila data Anda belum terdaftar.');
         }

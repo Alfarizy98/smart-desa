@@ -351,7 +351,9 @@
                         @if ($p->keluarga_id)
                         <li><a class="dropdown-item" href="{{ route('kartu-keluarga.show', $p->keluarga_id) }}"><i class="bi bi-house-heart"></i> Kartu Keluarga</a></li>
                         @endif
-                        <li><a class="dropdown-item" href="#"><i class="bi bi-envelope-paper"></i> Buat Surat</a></li>
+                        @if (auth()->user()->boleh('surat_cetak', 'tambah'))
+                        <li><a class="dropdown-item" href="{{ route('cetak-surat.index', ['penduduk' => $p->id]) }}"><i class="bi bi-envelope-paper"></i> Buat Surat</a></li>
+                        @endif
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#deleteModal"
                                data-action="{{ route('penduduk.destroy', $p) }}" data-nama="{{ $p->nama }}"><i class="bi bi-trash"></i> Hapus</a></li>

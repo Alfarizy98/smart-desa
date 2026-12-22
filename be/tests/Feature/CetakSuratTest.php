@@ -158,6 +158,33 @@ class CetakSuratTest extends TestCase
             ->assertSee('Siti Aminah');
     }
 
+    public function test_buat_surat_dari_daftar_penduduk_membawa_pemohon(): void
+    {
+        $tautan = route('cetak-surat.index', ['penduduk' => $this->warga->id]);
+        $this->get(route('penduduk.index'))->assertOk()->assertSee($tautan, false);
+        $this->get($tautan)->assertOk()->assertSee('Membuat surat untuk')->assertSee('Siti Aminah')
+            ->assertSee(route('cetak-surat.form', [$this->sktm, 'penduduk' => $this->warga->id]), false);
+        $terpilih = '<option value="'.$this->warga->id.'" selected>';
+        $form = route('cetak-surat.form', [$this->usaha, 'penduduk' => $this->warga->id]);
+        $this->get($form)->assertOk()->assertSee($terpilih, false);
+
+        // Draf orang yang sama dipertahankan; draf orang lain tidak bocor ke pemohon baru
+        $this->post(route('cetak-surat.draf', $this->usaha), $this->draf());
+        $this->get($form)->assertSee('Pengajuan kredit usaha')->assertSee('Warung Berkah');
+        $this->get(route('cetak-surat.form', [$this->usaha, 'penduduk' => $this->nonWarga->id]))
+            ->assertSee('Budi Luar')->assertDontSee('Pengajuan kredit usaha')->assertDontSee('Warung Berkah');
+
+        // Non-warga: jenis khusus warga tidak ditawarkan; id ngawur diabaikan
+        $this->get(route('cetak-surat.index', ['penduduk' => $this->nonWarga->id]))->assertSee('Khusus warga')
+            ->assertDontSee(route('cetak-surat.form', $this->sktm), false);
+        foreach (['999999', 'abc', ['1']] as $id) {
+            $this->get(route('cetak-surat.index', ['penduduk' => $id]))->assertOk()->assertDontSee('Membuat surat untuk');
+        }
+
+        $this->actingAs($this->buatPengguna($this->buatPeran('Pendata', ['penduduk' => ['lihat']])));
+        $this->get(route('penduduk.index'))->assertOk()->assertDontSee('Buat Surat');
+    }
+
     public function test_form_menampilkan_nomor_berikutnya_dan_isian_manual_dari_template(): void
     {
         $this->get(route('cetak-surat.form', $this->usaha))

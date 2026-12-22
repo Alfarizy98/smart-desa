@@ -619,3 +619,19 @@ body.ws { font-size: 16px; line-height: 1.6; color: #1f2933; }
 .ws-ringkas dt { font-weight: 400; color: var(--ws-muted); }
 .ws-ringkas dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .ws-kode-isi { font-size: 1.25rem; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+.ws-syarat { border: 1px solid var(--ws-line); border-radius: var(--ws-radius); padding: .85rem 1rem; font-size: .92rem; }
+.ws-syarat ul { margin: .35rem 0 0; padding-left: 1.2rem; }
+.ws-tautan-tombol { background: none; border: 0; padding: .35rem 0; color: #a12a36; font-size: .9rem; text-decoration: underline; }
+/* Kalender (Tempus Dominus) mengikuti warna tema situs */
+.ws-tanggal .input-group-text { background: #fff; color: var(--ws-green); padding-inline: .9rem; border-radius: 0 var(--ws-radius) var(--ws-radius) 0; }
+.ws-tanggal .input-group-text:hover, .ws-tanggal .input-group-text:focus-visible { background: var(--ws-green-soft); outline: 0; }
+.ws-tanggal .form-control { font-variant-numeric: tabular-nums; }
+.tempus-dominus-widget.light { width: 19.5rem; max-width: calc(100vw - 1.5rem); padding: .75rem; border: 1px solid var(--ws-line); border-radius: var(--ws-radius); box-shadow: var(--ws-shadow); background: #fff; color: var(--ws-ink); font-family: var(--ws-font), system-ui, sans-serif; }
+.tempus-dominus-widget.light .calendar-header { margin-bottom: .35rem; }
+.tempus-dominus-widget.light .picker-switch { font-weight: 700; border-radius: 6px; }
+.tempus-dominus-widget.light .calendar-header .previous, .tempus-dominus-widget.light .calendar-header .next { color: var(--ws-green); }
+.tempus-dominus-widget.light [class^="date-container-"] .dow { color: var(--ws-muted); font-size: .8rem; font-weight: 600; }
+.tempus-dominus-widget.light [class^="date-container-"] div:not(.no-highlight) { border-radius: 8px; }
+.tempus-dominus-widget.light [class^="date-container-"] div:not(.no-highlight):not(.disabled):not(.active):hover { background: var(--ws-green-soft); color: var(--ws-green-dark); }
+.tempus-dominus-widget.light [class^="date-container-"] div:not(.no-highlight).active { background-color: var(--ws-green) !important; color: #fff !important; text-shadow: none; }
+.tempus-dominus-widget.light [class^="date-container-"] div.today:not(.active)::before { border-bottom-color: var(--ws-green) !important; }

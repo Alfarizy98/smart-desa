@@ -102,6 +102,12 @@ class PermohonanSurat extends Model
         return in_array($this->status, [self::BELUM_LENGKAP, self::DIPERIKSA], true);
     }
 
+    /** Pemohon boleh membatalkan sendiri: diajukan online dan suratnya belum terbit. */
+    public function bisaDibatalkanWarga(): bool
+    {
+        return $this->sumber === self::ONLINE && $this->bisaDiubah();
+    }
+
     /** No. antrean berikutnya: A-001, A-002, … (urut global). */
     public static function antreanBerikutnya(): string
     {

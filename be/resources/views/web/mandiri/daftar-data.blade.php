@@ -2,6 +2,14 @@
 
 @section('title', 'Data Diri — Daftar Layanan Mandiri')
 
+@push('meta')
+  <link href="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.7/dist/css/tempus-dominus.min.css" rel="stylesheet" />
+@endpush
+@push('scripts')
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@eonasdan/tempus-dominus@6.7.7/dist/js/tempus-dominus.min.js"></script>
+@endpush
+
 @section('isi')
   <h1>Data diri</h1>
   <p class="ws-akun__ket">Isi sesuai KTP dan Kartu Keluarga. Data ini dicocokkan dengan data desa untuk NIK <strong>{{ $d['nik'] }}</strong>. <a class="ws-tautan" href="{{ route('web.mandiri.daftar') }}">Ubah NIK</a></p>
@@ -14,8 +22,11 @@
     </div>
     <div class="mb-3">
       <label class="form-label" for="wmLahir">Tanggal lahir</label>
-      <input type="date" class="form-control @error('tanggal_lahir') is-invalid @enderror" id="wmLahir" name="tanggal_lahir" value="{{ old('tanggal_lahir', $d['tanggal_lahir'] ?? '') }}" max="{{ now()->toDateString() }}" autocomplete="bday" required />
-      <x-ferr for="tanggal_lahir" />
+      <div class="input-group has-validation ws-tanggal" id="wmLahirGrup" data-tanggal-lahir data-td-target-input="nearest" data-td-target-toggle="nearest">
+        <input type="text" class="form-control @error('tanggal_lahir') is-invalid @enderror" id="wmLahir" name="tanggal_lahir" value="{{ old('tanggal_lahir', $d['tanggal_lahir'] ?? '') }}" data-td-target="#wmLahirGrup" inputmode="numeric" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxlength="10" placeholder="dd/mm/yyyy" title="dd/mm/yyyy, contoh 17/08/1990" autocomplete="off" required />
+        <button type="button" class="input-group-text" data-td-target="#wmLahirGrup" data-td-toggle="datetimepicker" aria-label="Buka kalender"><i class="bi bi-calendar3" aria-hidden="true"></i></button>
+        <x-ferr for="tanggal_lahir" />
+      </div>
     </div>
     <div class="mb-3">
       <label class="form-label" for="wmKk">No. Kartu Keluarga</label>

@@ -2,6 +2,12 @@
 
 @section('title', 'Cetak Surat — Smart Desa')
 
+@php
+  // Pemohon dari daftar Penduduk ikut di semua tautan form & pencarian
+  $bawa = $pemohon ? ['penduduk' => $pemohon->id] : [];
+  $bisa = fn ($s) => ! $pemohon?->isNonWarga() || $s->boleh_non_warga;
+@endphp
+
 @section('content')
 
         <div class="page-head">
@@ -17,6 +23,15 @@
           </div>
         @endif
 
+        @if ($pemohon)
+          <div class="alert alert-info d-flex flex-wrap align-items-center gap-2" role="status">
+            <i class="bi bi-person-check-fill"></i>
+            <span>Membuat surat untuk <strong>{{ $pemohon->nama }}</strong> ({{ $pemohon->nik ?? 'tanpa NIK' }}). Pilih jenis suratnya.</span>
+            @if ($pemohon->status_dasar !== 'hidup')<span class="badge-soft is-dead">Status: {{ ucfirst($pemohon->status_dasar) }}</span>@endif
+            <a class="ms-auto" href="{{ route('cetak-surat.index') }}">Tanpa pemohon</a>
+          </div>
+        @endif
+
         <!-- Pencarian cepat: pilih judul → langsung ke form buat surat (value = URL form) -->
         <div class="card mb-3">
           <div class="card-body">
@@ -25,14 +40,15 @@
                 <label class="form-label" for="cariSurat">Cari Cepat Judul Surat yang Akan Dicetak</label>
                 <select class="form-select" id="cariSurat" data-placeholder="--- Cari Judul Surat Yang Akan Dicetak ---">
                   <option value=""></option>
-                  @foreach ($semua as $s)
-                    <option value="{{ route('cetak-surat.form', $s) }}">{{ $s->nama }}</option>
+                  @foreach ($semua->filter($bisa) as $s)
+                    <option value="{{ route('cetak-surat.form', [$s] + $bawa) }}">{{ $s->nama }}</option>
                   @endforeach
                 </select>
               </div>
               <div class="col-lg-5">
                 <label class="form-label" for="saringSurat">Saring Nama Surat atau Kode</label>
                 <form class="d-flex align-items-center gap-2" method="get" action="{{ route('cetak-surat.index') }}" role="search">
+                  @if ($pemohon)<input type="hidden" name="penduduk" value="{{ $pemohon->id }}" />@endif
                   <div class="position-relative flex-grow-1">
                     <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted-2" aria-hidden="true"></i>
                     <input type="search" class="form-control ps-5" id="saringSurat" name="q" value="{{ $q }}"
@@ -42,7 +58,7 @@
                     <i class="bi bi-search"></i><span>Cari</span>
                   </button>
                   @if ($q !== '')
-                    <a class="btn btn-ghost d-inline-flex align-items-center justify-content-center flex-shrink-0" href="{{ route('cetak-surat.index') }}" title="Reset pencarian" style="height: 40px; width: 40px;"><i class="bi bi-arrow-counterclockwise"></i></a>
+                    <a class="btn btn-ghost d-inline-flex align-items-center justify-content-center flex-shrink-0" href="{{ route('cetak-surat.index', $bawa) }}" title="Reset pencarian" style="height: 40px; width: 40px;"><i class="bi bi-arrow-counterclockwise"></i></a>
                   @endif
                 </form>
               </div>
@@ -101,8 +117,10 @@
                             <td class="text-muted-2">{{ $loop->iteration }}</td>
                             <td class="text-nowrap">
                               <div class="d-inline-flex align-items-center gap-1">
-                                @if ($s->template_html)
-                                  <a href="{{ route('cetak-surat.form', $s) }}" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
+                                @if (! $bisa($s))
+                                  <span class="badge-soft is-inactive" title="Jenis surat ini tidak untuk non-warga">Khusus warga</span>
+                                @elseif ($s->template_html)
+                                  <a href="{{ route('cetak-surat.form', [$s] + $bawa) }}" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1">
                                     <i class="bi bi-file-earmark-plus"></i> Buat Surat
                                   </a>
                                 @else

@@ -6,6 +6,8 @@
   <h1>Halo, {{ $penduduk->nama }}</h1>
   <p class="ws-akun__ket">NIK {{ \App\Models\Penduduk::samarkanNik($penduduk->nik) }} · No. HP {{ $akun->no_hp }}</p>
 
+  <a href="{{ route('web.mandiri.surat') }}" class="ws-btn ws-btn--primary w-100 mb-4">Ajukan Surat</a>
+
   <h2 class="ws-sidebar-title">Permohonan surat Anda</h2>
   @forelse ($permohonan as $p)
     <div class="ws-tanggapan">
@@ -15,10 +17,19 @@
         <span>{{ $p->tanggal_kirim->translatedFormat('d F Y') }}</span>
         @if ($p->no_antrean)<span>No. antrean {{ $p->no_antrean }}</span>@endif
       </div>
-      @if ($p->catatan)<p class="ws-teks">{{ $p->catatan }}</p>@endif
+      <p class="ws-teks">Keperluan: {{ $p->keperluan }}</p>
+      @if ($p->catatan)<p class="ws-teks"><strong>Catatan:</strong> {{ $p->catatan }}</p>@endif
+      @if ($p->status === \App\Models\PermohonanSurat::SIAP_DIAMBIL)<p class="ws-teks">Ambil di kantor desa dengan membawa KTP.</p>@endif
+      @if ($p->bisaDibatalkanWarga())
+        <form method="post" action="{{ route('web.mandiri.surat.batal', $p->id) }}" data-layanan-form data-konfirmasi="Batalkan permohonan {{ $p->nama_surat }}?">
+          @csrf
+          @method('PUT')
+          <button type="submit" class="ws-tautan-tombol">Batalkan permohonan</button>
+        </form>
+      @endif
     </div>
   @empty
-    <p class="text-muted">Belum ada permohonan surat. Untuk saat ini, surat diajukan di kantor desa dan statusnya bisa dipantau di sini.</p>
+    <p class="text-muted">Belum ada permohonan surat.</p>
   @endforelse
 
   <div class="d-flex flex-wrap gap-2 mt-4">

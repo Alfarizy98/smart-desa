@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 /**
  * Permohonan Surat (langkah 6 modul Surat). Operator mencatat permohonan
- * (pengajuan oleh warga menyusul di Layanan Mandiri), memeriksa, lalu
+ * (pengajuan oleh warga: WebMandiriSuratController), memeriksa, lalu
  * memproses lewat alur Cetak Surat (?permohonan=ID). Penerbitan surat
  * memindahkan status ke Menunggu Tandatangan (SuratService::terbitkan).
  */

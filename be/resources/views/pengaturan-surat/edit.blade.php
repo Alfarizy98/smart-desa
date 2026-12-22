@@ -36,7 +36,6 @@
 
             <div class="card">
                 <div class="card-header p-0 border-0">
-                    <!-- Tab ala OpenSID; selain Header & Footer menyusul (disabled) -->
                     <ul class="nav nav-tabs sd-tabs w-100 px-3" id="pengaturanTab" role="tablist">
                         @foreach ($bagian as $key => [$label, $ikon])
                             <li class="nav-item" role="presentation">
@@ -45,11 +44,6 @@
                                         aria-selected="{{ $tab === $key ? 'true' : 'false' }}">
                                     <i class="bi {{ $ikon }} me-1"></i> {{ $label }}
                                 </button>
-                            </li>
-                        @endforeach
-                        @foreach (['Alur Surat', 'Pengaturan TTE', 'Form Penduduk Luar', 'Kode Isian Alias', 'Lainnya'] as $segera)
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" type="button" disabled title="Segera hadir">{{ $segera }}</button>
                             </li>
                         @endforeach
                     </ul>

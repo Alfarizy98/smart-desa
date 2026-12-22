@@ -74,8 +74,10 @@ class CetakSuratController extends Controller
             'kategoriGrup' => $grup,
             'totalSurat' => $semuaSurat->count(),
             'q' => $q,
-            'semua' => (clone $basis)->orderBy('nama')->get(['id', 'nama']),
+            'semua' => (clone $basis)->orderBy('nama')->get(['id', 'nama', 'boleh_non_warga']),
             'identitasDesa' => IdentitasDesa::ambil(),
+            // Dari daftar Penduduk (?penduduk=ID): pemohon ikut terbawa ke form
+            'pemohon' => $this->pendudukDari($request),
             'activeKey' => 'cetak-surat',
         ]);
     }
@@ -89,6 +91,12 @@ class CetakSuratController extends Controller
         if ($permohonan && ($draf['permohonan_id'] ?? null) !== $permohonan->id) {
             $draf = ['permohonan_id' => $permohonan->id, 'penduduk_id' => $permohonan->penduduk_id,
                 'keperluan' => $permohonan->keperluan];
+        }
+        // Dari daftar Penduduk (?penduduk=ID): draf milik pemohon lain tidak ikut terbawa
+        $dipilih = $request->query('permohonan') ? null : $this->pendudukDari($request);
+        if ($dipilih && (($draf['penduduk_id'] ?? null) !== $dipilih->id || $permohonan)) {
+            $draf = ['penduduk_id' => $dipilih->id];
+            $permohonan = null;
         }
         $tahun = (int) now()->year;
         $pemohonId = old('penduduk_id', $draf['penduduk_id'] ?? null);
@@ -104,6 +112,13 @@ class CetakSuratController extends Controller
             'permohonan' => $permohonan,
             'activeKey' => 'cetak-surat',
         ]);
+    }
+
+    private function pendudukDari(Request $request): ?Penduduk
+    {
+        $id = $request->query('penduduk');
+
+        return is_string($id) && ctype_digit($id) ? Penduduk::semua()->find((int) $id) : null;
     }
 
     /** Permohonan yang sedang diperiksa utk jenis ini (selain itu diabaikan). */

@@ -8,6 +8,7 @@ use App\Http\Controllers\PengaturanWebController;
 use App\Http\Controllers\WebController;
 use App\Http\Controllers\WebLayananController;
 use App\Http\Controllers\WebMandiriController;
+use App\Http\Controllers\WebMandiriSuratController;
 use App\Http\Controllers\WargaAkunController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\WebMenuController;
@@ -85,7 +86,12 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
         Route::post('daftar/kode', 'ajukanKode')->name('.daftar.ajukan');
         Route::post('aktivasi', 'prosesAktivasi')->name('.aktivasi.proses');
     });
-    Route::get('beranda', 'beranda')->middleware('warga')->name('.beranda');
+    Route::middleware('warga')->group(function () {
+        Route::get('beranda', 'beranda')->name('.beranda');
+        Route::get('surat', [WebMandiriSuratController::class, 'form'])->name('.surat');
+        Route::post('surat', [WebMandiriSuratController::class, 'kirim'])->middleware('throttle:layanan-publik')->name('.surat.kirim');
+        Route::put('surat/{permohonan}/batal', [WebMandiriSuratController::class, 'batal'])->whereNumber('permohonan')->name('.surat.batal');
+    });
 });
 // CSS & aset tema yang sedang dipakai (premium tidak tersaji tanpa lisensi/pratinjau)
 Route::get('tema/{slug}/tema.css', [TemaAsetController::class, 'css'])->where('slug', '[a-z0-9-]+')->name('web.tema.css');

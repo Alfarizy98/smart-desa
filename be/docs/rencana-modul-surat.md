@@ -215,7 +215,8 @@ perlu diubah lewat **global scope**.
 
 ### Layanan mandiri (self-service) — arah ke depan
 > **2026-12-22**: login warga selesai (`/layanan-mandiri`, NIK + PIN, tabel `warga_akun` terpisah dari
-> `users`; pendaftaran disetujui lewat kode OTP yang diteruskan petugas). Berikutnya: ajukan surat dari akun.
+> `users`; pendaftaran disetujui lewat kode OTP yang diteruskan petugas). Ajukan, pantau,
+> dan batalkan surat dari akun juga selesai (`WebMandiriSuratController`). Berikutnya: unggah lampiran syarat.
 - **Warga**: login akun tertaut (`users.penduduk_id`), hanya penduduk `status_dasar='hidup'`
   & `status_warga='warga'`. Ajukan/cetak surat sendiri (pemohon = dirinya).
 - **Non-warga**: form publik/mandiri; jenis surat DIFILTER `boleh_non_warga=true`; data
@@ -272,7 +273,7 @@ perlu diubah lewat **global scope**.
    permohonan Menunggu Tandatangan + `surat_id` (SuratService, lockForUpdate) → Siap
    Diambil → Sudah Diambil. Ubah/hapus hanya sebelum diproses (hapus juga saat Dibatalkan).
    Seeder: NIK luar → penduduk non-warga; JSON FE ditambah kolom `catatan`.
-   Layanan mandiri warga/non-warga menyusul modul login.
+   Pengajuan oleh warga: `/layanan-mandiri/surat` (2026-12-22).
 7. ✅ **SELESAI 2026-12-13** — Pengaturan umum `pengaturan-surat.*` (tab Header/Footer,
    TinyMCE + menu Kode Isian + Salin Template/Kembalikan Standar; tabel satu baris
    `pengaturan_surat`). Kop/footer dipakai lewat kode isian baru `[kop_surat]` /

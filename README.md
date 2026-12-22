@@ -94,7 +94,7 @@ npx serve .        # atau: php -S localhost:3000
 | Section Beranda | — | ✅ (`/admin/section-beranda`): nyalakan/matikan + urutkan (seret / ↑↓) section beranda, judul/alis/deskripsi per section; section baru Galeri (folder Media Library + lightbox), Peta & Wilayah (koordinat Identitas Desa + rekap wilayah), APBDes (anggaran/realisasi), Produk UMKM (gambar Media Library + tombol WhatsApp); section tanpa isi otomatis disembunyikan |
 | Situs web publik | — | ✅ `/`, `/berita`, `/kategori/{slug}`, `/artikel/{slug}`, `/halaman/{slug}`, `/sotk`, `/jdih`: beranda gaya portal desa, halaman berita/artikel gaya portal berita (slider, daftar bernomor, terpopuler, bagikan), bagan SOTK, katalog produk hukum |
 | Pengaduan warga (publik) | — | ✅ `/pengaduan` (boleh anonim — identitas tidak disimpan; foto opsional) + `/pengaduan/status` (nomor tiket + kode lacak, dibuka lewat session 15 menit) |
-| Layanan Mandiri (akun warga) | — | 🔶 `/layanan-mandiri`: masuk NIK + PIN; daftar 3 langkah (NIK → data diri → ajukan kode OTP) → `/layanan-mandiri/aktivasi` (OTP + buat PIN). Kode OTP tampil di dasbor admin & `/admin/warga-akun` (izin **ubah** modul *Akun Layanan Mandiri*); petugas memastikan identitas lalu meneruskannya. Tabel `warga_akun` dan guard `warga` terpisah dari `users`. Pengajuan surat dari akun warga belum dibangun |
+| Layanan Mandiri (akun warga) | — | 🔶 `/layanan-mandiri`: masuk NIK + PIN; daftar 3 langkah (NIK → data diri → ajukan kode OTP) → `/layanan-mandiri/aktivasi` (OTP + buat PIN). Kode OTP tampil di dasbor admin & `/admin/warga-akun` (izin **ubah** modul *Akun Layanan Mandiri*); petugas memastikan identitas lalu meneruskannya. Tabel `warga_akun` dan guard `warga` terpisah dari `users`. Setelah masuk: `/layanan-mandiri/surat` (ajukan surat, maks. 3 aktif & 5 sehari; hanya jenis aktif yang punya template), pantau status, dan batalkan sebelum terbit. Unggah lampiran belum dibangun |
 | Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ✅ (`/admin/wilayah` → `/admin/wilayah/{id}`): CRUD + urutan + ekspor, agregat dari penduduk/KK |
 | Identitas Desa | ✅ settings form | ✅ (`/admin/identitas-desa`) |
 | Pemerintah Desa (+ bagan organisasi) | ✅ | ✅ (`/admin/pemerintah-desa`): CRUD + foto + urutan + ekspor + biodata PDF; isi otomatis dari penduduk; sumber penanda tangan surat |
@@ -140,8 +140,8 @@ Catatan untuk langkah berikutnya:
   `KADES`/`SEKDES` (satu pemegang aktif per jabatan). Bila kosong, cadangan dari
   isian kades/sekdes di Identitas Desa.
 - Kolom "User" di arsip (`surat.user_id`) terisi otomatis dengan pengguna yang menerbitkan surat.
-- Permohonan saat ini dicatat operator (`permohonan_surat.sumber` = `Operator`; `Online` disiapkan untuk
-  pengajuan dari akun warga Layanan Mandiri, tahap berikutnya).
+- Permohonan dicatat operator (`permohonan_surat.sumber` = `Operator`) atau diajukan warga dari akun
+  Layanan Mandiri (`Online`); keduanya masuk ke daftar yang sama.
 - Arsip hasil impor tanpa template (mis. "Surat Keterangan Belum Menikah") tidak punya
   `isi_html` → PDF hanya tersedia setelah operator mengunggah PDF bertanda tangan.
 
