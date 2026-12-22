@@ -92,12 +92,14 @@ npx serve .        # atau: php -S localhost:3000
 | Media Library | — | ✅ (`/admin/media`, menu tersendiri di sidebar): pustaka gambar (folder Artikel/Kegiatan/Umum), unggah tarik-lepas banyak file, judul + teks alternatif, hapus dilindungi bila masih dipakai; modal **Pilih dari Media Library** di sampul artikel, blok gambar/galeri di editor artikel, editor halaman statis (tombol "Media" TinyMCE), dan hero web. Izin mengikuti modul Artikel |
 | Halaman Statis, Menu Navbar, Pengaturan Web | — (menu navbar ✅) | ✅ (`/admin/halaman-statis`, `/admin/menu-web`, `/admin/pengaturan-web`): menu 2 tingkat + urutan, slug tersinkron ke menu, hero/sekilas info/sambutan/media sosial |
 | Section Beranda | — | ✅ (`/admin/section-beranda`): nyalakan/matikan + urutkan (seret / ↑↓) section beranda, judul/alis/deskripsi per section; section baru Galeri (folder Media Library + lightbox), Peta & Wilayah (koordinat Identitas Desa + rekap wilayah), APBDes (anggaran/realisasi), Produk UMKM (gambar Media Library + tombol WhatsApp); section tanpa isi otomatis disembunyikan |
-| Situs web publik | — | ✅ `/`, `/berita`, `/kategori/{slug}`, `/artikel/{slug}`, `/halaman/{slug}`: beranda gaya portal desa, halaman berita/artikel gaya portal berita (slider, daftar bernomor, terpopuler, bagikan) |
+| Situs web publik | — | ✅ `/`, `/berita`, `/kategori/{slug}`, `/artikel/{slug}`, `/halaman/{slug}`, `/sotk`, `/jdih`: beranda gaya portal desa, halaman berita/artikel gaya portal berita (slider, daftar bernomor, terpopuler, bagikan), bagan SOTK, katalog produk hukum |
 | Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ✅ (`/admin/wilayah` → `/admin/wilayah/{id}`): CRUD + urutan + ekspor, agregat dari penduduk/KK |
 | Identitas Desa | ✅ settings form | ✅ (`/admin/identitas-desa`) |
 | Pemerintah Desa (+ bagan organisasi) | ✅ | ✅ (`/admin/pemerintah-desa`): CRUD + foto + urutan + ekspor + biodata PDF; isi otomatis dari penduduk; sumber penanda tangan surat |
 | Jabatan (master) | ✅ | ✅ (`/admin/jabatan`): CRUD + urutan + ekspor + pratinjau bagan (Highcharts) |
+| SOTK (Struktur Organisasi & Tata Kerja) | — | ✅ (`/admin/sotk`, Info Desa → SOTK): satu form untuk semua kotak bagan yang posisinya tetap (`Sotk::SLOT`: kades, BPD, sekdes, kasi/kaur, kadus) — jabatan, nama, NIPD, HP, foto, tanda "lowong"; isi bisa diambil dari perangkat aktif Pemerintah Desa (fotonya dipakai bila kotak tanpa foto sendiri); pratinjau bagan memakai partial yang sama dengan halaman publik `/sotk` |
 | Pengaduan Warga | ✅ list + detail | ✅ (`/admin/pengaduan`): tanggapan, ubah status, ekspor |
+| JDIH (Produk Hukum Desa) | — | ✅ (`/admin/jdih`, menu tersendiri di sidebar): CRUD dokumen dengan metadata standar Permenkumham No. 8/2019 (tipe, jenis, nomor/tahun, T.E.U. badan, tanggal penetapan/pengundangan, bidang hukum, subjek, abstrak, status hukum), unggah PDF + lihat/unduh, status publikasi Terbit/Draf; publik: `/jdih` (cari + filter jenis/tahun/status hukum), `/jdih/{slug}` (detail + dokumen terkait), `/jdih/{slug}/unduh` — hanya dokumen Terbit |
 | Laporan | — | ✅ (`/admin/laporan`): rekap + ekspor Excel/PDF |
 | Statistik (Indeks Desa) | ✅ list + form | ✅ (`/admin/statistik`) |
 | Login & halaman error (403/404/500/503) | ✅ | ✅ (`/masuk`): batas percobaan login, sesi dicabut saat akun/peran dinonaktifkan |
@@ -137,7 +139,7 @@ Catatan untuk langkah berikutnya:
   isian kades/sekdes di Identitas Desa.
 - Kolom "User" di arsip (`surat.user_id`) terisi otomatis dengan pengguna yang menerbitkan surat.
 - Permohonan saat ini diinput operator; pengajuan mandiri oleh warga (login warga /
-  form publik non-warga) belum dibangun.
+  form publik non-warga) belum dibangun — ini pekerjaan besar berikutnya (**Layanan Mandiri Warga**).
 - Arsip hasil impor tanpa template (mis. "Surat Keterangan Belum Menikah") tidak punya
   `isi_html` → PDF hanya tersedia setelah operator mengunggah PDF bertanda tangan.
 
