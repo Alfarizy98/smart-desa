@@ -93,6 +93,37 @@ class Surat extends Model
                     fn ($q) => $q->orWhere('status_warga', Penduduk::NON_WARGA))));
     }
 
+    /**
+     * Arsip milik akun warga: surat Selesai yang bisa dijadikan PDF (isi tersimpan / PDF diunggah), atas nama
+     * pemilik akun (termasuk yang dibuat langsung di kantor), atau yang diajukan akun ini untuk
+     * anggota KK lewat Layanan Mandiri (pemohon surat = pemohon permohonan).
+     */
+    public function scopeArsipWarga(Builder $q, WargaAkun $akun): Builder
+    {
+        return $q->where('status', 'Selesai')->where(fn ($q) => $q->whereNotNull('file_pdf')->orWhereNotNull('isi_html'))
+            ->whereNotNull('penduduk_id')
+            ->where(fn ($q) => $q->where('penduduk_id', $akun->penduduk_id)
+                ->orWhereIn('id', PermohonanSurat::query()->select('surat_id')
+                    ->where('warga_akun_id', $akun->id)->whereNotNull('surat_id')
+                    ->whereColumn('permohonan_surat.penduduk_id', 'surat.penduduk_id')));
+    }
+
+    /**
+     * Kolom ringan untuk daftar (tanpa isi_html yang besar). ada_isi menandai isi surat tersimpan,
+     * sehingga bisaJadiPdf() tetap tepat tanpa memuat isinya.
+     */
+    public static function kolomRingan($q): void
+    {
+        $q->select('id', 'no_surat', 'tanggal', 'file_pdf', 'penduduk_id')->selectRaw('isi_html is not null as ada_isi');
+    }
+
+    /** PDF bisa dikirim: PDF unggahan ada, atau dibuat dari isi surat yang tersimpan. */
+    public function bisaJadiPdf(): bool
+    {
+        return (bool) $this->file_pdf
+            || (array_key_exists('ada_isi', $this->attributes) ? (bool) $this->ada_isi : filled($this->isi_html));
+    }
+
     public function scopeUrut(Builder $q, ?string $sort, ?string $dir): Builder
     {
         $dir = strtolower($dir ?? 'asc') === 'desc' ? 'desc' : 'asc';

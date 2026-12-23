@@ -50,7 +50,7 @@
         <span class="ws-sambut__label">Permohonan terakhir</span>
         <h2>Belum ada pengajuan</h2>
         <p class="ws-sambut__waktu">Ajukan surat dari sini, lalu unduh setelah ditandatangani.</p>
-        <div class="ws-sambut__aksi"><a class="ws-btn ws-btn--primary" href="{{ route('web.mandiri.surat') }}">Ajukan Surat</a></div>
+        <div class="ws-sambut__aksi"><a class="ws-btn ws-btn--primary" href="{{ route('web.mandiri.surat.ajukan') }}">Ajukan Surat</a></div>
       @endif
     </div>
   </section>

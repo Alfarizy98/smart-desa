@@ -9,6 +9,7 @@ use App\Models\Penduduk;
 use App\Models\Pengaduan;
 use App\Models\PengaturanWeb;
 use App\Models\PermohonanSurat;
+use App\Models\Surat;
 use App\Models\WargaAkun;
 use App\Support\NomorUnik;
 use App\Support\PesanWarga;
@@ -357,6 +358,19 @@ class WebMandiriController extends Controller
         return view('web.mandiri.dokumen', ['akun' => $akun, 'permohonan' => $this->permohonan($akun)]);
     }
 
+    /** Menu Surat: tab Permohonan (semua pengajuan & statusnya) dan Arsip (surat yang sudah terbit). */
+    public function surat(Request $request): View
+    {
+        $akun = Auth::guard('warga')->user();
+        $tab = $request->query('tab') === 'arsip' ? 'arsip' : 'permohonan';
+        $data = $tab === 'arsip'
+            ? Surat::arsipWarga($akun)->latest('tanggal')->latest('id')->paginate(10)->withQueryString()
+            : PermohonanSurat::milikWarga($akun)->with(['surat' => fn ($q) => Surat::kolomRingan($q), 'jenisSurat:id,estimasi'])
+                ->latest('tanggal_kirim')->latest('id')->paginate(10)->withQueryString();
+
+        return view('web.mandiri.surat-saya', compact('akun', 'tab', 'data'));
+    }
+
     public function biodata(): View
     {
         $akun = Auth::guard('warga')->user();
@@ -375,7 +389,7 @@ class WebMandiriController extends Controller
 
     private function permohonan(WargaAkun $akun)
     {
-        return PermohonanSurat::milikWarga($akun)->with(['surat:id,no_surat,file_pdf,penduduk_id', 'jenisSurat:id,estimasi'])
+        return PermohonanSurat::milikWarga($akun)->with(['surat' => fn ($q) => Surat::kolomRingan($q), 'jenisSurat:id,estimasi'])
             ->latest('tanggal_kirim')->latest('id')->limit(30)->get();
     }
 

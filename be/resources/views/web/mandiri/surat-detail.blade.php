@@ -12,7 +12,7 @@
     <button type="button" class="ws-btn ws-btn--primary w-100" disabled>Ajukan</button>
     <p class="mt-2 small text-muted">Akun Anda berstatus {{ $akun->status }}. Surat bisa diajukan setelah akun aktif.</p>
   @else
-    <a class="ws-btn ws-btn--primary w-100" href="{{ route('web.mandiri.surat.isi', $jenis->id) }}">Ajukan</a>
+    <a class="ws-btn ws-btn--primary w-100" href="{{ route('web.mandiri.surat.ajukan', ['jenis' => $jenis->id]) }}">Ajukan</a>
   @endif
   <p class="mt-3 mb-0 text-center"><a class="ws-tautan" href="{{ route('web.mandiri.surat') }}">Lihat surat lain</a></p>
 @endsection

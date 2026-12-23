@@ -7,15 +7,17 @@ use App\Models\JenisSurat;
 use App\Models\Penduduk;
 use App\Models\PermohonanDraf;
 use App\Models\PermohonanSurat;
+use App\Models\Surat;
 use App\Models\WargaAkun;
+use App\Services\SuratService;
 use App\Support\KodeIsianRegistry;
 use App\Support\NomorUnik;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -63,19 +65,68 @@ class WebMandiriSuratController extends Controller
 
     /* -------------------------------------------------------- isian & draf */
 
-    /** Satu halaman: pemohon (data diambil dari data desa), isian khusus jenis surat, keperluan, kirim. */
-    public function isi(int $jenis): View
+    /** Langkah 1: pilih jenis surat, keterangan tambahan (opsional), no. HP aktif. */
+    public function ajukan(Request $request): View
+    {
+        $akun = $this->akun();
+        $jenisList = JenisSurat::untukOnline()->orderBy('nama')->get(['id', 'nama']);
+        $pilih = $jenisList->firstWhere('id', (int) $request->query('jenis'));
+        $draf = $pilih ? $akun->draf()->where('jenis_surat_id', $pilih->id)->first() : null;
+
+        return view('web.mandiri.ajukan', [
+            'jenisList' => $jenisList,
+            'pilih' => $pilih?->id,
+            'keterangan' => $draf?->keterangan,
+            'noHp' => $draf?->no_hp ?: $akun->no_hp,
+        ]);
+    }
+
+    public function lanjutAjukan(Request $request): RedirectResponse
+    {
+        $request->merge([
+            'no_hp' => preg_replace('/[\s\-]/', '', (string) $request->input('no_hp')),
+            'keterangan' => Str::squish((string) $request->input('keterangan')) ?: null,
+        ]);
+        $d = $request->validate([
+            'jenis_surat_id' => ['required', 'integer', Rule::in(JenisSurat::untukOnline()->pluck('id')->all())],
+            'keterangan' => ['nullable', 'string', 'max:500'],
+            'no_hp' => ['required', 'regex:/^(\+62|62|0)8\d{7,12}$/'],
+        ], [
+            'jenis_surat_id.required' => 'Pilih jenis surat yang ingin diajukan.',
+            'jenis_surat_id.in' => 'Jenis surat ini tidak bisa diajukan online.',
+            'no_hp.regex' => 'No. HP harus nomor seluler Indonesia (08… / +628…).',
+        ], ['no_hp' => 'nomor HP', 'keterangan' => 'keterangan tambahan']);
+
+        $jenis = JenisSurat::findOrFail($d['jenis_surat_id']);
+        if ($sudah = $this->sudahDiajukan($jenis)) {
+            return $sudah;
+        }
+        $this->draf($jenis)->fill(['keterangan' => $d['keterangan'], 'no_hp' => WargaAkun::hpBaku($d['no_hp'])])->save();
+
+        return redirect()->route('web.mandiri.surat.isi', $jenis->id);
+    }
+
+    /** Langkah 2, satu halaman: pemohon (data diambil dari data desa), isian khusus jenis surat, keperluan, kirim. */
+    public function isi(int $jenis): View|RedirectResponse
     {
         $jenis = JenisSurat::untukOnline()->with(['syarat' => fn ($q) => $q->where('aktif', true)])->findOrFail($jenis);
+        $draf = $this->draf($jenis);
+        if (blank($draf->no_hp)) {
+            return redirect()->route('web.mandiri.surat.ajukan', ['jenis' => $jenis->id]);   // langkah 1 belum diisi
+        }
+        if ($sudah = $this->sudahDiajukan($jenis)) {
+            return $sudah;
+        }
         $calon = $this->akun()->calonPemohon();
 
         return view('web.mandiri.isi', [
             'jenis' => $jenis,
-            'draf' => $this->draf($jenis),
+            'draf' => $draf,
             'calon' => $calon,
             'info' => $calon->mapWithKeys(fn (Penduduk $p) => [$p->id => self::infoPemohon($p)]),
             'manual' => KodeIsianRegistry::manualDalam($jenis->template_html),
             'berlaku' => self::berlaku($jenis),
+            'diproses' => $this->pemohonDiproses($jenis, $calon->pluck('id')->all()),
         ]);
     }
 
@@ -134,7 +185,7 @@ class WebMandiriSuratController extends Controller
     {
         $hapus = $this->akun()->draf()->where('jenis_surat_id', $jenis)->delete();
 
-        return redirect()->route('web.mandiri.beranda')->with($hapus ? ['sukses' => 'Isian yang belum dikirim sudah dihapus.'] : []);
+        return redirect()->route('web.mandiri.surat.saya')->with($hapus ? ['sukses' => 'Isian yang belum dikirim sudah dihapus.'] : []);
     }
 
     /* --------------------------------------------------------------- kirim */
@@ -145,6 +196,12 @@ class WebMandiriSuratController extends Controller
         $d = $this->validator($jenis, $this->rapikan($request, $jenis) + ['pernyataan' => $request->input('pernyataan')])->validate();
         $akun = $this->akun();
         $draf = $this->draf($jenis)->fill(['penduduk_id' => (int) $d['penduduk_id'], 'keperluan' => $d['keperluan'], 'isian' => $d['isian'] ?? []]);
+        if (blank($draf->no_hp)) {
+            return redirect()->route('web.mandiri.surat.ajukan', ['jenis' => $jenis->id])->with('gagal', 'Isi nomor HP aktif terlebih dahulu.');
+        }
+        if ($this->pemohonDiproses($jenis, [$draf->penduduk_id]) !== []) {
+            return $this->keSurat($jenis, $draf->pemohon->nama);
+        }
 
         $p = $this->simpanAman(fn () => NomorUnik::simpan(function () use ($akun, $jenis, $draf) {
             // Baris akun dikunci: kiriman kedua menunggu, lalu tertahan aturan "masih diproses"
@@ -159,8 +216,9 @@ class WebMandiriSuratController extends Controller
                 'penduduk_id' => $draf->pemohon->id,
                 'nik_pemohon' => $draf->pemohon->nik,
                 'nama_pemohon' => $draf->pemohon->nama,
-                'no_hp' => $akun->no_hp,
+                'no_hp' => $draf->no_hp,
                 'keperluan' => $draf->keperluan,
+                'keterangan' => $draf->keterangan,
                 'isian' => $draf->isian ?: null,
                 'tanggal_kirim' => now(),
                 'status' => PermohonanSurat::DIPERIKSA,
@@ -187,18 +245,30 @@ class WebMandiriSuratController extends Controller
         return view('web.mandiri.terkirim', ['p' => $this->milik()->findOrFail($permohonan)]);
     }
 
-    /** Unduh surat bertanda tangan. Setelah diunduh, permohonan dianggap sudah diserahkan. */
-    public function unduh(int $permohonan): Response
+    /** Unduh surat yang sudah terbit. Setelah diunduh, permohonan dianggap sudah diserahkan. */
+    public function unduh(int $permohonan, SuratService $service): Response
     {
         $p = PermohonanSurat::milikWarga($this->akun())->with('surat')->findOrFail($permohonan);
-        if (! $p->bisaDiunduh() || ! Storage::disk('public')->exists($p->surat->file_pdf)) {
+        if (! $p->bisaDiunduh() || ! $service->pdfTersedia($p->surat)) {
             return redirect()->route('web.mandiri.beranda')->with('gagal', 'Surat ini belum bisa diunduh. Hubungi kantor desa bila seharusnya sudah selesai.');
         }
         PermohonanSurat::whereKey($p->id)->where('status', PermohonanSurat::SIAP_DIAMBIL)->update(['status' => PermohonanSurat::SUDAH_DIAMBIL]);
 
-        return response()->download(Storage::disk('public')->path($p->surat->file_pdf),
-            Str::slug($p->nama_surat.' '.$p->nama_pemohon).'.pdf',
-            ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store']);
+        return $service->kirimPdf($p->surat, Str::slug($p->nama_surat.' '.$p->nama_pemohon).'.pdf', false);
+    }
+
+    /** Arsip warga: buka PDF surat di browser (lihat) atau unduh sebagai berkas. */
+    public function arsip(int $surat, string $cara, SuratService $service): Response
+    {
+        $s = Surat::arsipWarga($this->akun())->findOrFail($surat);
+        if (! $service->pdfTersedia($s)) {
+            return redirect()->route('web.mandiri.surat.saya', ['tab' => 'arsip'])->with('gagal', 'Berkas surat tidak ditemukan. Hubungi kantor desa.');
+        }
+        // Surat dari Layanan Mandiri yang dibuka/diunduh warga dianggap sudah diambil
+        PermohonanSurat::where('surat_id', $s->id)->where('penduduk_id', $s->penduduk_id)
+            ->where('status', PermohonanSurat::SIAP_DIAMBIL)->update(['status' => PermohonanSurat::SUDAH_DIAMBIL]);
+
+        return $service->kirimPdf($s, Str::slug($s->nama_surat.' '.$s->nama_pemohon).'.pdf', $cara !== 'unduh');
     }
 
     public function batal(int $permohonan): RedirectResponse
@@ -212,7 +282,7 @@ class WebMandiriSuratController extends Controller
                 && $kini->update(['status' => PermohonanSurat::DIBATALKAN, 'catatan' => 'Dibatalkan oleh pemohon.']);
         }), 'pengajuan surat');
 
-        return redirect()->route('web.mandiri.dokumen')->with(...$berhasil
+        return redirect()->route('web.mandiri.surat.saya')->with(...$berhasil
             ? ['sukses', "Pengajuan {$p->nama_surat} dibatalkan."]
             : ['gagal', "Pengajuan {$p->nama_surat} sudah diproses dan tidak bisa dibatalkan dari sini. Hubungi kantor desa."]);
     }
@@ -264,9 +334,10 @@ class WebMandiriSuratController extends Controller
     private function cekBatas(WargaAkun $akun, JenisSurat $jenis, PermohonanDraf $draf): void
     {
         $proses = [PermohonanSurat::BELUM_LENGKAP, PermohonanSurat::DIPERIKSA, PermohonanSurat::MENUNGGU_TTD];
+        if ($this->pemohonDiproses($jenis, [$draf->penduduk_id]) !== []) {
+            throw new HttpResponseException($this->keSurat($jenis, $draf->pemohon->nama));
+        }
         $pesan = match (true) {
-            PermohonanSurat::where('sumber', PermohonanSurat::ONLINE)->where('penduduk_id', $draf->penduduk_id)
-                ->where('jenis_surat_id', $jenis->id)->whereIn('status', $proses)->exists() => "{$jenis->nama} atas nama {$draf->pemohon->nama} masih diproses. Tunggu selesai, atau batalkan dulu bila ingin mengubahnya.",
             $this->milik()->whereIn('status', $proses)->count() >= self::MAKS_AKTIF => 'Anda masih punya '.self::MAKS_AKTIF.' pengajuan yang diproses. Tunggu salah satunya selesai.',
             $this->milik()->where('tanggal_kirim', '>', now()->subDay())->count() >= self::MAKS_SEHARI => 'Pengajuan dalam sehari sudah mencapai batas. Coba lagi besok, atau datang ke kantor desa.',
             default => null,
@@ -274,6 +345,37 @@ class WebMandiriSuratController extends Controller
         if ($pesan) {
             throw ValidationException::withMessages(['batas' => $pesan]);
         }
+    }
+
+    /** Pemohon (dari $ids) yang masih punya pengajuan online jenis ini yang sedang diproses. */
+    private function pemohonDiproses(JenisSurat $jenis, array $ids): array
+    {
+        return PermohonanSurat::where('sumber', PermohonanSurat::ONLINE)->where('jenis_surat_id', $jenis->id)
+            ->whereIn('penduduk_id', array_filter($ids))
+            ->whereIn('status', [PermohonanSurat::BELUM_LENGKAP, PermohonanSurat::DIPERIKSA, PermohonanSurat::MENUNGGU_TTD])
+            ->pluck('penduduk_id')->unique()->values()->all();
+    }
+
+    /**
+     * Semua calon pemohon yang boleh memakai jenis ini sudah punya pengajuan yang diproses → tidak ada
+     * yang bisa diajukan lagi: draf dihapus, warga diarahkan ke halaman Surat untuk memantau statusnya.
+     */
+    private function sudahDiajukan(JenisSurat $jenis): ?RedirectResponse
+    {
+        $boleh = $this->akun()->calonPemohon()->reject(fn (Penduduk $p) => $p->isNonWarga() && ! $jenis->boleh_non_warga)->pluck('id')->all();
+        if ($boleh === [] || count($this->pemohonDiproses($jenis, $boleh)) < count($boleh)) {
+            return null;
+        }
+
+        return $this->keSurat($jenis);
+    }
+
+    private function keSurat(JenisSurat $jenis, ?string $atasNama = null): RedirectResponse
+    {
+        $this->akun()->draf()->where('jenis_surat_id', $jenis->id)->delete();
+
+        return redirect()->route('web.mandiri.surat.saya')->with('gagal', "{$jenis->nama}".($atasNama ? " atas nama {$atasNama}" : '')
+            .' sudah diajukan dan masih diproses. Pantau statusnya di sini; batalkan dulu bila ingin mengubahnya.');
     }
 
     /** Pengajuan yang dikirim dari akun ini. */

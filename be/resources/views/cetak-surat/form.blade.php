@@ -29,7 +29,7 @@
               <div>
                 Memproses permohonan <strong class="mono">{{ $permohonan->no_antrean ?? '#'.$permohonan->id }}</strong>
                 a.n. <strong>{{ $permohonan->nama_pemohon }}</strong> (dikirim {{ $permohonan->tanggal_kirim->translatedFormat('d M Y H:i') }}).
-                Setelah surat diterbitkan, permohonan berpindah ke status <em>Menunggu Tandatangan</em>.
+                Setelah surat diterbitkan, surat masuk arsip dan permohonan berpindah ke status <em>Siap Diambil</em>; warga bisa langsung mengunduhnya dari Layanan Mandiri.
               </div>
             </div>
           @endif

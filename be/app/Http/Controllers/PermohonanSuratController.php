@@ -6,6 +6,7 @@ use App\Http\Requests\PermohonanSuratRequest;
 use App\Models\JenisSurat;
 use App\Models\PermohonanSurat;
 use App\Models\Penduduk;
+use App\Models\Surat;
 use App\Services\SuratService;
 use App\Support\NomorUnik;
 use Illuminate\Http\RedirectResponse;
@@ -30,7 +31,7 @@ class PermohonanSuratController extends Controller
 
         return view('permohonan-surat.index', [
             'permohonan' => PermohonanSurat::query()
-                ->with(['jenisSurat:id,aktif,template_html', 'surat:id,no_surat,file_pdf,penduduk_id'])
+                ->with(['jenisSurat:id,aktif,template_html', 'surat' => fn ($q) => Surat::kolomRingan($q)])
                 ->filter($request->query())
                 ->urut($request->query('sort'), $request->query('dir'))
                 ->paginate($perPage)->withQueryString(),

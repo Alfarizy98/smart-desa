@@ -16,7 +16,7 @@
   // [route, ikon, label, pola route yang ikut menandai menu ini aktif]
   $menu = array_values(array_filter([
       ['web.mandiri.beranda', 'bi-house-door', 'Beranda', ['web.mandiri.beranda']],
-      [$aktif ? 'web.mandiri.surat' : 'web.mandiri.surat', 'bi-plus-square', $aktif ? 'Ajukan Surat' : 'Jenis Surat', ['web.mandiri.surat', 'web.mandiri.surat.*']],
+      $aktif ? ['web.mandiri.surat.saya', 'bi-file-earmark-text', 'Surat', ['web.mandiri.surat', 'web.mandiri.surat.*']] : ['web.mandiri.surat', 'bi-file-earmark-text', 'Jenis Surat', ['web.mandiri.surat', 'web.mandiri.surat.*']],
       $aktif ? ['web.mandiri.dokumen', 'bi-folder2-open', 'Dokumen', ['web.mandiri.dokumen']] : null,
       $aktif ? ['web.mandiri.biodata', 'bi-person-vcard', 'Biodata', ['web.mandiri.biodata', 'web.mandiri.koreksi']] : null,
       $aktif ? ['web.mandiri.pesan', 'bi-envelope-open', 'Pesan', ['web.mandiri.pesan']] : null,

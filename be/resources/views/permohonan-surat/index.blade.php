@@ -202,6 +202,7 @@
                   <td>{{ $p->nama_surat }}</td>
                   <td class="text-muted-2">
                     {{ $p->keperluan }}
+                    @if ($p->keterangan)<div class="small">Keterangan: {{ $p->keterangan }}</div>@endif
                     @foreach ($p->isian ?? [] as $kode => $nilai)<div class="small">{{ ucfirst(str_replace('_', ' ', $kode)) }}: {{ $nilai }}</div>@endforeach
                     @if ($p->catatan && $p->status === PS::BELUM_LENGKAP)
                       <div class="text-danger small mt-1"><i class="bi bi-info-circle"></i> {{ $p->catatan }}</div>

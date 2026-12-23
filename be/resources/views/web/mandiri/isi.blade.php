@@ -5,12 +5,18 @@
 @section('title', $jenis->nama.' — Layanan Mandiri')
 
 @php
+  // Pemohon yang tidak bisa dipilih: non-warga untuk jenis khusus warga, atau jenis ini masih diproses
+  $tertutup = fn ($c) => ($c->isNonWarga() && ! $jenis->boleh_non_warga) || in_array($c->id, $diproses, true);
   $dipilih = (int) old('penduduk_id', $draf->penduduk_id ?? $calon->first()?->id);
+  if ($c = $calon->firstWhere('id', $dipilih) and $tertutup($c)) {
+      $dipilih = $calon->first(fn ($c) => ! $tertutup($c))?->id ?? $dipilih;
+  }
   $awal = $info[$dipilih] ?? array_fill_keys(['tempat', 'tanggal', 'umur', 'alamat', 'pendidikan', 'wn', 'agama'], '-');
   $baca = fn (string $kunci, string $label) => '<input type="text" class="form-control ws-baca" value="'.e($awal[$kunci]).'" data-info="'.$kunci.'" aria-label="'.e($label).'" readonly tabindex="-1" />';
 @endphp
 
 @section('isi')
+  <a class="ws-kembali" href="{{ route('web.mandiri.surat.ajukan', ['jenis' => $jenis->id]) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali</a>
   <form method="post" action="{{ route('web.mandiri.surat.kirim', $jenis->id) }}" class="ws-formulir" id="wmForm" novalidate
         data-layanan-form data-draf="{{ route('web.mandiri.surat.draf', $jenis->id) }}">
     @csrf
@@ -27,8 +33,8 @@
         <div class="ws-isian__kolom ws-isian__kolom--satu">
           <select class="form-select @error('penduduk_id') is-invalid @enderror" id="wmPemohon" name="penduduk_id" data-pemohon="{{ json_encode($info) }}" required>
             @foreach ($calon as $c)
-              @php $tutup = $c->isNonWarga() && ! $jenis->boleh_non_warga; @endphp
-              <option value="{{ $c->id }}" @selected($dipilih === $c->id) @disabled($tutup)>{{ $loop->first ? $c->nik : \App\Models\Penduduk::samarkanNik($c->nik) }} - {{ mb_strtoupper($c->nama) }}{{ $loop->first ? ' (saya)' : '' }}{{ $tutup ? ' · khusus warga desa' : '' }}</option>
+              @php $sudah = in_array($c->id, $diproses, true); $tutup = $tertutup($c); @endphp
+              <option value="{{ $c->id }}" @selected($dipilih === $c->id) @disabled($tutup)>{{ $loop->first ? $c->nik : \App\Models\Penduduk::samarkanNik($c->nik) }} - {{ mb_strtoupper($c->nama) }}{{ $loop->first ? ' (saya)' : '' }}{{ $sudah ? ' · sudah diajukan' : ($tutup ? ' · khusus warga desa' : '') }}</option>
             @endforeach
           </select>
           <x-ferr for="penduduk_id" />

@@ -127,13 +127,12 @@ class PermohonanSuratTest extends TestCase
             'keperluan' => 'Pembukaan rekening bank', 'ttd' => 'kades', 'permohonan_id' => $p->id,
         ])->assertRedirect(route('cetak-surat.editor', $this->domisili));
         $this->post(route('cetak-surat.terbit', $this->domisili), ['isi_html' => '<p>Isi</p>'])
-            ->assertRedirect()->assertSessionHas('sukses', fn ($m) => str_contains($m, 'Menunggu Tandatangan'));
+            ->assertRedirect()->assertSessionHas('sukses', fn ($m) => str_contains($m, 'tersimpan di arsip') && str_contains($m, 'Siap Diambil'));
 
         $p->refresh();
-        $this->assertSame(PS::MENUNGGU_TTD, $p->status);
+        $this->assertSame(PS::SIAP_DIAMBIL, $p->status);       // terbit langsung selesai, tanpa tanda tangan
         $this->assertSame(Surat::latest('id')->value('id'), $p->surat_id);
 
-        $this->put(route('permohonan-surat.status', $p), ['status' => PS::SIAP_DIAMBIL])->assertSessionHas('sukses');
         $this->put(route('permohonan-surat.status', $p), ['status' => PS::SUDAH_DIAMBIL])->assertSessionHas('sukses');
         $this->assertSame(PS::SUDAH_DIAMBIL, $p->fresh()->status);
 

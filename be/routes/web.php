@@ -93,6 +93,7 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
     Route::get('beranda', 'beranda')->middleware('warga')->name('.beranda');
     Route::middleware('warga:aktif')->group(function () {
         Route::get('dokumen', 'dokumen')->name('.dokumen');
+        Route::get('surat-saya', 'surat')->name('.surat.saya');
         Route::get('biodata', 'biodata')->name('.biodata');
         Route::get('pesan', 'pesan')->name('.pesan');
         Route::get('koreksi', 'koreksi')->name('.koreksi');
@@ -103,6 +104,8 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
         Route::get('surat', 'katalog')->name('.surat');
         Route::get('surat/{jenis}', 'detail')->whereNumber('jenis')->name('.surat.detail');
         Route::middleware('warga:aktif')->whereNumber(['jenis', 'permohonan'])->group(function () {
+            Route::get('surat/ajukan', 'ajukan')->name('.surat.ajukan');
+            Route::post('surat/ajukan', 'lanjutAjukan')->name('.surat.ajukan.lanjut');
             Route::get('surat/{jenis}/isi', 'isi')->name('.surat.isi');
             Route::put('surat/{jenis}/draf', 'simpanOtomatis')->middleware('throttle:60,1')->name('.surat.draf');
             Route::delete('surat/{jenis}/draf', 'hapusDraf')->name('.surat.draf.hapus');
@@ -110,6 +113,7 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
             Route::get('pengajuan/{permohonan}/terkirim', 'terkirim')->name('.surat.terkirim');
             Route::get('pengajuan/{permohonan}/unduh', 'unduh')->name('.surat.unduh');
             Route::put('pengajuan/{permohonan}/batal', 'batal')->name('.surat.batal');
+            Route::get('arsip/{surat}/{cara}', 'arsip')->whereNumber('surat')->whereIn('cara', ['lihat', 'unduh'])->name('.surat.arsip');
         });
     });
 });

@@ -112,12 +112,11 @@ class ModulSuratE2ETest extends TestCase
 
         $surat = Surat::latest('id')->first();
         $this->assertSame("{$jenis->kode_klasifikasi}/019/DS/2026", $surat->no_surat);
-        $this->assertSame(PS::MENUNGGU_TTD, $p->fresh()->status);
+        $this->assertSame(PS::SIAP_DIAMBIL, $p->fresh()->status);   // terbit = selesai, tanpa menunggu tanda tangan
         $this->assertSame($surat->id, $p->fresh()->surat_id);
 
-        // Arsip memuat surat baru; permohonan → Siap Diambil → Sudah Diambil
+        // Arsip memuat surat baru; permohonan Siap Diambil → Sudah Diambil
         $this->get(route('surat.index', ['q' => $surat->no_surat]))->assertOk()->assertSee($p->nama_pemohon);
-        $this->put(route('permohonan-surat.status', $p), ['status' => PS::SIAP_DIAMBIL])->assertSessionHasNoErrors();
         $this->put(route('permohonan-surat.status', $p), ['status' => PS::SUDAH_DIAMBIL])->assertSessionHasNoErrors();
         $this->assertSame(PS::SUDAH_DIAMBIL, $p->fresh()->status);
     }

@@ -8,11 +8,13 @@ use App\Models\Penduduk;
 use App\Models\PermohonanSurat;
 use App\Models\Surat;
 use App\Support\NomorSurat;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
@@ -81,7 +83,8 @@ class SuratService
                 'user_id' => auth()->id(),
             ]);
 
-            // Menjawab permohonan → Menunggu Tandatangan (dikunci: cegah dua surat utk satu permohonan)
+            // Menjawab permohonan → langsung Siap Diambil: surat terbit = selesai & masuk arsip, warga bisa
+            // mengunduhnya (tanpa menunggu tanda tangan). Dikunci: cegah dua surat utk satu permohonan.
             if ($id = $draf['permohonan_id'] ?? null) {
                 $permohonan = PermohonanSurat::whereKey($id)->lockForUpdate()->first();
                 if (! $permohonan || $permohonan->status !== PermohonanSurat::DIPERIKSA || $permohonan->surat_id) {
@@ -89,11 +92,55 @@ class SuratService
                         'permohonan_id' => 'Permohonan ini sudah diproses atau statusnya berubah; surat tidak diterbitkan.',
                     ]);
                 }
-                $permohonan->update(['status' => PermohonanSurat::MENUNGGU_TTD, 'surat_id' => $surat->id, 'catatan' => null]);
+                $permohonan->update(['status' => PermohonanSurat::SIAP_DIAMBIL, 'surat_id' => $surat->id, 'catatan' => null]);
             }
 
             return $surat;
         });
+    }
+
+    /** Beri tahu warga bahwa suratnya terbit dan bisa diunduh (gagal kirim tidak membatalkan apa pun). */
+    public function beritahuTerbit(?PermohonanSurat $p): void
+    {
+        if (! $p?->no_hp || ! $p->bisaDiunduh()) {
+            return;
+        }
+        try {
+            app(PengirimPesan::class)->kirimNotifikasi($p->no_hp,
+                "{$p->nama_surat} a.n. {$p->nama_pemohon} sudah terbit. Unduh dari dashboard Layanan Mandiri.");
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    /**
+     * Berkas PDF surat: PDF unggahan (mis. bertanda tangan) bila ada, selain itu dibuat dari isi surat.
+     * $inline → tampil di browser, selain itu diunduh.
+     */
+    public function pdfTersedia(Surat $surat): bool
+    {
+        return ($surat->file_pdf && Storage::disk('public')->exists($surat->file_pdf)) || filled($surat->isi_html);
+    }
+
+    public function kirimPdf(Surat $surat, string $nama, bool $inline): Response
+    {
+        $kepala = ['Cache-Control' => 'private, no-store'];
+        if ($surat->file_pdf && Storage::disk('public')->exists($surat->file_pdf)) {
+            $path = Storage::disk('public')->path($surat->file_pdf);
+
+            return $inline
+                ? response()->file($path, $kepala + ['Content-Type' => 'application/pdf', 'Content-Disposition' => "inline; filename=\"{$nama}\""])
+                : response()->download($path, $nama, $kepala + ['Content-Type' => 'application/pdf']);
+        }
+        abort_unless($surat->isi_html, 404, 'Isi surat ini tidak tersimpan; unggah PDF-nya melalui Arsip Layanan.');
+
+        // dompdf membaca gambar dari disk: URL storage → path lokal
+        $isi = str_replace(asset('storage').'/', storage_path('app/public').'/', (string) $surat->isi_html);
+        $pdf = Pdf::loadView('surat.pdf', ['surat' => $surat, 'isi' => $isi])->setPaper('a4');
+        $res = $inline ? $pdf->stream($nama) : $pdf->download($nama);
+        $res->headers->set('Cache-Control', 'private, no-store');
+
+        return $res;
     }
 
     public function validasiPdf(Request $request): void
@@ -110,19 +157,21 @@ class SuratService
     }
 
     /**
-     * Simpan PDF bertanda tangan (menggantikan berkas lama). Permohonan yang dijawab surat ini
-     * ikut maju ke Siap Diambil, sehingga warga langsung bisa mengunduhnya dari dashboard.
+     * Simpan PDF unggahan, mis. yang sudah ditandatangani (opsional; menggantikan PDF yang dibuat dari isi
+     * surat). Sisa permohonan lama berstatus Menunggu Tandatangan ikut maju ke Siap Diambil.
      */
     public function simpanPdfTtd(Surat $surat, Request $request): ?PermohonanSurat
     {
         $lama = $surat->file_pdf;
         $baru = $request->file('file_pdf')->store('surat-pdf', 'public');
         try {
-            $permohonan = DB::transaction(function () use ($surat, $baru) {
+            $maju = false;
+            $permohonan = DB::transaction(function () use ($surat, $baru, &$maju) {
                 $surat->update(['file_pdf' => $baru]);
                 $p = PermohonanSurat::where('surat_id', $surat->id)->lockForUpdate()->first();
                 if ($p?->status === PermohonanSurat::MENUNGGU_TTD) {
                     $p->update(['status' => PermohonanSurat::SIAP_DIAMBIL, 'catatan' => null]);
+                    $maju = true;
                 }
 
                 return $p?->setRelation('surat', $surat);
@@ -133,13 +182,9 @@ class SuratService
         }
         if ($lama) {
             Storage::disk('public')->delete($lama);
-        } elseif ($permohonan?->bisaDiunduh() && $permohonan->no_hp) {
-            try {
-                app(PengirimPesan::class)->kirimNotifikasi($permohonan->no_hp,
-                    "{$permohonan->nama_surat} a.n. {$permohonan->nama_pemohon} sudah terbit. Unduh dari dashboard Layanan Mandiri.");
-            } catch (Throwable $e) {
-                report($e); // notifikasi gagal tidak membatalkan unggahan
-            }
+        }
+        if ($maju) {
+            $this->beritahuTerbit($permohonan);
         }
 
         return $permohonan;

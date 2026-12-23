@@ -61,24 +61,7 @@ class SuratController extends Controller
      */
     public function pdf(Request $request, Surat $surat): Response
     {
-        $nama = Str::slug($surat->no_surat ?: 'surat-'.$surat->id).'.pdf';
-        $inline = $request->boolean('inline');
-
-        if ($surat->file_pdf && Storage::disk('public')->exists($surat->file_pdf)) {
-            $path = Storage::disk('public')->path($surat->file_pdf);
-
-            return $inline
-                ? response()->file($path, ['Content-Type' => 'application/pdf', 'Content-Disposition' => "inline; filename=\"{$nama}\""])
-                : response()->download($path, $nama);
-        }
-
-        abort_unless($surat->isi_html, 404, 'Isi surat ini tidak tersimpan; unggah PDF-nya melalui Arsip Layanan.');
-
-        // dompdf membaca gambar dari disk: URL storage → path lokal
-        $isi = str_replace(asset('storage').'/', storage_path('app/public').'/', (string) $surat->isi_html);
-        $pdf = Pdf::loadView('surat.pdf', ['surat' => $surat, 'isi' => $isi])->setPaper('a4');
-
-        return $inline ? $pdf->stream($nama) : $pdf->download($nama);
+        return app(SuratService::class)->kirimPdf($surat, Str::slug($surat->no_surat ?: 'surat-'.$surat->id).'.pdf', $request->boolean('inline'));
     }
 
     /** Unggah PDF bertanda tangan (menggantikan file sebelumnya). */

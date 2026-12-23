@@ -189,8 +189,12 @@ class CetakSuratController extends Controller
         $request->session()->forget($this->kunciDraf($jenisSurat));
 
         $pesan = "Surat {$surat->no_surat} diterbitkan dan tersimpan di arsip.";
-        if ($draf['permohonan_id'] ?? null) {
-            $pesan .= ' Permohonan terkait kini berstatus Menunggu Tandatangan.';
+        if ($id = $draf['permohonan_id'] ?? null) {
+            $p = PermohonanSurat::with('surat')->find($id);
+            $this->service->beritahuTerbit($p);
+            $pesan .= $p?->bisaDiunduh()
+                ? ' Permohonan terkait kini Siap Diambil dan warga bisa mengunduhnya dari Layanan Mandiri.'
+                : ' Permohonan terkait kini Siap Diambil.';
         }
 
         return redirect()->route('surat.show', $surat)->with('sukses', $pesan);

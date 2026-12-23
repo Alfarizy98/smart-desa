@@ -128,7 +128,7 @@ class PermohonanSurat extends Model
     {
         return in_array($this->status, [self::SIAP_DIAMBIL, self::SUDAH_DIAMBIL], true)
             && $this->penduduk_id !== null
-            && $this->surat?->file_pdf
+            && $this->surat?->bisaJadiPdf()
             && $this->surat->penduduk_id === $this->penduduk_id;
     }
 
