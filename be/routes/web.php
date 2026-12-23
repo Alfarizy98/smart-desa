@@ -95,6 +95,7 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
         Route::get('dokumen', 'dokumen')->name('.dokumen');
         Route::get('surat-saya', 'surat')->name('.surat.saya');
         Route::get('biodata', 'biodata')->name('.biodata');
+        Route::get('biodata/kartu-keluarga.pdf', 'kkPdf')->name('.kk.pdf');
         Route::get('pesan', 'pesan')->name('.pesan');
         Route::get('koreksi', 'koreksi')->name('.koreksi');
         Route::post('koreksi', 'kirimKoreksi')->middleware('throttle:layanan-publik')->name('.koreksi.kirim');

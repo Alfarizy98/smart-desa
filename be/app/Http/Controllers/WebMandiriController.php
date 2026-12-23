@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Middleware\WargaMasuk;
 use App\Models\IdentitasDesa;
 use App\Models\JenisSurat;
+use App\Models\Keluarga;
 use App\Models\Penduduk;
 use App\Models\Pengaduan;
 use App\Models\PengaturanWeb;
@@ -13,6 +14,7 @@ use App\Models\Surat;
 use App\Models\WargaAkun;
 use App\Support\NomorUnik;
 use App\Support\PesanWarga;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -23,6 +25,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Layanan Mandiri warga: landing, daftar (NIK → data diri → OTP), masuk, lupa kata sandi, dashboard.
@@ -375,11 +378,59 @@ class WebMandiriController extends Controller
     {
         $akun = Auth::guard('warga')->user();
 
+        $p = $akun->penduduk->load('wilayahRt.parent');
+
         return view('web.mandiri.biodata', [
-            'p' => $akun->penduduk->load('wilayahRt.parent'),
+            'p' => $p,
             'desa' => IdentitasDesa::ambil(),
             'keluarga' => $akun->calonPemohon()->skip(1),
+            'kk' => self::kartuKeluarga($p),
         ]);
+    }
+
+    /** Unduh Kartu Keluarga pemilik akun sebagai PDF (A4 mendatar). */
+    public function kkPdf(): Response
+    {
+        $p = Auth::guard('warga')->user()->penduduk;
+        $kk = self::kartuKeluarga($p);
+        abort_unless($kk, 404);
+
+        $res = Pdf::loadView('web.mandiri.kk-pdf', ['kk' => $kk, 'p' => $p, 'desa' => IdentitasDesa::ambil()])
+            ->setPaper('a4', 'landscape')->download('kartu-keluarga-'.$kk['no_kk'].'.pdf');
+        $res->headers->set('Cache-Control', 'private, no-store');
+
+        return $res;
+    }
+
+    /** Urutan baris di Kartu Keluarga menurut status hubungan dalam keluarga. */
+    private const URUT_SHDK = ['Kepala Keluarga', 'Suami', 'Istri', 'Anak', 'Menantu', 'Cucu', 'Orang Tua', 'Mertua', 'Famili Lain', 'Pembantu', 'Lainnya'];
+
+    /**
+     * Data Kartu Keluarga pemilik akun: anggota yang masih hidup dengan No. KK yang sama (sama dengan
+     * daftar calon pemohon surat). Null bila No. KK belum tercatat.
+     */
+    public static function kartuKeluarga(Penduduk $saya): ?array
+    {
+        if (! $saya->no_kk) {
+            return null;
+        }
+        $anggota = Penduduk::semua()->with('wilayahRt.parent.parent')->where('status_dasar', 'hidup')->where('no_kk', $saya->no_kk)->get()
+            ->sortBy(fn (Penduduk $a) => [($i = array_search($a->shdk, self::URUT_SHDK, true)) === false ? 99 : $i, $a->tanggal_lahir?->timestamp ?? PHP_INT_MAX])
+            ->values();
+        $keluarga = Keluarga::with('wilayahRt.parent.parent')->where('no_kk', $saya->no_kk)->first();
+        $kepala = $anggota->firstWhere('shdk', 'Kepala Keluarga') ?? $anggota->first();
+        $asal = $keluarga?->wilayah_id ? $keluarga : $kepala;
+
+        return [
+            'no_kk' => $saya->no_kk,
+            'kepala' => $kepala?->nama,
+            'alamat' => $keluarga?->alamat ?: $kepala?->alamat,
+            'rt' => $asal?->rt,
+            'rw' => $asal?->rw,
+            'dusun' => $asal?->dusun,
+            'terbit' => $keluarga?->tanggal_terbit,
+            'anggota' => $anggota,
+        ];
     }
 
     public function pesan(): View

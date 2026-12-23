@@ -237,7 +237,7 @@ class LayananMandiriTest extends TestCase
         $a = $this->daftar();
         $this->otp($a->otp)->assertRedirect(route('web.mandiri.beranda'));
         $this->assertSame([WargaAkun::MENUNGGU, null], [$a->fresh()->status, $a->fresh()->penduduk_id]);
-        $this->get(route('web.mandiri.beranda'))->assertOk()->assertSee('membawa KTP dan KK')->assertDontSee('ws-kartu', false)->assertDontSee(self::NIK);
+        $this->get(route('web.mandiri.beranda'))->assertOk()->assertSee('membawa KTP dan KK')->assertDontSee('ws-ektp', false)->assertDontSee(self::NIK);
         $this->get(route('web.mandiri.koreksi'))->assertRedirect(route('web.mandiri.beranda'));
 
         $this->superAdmin();
@@ -249,7 +249,7 @@ class LayananMandiriTest extends TestCase
         $this->put(route('warga-akun.status', $a), ['status' => WargaAkun::AKTIF])->assertSessionHas('sukses');
         $this->assertSame([WargaAkun::AKTIF, $this->warga->id], [$a->fresh()->status, $a->fresh()->penduduk_id]);
         Auth::forgetGuards();
-        $this->get(route('web.mandiri.biodata'))->assertOk()->assertSee('ws-kartu', false);
+        $this->get(route('web.mandiri.biodata'))->assertOk()->assertSee('ws-ektp', false);
     }
 
     public function test_ditolak_menampilkan_alasan_dan_boleh_daftar_ulang(): void
@@ -402,7 +402,7 @@ class LayananMandiriTest extends TestCase
         $this->masuk();
         $this->get(route('web.mandiri.biodata', ['id' => $lain->id]))->assertOk()
             ->assertSeeInOrder(['PROVINSI ', 'KABUPATEN ', self::NIK, 'SITI AMINAH', 'CIANJUR, 17-08-1990', 'PEREMPUAN', 'ISLAM', 'SEUMUR HIDUP', 'SA', now()->format('d-m-Y')])
-            ->assertSee('Gol. Darah</dt><dd>-</dd>', false)
+            ->assertSee('<span>Gol. Darah</span> : -</span>', false)
             ->assertDontSee('BUDI LUAR')->assertHeader('Cache-Control', 'no-store, private');
         $this->get('/admin')->assertRedirect(route('login'));
 

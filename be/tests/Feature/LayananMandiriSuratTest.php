@@ -244,6 +244,7 @@ class LayananMandiriSuratTest extends TestCase
 
         // Tanpa No. KK: hanya diri sendiri, bukan semua penduduk tanpa KK
         $this->warga->update(['no_kk' => null]);
+        Auth::guard('warga')->user()?->unsetRelation('penduduk');
         $this->lain->update(['no_kk' => null]);
         $this->assertSame([$this->warga->id], $this->akun->fresh()->calonPemohon()->pluck('id')->all());
     }
@@ -446,7 +447,28 @@ class LayananMandiriSuratTest extends TestCase
         $this->get(route('web.mandiri.beranda'))->assertSee('Data agama sudah diperbaiki')->assertDontSee('Rahasia tetangga');
         $this->get(route('web.mandiri.pesan'))->assertSee('Tanggapan pengaduan PGD-'.$this->warga->id)->assertDontSee('Rahasia tetangga');
 
-        $this->get(route('web.mandiri.biodata'))->assertOk()->assertSee('ws-kartu', false)->assertSee('Rafi Anak')->assertDontSee('Budi Tetangga');
+        $this->get(route('web.mandiri.biodata'))->assertOk()->assertSee('ws-ektp', false)->assertSee('Rafi Anak')->assertDontSee('Budi Tetangga');
+
+        // Kartu Keluarga: anggota satu No. KK yang masih hidup, kepala keluarga di atas; NIK anggota lain disamarkan
+        $this->anak->update(['shdk' => 'Kepala Keluarga', 'nama_ibu' => 'Ibu Rafi']);
+        $this->warga->update(['shdk' => 'Istri']);
+        Penduduk::create(['nama' => 'Almarhum Kakek', 'nik' => '3203010101400004', 'no_kk' => $this->warga->no_kk, 'status_dasar' => 'mati']);
+        $this->get(route('web.mandiri.biodata'))->assertOk()->assertSee('Lihat Kartu Keluarga')->assertSee('data-bs-target="#wmKk"', false)
+            ->assertSeeInOrder(['KARTU KELUARGA', 'No. '.$this->warga->no_kk, 'Nama Kepala Keluarga', 'RAFI ANAK', 'Desa/Kelurahan',
+                'RAFI ANAK', Penduduk::samarkanNik($this->anak->nik), 'SITI AMINAH', $this->warga->nik, 'KEPALA KELUARGA', 'IBU RAFI', 'ISTRI'], false)
+            ->assertDontSee($this->anak->nik)->assertDontSee('ALMARHUM KAKEK')->assertDontSee('BUDI TETANGGA');
+        $this->get(route('web.mandiri.biodata'))->assertSee('data-cetak-kk', false)->assertSee(route('web.mandiri.kk.pdf'));
+        $r = $this->get(route('web.mandiri.kk.pdf'))->assertOk()->assertDownload('kartu-keluarga-'.$this->warga->no_kk.'.pdf');
+        $this->assertStringStartsWith('%PDF', $r->getContent());
+        $this->assertStringContainsString('no-store', $r->headers->get('Cache-Control'));
+        $html = view('web.mandiri.kk-pdf', ['kk' => \App\Http\Controllers\WebMandiriController::kartuKeluarga($this->warga->fresh()), 'p' => $this->warga, 'desa' => \App\Models\IdentitasDesa::ambil()])->render();
+        $this->assertStringContainsString(Penduduk::samarkanNik($this->anak->nik), $html);
+        $this->assertStringNotContainsString($this->anak->nik, $html);
+        $this->assertStringContainsString('bukan pengganti Kartu Keluarga', $html);
+        $this->warga->update(['no_kk' => null]);
+        Auth::guard('warga')->user()?->unsetRelation('penduduk');
+        $this->get(route('web.mandiri.biodata'))->assertOk()->assertDontSee('Lihat Kartu Keluarga');
+        $this->get(route('web.mandiri.kk.pdf'))->assertNotFound();
 
         // Akun yang belum aktif: panel tanpa menu data
         $this->akun->forceFill(['status' => WargaAkun::MENUNGGU])->save();

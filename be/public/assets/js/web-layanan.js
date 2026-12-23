@@ -27,10 +27,22 @@
   /* Sesudah mengunduh surat, muat ulang supaya surat pindah ke Riwayat */
   document.querySelectorAll("[data-unduh]").forEach((a) => a.addEventListener("click", () => setTimeout(() => location.reload(), 2500)));
 
+  // Jendela (modal) di panel dipindah ke <body> agar tidak tertutup backdrop oleh stacking context panel
+  document.querySelectorAll(".ws-panel__isi .modal").forEach((m) => document.body.appendChild(m));
+
+  // Cetak Kartu Keluarga: hanya lembar KK yang tercetak, kertas A4 mendatar
+  document.querySelectorAll("[data-cetak-kk]").forEach((b) => b.addEventListener("click", () => {
+    const halaman = document.createElement("style");
+    halaman.textContent = "@page { size: A4 landscape; margin: 10mm; }";
+    document.head.appendChild(halaman);
+    document.body.classList.add("ws-cetak-kk");
+    window.addEventListener("afterprint", () => { document.body.classList.remove("ws-cetak-kk"); halaman.remove(); }, { once: true });
+    window.print();
+  }));
+
   // Pratinjau surat arsip di jendela (modal) pada halaman yang sama
   const pratinjau = document.getElementById("wmPratinjau");
   if (pratinjau && window.bootstrap) {
-    document.body.appendChild(pratinjau); // keluar dari stacking context panel agar tidak tertutup backdrop
     const modal = bootstrap.Modal.getOrCreateInstance(pratinjau);
     const bingkai = pratinjau.querySelector("iframe");
     document.querySelectorAll("[data-pratinjau]").forEach((a) => a.addEventListener("click", (e) => {
