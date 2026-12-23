@@ -14,11 +14,13 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
@@ -62,7 +64,7 @@ class WebMandiriSuratController extends Controller
 
     public function isi(int $jenis, int $langkah = 1): View|RedirectResponse
     {
-        $jenis = JenisSurat::untukOnline()->findOrFail($jenis);
+        $jenis = JenisSurat::untukOnline()->with(['syarat' => fn ($q) => $q->where('aktif', true)])->findOrFail($jenis);
         $draf = $this->draf($jenis);
         // Langkah tidak bisa dilompati: isian sebelumnya harus sudah benar
         for ($i = 1; $i < $langkah; $i++) {
@@ -176,6 +178,20 @@ class WebMandiriSuratController extends Controller
         return view('web.mandiri.terkirim', ['p' => $this->milik()->findOrFail($permohonan)]);
     }
 
+    /** Unduh surat bertanda tangan. Setelah diunduh, permohonan dianggap sudah diserahkan. */
+    public function unduh(int $permohonan): Response
+    {
+        $p = PermohonanSurat::milikWarga($this->akun())->with('surat')->findOrFail($permohonan);
+        if (! $p->bisaDiunduh() || ! Storage::disk('public')->exists($p->surat->file_pdf)) {
+            return redirect()->route('web.mandiri.beranda')->with('gagal', 'Surat ini belum bisa diunduh. Hubungi kantor desa bila seharusnya sudah selesai.');
+        }
+        PermohonanSurat::whereKey($p->id)->where('status', PermohonanSurat::SIAP_DIAMBIL)->update(['status' => PermohonanSurat::SUDAH_DIAMBIL]);
+
+        return response()->download(Storage::disk('public')->path($p->surat->file_pdf),
+            Str::slug($p->nama_surat.' '.$p->nama_pemohon).'.pdf',
+            ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store']);
+    }
+
     public function batal(int $permohonan): RedirectResponse
     {
         $p = $this->milik()->findOrFail($permohonan);
@@ -187,7 +203,7 @@ class WebMandiriSuratController extends Controller
                 && $kini->update(['status' => PermohonanSurat::DIBATALKAN, 'catatan' => 'Dibatalkan oleh pemohon.']);
         }), 'pengajuan surat');
 
-        return redirect()->route('web.mandiri.beranda')->with(...$berhasil
+        return redirect()->route('web.mandiri.dokumen')->with(...$berhasil
             ? ['sukses', "Pengajuan {$p->nama_surat} dibatalkan."]
             : ['gagal', "Pengajuan {$p->nama_surat} sudah diproses dan tidak bisa dibatalkan dari sini. Hubungi kantor desa."]);
     }

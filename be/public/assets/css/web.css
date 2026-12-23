@@ -669,6 +669,105 @@ body.ws { font-size: 16px; line-height: 1.6; color: #1f2933; }
 .ws-tautan-tombol:disabled { color: var(--ws-muted); text-decoration: none; }
 .ws-status.is-draf { background: #e9ecef; color: #495057; }
 .ws-status.is-menunggu-verifikasi { background: #fff3d6; color: #6b4a00; }
+.ws-terbit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .85rem 1.25rem; background: var(--ws-green-soft); border-radius: var(--ws-radius); padding: 1.1rem 1.25rem; }
+.ws-terbit + .ws-terbit { margin-top: .6rem; }
+.ws-terbit strong { font-size: 1.05rem; }
+.ws-terbit .ws-meta { color: #44545f; }
+.ws-perbaiki { margin-top: .6rem; background: #fbe3e4; color: #842029; border-radius: var(--ws-radius); padding: .65rem .85rem; overflow-wrap: anywhere; }
+.ws-perbaiki strong { color: inherit; }
+.ws-status.is-siap-diunduh { background: #ddf3e6; color: #0f5132; }
+@media (max-width: 575.98px) { .ws-terbit .ws-btn { width: 100%; } }
+/* Panel akun warga (sidebar + isi). Warna mengikuti tema; bentuk sengaja lebih bulat dari situs publik. */
+body.ws.ws-panel-body { display: block; background: #f5f5f0; }
+.ws-panel { display: flex; min-height: 100vh; }
+.ws-panel__isi { flex: 1; min-width: 0; padding: 0 1rem; display: flex; flex-direction: column; }
+.ws-panel__isi > div { flex: 1; }
+.ws-panel__kaki { text-align: center; color: var(--ws-muted); font-size: .85rem; padding: 2rem 0 1.5rem; }
+.ws-panel-merek { display: flex; align-items: center; gap: .65rem; color: var(--ws-ink); font-weight: 700; line-height: 1.2; }
+.ws-panel-merek img { border-radius: 10px; object-fit: contain; }
+.ws-panel-merek small { display: block; font-weight: 400; font-size: .78rem; color: var(--ws-muted); }
+.ws-panel-atas { position: sticky; top: 0; z-index: 1020; display: flex; align-items: center; gap: .5rem; padding: .55rem .75rem; background: #fff; border-bottom: 1px solid var(--ws-line); }
+.ws-panel-atas__tombol { border: 0; background: none; font-size: 1.6rem; line-height: 1; padding: .25rem .4rem; color: var(--ws-ink); }
+.ws-sisi { --bs-offcanvas-width: 280px; background: #fff; border-right: 1px solid var(--ws-line); display: flex; flex-direction: column; }
+@media (min-width: 992px) { .ws-sisi { width: 260px; flex: none; position: sticky; top: 0; height: 100vh; } }
+.ws-sisi__kepala { display: flex; align-items: center; justify-content: space-between; padding: 1.4rem 1.25rem 1rem; }
+.ws-sisi nav { flex: 1; overflow-y: auto; padding: 0 .75rem; }
+.ws-sisi__menu { list-style: none; margin: 0; padding: 0; }
+.ws-sisi__menu a, .ws-sisi__keluar { display: flex; align-items: center; gap: .75rem; padding: .7rem .85rem; border-radius: 12px; color: var(--ws-ink); font-weight: 500; }
+.ws-sisi__menu a i, .ws-sisi__keluar i { font-size: 1.15rem; color: var(--ws-muted); }
+.ws-sisi__menu a:hover { background: #f3f5f4; color: var(--ws-ink); }
+.ws-sisi__menu a.is-kini { background: var(--ws-green-soft); color: var(--ws-green-dark); font-weight: 600; }
+.ws-sisi__menu a.is-kini i { color: var(--ws-green-dark); }
+.ws-sisi__menu--lain { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--ws-line); }
+.ws-sisi__kaki { padding: 1rem .75rem 1.25rem; border-top: 1px solid var(--ws-line); }
+.ws-sisi__saya { display: flex; align-items: center; gap: .7rem; padding: 0 .5rem .6rem; min-width: 0; }
+.ws-sisi__saya > span:last-child { min-width: 0; }
+.ws-sisi__saya strong, .ws-sisi__saya small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-sisi__saya small { color: var(--ws-muted); font-size: .78rem; }
+.ws-sisi__inisial { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--ws-green-dark); color: #fff; font-weight: 700; }
+.ws-sisi__keluar { width: 100%; border: 0; background: none; }
+.ws-sisi__keluar:hover { background: #fbe3e4; color: #842029; }
+.ws-sisi__keluar:hover i { color: #842029; }
+.ws-panel__isi .ws-akun { padding-top: 2rem; padding-bottom: 0; }
+.ws-panel__isi .ws-akun--dasbor { max-width: 1080px; padding-top: 2rem; }
+.ws-judul-panel { font-size: 1.6rem; font-weight: 700; }
+.ws-tanya { font-size: 1.1rem; font-weight: 700; margin: 0 0 .75rem; }
+.ws-panel__isi .ws-katalog { background: #fff; border-radius: 16px; overflow: hidden; }
+.ws-panel__isi .ws-katalog__item { padding: 1rem 1.1rem; }
+.ws-panel__isi .ws-katalog__item:hover { background: #fafbfa; }
+.ws-panel__isi .ws-katalog__item:last-child { border-bottom: 0; }
+.ws-panel__isi .ws-pilih:not(:has(input:checked)), .ws-panel__isi .ws-syarat, .ws-panel__isi .ws-tiket { background: #fff; }
+.ws-ikon-kotak { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: var(--ws-green-soft); color: var(--ws-green-dark); font-size: 1.2rem; }
+/* Sambutan + permohonan terakhir */
+.ws-sambut__pita { background: var(--ws-green-dark); color: #fff; border-radius: 24px; padding: 1.75rem 2rem 4.5rem; }
+.ws-sambut__pita p { margin: 0; opacity: .85; }
+.ws-sambut__pita h1 { color: #fff; font-size: 1.65rem; font-weight: 800; margin: .1rem 0 0; overflow-wrap: anywhere; }
+.ws-sambut__kartu { position: relative; margin: -3.5rem 1.25rem 0; background: #fff; border-radius: 22px; padding: 1.5rem 1.5rem 1.4rem; box-shadow: 0 18px 40px -18px rgba(16, 40, 30, .28); }
+.ws-sambut__baris { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.ws-sambut__label { color: var(--ws-muted); }
+.ws-sambut__kartu h2 { font-size: 1.2rem; font-weight: 700; margin: .9rem 0 .1rem; }
+.ws-sambut__kartu h2 small { font-size: .9rem; font-weight: 400; color: var(--ws-muted); }
+.ws-sambut__waktu { color: var(--ws-muted); margin: 0; }
+.ws-sambut__aksi { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.1rem; }
+.ws-sambut .ws-status, .ws-proses .ws-status { border-radius: 999px; padding: .25rem .75rem; }
+.ws-progres { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; list-style: none; padding: 0; margin: 1.1rem 0 0; font-size: .85rem; color: var(--ws-muted); }
+.ws-progres li { border-top: 6px solid #e3e7e5; border-radius: 4px; padding-top: .45rem; }
+.ws-progres li.is-lewat { border-color: var(--ws-green-dark); color: var(--ws-ink); }
+/* Blok: layanan, daftar, pesan */
+.ws-blok { margin-top: 2rem; }
+.ws-blok h2 { font-size: 1.15rem; font-weight: 700; margin: 0 0 .8rem; }
+.ws-blok__kepala { display: flex; justify-content: space-between; align-items: baseline; }
+.ws-blok__kepala a { color: var(--ws-green-dark); font-weight: 600; font-size: .92rem; }
+.ws-ubin { display: grid; grid-template-columns: repeat(6, 1fr); gap: .75rem; list-style: none; padding: 0; margin: 0; }
+.ws-ubin a { display: flex; flex-direction: column; align-items: center; gap: .75rem; padding: 1.25rem .5rem 1.1rem; background: #fff; border-radius: 16px; color: var(--ws-ink); font-weight: 600; font-size: .92rem; text-align: center; height: 100%; transition: box-shadow .15s, transform .15s; }
+.ws-ubin a:hover { color: var(--ws-ink); box-shadow: 0 10px 24px -16px rgba(16, 40, 30, .35); transform: translateY(-2px); }
+.ws-daftar { background: #fff; border-radius: 16px; overflow: hidden; }
+.ws-daftar__kosong { margin: 0; padding: 1.25rem; color: var(--ws-muted); }
+.ws-pesan { display: flex; align-items: center; gap: .9rem; padding: .85rem 1.1rem; color: var(--ws-ink); }
+a.ws-pesan:hover { background: #fafbfa; color: var(--ws-ink); }
+.ws-pesan + .ws-pesan, .ws-proses + .ws-proses { border-top: 1px solid var(--ws-line); }
+.ws-pesan__isi { flex: 1; min-width: 0; }
+.ws-pesan__isi > * { display: block; overflow-wrap: anywhere; }
+.ws-pesan__isi > span { color: var(--ws-muted); font-size: .92rem; }
+.ws-pesan__ringkas { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-pesan time { flex: none; color: var(--ws-muted); font-size: .8rem; }
+.ws-pesan .ws-aksi { margin: 0; flex: none; }
+.ws-proses { padding: 1rem 1.1rem; }
+.ws-proses .ws-meta { margin-top: .2rem; }
+.ws-dua { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem; align-items: start; margin-top: 1.25rem; }
+@media (max-width: 991.98px) {
+  .ws-ubin { grid-template-columns: repeat(3, 1fr); }
+  .ws-dua { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 575.98px) {
+  .ws-panel__isi { padding: 0 .75rem; }
+  .ws-sambut__pita { padding: 1.4rem 1.25rem 4rem; border-radius: 20px; }
+  .ws-sambut__kartu { margin: -3.25rem .5rem 0; padding: 1.2rem; }
+  .ws-sambut__aksi .ws-btn { width: 100%; justify-content: center; }
+  .ws-ubin { gap: .5rem; }
+  .ws-ubin a { padding: 1rem .25rem .9rem; font-size: .82rem; }
+  .ws-pesan time { display: none; }
+}
 /* Kartu Data Warga: warnanya tetap, tidak mengikuti tema */
 .ws-kartu { container-type: inline-size; background: linear-gradient(135deg, #e4f2fc 0%, #c6e2f6 55%, #dceefa 100%); border: 1px solid #7fb2da; border-radius: 16px; padding: 1.1rem 1.35rem 1.25rem; color: #12305e; }
 .ws-kartu header { text-align: center; line-height: 1.35; }

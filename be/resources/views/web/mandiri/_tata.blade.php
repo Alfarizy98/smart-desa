@@ -1,11 +1,12 @@
-{{-- Kerangka halaman Layanan Mandiri. $tahap + $langkahnya = indikator langkah; $lebar = 'lebar' utk dashboard/katalog --}}
-@extends('layouts.web')
+{{-- Kerangka halaman Layanan Mandiri. $tahap + $langkahnya = indikator langkah; $lebar = true (katalog) / 'dasbor'.
+     Warga yang sedang masuk melihatnya di dalam panel bersidebar; tamu di dalam situs publik. --}}
+@extends(\Illuminate\Support\Facades\Auth::guard('warga')->user()?->bisaMasuk() ? 'web.mandiri._panel' : 'layouts.web')
 
 @push('meta')<meta name="robots" content="noindex" />@endpush
 
 @section('content')
-  <div class="container">
-    <div @class(['ws-akun', 'ws-akun--lebar' => isset($lebar)])>
+  <div @class(['container' => ! \Illuminate\Support\Facades\Auth::guard('warga')->check()])>
+    <div @class(['ws-akun', 'ws-akun--lebar' => isset($lebar), 'ws-akun--dasbor' => ($lebar ?? null) === 'dasbor'])>
       @isset($tahap)
         <ol class="ws-tahap" aria-label="Langkah">
           @foreach ($langkahnya ?? ['NIK', 'Data diri', 'Kode OTP'] as $i => $nama)

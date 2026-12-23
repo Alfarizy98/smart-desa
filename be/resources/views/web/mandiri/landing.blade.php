@@ -7,7 +7,7 @@
   <section class="ws-band ws-band--rata">
     <div class="container">
       <h1>Ajukan surat desa dari HP</h1>
-      <p>Isi pengajuan di rumah, lalu ambil suratnya di kantor desa.</p>
+      <p>Isi pengajuan dan unduh suratnya dari rumah.</p>
       <div class="d-flex flex-wrap gap-2 mt-3">
         @if ($akun)
           <a class="ws-btn ws-btn--primary" href="{{ route('web.mandiri.beranda') }}">Buka Dashboard</a>
@@ -29,7 +29,7 @@
           <details class="ws-lipat">
             <summary><strong>{{ $j->nama }}</strong><small>{{ $j->estimasi ? 'Estimasi '.$j->estimasi : 'Estimasi ditanyakan ke petugas' }}</small></summary>
             @if ($j->syarat->isNotEmpty())
-              <p class="mb-1">Dibawa saat mengambil surat:</p>
+              <p class="mb-1">Dokumen yang perlu disiapkan:</p>
               <ul>@foreach ($j->syarat as $s)<li>{{ $s->nama }}@if (! $s->wajib) (opsional)@endif</li>@endforeach</ul>
             @else
               <p>Tidak ada syarat dokumen tambahan.</p>
@@ -48,7 +48,7 @@
             ['bi-person-vcard', 'Daftar akun', 'Siapkan KTP. Isi NIK, data diri, dan kata sandi.'],
             ['bi-chat-dots', 'Masukkan kode OTP', 'Kode dikirim ke no. HP atau email Anda.'],
             ['bi-pencil-square', 'Isi pengajuan', 'Pilih surat, isi keperluannya, tinjau, lalu kirim.'],
-            ['bi-building', 'Ambil di kantor desa', 'Bawa syarat dokumen saat surat siap diambil.'],
+            ['bi-download', 'Unduh surat', 'Surat yang sudah ditandatangani muncul di dashboard Anda.'],
         ] as [$ikon, $judul, $ket])
           <li><i class="bi {{ $ikon }}" aria-hidden="true"></i><div><strong>{{ $loop->iteration }}. {{ $judul }}</strong><span>{{ $ket }}</span></div></li>
         @endforeach
@@ -66,7 +66,8 @@
           ['Mengapa akun saya "Menunggu Verifikasi"?', 'NIK atau tanggal lahir Anda belum cocok dengan data desa. Datang ke kantor desa membawa KTP dan KK agar petugas memeriksanya.'],
           ['Kode OTP belum masuk?', 'Tunggu sebentar, lalu tekan "Minta kode baru". Pastikan no. HP atau email yang didaftarkan benar.'],
           ['Bisakah mengajukan untuk anggota keluarga?', 'Bisa, untuk anggota yang tercatat di Kartu Keluarga yang sama dengan Anda.'],
-          ['Apakah dokumen perlu diunggah?', 'Tidak. Syarat dokumen dibawa saat mengambil surat.'],
+          ['Apakah dokumen perlu diunggah?', 'Tidak. Siapkan saja; petugas menghubungi Anda bila perlu melihatnya.'],
+          ['Apakah saya harus ke kantor desa?', 'Tidak, setelah akun aktif. Surat yang sudah ditandatangani diunduh sebagai PDF dari dashboard. Bila surat perlu diambil langsung, dashboard akan memberi tahu.'],
       ] as [$t, $j])
         <details class="ws-lipat"><summary><strong>{{ $t }}</strong></summary><p>{{ $j }}</p></details>
       @endforeach

@@ -216,7 +216,8 @@ perlu diubah lewat **global scope**.
 ### Layanan mandiri (self-service) — arah ke depan
 > **2026-12-22**: login warga selesai (`/layanan-mandiri`, NIK/no. HP + kata sandi, tabel
 > `warga_akun` terpisah dari `users`; aktivasi lewat OTP). Ajukan (dengan draf), pantau, dan batalkan
-> surat dari akun juga selesai (`WebMandiriSuratController`). Tidak ada unggah berkas: syarat dibawa saat mengambil surat.
+> surat dari akun juga selesai (`WebMandiriSuratController`). Warga tidak mengunggah berkas.
+> **2026-12-23**: warga mengunduh sendiri PDF bertanda tangan yang diunggah petugas dari Permohonan Surat.
 - **Warga**: login akun tertaut (`users.penduduk_id`), hanya penduduk `status_dasar='hidup'`
   & `status_warga='warga'`. Ajukan/cetak surat sendiri (pemohon = dirinya).
 - **Non-warga**: form publik/mandiri; jenis surat DIFILTER `boleh_non_warga=true`; data

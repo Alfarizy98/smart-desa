@@ -1,0 +1,95 @@
+{{-- Kerangka area akun warga: sidebar (laci di HP) + isi. Dipakai _tata bila warga sedang masuk. --}}
+@php
+  use App\Models\IdentitasDesa;
+  use App\Models\PengaturanSistem;
+
+  $desa = IdentitasDesa::ambil();
+  $sistem = PengaturanSistem::ambil();
+  $temaWeb = \App\Support\Tema\TemaAktif::sekarang();
+  $cssTema = $temaWeb->tema->berkasCss();
+  $namaDesa = $desa->nama_desa ? "{$desa->sebutan_desa} {$desa->nama_desa}" : ($sistem->nama_aplikasi ?: 'Smart Desa');
+  $logoDesa = $desa->logo_url ?? asset('assets/img/logo-icon.png');
+  $akun = \Illuminate\Support\Facades\Auth::guard('warga')->user();
+  $aktif = $akun->isAktif();
+  $kata = preg_split('/\s+/', trim($akun->nama));
+  $inisial = mb_strtoupper(mb_substr($kata[0], 0, 1).mb_substr($kata[1] ?? '', 0, 1));
+  // [route, ikon, label, pola route yang ikut menandai menu ini aktif]
+  $menu = array_values(array_filter([
+      ['web.mandiri.beranda', 'bi-house-door', 'Beranda', ['web.mandiri.beranda']],
+      [$aktif ? 'web.mandiri.surat' : 'web.mandiri.surat', 'bi-plus-square', $aktif ? 'Ajukan Surat' : 'Jenis Surat', ['web.mandiri.surat', 'web.mandiri.surat.*']],
+      $aktif ? ['web.mandiri.dokumen', 'bi-folder2-open', 'Dokumen', ['web.mandiri.dokumen']] : null,
+      $aktif ? ['web.mandiri.biodata', 'bi-person-vcard', 'Biodata', ['web.mandiri.biodata', 'web.mandiri.koreksi']] : null,
+      $aktif ? ['web.mandiri.pesan', 'bi-envelope-open', 'Pesan', ['web.mandiri.pesan']] : null,
+  ]));
+  $judulHalaman = trim($__env->yieldContent('title'));
+@endphp
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ $judulHalaman !== '' ? $judulHalaman.' — '.$namaDesa : $namaDesa }}</title>
+  @stack('meta')
+  <link rel="icon" type="image/png" href="{{ $desa->logo_url ?? $sistem->favicon_url }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="{{ $temaWeb->urlFont() }}" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="{{ asset('assets/css/web.css') }}?v={{ filemtime(public_path('assets/css/web.css')) }}" rel="stylesheet" />
+  @if ($cssTema)
+    <link href="{{ route('web.tema.css', $temaWeb->tema->slug) }}?v={{ $temaWeb->tema->versi }}.{{ filemtime($cssTema) }}" rel="stylesheet" />
+  @endif
+  <style>:root { {!! $temaWeb->variabelCss() !!} }</style>
+</head>
+<body class="ws ws-panel-body tema-{{ $temaWeb->tema->slug }}">
+  <a class="visually-hidden-focusable ws-skip" href="#konten">Lewati ke konten</a>
+
+  <header class="ws-panel-atas d-lg-none">
+    <button class="ws-panel-atas__tombol" type="button" data-bs-toggle="offcanvas" data-bs-target="#wmSisi" aria-controls="wmSisi" aria-label="Buka menu"><i class="bi bi-list" aria-hidden="true"></i></button>
+    <a class="ws-panel-merek" href="{{ route('web.mandiri.beranda') }}"><img src="{{ $logoDesa }}" alt="" width="32" height="32" /><span>{{ $namaDesa }}</span></a>
+  </header>
+
+  <div class="ws-panel">
+    <aside class="ws-sisi offcanvas-lg offcanvas-start" tabindex="-1" id="wmSisi" aria-labelledby="wmSisiJudul">
+      <div class="ws-sisi__kepala">
+        <a class="ws-panel-merek" href="{{ route('web.mandiri.beranda') }}" id="wmSisiJudul">
+          <img src="{{ $logoDesa }}" alt="" width="38" height="38" />
+          <span>{{ $namaDesa }}<small>Layanan Mandiri</small></span>
+        </a>
+        <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#wmSisi" aria-label="Tutup menu"></button>
+      </div>
+      <nav aria-label="Menu Layanan Mandiri">
+        <ul class="ws-sisi__menu">
+          @foreach ($menu as [$rute, $ikon, $label, $pola])
+            @php $kini = request()->routeIs(...$pola); @endphp
+            <li><a @class(['is-kini' => $kini]) href="{{ route($rute) }}" @if ($kini) aria-current="page" @endif><i class="bi {{ $ikon }}" aria-hidden="true"></i>{{ $label }}</a></li>
+          @endforeach
+        </ul>
+        <ul class="ws-sisi__menu ws-sisi__menu--lain">
+          @if ($aktif)<li><a href="{{ route('web.pengaduan') }}"><i class="bi bi-megaphone" aria-hidden="true"></i>Pengaduan</a></li>@endif
+          <li><a href="{{ route('web.beranda') }}"><i class="bi bi-globe2" aria-hidden="true"></i>Situs Desa</a></li>
+        </ul>
+      </nav>
+      <div class="ws-sisi__kaki">
+        <div class="ws-sisi__saya">
+          <span class="ws-sisi__inisial" aria-hidden="true">{{ $inisial }}</span>
+          <span><strong>{{ \Illuminate\Support\Str::title(mb_strtolower($akun->nama)) }}</strong><small>NIK {{ \App\Models\Penduduk::samarkanNik($akun->nik) }}</small></span>
+        </div>
+        <form method="post" action="{{ route('web.mandiri.keluar') }}">
+          @csrf
+          <button type="submit" class="ws-sisi__keluar"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Keluar</button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="ws-panel__isi" id="konten">
+      @yield('content')
+      <footer class="ws-panel__kaki">© {{ now()->year }} Pemerintah {{ $namaDesa }}</footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  @stack('scripts')
+</body>
+</html>

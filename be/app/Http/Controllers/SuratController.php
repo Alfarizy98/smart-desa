@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\SuratExport;
 use App\Models\Surat;
 use App\Models\Wilayah;
+use App\Services\SuratService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -81,24 +82,10 @@ class SuratController extends Controller
     }
 
     /** Unggah PDF bertanda tangan (menggantikan file sebelumnya). */
-    public function unggahPdf(Request $request, Surat $surat): RedirectResponse
+    public function unggahPdf(Request $request, Surat $surat, SuratService $service): RedirectResponse
     {
-        $request->validate(
-            ['file_pdf' => ['required', 'file', 'mimes:pdf', 'max:10240']],
-            [
-                'file_pdf.required' => 'Pilih berkas PDF terlebih dahulu.',
-                'file_pdf.mimes' => 'Berkas harus berformat PDF.',
-                'file_pdf.max' => 'Ukuran berkas maksimal 10 MB.',
-            ],
-        );
-
-        $this->simpanAman(function () use ($request, $surat) {
-            $lama = $surat->file_pdf;
-            $surat->update(['file_pdf' => $request->file('file_pdf')->store('surat-pdf', 'public')]);
-            if ($lama && $lama !== $surat->file_pdf) {
-                Storage::disk('public')->delete($lama);
-            }
-        }, 'PDF surat');
+        $service->validasiPdf($request);
+        $this->simpanAman(fn () => $service->simpanPdfTtd($surat, $request), 'PDF surat');
 
         return back()->with('sukses', "PDF surat {$this->label($surat)} berhasil diunggah.");
     }

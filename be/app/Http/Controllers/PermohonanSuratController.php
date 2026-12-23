@@ -6,6 +6,7 @@ use App\Http\Requests\PermohonanSuratRequest;
 use App\Models\JenisSurat;
 use App\Models\PermohonanSurat;
 use App\Models\Penduduk;
+use App\Services\SuratService;
 use App\Support\NomorUnik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class PermohonanSuratController extends Controller
 
         return view('permohonan-surat.index', [
             'permohonan' => PermohonanSurat::query()
-                ->with(['jenisSurat:id,aktif,template_html', 'surat:id,no_surat'])
+                ->with(['jenisSurat:id,aktif,template_html', 'surat:id,no_surat,file_pdf,penduduk_id'])
                 ->filter($request->query())
                 ->urut($request->query('sort'), $request->query('dir'))
                 ->paginate($perPage)->withQueryString(),
@@ -98,6 +99,21 @@ class PermohonanSuratController extends Controller
         ]), 'permohonan surat');
 
         return back()->with('sukses', "Permohonan {$p->no_antrean} a.n. {$p->nama_pemohon} kini berstatus {$p->status}.");
+    }
+
+    /** Unggah surat bertanda tangan: permohonan langsung siap dan warga bisa mengunduhnya. */
+    public function unggahSurat(Request $request, PermohonanSurat $permohonanSurat, SuratService $service): RedirectResponse
+    {
+        $p = $permohonanSurat;
+        if (! $p->surat || ! in_array($p->status, [PermohonanSurat::MENUNGGU_TTD, PermohonanSurat::SIAP_DIAMBIL], true)) {
+            return back()->with('gagal', 'Surat hanya bisa diunggah untuk permohonan yang suratnya sudah terbit dan belum diserahkan.');
+        }
+        $service->validasiPdf($request);
+        $hasil = $this->simpanAman(fn () => $service->simpanPdfTtd($p->surat, $request), 'PDF surat');
+
+        return back()->with('sukses', "Surat {$p->surat->no_surat} a.n. {$p->nama_pemohon} diunggah. ".($hasil?->bisaDiunduh()
+            ? 'Warga sudah bisa mengunduhnya dari Layanan Mandiri.'
+            : 'Pemohon di surat berbeda dengan pemohon permohonan, jadi warga tidak bisa mengunduhnya.'));
     }
 
     public function destroy(PermohonanSurat $permohonanSurat): RedirectResponse

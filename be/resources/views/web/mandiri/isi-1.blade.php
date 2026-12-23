@@ -4,7 +4,8 @@
 
 @section('isi')
   <h1>{{ $jenis->nama }}</h1>
-  <p class="ws-akun__ket">Surat ini untuk siapa?</p>
+  @include('web.mandiri._info-surat')
+  <h2 class="ws-tanya">Surat ini untuk siapa?</h2>
   @error('batas')<div class="alert alert-danger" role="alert">{{ $message }}</div>@enderror
   <form method="post" action="{{ route('web.mandiri.surat.simpan', [$jenis->id, 1]) }}" class="ws-form" data-layanan-form data-draf="{{ route('web.mandiri.surat.draf', $jenis->id) }}">
     @csrf
@@ -19,5 +20,5 @@
     <p class="form-text mb-4">Nama, NIK, dan alamat pada surat diambil dari data desa.</p>
     <button type="submit" class="ws-btn ws-btn--primary">Lanjut</button>
   </form>
-  @include('web.mandiri._draf-ket', ['kembali' => route('web.mandiri.surat.detail', $jenis->id)])
+  @include('web.mandiri._draf-ket', ['kembali' => route('web.mandiri.beranda')])
 @endsection

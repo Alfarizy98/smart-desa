@@ -112,7 +112,30 @@ class PermohonanSurat extends Model
     /** Status yang dilihat warga: pengajuan online yang belum disentuh petugas = "Diajukan". */
     public function getStatusWargaAttribute(): string
     {
-        return $this->sumber === self::ONLINE && $this->status === self::DIPERIKSA ? 'Diajukan' : $this->status;
+        return match (true) {
+            $this->sumber === self::ONLINE && $this->status === self::DIPERIKSA => 'Diajukan',
+            $this->bisaDiunduh() => $this->status === self::SIAP_DIAMBIL ? 'Siap Diunduh' : 'Selesai',
+            default => $this->status,
+        };
+    }
+
+    /**
+     * Warga hanya boleh mengunduh PDF yang sudah ditandatangani dan diunggah petugas, bukan hasil
+     * cetak mentah. Pemohon surat harus sama dengan pemohon permohonan (petugas bisa menggantinya
+     * di form cetak).
+     */
+    public function bisaDiunduh(): bool
+    {
+        return in_array($this->status, [self::SIAP_DIAMBIL, self::SUDAH_DIAMBIL], true)
+            && $this->penduduk_id !== null
+            && $this->surat?->file_pdf
+            && $this->surat->penduduk_id === $this->penduduk_id;
+    }
+
+    /** Permohonan yang tampil di dashboard akun ini: kiriman akunnya + surat atas namanya sendiri. */
+    public function scopeMilikWarga(Builder $q, WargaAkun $akun): Builder
+    {
+        return $q->where(fn ($q) => $q->where('warga_akun_id', $akun->id)->orWhere('penduduk_id', $akun->penduduk_id));
     }
 
     /** No. antrean berikutnya: A-001, A-002, … (urut global). */

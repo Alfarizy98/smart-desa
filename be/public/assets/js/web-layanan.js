@@ -22,6 +22,9 @@
     if (salah) salah.focus();
   });
 
+  /* Sesudah mengunduh surat, muat ulang supaya surat pindah ke Riwayat */
+  document.querySelectorAll("[data-unduh]").forEach((a) => a.addEventListener("click", () => setTimeout(() => location.reload(), 2500)));
+
   /* Anonim: sembunyikan & nonaktifkan identitas (field disabled tidak ikut terkirim) */
   document.querySelectorAll("[data-anonim]").forEach((cek) => {
     const kotak = document.querySelector(cek.dataset.anonim);

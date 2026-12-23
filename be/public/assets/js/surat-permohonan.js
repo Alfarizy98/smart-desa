@@ -12,12 +12,22 @@
   };
 
   document.addEventListener("DOMContentLoaded", () => {
-    // Tandatangan / Sudah Diambil: action + pesan bernama
-    ["tandatanganModal", "selesaikanModal"].forEach((id) => isi(id, (m, d) => {
-      m.querySelector("form").action = d.action || "#";
+    const pesan = (m, d) => {
       const p = m.querySelector("[data-pesan]");
       if (p && d.nama) p.textContent = p.dataset.pesan.replace("{nama}", d.nama);
-    }));
+    };
+    // Sudah Diambil: action + pesan bernama
+    isi("selesaikanModal", (m, d) => { m.querySelector("form").action = d.action || "#"; pesan(m, d); });
+    // Ditandatangani: data-pdf (URL unggah, kosong bila tak ada arsip suratnya), data-action (tanpa unggah)
+    isi("tandatanganModal", (m, d) => {
+      const pdf = m.querySelector("#pdfForm"), ambil = m.querySelector("#ambilForm");
+      pdf.hidden = !d.pdf;
+      pdf.action = d.pdf || "#";
+      pdf.reset();
+      ambil.hidden = !d.action;
+      ambil.action = d.action || "#";
+      pesan(m, d);
+    });
 
     // Belum Lengkap / Dibatalkan: wajib catatan
     isi("catatanModal", (m, d) => {

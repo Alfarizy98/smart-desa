@@ -249,7 +249,7 @@ class LayananMandiriTest extends TestCase
         $this->put(route('warga-akun.status', $a), ['status' => WargaAkun::AKTIF])->assertSessionHas('sukses');
         $this->assertSame([WargaAkun::AKTIF, $this->warga->id], [$a->fresh()->status, $a->fresh()->penduduk_id]);
         Auth::forgetGuards();
-        $this->get(route('web.mandiri.beranda'))->assertOk()->assertSee('ws-kartu', false);
+        $this->get(route('web.mandiri.biodata'))->assertOk()->assertSee('ws-kartu', false);
     }
 
     public function test_ditolak_menampilkan_alasan_dan_boleh_daftar_ulang(): void
@@ -400,7 +400,7 @@ class LayananMandiriTest extends TestCase
         $lain = Penduduk::create(['nama' => 'Budi Luar', 'nik' => '3203010101900009']);
         $this->akunAktif();
         $this->masuk();
-        $this->get(route('web.mandiri.beranda', ['id' => $lain->id]))->assertOk()
+        $this->get(route('web.mandiri.biodata', ['id' => $lain->id]))->assertOk()
             ->assertSeeInOrder(['PROVINSI ', 'KABUPATEN ', self::NIK, 'SITI AMINAH', 'CIANJUR, 17-08-1990', 'PEREMPUAN', 'ISLAM', 'SEUMUR HIDUP', 'SA', now()->format('d-m-Y')])
             ->assertSee('Gol. Darah</dt><dd>-</dd>', false)
             ->assertDontSee('BUDI LUAR')->assertHeader('Cache-Control', 'no-store, private');

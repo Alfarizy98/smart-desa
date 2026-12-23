@@ -22,5 +22,5 @@
     </div>
     <button type="submit" class="ws-btn ws-btn--primary">Kirim Laporan</button>
   </form>
-  <p class="mt-3 mb-0 text-center"><a class="ws-tautan" href="{{ route('web.mandiri.beranda') }}">Kembali</a></p>
+  <p class="mt-3 mb-0 text-center"><a class="ws-tautan" href="{{ route('web.mandiri.biodata') }}">Kembali</a></p>
 @endsection

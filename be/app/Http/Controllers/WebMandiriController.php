@@ -11,6 +11,7 @@ use App\Models\PengaturanWeb;
 use App\Models\PermohonanSurat;
 use App\Models\WargaAkun;
 use App\Support\NomorUnik;
+use App\Support\PesanWarga;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -337,15 +338,45 @@ class WebMandiriController extends Controller
         if (! $akun->isAktif()) {
             return view('web.mandiri.status-akun', ['akun' => $akun, 'desa' => IdentitasDesa::ambil()]);
         }
+        $permohonan = $this->permohonan($akun);
 
         return view('web.mandiri.beranda', [
             'akun' => $akun,
+            'terakhir' => $permohonan->sortByDesc('updated_at')->first(),
+            'siapLain' => $permohonan->filter->bisaDiunduh()->where('status', PermohonanSurat::SIAP_DIAMBIL)->count(),
+            'draf' => $akun->draf()->with(['jenisSurat:id,nama', 'pemohon:id,nama'])->latest('updated_at')->get(),
+            'pesan' => PesanWarga::untuk($akun, 3),
+        ]);
+    }
+
+    /** Surat yang siap diunduh, yang sedang diproses, dan riwayat. */
+    public function dokumen(): View
+    {
+        $akun = Auth::guard('warga')->user();
+
+        return view('web.mandiri.dokumen', ['akun' => $akun, 'permohonan' => $this->permohonan($akun)]);
+    }
+
+    public function biodata(): View
+    {
+        $akun = Auth::guard('warga')->user();
+
+        return view('web.mandiri.biodata', [
             'p' => $akun->penduduk->load('wilayahRt.parent'),
             'desa' => IdentitasDesa::ambil(),
-            'draf' => $akun->draf()->with(['jenisSurat:id,nama', 'pemohon:id,nama'])->latest('updated_at')->get(),
-            'permohonan' => PermohonanSurat::where(fn ($q) => $q->where('warga_akun_id', $akun->id)->orWhere('penduduk_id', $akun->penduduk_id))
-                ->latest('tanggal_kirim')->latest('id')->limit(20)->get(),
+            'keluarga' => $akun->calonPemohon()->skip(1),
         ]);
+    }
+
+    public function pesan(): View
+    {
+        return view('web.mandiri.pesan', ['pesan' => PesanWarga::untuk(Auth::guard('warga')->user())]);
+    }
+
+    private function permohonan(WargaAkun $akun)
+    {
+        return PermohonanSurat::milikWarga($akun)->with(['surat:id,no_surat,file_pdf,penduduk_id', 'jenisSurat:id,estimasi'])
+            ->latest('tanggal_kirim')->latest('id')->limit(30)->get();
     }
 
     /* ---------------------------------------------------- koreksi data warga */
@@ -385,7 +416,7 @@ class WebMandiriController extends Controller
             'anonim' => false, 'tanggal_lapor' => now()->toDateString(), 'status' => 'Baru',
         ])), 'koreksi');
 
-        return redirect()->route('web.mandiri.beranda')
+        return redirect()->route('web.mandiri.biodata')
             ->with('sukses', "Laporan koreksi terkirim dengan nomor {$t->kode_tiket}. Petugas akan memeriksanya; siapkan KTP dan KK bila diminta.");
     }
 

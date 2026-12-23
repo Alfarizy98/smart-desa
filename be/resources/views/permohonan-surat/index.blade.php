@@ -123,6 +123,7 @@
                   @php
                     [$pill, $ikon] = PS::TAMPILAN[$p->status];
                     $bisaCetak = $p->jenisSurat?->aktif && $p->jenisSurat?->template_html;
+                    $urlPdf = $p->surat ? route('permohonan-surat.pdf', $p) : '';
                     $dataBaris = ['action' => route('permohonan-surat.status', $p), 'nama' => $p->nama_pemohon, 'antrean' => $p->no_antrean ?? '—'];
                   @endphp
                 <tr>
@@ -135,7 +136,7 @@
                         </a>
                       @elseif ($p->status === PS::MENUNGGU_TTD)
                         <button type="button" class="status-pill {{ $pill }}" data-bs-toggle="modal" data-bs-target="#tandatanganModal"
-                                data-action="{{ $dataBaris['action'] }}" data-nama="{{ $p->nama_pemohon }}">
+                                data-pdf="{{ $urlPdf }}" data-action="{{ $dataBaris['action'] }}" data-nama="{{ $p->nama_pemohon }}">
                           <i class="bi {{ $ikon }}"></i> {{ $p->status }}
                         </button>
                       @elseif ($p->status === PS::SIAP_DIAMBIL)
@@ -172,6 +173,11 @@
                             @if ($p->surat_id)
                               <li><a class="dropdown-item" href="{{ route('surat.show', $p->surat_id) }}"><i class="bi bi-file-earmark-text"></i> Lihat Surat</a></li>
                             @endif
+                            @if ($p->status === PS::SIAP_DIAMBIL && $urlPdf)
+                              <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#tandatanganModal"
+                                     data-pdf="{{ $urlPdf }}" data-nama="{{ $p->nama_pemohon }}">
+                                <i class="bi bi-upload"></i> {{ $p->surat->file_pdf ? 'Ganti PDF surat' : 'Unggah PDF surat' }}</a></li>
+                            @endif
                             @if ($p->bisaKe(PS::DIBATALKAN))
                               <li><hr class="dropdown-divider"></li>
                               <li><a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#catatanModal"
@@ -203,7 +209,7 @@
                       <div class="text-muted-2 small mt-1 fst-italic">{{ $p->catatan }}</div>
                     @endif
                     @if ($p->surat)
-                      <div class="small mt-1"><i class="bi bi-file-earmark-text"></i> <a href="{{ route('surat.show', $p->surat) }}" class="mono">{{ $p->surat->no_surat }}</a></div>
+                      <div class="small mt-1"><i class="bi bi-file-earmark-text"></i> <a href="{{ route('surat.show', $p->surat) }}" class="mono">{{ $p->surat->no_surat }}</a>@if ($p->bisaDiunduh()) <span class="badge-soft is-active">Bisa diunduh warga</span>@endif</div>
                     @endif
                   </td>
                   <td class="text-nowrap text-muted-2">{{ $p->tanggal_kirim->translatedFormat('d M Y H:i') }}</td>
@@ -260,21 +266,27 @@
     </div>
   </div>
 
-  <!-- Tandatangani Surat (Menunggu Tandatangan → Siap Diambil) -->
+  <!-- Surat ditandatangani: unggah PDF (warga mengunduh sendiri) atau diambil di kantor -->
   <div class="modal fade" id="tandatanganModal" tabindex="-1" aria-labelledby="tandatanganLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <div class="modal-body text-center p-4">
-          <div class="stat-card__icon tint-purple mx-auto mb-3" style="width:60px;height:60px;font-size:1.8rem;">
-            <i class="bi bi-vector-pen"></i>
-          </div>
-          <h5 class="mb-1" id="tandatanganLabel">Tandai Sudah Ditandatangani?</h5>
-          <p class="text-muted-2 mb-4" data-pesan="Surat a.n. {nama} akan berpindah ke status Siap Diambil dan pemohon dapat diberi tahu.">Surat akan berpindah ke status <strong>Siap Diambil</strong> dan pemohon dapat diberi tahu.</p>
-          <form method="post" action="#" class="d-flex gap-2 justify-content-center">
+        <div class="modal-header">
+          <h5 class="modal-title" id="tandatanganLabel">Surat sudah ditandatangani</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          <form method="post" action="#" enctype="multipart/form-data" id="pdfForm">
+            @csrf @method('PUT')
+            <label class="form-label req" for="fmPdfTtd">PDF surat bertanda tangan</label>
+            <input type="file" class="form-control" id="fmPdfTtd" name="file_pdf" accept="application/pdf,.pdf" required />
+            <div class="form-hint" data-pesan="Setelah diunggah, {nama} bisa langsung mengunduhnya dari Layanan Mandiri.">Setelah diunggah, warga bisa langsung mengunduhnya dari Layanan Mandiri.</div>
+            <button type="submit" class="btn btn-primary w-100 mt-3"><i class="bi bi-upload"></i> Unggah &amp; Kirim ke Warga</button>
+          </form>
+          <form method="post" action="#" id="ambilForm" class="mt-3 pt-3 border-top">
             @csrf @method('PUT')
             <input type="hidden" name="status" value="{{ PS::SIAP_DIAMBIL }}" />
-            <button type="button" class="btn btn-ghost px-4" data-bs-dismiss="modal">Batal</button>
-            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2"></i> Ya, Sudah Ditandatangani</button>
+            <p class="text-muted-2 small mb-2">Warga tidak memakai Layanan Mandiri?</p>
+            <button type="submit" class="btn btn-ghost w-100">Tandai siap diambil di kantor</button>
           </form>
         </div>
       </div>

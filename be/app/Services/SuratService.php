@@ -2,14 +2,18 @@
 
 namespace App\Services;
 
+use App\Contracts\PengirimPesan;
 use App\Models\JenisSurat;
 use App\Models\Penduduk;
 use App\Models\PermohonanSurat;
 use App\Models\Surat;
 use App\Support\NomorSurat;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Penerbitan surat (langkah 3 alur cetak): ambil nomor urut per tahun dengan
@@ -90,5 +94,54 @@ class SuratService
 
             return $surat;
         });
+    }
+
+    public function validasiPdf(Request $request): void
+    {
+        $request->validate(
+            ['file_pdf' => ['required', 'file', 'mimes:pdf', 'max:10240']],
+            [
+                'file_pdf.required' => 'Pilih berkas PDF terlebih dahulu.',
+                'file_pdf.mimes' => 'Berkas harus berformat PDF.',
+                'file_pdf.max' => 'Ukuran berkas maksimal 10 MB.',
+                'file_pdf.uploaded' => 'Berkas gagal diunggah. Ukurannya mungkin melebihi batas server ('.ini_get('upload_max_filesize').').',
+            ],
+        );
+    }
+
+    /**
+     * Simpan PDF bertanda tangan (menggantikan berkas lama). Permohonan yang dijawab surat ini
+     * ikut maju ke Siap Diambil, sehingga warga langsung bisa mengunduhnya dari dashboard.
+     */
+    public function simpanPdfTtd(Surat $surat, Request $request): ?PermohonanSurat
+    {
+        $lama = $surat->file_pdf;
+        $baru = $request->file('file_pdf')->store('surat-pdf', 'public');
+        try {
+            $permohonan = DB::transaction(function () use ($surat, $baru) {
+                $surat->update(['file_pdf' => $baru]);
+                $p = PermohonanSurat::where('surat_id', $surat->id)->lockForUpdate()->first();
+                if ($p?->status === PermohonanSurat::MENUNGGU_TTD) {
+                    $p->update(['status' => PermohonanSurat::SIAP_DIAMBIL, 'catatan' => null]);
+                }
+
+                return $p?->setRelation('surat', $surat);
+            });
+        } catch (Throwable $e) {
+            Storage::disk('public')->delete($baru);
+            throw $e;
+        }
+        if ($lama) {
+            Storage::disk('public')->delete($lama);
+        } elseif ($permohonan?->bisaDiunduh() && $permohonan->no_hp) {
+            try {
+                app(PengirimPesan::class)->kirimNotifikasi($permohonan->no_hp,
+                    "{$permohonan->nama_surat} a.n. {$permohonan->nama_pemohon} sudah terbit. Unduh dari dashboard Layanan Mandiri.");
+            } catch (Throwable $e) {
+                report($e); // notifikasi gagal tidak membatalkan unggahan
+            }
+        }
+
+        return $permohonan;
     }
 }

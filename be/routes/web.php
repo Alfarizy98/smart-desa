@@ -92,6 +92,9 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
     });
     Route::get('beranda', 'beranda')->middleware('warga')->name('.beranda');
     Route::middleware('warga:aktif')->group(function () {
+        Route::get('dokumen', 'dokumen')->name('.dokumen');
+        Route::get('biodata', 'biodata')->name('.biodata');
+        Route::get('pesan', 'pesan')->name('.pesan');
         Route::get('koreksi', 'koreksi')->name('.koreksi');
         Route::post('koreksi', 'kirimKoreksi')->middleware('throttle:layanan-publik')->name('.koreksi.kirim');
     });
@@ -106,6 +109,7 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
             Route::delete('surat/{jenis}/draf', 'hapusDraf')->name('.surat.draf.hapus');
             Route::post('surat/{jenis}/kirim', 'kirim')->middleware('throttle:layanan-publik')->name('.surat.kirim');
             Route::get('pengajuan/{permohonan}/terkirim', 'terkirim')->name('.surat.terkirim');
+            Route::get('pengajuan/{permohonan}/unduh', 'unduh')->name('.surat.unduh');
             Route::put('pengajuan/{permohonan}/batal', 'batal')->name('.surat.batal');
         });
     });
@@ -267,6 +271,8 @@ Route::prefix('surat')->name('surat.')->controller(SuratController::class)->grou
 /* ------------------------------------------- Layanan Surat: permohonan surat */
 Route::put('permohonan-surat/{permohonanSurat}/status', [PermohonanSuratController::class, 'status'])
     ->name('permohonan-surat.status');
+Route::put('permohonan-surat/{permohonanSurat}/pdf', [PermohonanSuratController::class, 'unggahSurat'])
+    ->name('permohonan-surat.pdf');
 Route::resource('permohonan-surat', PermohonanSuratController::class)
     ->except(['show'])
     ->parameters(['permohonan-surat' => 'permohonanSurat']);
