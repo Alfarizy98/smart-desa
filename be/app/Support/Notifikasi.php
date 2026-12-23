@@ -57,6 +57,28 @@ class Notifikasi
                 });
         }
 
+        if ($user->boleh('surat_permohonan')) {
+            // Warga melampirkan dokumen setelah permohonannya ditandai Belum Lengkap
+            PermohonanSurat::query()->where('status', PermohonanSurat::BELUM_LENGKAP)
+                ->whereExists(fn ($q) => $q->from('permohonan_lampiran')->whereColumn('permohonan_lampiran.permohonan_surat_id', 'permohonan_surat.id')
+                    ->whereColumn('permohonan_lampiran.created_at', '>', 'permohonan_surat.updated_at'))
+                ->addSelect(['lampiran_at' => fn ($q) => $q->from('permohonan_lampiran')->whereColumn('permohonan_surat_id', 'permohonan_surat.id')->selectRaw('max(created_at)')])
+                ->latest('updated_at')->limit(self::BATAS_SUMBER)
+                ->get(['id', 'no_antrean', 'nama_surat', 'nama_pemohon'])
+                ->each(function (PermohonanSurat $p) use ($item, $dibaca) {
+                    $waktu = Carbon::parse($p->lampiran_at);
+                    $item->push([
+                        'jenis' => 'Permohonan Surat',
+                        'ikon' => 'bi-paperclip',
+                        'tint' => 'tint-amber',
+                        'teks' => new HtmlString(e($p->nama_pemohon).' melampirkan dokumen untuk <b>'.e($p->nama_surat).'</b>'),
+                        'waktu' => $waktu,
+                        'url' => route('permohonan-surat.index', ['q' => $p->no_antrean ?: $p->nama_pemohon]),
+                        'baru' => ! $dibaca || $waktu->gt($dibaca),
+                    ]);
+                });
+        }
+
         if ($user->boleh('pengaduan')) {
             Pengaduan::query()->where('status', 'Baru')
                 ->latest('created_at')->limit(self::BATAS_SUMBER)

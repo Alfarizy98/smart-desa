@@ -19,7 +19,7 @@
   $menu = array_values(array_filter([
       ['web.mandiri.beranda', 'bi-house-door', 'Beranda', ['web.mandiri.beranda']],
       $aktif ? ['web.mandiri.surat.saya', 'bi-file-earmark-text', 'Surat', ['web.mandiri.surat', 'web.mandiri.surat.*']] : ['web.mandiri.surat', 'bi-file-earmark-text', 'Jenis Surat', ['web.mandiri.surat', 'web.mandiri.surat.*']],
-      $aktif ? ['web.mandiri.dokumen', 'bi-folder2-open', 'Dokumen', ['web.mandiri.dokumen']] : null,
+      $aktif ? ['web.mandiri.dokumen', 'bi-folder2-open', 'Dokumen', ['web.mandiri.dokumen', 'web.mandiri.dokumen.tambah']] : null,
       $aktif ? ['web.mandiri.biodata', 'bi-person-vcard', 'Biodata', ['web.mandiri.biodata', 'web.mandiri.koreksi']] : null,
       $aktif ? ['web.mandiri.pesan', 'bi-envelope-open', 'Pesan', ['web.mandiri.pesan', 'web.mandiri.pesan.*'], $pesanBaru] : null,
   ]));
@@ -62,6 +62,7 @@
         <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#wmSisi" aria-label="Tutup menu"></button>
       </div>
       <nav aria-label="Menu Layanan Mandiri">
+        <p class="ws-sisi__judul" aria-hidden="true">Menu</p>
         <ul class="ws-sisi__menu">
           @foreach ($menu as $m)
             @php [$rute, $ikon, $label, $pola] = $m; $lencana = $m[4] ?? 0; @endphp
@@ -69,6 +70,7 @@
             <li><a @class(['is-kini' => $kini]) href="{{ route($rute) }}" @if ($kini) aria-current="page" @endif><i class="bi {{ $ikon }}" aria-hidden="true"></i>{{ $label }}@if ($lencana)<span class="ws-sisi__lencana" title="{{ $lencana }} pesan baru">{{ $lencana > 99 ? '99+' : $lencana }}<span class="visually-hidden"> pesan baru</span></span>@endif</a></li>
           @endforeach
         </ul>
+        <p class="ws-sisi__judul ws-sisi__judul--lain" aria-hidden="true">Lainnya</p>
         <ul class="ws-sisi__menu ws-sisi__menu--lain">
           @if ($aktif)<li><a href="{{ route('web.pengaduan') }}"><i class="bi bi-megaphone" aria-hidden="true"></i>Pengaduan</a></li>@endif
           <li><a href="{{ route('web.beranda') }}"><i class="bi bi-globe2" aria-hidden="true"></i>Situs Desa</a></li>

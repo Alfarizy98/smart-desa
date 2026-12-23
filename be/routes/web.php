@@ -8,6 +8,7 @@ use App\Http\Controllers\PengaturanWebController;
 use App\Http\Controllers\WebController;
 use App\Http\Controllers\WebLayananController;
 use App\Http\Controllers\WebMandiriController;
+use App\Http\Controllers\WebMandiriDokumenController;
 use App\Http\Controllers\WebMandiriPesanController;
 use App\Http\Controllers\WebMandiriSuratController;
 use App\Http\Controllers\WargaAkunController;
@@ -94,12 +95,20 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
     });
     Route::get('beranda', 'beranda')->middleware('warga')->name('.beranda');
     Route::middleware('warga:aktif')->group(function () {
-        Route::get('dokumen', 'dokumen')->name('.dokumen');
         Route::get('surat-saya', 'surat')->name('.surat.saya');
         Route::get('biodata', 'biodata')->name('.biodata');
         Route::get('biodata/kartu-keluarga.pdf', 'kkPdf')->name('.kk.pdf');
         Route::get('koreksi', 'koreksi')->name('.koreksi');
         Route::post('koreksi', 'kirimKoreksi')->middleware('throttle:layanan-publik')->name('.koreksi.kirim');
+    });
+    // Dokumen unggahan warga (privat) & lampirannya ke permohonan surat
+    Route::controller(WebMandiriDokumenController::class)->middleware('warga:aktif')->name('.dokumen')->group(function () {
+        Route::get('dokumen', 'index');
+        Route::get('dokumen/tambah', 'tambah')->name('.tambah');
+        Route::post('dokumen', 'simpan')->middleware('throttle:layanan-publik')->name('.simpan');
+        Route::get('dokumen/{dokumen}/{cara}', 'berkas')->whereNumber('dokumen')->whereIn('cara', ['lihat', 'unduh'])->name('.berkas');
+        Route::delete('dokumen/{dokumen}', 'hapus')->whereNumber('dokumen')->name('.hapus');
+        Route::post('pengajuan/{permohonan}/lampiran', 'lampirkan')->whereNumber('permohonan')->middleware('throttle:layanan-publik')->name('.lampirkan');
     });
     // Pesan dua arah warga ↔ petugas kantor desa
     Route::controller(WebMandiriPesanController::class)->middleware('warga:aktif')->prefix('pesan')->name('.pesan')->group(function () {
@@ -284,6 +293,8 @@ Route::prefix('surat')->name('surat.')->controller(SuratController::class)->grou
 /* ------------------------------------------- Layanan Surat: permohonan surat */
 Route::put('permohonan-surat/{permohonanSurat}/status', [PermohonanSuratController::class, 'status'])
     ->name('permohonan-surat.status');
+Route::get('permohonan-surat/{permohonanSurat}/lampiran/{dokumen}', [PermohonanSuratController::class, 'lampiran'])
+    ->whereNumber('dokumen')->name('permohonan-surat.lampiran');
 Route::put('permohonan-surat/{permohonanSurat}/pdf', [PermohonanSuratController::class, 'unggahSurat'])
     ->name('permohonan-surat.pdf');
 Route::resource('permohonan-surat', PermohonanSuratController::class)

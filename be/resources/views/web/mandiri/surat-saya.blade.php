@@ -51,7 +51,7 @@
       </div>
     @else
       {{-- Permohonan: ketuk untuk melihat tahap, catatan petugas, dan aksi --}}
-      <details class="ws-surat-item">
+      <details class="ws-surat-item" id="permohonan-{{ $r->id }}">
         <summary class="ws-surat-item__baris">
           <div>
             <strong>{{ $r->nama_surat }}</strong>
@@ -71,6 +71,36 @@
             <div class="ws-perbaiki"><strong>Perlu diperbaiki:</strong> {{ $r->catatan ?: 'Hubungi kantor desa.' }}</div>
           @elseif ($r->catatan)
             <p class="ws-teks mb-0">{{ $r->catatan }}</p>
+          @endif
+          @if ($r->lampiran->isNotEmpty())
+            <div class="ws-lampiran">
+              <strong>Lampiran terkirim ke petugas</strong>
+              <ul>@foreach ($r->lampiran as $l)<li><i class="bi bi-paperclip" aria-hidden="true"></i> {{ $l->nama }} <span>· {{ $l->jenis }}</span></li>@endforeach</ul>
+            </div>
+          @endif
+          @if ($r->warga_akun_id === $akun->id && $r->bisaDilampiri())
+            @php $bisaPilih = $dokumen->whereNotIn('id', $r->lampiran->pluck('id')); @endphp
+            <div class="ws-lampiran ws-lampiran--form">
+              <strong>Petugas meminta dokumen?</strong>
+              @if ($bisaPilih->isEmpty())
+                <p class="mb-0">{{ $dokumen->isEmpty() ? 'Belum ada dokumen tersimpan.' : 'Semua dokumen Anda sudah dilampirkan.' }} <a class="ws-tautan" href="{{ route('web.mandiri.dokumen.tambah') }}">Tambah dokumen</a></p>
+              @else
+                <form method="post" action="{{ route('web.mandiri.dokumen.lampirkan', $r->id) }}" data-layanan-form>
+                  @csrf
+                  <p class="mb-1">Pilih dari menu Dokumen untuk dilampirkan ke permohonan ini:</p>
+                  @foreach ($bisaPilih as $dk)
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" name="dokumen[]" value="{{ $dk->id }}" id="lp{{ $r->id }}-{{ $dk->id }}" />
+                      <label class="form-check-label" for="lp{{ $r->id }}-{{ $dk->id }}">{{ $dk->nama }} <span>· {{ $dk->jenis }}</span></label>
+                    </div>
+                  @endforeach
+                  <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+                    <button type="submit" class="ws-btn ws-btn--primary ws-btn--kecil"><i class="bi bi-paperclip" aria-hidden="true"></i> Lampirkan</button>
+                    <a class="ws-tautan" href="{{ route('web.mandiri.dokumen.tambah') }}">Tambah dokumen baru</a>
+                  </div>
+                </form>
+              @endif
+            </div>
           @endif
           @if ($r->bisaDiunduh())
             <a class="ws-btn ws-btn--primary ws-btn--kecil" href="{{ route('web.mandiri.surat.unduh', $r->id) }}" data-unduh><i class="bi bi-download" aria-hidden="true"></i> Unduh Surat</a>

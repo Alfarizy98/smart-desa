@@ -41,15 +41,12 @@
           <div class="ws-perbaiki"><strong>Perlu diperbaiki:</strong> {{ $terakhir->catatan ?: 'Hubungi kantor desa.' }}</div>
         @endif
         <div class="ws-sambut__aksi">
-          @if ($terakhir->bisaDiunduh())
-            <a class="ws-btn ws-btn--primary" href="{{ route('web.mandiri.surat.unduh', $terakhir->id) }}" data-unduh><i class="bi bi-download" aria-hidden="true"></i> Unduh Surat</a>
-          @endif
-          <a class="ws-tautan" href="{{ route('web.mandiri.dokumen') }}">{{ $siapLain > ($terakhir->bisaDiunduh() && $terakhir->status === PS::SIAP_DIAMBIL ? 1 : 0) ? 'Ada surat lain yang siap diunduh' : 'Lihat semua pengajuan' }}</a>
+          <a class="ws-tautan" href="{{ route('web.mandiri.surat.saya') }}">Lihat semua permohonan</a>
         </div>
       @else
         <span class="ws-sambut__label">Permohonan terakhir</span>
         <h2>Belum ada pengajuan</h2>
-        <p class="ws-sambut__waktu">Ajukan surat dari sini, lalu unduh setelah ditandatangani.</p>
+        <p class="ws-sambut__waktu">Ajukan surat dari sini dan pantau prosesnya di menu Surat.</p>
         <div class="ws-sambut__aksi"><a class="ws-btn ws-btn--primary" href="{{ route('web.mandiri.surat.ajukan') }}">Ajukan Surat</a></div>
       @endif
     </div>

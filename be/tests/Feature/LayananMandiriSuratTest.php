@@ -399,13 +399,14 @@ class LayananMandiriSuratTest extends TestCase
         $this->put(route('permohonan-surat.pdf', $p), $pdf('B'));
         $this->get(route('permohonan-surat.index'))->assertOk()->assertSee('Bisa diunduh warga')->assertSee('Ganti PDF surat');
 
-        $this->get(route('web.mandiri.beranda'))->assertSee('Siap Diunduh')->assertSee('Unduh Surat')->assertSee($unduh);
+        $this->get(route('web.mandiri.beranda'))->assertSee('Siap Diunduh')->assertDontSee('Unduh Surat')->assertDontSee($unduh); // unduh hanya dari menu Surat
+        $this->get(route('web.mandiri.surat.saya'))->assertSee('Unduh Surat')->assertSee($unduh);
         $this->get(route('web.mandiri.pesan'))->assertSee('Keterangan Usaha sudah terbit');
         $r = $this->get($unduh)->assertOk()->assertDownload('keterangan-usaha-siti-aminah.pdf');
         $this->assertStringContainsString('no-store', $r->headers->get('Cache-Control'));
         $this->assertStringContainsString('B', file_get_contents($r->baseResponse->getFile()->getPathname()));
         $this->assertSame('Sudah Diambil', $p->fresh()->status);
-        $this->get(route('web.mandiri.dokumen'))->assertSee('Selesai')->assertSee('Unduh lagi');
+        $this->get(route('web.mandiri.surat.saya'))->assertSee('Selesai')->assertSee('Unduh Surat');
         $this->get($unduh)->assertOk();                                                                 // boleh diunduh lagi
 
         // Surat dibuat untuk orang lain, atau milik akun lain: tidak bisa diunduh
@@ -423,7 +424,7 @@ class LayananMandiriSuratTest extends TestCase
             'keperluan' => 'x', 'tanggal_kirim' => now(), 'status' => 'Belum Lengkap', 'catatan' => 'Alamat usaha salah']);
         $this->get(route('web.mandiri.surat'))->assertOk()->assertSee(route('web.mandiri.surat.ajukan', ['jenis' => $this->usaha->id]), false);
         $this->get(route('web.mandiri.beranda'))->assertOk()->assertSee('a.n. Rafi Anak')->assertSee('Alamat usaha salah');
-        $this->get(route('web.mandiri.dokumen'))->assertOk()->assertSee('Alamat usaha salah')->assertSee('Batalkan pengajuan');
+        $this->get(route('web.mandiri.surat.saya'))->assertOk()->assertSee('Alamat usaha salah')->assertSee('Batalkan pengajuan');
         $this->get(route('web.mandiri.pesan'))->assertOk()->assertSee('X a.n. Rafi Anak perlu diperbaiki');
         $this->halamanIsi($this->usaha->id)->assertOk()->assertSee('Fotokopi KTP')->assertSee('Rp5.000')->assertSee('1 hari kerja');
     }

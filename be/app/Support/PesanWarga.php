@@ -28,7 +28,7 @@ class PesanWarga
                     'waktu' => $m->created_at, 'url' => route('web.mandiri.pesan.lihat', $m->id),
                 ]));
         }
-        $dokumen = route('web.mandiri.dokumen');
+        $dokumen = route('web.mandiri.surat.saya');
 
         PermohonanSurat::milikWarga($akun)->with('surat:id,file_pdf,penduduk_id')
             ->whereIn('status', [PermohonanSurat::BELUM_LENGKAP, PermohonanSurat::MENUNGGU_TTD, PermohonanSurat::SIAP_DIAMBIL, PermohonanSurat::DIBATALKAN])
@@ -37,7 +37,7 @@ class PesanWarga
                 $surat = $p->nama_surat.($p->penduduk_id !== $akun->penduduk_id ? ' a.n. '.$p->nama_pemohon : '');
                 [$ikon, $judul, $isi] = match ($p->status) {
                     PermohonanSurat::SIAP_DIAMBIL => $p->bisaDiunduh()
-                        ? ['bi-file-earmark-check', "{$surat} sudah terbit", 'Unduh suratnya di menu Dokumen.']
+                        ? ['bi-file-earmark-check', "{$surat} sudah terbit", 'Unduh suratnya di menu Surat.']
                         : ['bi-building', "{$surat} siap diambil", 'Ambil di kantor desa dengan membawa KTP.'],
                     PermohonanSurat::MENUNGGU_TTD => ['bi-vector-pen', "{$surat} menunggu tanda tangan", 'Surat sudah dibuat petugas.'],
                     PermohonanSurat::BELUM_LENGKAP => ['bi-exclamation-circle', "{$surat} perlu diperbaiki", $p->catatan ?: 'Hubungi kantor desa.'],

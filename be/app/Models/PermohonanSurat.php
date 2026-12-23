@@ -6,6 +6,7 @@ use App\Models\Scopes\WargaScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Permohonan surat dari warga/non-warga — dicatat operator
@@ -85,6 +86,18 @@ class PermohonanSurat extends Model
     public function penduduk(): BelongsTo
     {
         return $this->belongsTo(Penduduk::class)->withoutGlobalScope(WargaScope::class);
+    }
+
+    /** Dokumen warga yang dilampirkan pemohon (mis. diminta petugas). */
+    public function lampiran(): BelongsToMany
+    {
+        return $this->belongsToMany(DokumenWarga::class, 'permohonan_lampiran')->withTimestamps()->orderByPivot('created_at');
+    }
+
+    /** Warga masih boleh menambah lampiran selama permohonan belum diproses jadi surat. */
+    public function bisaDilampiri(): bool
+    {
+        return in_array($this->status, [self::DIPERIKSA, self::BELUM_LENGKAP], true);
     }
 
     public function surat(): BelongsTo

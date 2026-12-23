@@ -31,13 +31,19 @@ class PermohonanSuratController extends Controller
 
         return view('permohonan-surat.index', [
             'permohonan' => PermohonanSurat::query()
-                ->with(['jenisSurat:id,aktif,template_html', 'surat' => fn ($q) => Surat::kolomRingan($q)])
+                ->with(['jenisSurat:id,aktif,template_html', 'surat' => fn ($q) => Surat::kolomRingan($q), 'lampiran:dokumen_warga.id,nama,jenis,mime'])
                 ->filter($request->query())
                 ->urut($request->query('sort'), $request->query('dir'))
                 ->paginate($perPage)->withQueryString(),
             'stats' => PermohonanSurat::stats(),
             'activeKey' => 'permohonan-surat',
         ]);
+    }
+
+    /** Buka dokumen warga yang dilampirkan pada permohonan ini (hanya lampiran permohonan ini). */
+    public function lampiran(Request $request, PermohonanSurat $permohonanSurat, int $dokumen): \Symfony\Component\HttpFoundation\Response
+    {
+        return $permohonanSurat->lampiran()->findOrFail($dokumen)->respons($request->boolean('unduh'));
     }
 
     public function create(): View

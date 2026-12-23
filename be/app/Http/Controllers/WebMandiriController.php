@@ -347,20 +347,12 @@ class WebMandiriController extends Controller
         return view('web.mandiri.beranda', [
             'akun' => $akun,
             'terakhir' => $permohonan->sortByDesc('updated_at')->first(),
-            'siapLain' => $permohonan->filter->bisaDiunduh()->where('status', PermohonanSurat::SIAP_DIAMBIL)->count(),
             'draf' => $akun->draf()->with(['jenisSurat:id,nama', 'pemohon:id,nama'])->latest('updated_at')->get(),
             'pesan' => PesanWarga::untuk($akun, 3),
         ]);
     }
 
     /** Surat yang siap diunduh, yang sedang diproses, dan riwayat. */
-    public function dokumen(): View
-    {
-        $akun = Auth::guard('warga')->user();
-
-        return view('web.mandiri.dokumen', ['akun' => $akun, 'permohonan' => $this->permohonan($akun)]);
-    }
-
     /** Menu Surat: tab Permohonan (semua pengajuan & statusnya) dan Arsip (surat yang sudah terbit). */
     public function surat(Request $request): View
     {
@@ -368,10 +360,13 @@ class WebMandiriController extends Controller
         $tab = $request->query('tab') === 'arsip' ? 'arsip' : 'permohonan';
         $data = $tab === 'arsip'
             ? Surat::arsipWarga($akun)->latest('tanggal')->latest('id')->paginate(10)->withQueryString()
-            : PermohonanSurat::milikWarga($akun)->with(['surat' => fn ($q) => Surat::kolomRingan($q), 'jenisSurat:id,estimasi'])
+            : PermohonanSurat::milikWarga($akun)->with(['surat' => fn ($q) => Surat::kolomRingan($q), 'jenisSurat:id,estimasi', 'lampiran:dokumen_warga.id,nama,jenis'])
                 ->latest('tanggal_kirim')->latest('id')->paginate(10)->withQueryString();
+        // Dokumen tersimpan yang bisa dilampirkan (hanya dimuat bila ada permohonan yang masih menerima lampiran)
+        $dokumen = $tab === 'permohonan' && $data->contains(fn ($r) => $r->warga_akun_id === $akun->id && $r->bisaDilampiri())
+            ? \App\Models\DokumenWarga::terlihatOleh($akun)->latest()->get(['id', 'nama', 'jenis']) : collect();
 
-        return view('web.mandiri.surat-saya', compact('akun', 'tab', 'data'));
+        return view('web.mandiri.surat-saya', compact('akun', 'tab', 'data', 'dokumen'));
     }
 
     public function biodata(): View

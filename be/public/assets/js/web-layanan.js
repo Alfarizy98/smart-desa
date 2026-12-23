@@ -25,7 +25,11 @@
   });
 
   /* Sesudah mengunduh surat, muat ulang supaya surat pindah ke Riwayat */
-  document.querySelectorAll("[data-unduh]").forEach((a) => a.addEventListener("click", () => setTimeout(() => location.reload(), 2500)));
+  document.querySelectorAll("[data-unduh]:not([data-unduh=diam])").forEach((a) => a.addEventListener("click", () => setTimeout(() => location.reload(), 2500)));
+
+  // Tautan ke #permohonan-… membuka kartu permohonan itu
+  const tujuan = location.hash && document.getElementById(location.hash.slice(1));
+  if (tujuan && tujuan.tagName === "DETAILS") tujuan.open = true;
 
   // Jendela (modal) di panel dipindah ke <body> agar tidak tertutup backdrop oleh stacking context panel
   document.querySelectorAll(".ws-panel__isi .modal").forEach((m) => document.body.appendChild(m));
@@ -54,6 +58,34 @@
     }));
     pratinjau.addEventListener("hidden.bs.modal", () => { bingkai.removeAttribute("src"); });
   }
+
+  /* Dokumen: tombol Pilih file / Kamera mengisi satu input berkas; nama file tampil, ukuran dicek di sini juga */
+  document.querySelectorAll("[data-berkas]").forEach((kotak) => {
+    const utama = kotak.querySelector("[data-berkas-utama]");
+    const kamera = kotak.querySelector("[data-berkas-kamera]");
+    const nama = kotak.querySelector(".ws-berkas__nama");
+    const galat = kotak.querySelector(".invalid-feedback");
+    const maks = Number(kotak.dataset.maks);
+    const tampil = () => {
+      const f = utama.files[0];
+      const besar = f && f.size > maks;
+      const ukuran = f && (f.size >= 1048576 ? `${(f.size / 1048576).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(f.size / 1024))} KB`);
+      nama.value = f ? `${f.name} (${ukuran})` : "";
+      nama.classList.toggle("is-invalid", !!besar);
+      if (galat && besar) galat.textContent = "Ukuran file maksimal 10 MB.";
+      utama.setCustomValidity(besar ? "Ukuran file maksimal 10 MB." : "");
+    };
+    utama.addEventListener("change", tampil);
+    kamera?.addEventListener("change", () => {
+      if (!kamera.files.length) return;
+      utama.files = kamera.files;
+      kamera.value = "";
+      tampil();
+    });
+    kotak.closest("form").addEventListener("submit", (e) => {
+      if (utama.files[0] && utama.files[0].size > maks) { e.preventDefault(); e.stopImmediatePropagation(); nama.focus(); }
+    }, true);
+  });
 
   /* Anonim: sembunyikan & nonaktifkan identitas (field disabled tidak ikut terkirim) */
   document.querySelectorAll("[data-anonim]").forEach((cek) => {

@@ -203,6 +203,13 @@
                   <td class="text-muted-2">
                     {{ $p->keperluan }}
                     @if ($p->keterangan)<div class="small">Keterangan: {{ $p->keterangan }}</div>@endif
+                    @if ($p->lampiran->isNotEmpty())
+                      <div class="small mt-1">Lampiran warga:
+                        @foreach ($p->lampiran as $l)
+                          <a href="{{ route('permohonan-surat.lampiran', [$p, $l->id]) }}" target="_blank" rel="noopener" class="d-inline-flex align-items-center gap-1 me-2"><i class="bi {{ str_starts_with($l->mime, 'image/') ? 'bi-file-earmark-image' : 'bi-file-earmark-pdf' }}"></i>{{ $l->nama }}</a>
+                        @endforeach
+                      </div>
+                    @endif
                     @foreach ($p->isian ?? [] as $kode => $nilai)<div class="small">{{ ucfirst(str_replace('_', ' ', $kode)) }}: {{ $nilai }}</div>@endforeach
                     @if ($p->catatan && $p->status === PS::BELUM_LENGKAP)
                       <div class="text-danger small mt-1"><i class="bi bi-info-circle"></i> {{ $p->catatan }}</div>
