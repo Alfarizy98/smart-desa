@@ -959,3 +959,33 @@ summary.ws-surat-item__baris::-webkit-details-marker { display: none; }
   .ws-pesan time { display: none; }
 }
 @media (max-width: 575.98px) { .ws-cara { grid-template-columns: 1fr; } }
+
+/* ---- Pesan warga ↔ petugas ---- */
+.ws-sisi__lencana { margin-left: auto; min-width: 1.4rem; padding: .05rem .45rem; border-radius: 999px; background: #c0392b; color: #fff; font-size: .75rem; font-weight: 700; text-align: center; }
+.ws-kotak-pesan { display: grid; gap: .6rem; margin-bottom: 1rem; }
+.ws-kotak-pesan__item { display: flex; align-items: flex-start; gap: .85rem; padding: 1rem 1.1rem; background: #fff; border-radius: 14px; color: var(--ws-ink, #1d2a24); text-decoration: none; }
+.ws-kotak-pesan__item:hover { color: var(--ws-ink, #1d2a24); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.ws-kotak-pesan__ikon { flex: none; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 12px; background: #e1ede8; color: var(--ws-green); font-size: 1.15rem; }
+.ws-kotak-pesan__isi { flex: 1; min-width: 0; }
+.ws-kotak-pesan__isi strong { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-kotak-pesan__ringkas { display: block; color: #5b6660; font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-kotak-pesan__isi time { display: block; color: #5b6660; font-size: .82rem; margin-top: .15rem; }
+.ws-kotak-pesan__status { flex: none; color: #5b6660; font-size: .85rem; }
+.ws-kotak-pesan__item.is-baru strong { font-weight: 800; }
+.ws-kotak-pesan__item.is-baru .ws-kotak-pesan__status { color: #c0392b; font-weight: 700; }
+.ws-kotak-pesan__item.is-baru .ws-kotak-pesan__ikon { background: var(--ws-green); color: #fff; }
+.ws-pesan-judul { font-size: 1.1rem; font-weight: 700; margin: 1.75rem 0 .75rem; }
+.ws-pesan-kirim { width: 100%; display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .75rem; padding: .85rem 1rem; border-radius: 12px; font-weight: 600; }
+.ws-utas__daftar { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .9rem; }
+.ws-utas__pesan { display: grid; justify-items: start; max-width: 85%; scroll-margin-top: 5rem; }
+.ws-utas__pesan.is-saya { justify-self: end; justify-items: end; }
+.ws-utas__dari { font-size: .8rem; font-weight: 600; color: #5b6660; margin-bottom: .2rem; }
+.ws-utas__gelembung { padding: .7rem .95rem; border-radius: 4px 14px 14px 14px; background: #f1f3f1; border: 1px solid #e3e7e4; overflow-wrap: anywhere; }
+.ws-utas__pesan.is-saya .ws-utas__gelembung { border-radius: 14px 4px 14px 14px; background: var(--ws-green); border-color: var(--ws-green); color: #fff; }
+.ws-utas__pesan.is-sorot .ws-utas__gelembung { box-shadow: 0 0 0 3px rgba(var(--ws-green-rgb), .25); }
+.ws-utas__pesan time { font-size: .76rem; color: #5b6660; margin-top: .2rem; }
+.ws-utas__tunggu { color: #5b6660; font-size: .9rem; }
+.ws-utas__balas { display: grid; gap: .6rem; border-top: 1px solid var(--ws-line); padding-top: 1rem; }
+.ws-utas__balas .form-control { border-radius: 12px; padding: .8rem 1rem; background-color: #fafaf8; }
+.ws-utas__balas .ws-ajukan__lanjut { justify-self: end; display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.2rem; border-radius: 12px; font-weight: 600; }
+@media (max-width: 575.98px) { .ws-kotak-pesan__status { font-size: .78rem; } .ws-utas__pesan { max-width: 95%; } }

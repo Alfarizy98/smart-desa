@@ -48,6 +48,7 @@ class HakAkses extends Model
         'Layanan & Statistik' => [
             'pengaduan' => 'Pengaduan Warga',
             'warga_akun' => 'Akun Layanan Mandiri (kode OTP warga)',
+            'pesan_warga' => 'Pesan Warga (balas pesan Layanan Mandiri)',
             'jdih' => 'JDIH (Produk Hukum)',
             'laporan' => 'Laporan & Rekap',
             'statistik' => 'Statistik (Indeks Desa)',
@@ -86,6 +87,24 @@ class HakAkses extends Model
     }
 
     /** Matriks izin penuh (semua modul × semua aksi). */
+    /**
+     * Izin awal modul Pesan Warga bagi peran yang belum punya: ikut izin Pengaduan
+     * (boleh melihat pengaduan → melihat pesan; boleh menanggapi pengaduan → membalas pesan).
+     */
+    public static function denganIzinPesan(array $izin): array
+    {
+        $aduan = (array) ($izin['pengaduan'] ?? []);
+        $pesan = array_values(array_filter([
+            in_array('lihat', $aduan, true) ? 'lihat' : null,
+            array_intersect(['tambah', 'ubah'], $aduan) ? 'tambah' : null,
+        ]));
+        if ($pesan) {
+            $izin['pesan_warga'] = $pesan;
+        }
+
+        return $izin;
+    }
+
     public static function izinPenuh(): array
     {
         return array_map(fn () => array_keys(self::AKSI), self::daftarModul());

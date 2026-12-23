@@ -8,8 +8,10 @@ use App\Http\Controllers\PengaturanWebController;
 use App\Http\Controllers\WebController;
 use App\Http\Controllers\WebLayananController;
 use App\Http\Controllers\WebMandiriController;
+use App\Http\Controllers\WebMandiriPesanController;
 use App\Http\Controllers\WebMandiriSuratController;
 use App\Http\Controllers\WargaAkunController;
+use App\Http\Controllers\PesanWargaController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\WebMenuController;
 use App\Http\Controllers\WebSectionController;
@@ -96,9 +98,16 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
         Route::get('surat-saya', 'surat')->name('.surat.saya');
         Route::get('biodata', 'biodata')->name('.biodata');
         Route::get('biodata/kartu-keluarga.pdf', 'kkPdf')->name('.kk.pdf');
-        Route::get('pesan', 'pesan')->name('.pesan');
         Route::get('koreksi', 'koreksi')->name('.koreksi');
         Route::post('koreksi', 'kirimKoreksi')->middleware('throttle:layanan-publik')->name('.koreksi.kirim');
+    });
+    // Pesan dua arah warga ↔ petugas kantor desa
+    Route::controller(WebMandiriPesanController::class)->middleware('warga:aktif')->prefix('pesan')->name('.pesan')->group(function () {
+        Route::get('/', 'index');
+        Route::get('tulis', 'tulis')->name('.tulis');
+        Route::post('/', 'kirim')->middleware('throttle:layanan-publik')->name('.kirim');
+        Route::get('{pesan}', 'lihat')->whereNumber('pesan')->name('.lihat');
+        Route::post('{pesan}/balas', 'balas')->whereNumber('pesan')->middleware('throttle:layanan-publik')->name('.balas');
     });
     // Katalog & detail surat boleh dilihat siapa saja; mengajukan harus akun Aktif
     Route::controller(WebMandiriSuratController::class)->group(function () {
@@ -314,6 +323,13 @@ Route::prefix('pengaduan')->name('pengaduan.')->controller(PengaduanController::
 Route::get('warga-akun', [WargaAkunController::class, 'index'])->name('warga-akun.index');
 Route::put('warga-akun/{wargaAkun}/kode', [WargaAkunController::class, 'kodeBaru'])->name('warga-akun.kode');
 Route::put('warga-akun/{wargaAkun}/status', [WargaAkunController::class, 'status'])->name('warga-akun.status');
+
+/* -------------------------------- Layanan Mandiri: pesan warga ↔ petugas (petugas membalas) */
+Route::prefix('pesan-warga')->name('pesan-warga.')->controller(PesanWargaController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::get('{pesan}', 'show')->whereNumber('pesan')->name('show');
+    Route::post('{pesan}/balas', 'balas')->whereNumber('pesan')->name('balas');
+});
 
 /* ------------------------------------------------- Sistem: pengaturan, pengguna & hak akses */
 Route::get('pengaturan', [PengaturanSistemController::class, 'edit'])->name('pengaturan.edit');

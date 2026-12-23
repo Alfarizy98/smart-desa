@@ -433,11 +433,6 @@ class WebMandiriController extends Controller
         ];
     }
 
-    public function pesan(): View
-    {
-        return view('web.mandiri.pesan', ['pesan' => PesanWarga::untuk(Auth::guard('warga')->user())]);
-    }
-
     private function permohonan(WargaAkun $akun)
     {
         return PermohonanSurat::milikWarga($akun)->with(['surat' => fn ($q) => Surat::kolomRingan($q), 'jenisSurat:id,estimasi'])

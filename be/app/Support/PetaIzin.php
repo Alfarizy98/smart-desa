@@ -33,6 +33,7 @@ class PetaIzin
         'pemerintah-desa' => 'pemdes', 'jabatan' => 'pemdes', 'sotk' => 'pemdes',
         'pengaduan' => 'pengaduan',
         'warga-akun' => 'warga_akun',
+        'pesan-warga' => 'pesan_warga',
         'jdih' => 'jdih',
         'laporan' => 'laporan',
         'statistik' => 'statistik',
@@ -67,6 +68,8 @@ class PetaIzin
         'kartu-keluarga.anggota.destroy' => 'ubah',
         'pengaduan.tanggapan.store' => 'ubah',
         'surat.pdf.unggah' => 'ubah',
+        // membalas pesan warga = menulis pesan baru
+        'pesan-warga.balas' => 'tambah',
     ];
 
     /** @return array{0:string,1:string}|null  [modul, aksi]; null = tidak terpetakan */

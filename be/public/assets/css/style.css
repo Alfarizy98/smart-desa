@@ -2845,3 +2845,12 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 .sotk-slot.is-lowong { background: var(--sd-surface-2); border-style: dashed; }
 .sotk-slot.is-lowong .sotk-slot__isi { opacity: .55; }
 .sotk-pratinjau { overflow: hidden; }
+
+/* Pesan Warga: percakapan warga ↔ petugas */
+.sd-utas { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .9rem; }
+.sd-utas__pesan { display: grid; justify-items: start; max-width: 85%; scroll-margin-top: 6rem; }
+.sd-utas__pesan.is-petugas { justify-self: end; justify-items: end; }
+.sd-utas__dari { font-size: .78rem; font-weight: 600; color: var(--sd-text-muted); margin-bottom: .2rem; }
+.sd-utas__gelembung { padding: .65rem .9rem; border-radius: 4px 14px 14px 14px; background: var(--sd-surface-2); overflow-wrap: anywhere; }
+.sd-utas__pesan.is-petugas .sd-utas__gelembung { border-radius: 14px 4px 14px 14px; background: var(--sd-primary); color: #fff; }
+.sd-utas__pesan time { font-size: .74rem; color: var(--sd-text-muted); margin-top: .2rem; }

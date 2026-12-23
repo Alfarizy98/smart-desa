@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Pengaduan;
 use App\Models\PermohonanSurat;
+use App\Models\Pesan;
 use App\Models\WargaAkun;
 use Illuminate\Support\Collection;
 
@@ -14,9 +15,19 @@ use Illuminate\Support\Collection;
 class PesanWarga
 {
     /** @return Collection<int, array{ikon:string, judul:string, isi:string, waktu:\Illuminate\Support\Carbon, url:?string}> */
-    public static function untuk(WargaAkun $akun, int $batas = 30): Collection
+    public static function untuk(WargaAkun $akun, int $batas = 30, bool $denganPesan = true): Collection
     {
         $pesan = collect();
+
+        // Balasan petugas di modul Pesan (di halaman Pesan sendiri sudah tampil di kotak Masuk)
+        if ($denganPesan) {
+            Pesan::where('warga_akun_id', $akun->id)->where('dari', Pesan::PETUGAS)
+                ->latest()->latest('id')->limit($batas)->get()
+                ->each(fn (Pesan $m) => $pesan->push([
+                    'ikon' => 'bi-envelope', 'judul' => 'Balasan petugas: '.$m->subjek, 'isi' => $m->isi,
+                    'waktu' => $m->created_at, 'url' => route('web.mandiri.pesan.lihat', $m->id),
+                ]));
+        }
         $dokumen = route('web.mandiri.dokumen');
 
         PermohonanSurat::milikWarga($akun)->with('surat:id,file_pdf,penduduk_id')

@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Contracts\PengirimPesan;
 use App\Models\Pengaduan;
 use App\Models\PermohonanSurat;
+use App\Models\Pesan;
 use App\Models\User;
 use App\Models\WargaAkun;
 use Illuminate\Support\Carbon;
@@ -16,7 +17,8 @@ use Illuminate\Support\HtmlString;
  * langsung dari data (tanpa tabel notifikasi):
  *  - permohonan surat "Sedang Diperiksa" (perlu diproses) & "Menunggu Tandatangan";
  *  - pengaduan warga berstatus "Baru";
- *  - akun Layanan Mandiri yang menunggu kode OTP atau verifikasi petugas.
+ *  - akun Layanan Mandiri yang menunggu kode OTP atau verifikasi petugas;
+ *  - pesan warga (Layanan Mandiri) yang belum dibaca petugas.
  * Hanya modul yang boleh dilihat pengguna yang ikut. Begitu statusnya berubah,
  * notifikasi hilang sendiri. "Belum dibaca" = masuk setelah users.notifikasi_dibaca_at.
  */
@@ -82,6 +84,20 @@ class Notifikasi
                     'waktu' => $a->diminta_at,
                     'url' => route('warga-akun.index', ['q' => $a->nik]),
                     'baru' => ! $dibaca || $a->diminta_at->gt($dibaca),
+                ]));
+        }
+
+        if ($user->boleh('pesan_warga')) {
+            Pesan::with('akun.penduduk')->where('dari', Pesan::WARGA)->whereNull('dibaca_at')
+                ->latest()->limit(self::BATAS_SUMBER)->get()
+                ->each(fn (Pesan $m) => $item->push([
+                    'jenis' => 'Pesan Warga',
+                    'ikon' => 'bi-chat-dots-fill',
+                    'tint' => 'tint-green',
+                    'teks' => new HtmlString('Pesan dari <b>'.e($m->akun?->nama ?? 'warga').'</b>: '.e($m->subjek)),
+                    'waktu' => $m->created_at,
+                    'url' => route('pesan-warga.show', $m->akar_id).'#pesan-'.$m->id,
+                    'baru' => ! $dibaca || $m->created_at->gt($dibaca),
                 ]));
         }
 

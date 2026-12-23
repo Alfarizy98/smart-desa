@@ -13,13 +13,15 @@
   $aktif = $akun->isAktif();
   $kata = preg_split('/\s+/', trim($akun->nama));
   $inisial = mb_strtoupper(mb_substr($kata[0], 0, 1).mb_substr($kata[1] ?? '', 0, 1));
-  // [route, ikon, label, pola route yang ikut menandai menu ini aktif]
+  // Balasan petugas yang belum dibuka warga → lencana di menu Pesan
+  $pesanBaru = $aktif ? \App\Models\Pesan::where('warga_akun_id', $akun->id)->where('dari', \App\Models\Pesan::PETUGAS)->whereNull('dibaca_at')->count() : 0;
+  // [route, ikon, label, pola route yang ikut menandai menu ini aktif, lencana]
   $menu = array_values(array_filter([
       ['web.mandiri.beranda', 'bi-house-door', 'Beranda', ['web.mandiri.beranda']],
       $aktif ? ['web.mandiri.surat.saya', 'bi-file-earmark-text', 'Surat', ['web.mandiri.surat', 'web.mandiri.surat.*']] : ['web.mandiri.surat', 'bi-file-earmark-text', 'Jenis Surat', ['web.mandiri.surat', 'web.mandiri.surat.*']],
       $aktif ? ['web.mandiri.dokumen', 'bi-folder2-open', 'Dokumen', ['web.mandiri.dokumen']] : null,
       $aktif ? ['web.mandiri.biodata', 'bi-person-vcard', 'Biodata', ['web.mandiri.biodata', 'web.mandiri.koreksi']] : null,
-      $aktif ? ['web.mandiri.pesan', 'bi-envelope-open', 'Pesan', ['web.mandiri.pesan']] : null,
+      $aktif ? ['web.mandiri.pesan', 'bi-envelope-open', 'Pesan', ['web.mandiri.pesan', 'web.mandiri.pesan.*'], $pesanBaru] : null,
   ]));
   $judulHalaman = trim($__env->yieldContent('title'));
 @endphp
@@ -61,9 +63,10 @@
       </div>
       <nav aria-label="Menu Layanan Mandiri">
         <ul class="ws-sisi__menu">
-          @foreach ($menu as [$rute, $ikon, $label, $pola])
+          @foreach ($menu as $m)
+            @php [$rute, $ikon, $label, $pola] = $m; $lencana = $m[4] ?? 0; @endphp
             @php $kini = request()->routeIs(...$pola); @endphp
-            <li><a @class(['is-kini' => $kini]) href="{{ route($rute) }}" @if ($kini) aria-current="page" @endif><i class="bi {{ $ikon }}" aria-hidden="true"></i>{{ $label }}</a></li>
+            <li><a @class(['is-kini' => $kini]) href="{{ route($rute) }}" @if ($kini) aria-current="page" @endif><i class="bi {{ $ikon }}" aria-hidden="true"></i>{{ $label }}@if ($lencana)<span class="ws-sisi__lencana" title="{{ $lencana }} pesan baru">{{ $lencana > 99 ? '99+' : $lencana }}<span class="visually-hidden"> pesan baru</span></span>@endif</a></li>
           @endforeach
         </ul>
         <ul class="ws-sisi__menu ws-sisi__menu--lain">
