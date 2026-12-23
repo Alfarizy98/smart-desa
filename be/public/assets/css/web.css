@@ -1119,3 +1119,7 @@ input[data-berkas-utama]:focus-visible ~ .ws-berkas__tombol label:first-child, i
 .ws-masuk__kembali { display: flex; align-items: center; justify-content: center; gap: .45rem; margin-top: 2.2rem; color: var(--ws-ink, #1d2a24); font-weight: 600; font-size: .92rem; text-decoration: none; }
 .ws-masuk__kembali:hover { color: var(--ws-green); }
 .ws-masuk__hak { margin: 1.1rem 0 0; text-align: center; color: #6b756f; font-size: .78rem; }
+
+/* --- Animasi saat menggulir (web.js): menunggu masuk layar --- */
+.ws-tunggu { opacity: 0; }
+@media print { .ws-tunggu { opacity: 1; } }

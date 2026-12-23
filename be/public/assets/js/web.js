@@ -172,3 +172,43 @@
     x0 = null;
   });
 })();
+
+/* Animasi saat menggulir: blok isi muncul halus (memudar + naik) ketika masuk layar.
+   Hanya yang masih di bawah layar yang disembunyikan, jadi isi yang langsung terlihat tidak berkedip dan
+   tanpa JavaScript semuanya tetap tampil. Memakai Web Animations supaya efek hover kartu tidak terganggu.
+   Tidak berjalan bila pengguna memilih "kurangi animasi". */
+(function () {
+  "use strict";
+  if (!("IntersectionObserver" in window) || !Element.prototype.animate) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const PILIH = [
+    ".ws-section > .container > *:not(.row):not(.ws-galeri)",        // kepala section, tombol, carousel, keterangan
+    ".ws-section > .container > .row > *", ".ws-galeri__item",       // kartu & foto, satu per satu
+    ".ws-tarik .ws-baris", ".ws-tarik .ws-card-polos", ".ws-populer", // daftar berita, JDIH, kolom samping
+    ".ws-footer .row > *",
+  ].join(",");
+  const semua = Array.from(document.querySelectorAll(PILIH)).filter((el) => !el.parentElement.closest(PILIH));
+  const batas = window.innerHeight;
+  const tunggu = new Set(semua.filter((el) => el.getBoundingClientRect().top > batas));
+  if (!tunggu.size) return;
+
+  const muncul = (el, urutan) => {
+    if (!tunggu.delete(el)) return;
+    pengamat.unobserve(el);
+    el.classList.remove("ws-tunggu");
+    if (urutan === null) return;
+    el.animate(
+      [{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }],
+      { duration: 650, delay: Math.min(urutan, 5) * 90, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }
+    );
+  };
+  const pengamat = new IntersectionObserver((daftar) => {
+    daftar.filter((d) => d.isIntersecting).forEach((d, i) => muncul(d.target, i));
+  }, { rootMargin: "0px 0px -40px 0px" });
+
+  tunggu.forEach((el) => { el.classList.add("ws-tunggu"); pengamat.observe(el); });
+  // Fokus papan ketik dan cetak: langsung tampil, tanpa animasi
+  document.addEventListener("focusin", (e) => { const el = e.target.closest(".ws-tunggu"); if (el) muncul(el, null); });
+  window.addEventListener("beforeprint", () => [...tunggu].forEach((el) => muncul(el, null)));
+})();
