@@ -100,6 +100,8 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
         Route::get('biodata/kartu-keluarga.pdf', 'kkPdf')->name('.kk.pdf');
         Route::get('koreksi', 'koreksi')->name('.koreksi');
         Route::post('koreksi', 'kirimKoreksi')->middleware('throttle:layanan-publik')->name('.koreksi.kirim');
+        Route::get('pengaturan', 'pengaturan')->name('.pengaturan');
+        Route::put('pengaturan/pin', 'gantiPin')->middleware('throttle:layanan-publik')->name('.pengaturan.pin');
     });
     // Dokumen unggahan warga (privat) & lampirannya ke permohonan surat
     Route::controller(WebMandiriDokumenController::class)->middleware('warga:aktif')->name('.dokumen')->group(function () {

@@ -434,6 +434,55 @@ class WebMandiriController extends Controller
             ->latest('tanggal_kirim')->latest('id')->limit(30)->get();
     }
 
+    /* ---------------------------------------------------- pengaturan profil: ganti PIN login */
+
+    public function pengaturan(): View
+    {
+        return view('web.mandiri.pengaturan', ['akun' => Auth::guard('warga')->user()]);
+    }
+
+    /**
+     * Ganti PIN (kata sandi) login dengan PIN lama. Aturan PIN baru sama dengan saat mendaftar.
+     * Sidik sandi di session diperbarui, jadi perangkat lain yang masih masuk otomatis keluar.
+     */
+    public function gantiPin(Request $request): RedirectResponse
+    {
+        $akun = Auth::guard('warga')->user();
+        $d = $request->validate([
+            'pin_lama' => ['required', 'string', 'max:72'],
+            'password' => ['required', 'string', 'max:72', 'confirmed', Password::min(8)->letters()->numbers()],
+        ], [
+            'pin_lama.required' => 'Masukkan PIN yang Anda pakai sekarang.',
+            'password.required' => 'Masukkan PIN baru.',
+            'password.confirmed' => 'Ulangi PIN baru dengan isian yang sama.',
+        ], ['pin_lama' => 'PIN lama', 'password' => 'PIN baru']);
+
+        $kunci = 'mandiri-ganti-pin:'.$akun->id;
+        if (RateLimiter::tooManyAttempts($kunci, 5)) {
+            $menit = max(1, (int) ceil(RateLimiter::availableIn($kunci) / 60));
+            throw ValidationException::withMessages(['pin_lama' => "Terlalu banyak percobaan. Coba lagi {$menit} menit lagi."]);
+        }
+        if (! Hash::check($d['pin_lama'], $akun->sandi)) {
+            RateLimiter::hit($kunci, 15 * 60);
+            throw ValidationException::withMessages(['pin_lama' => 'PIN lama salah.']);
+        }
+        $salah = match (true) {
+            Hash::check($d['password'], $akun->sandi) => 'PIN baru harus berbeda dari PIN lama.',
+            str_contains($d['password'], $akun->nik) || ($akun->no_hp && str_contains($d['password'], $akun->no_hp)) => 'PIN jangan memuat NIK atau no. HP.',
+            default => null,
+        };
+        if ($salah) {
+            throw ValidationException::withMessages(['password' => $salah]);
+        }
+
+        $this->simpanAman(fn () => $akun->gantiSandi($d['password']), 'PIN');
+        RateLimiter::clear($kunci);
+        $request->session()->regenerate();
+        $request->session()->put('mandiri.masuk.sidik', $akun->fresh()->sidikSandi());
+
+        return redirect()->route('web.mandiri.pengaturan')->with('sukses', 'PIN login sudah diganti. Perangkat lain yang masih masuk otomatis keluar.');
+    }
+
     /* ---------------------------------------------------- koreksi data warga */
 
     /** Bagian kartu yang bisa dilaporkan salah => isi yang tercatat sekarang. */

@@ -690,7 +690,11 @@ body.ws.ws-panel-body { display: block; background: #f5f5f0; }
 .ws-panel-atas__tombol { border: 0; background: none; font-size: 1.6rem; line-height: 1; padding: .25rem .4rem; color: var(--ws-ink); }
 .ws-sisi { --bs-offcanvas-width: 280px; background: #fff; border-right: 1px solid var(--ws-line); display: flex; flex-direction: column; }
 @media (min-width: 992px) { .ws-sisi { width: 260px; flex: none; position: sticky; top: 0; height: 100vh; } }
-.ws-sisi__kepala { display: flex; align-items: center; justify-content: space-between; padding: 1.4rem 1.25rem 1rem; }
+.ws-sisi__kepala { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0 .75rem 1rem; padding: 1.3rem .5rem 1.1rem; border-bottom: 1px solid var(--ws-line); }
+.ws-sisi__kepala .ws-panel-merek { min-width: 0; text-decoration: none; }
+.ws-sisi__kepala .ws-panel-merek img { flex: none; padding: 3px; background: #fff; border: 1px solid var(--ws-line); box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.ws-sisi__kepala .ws-panel-merek span { min-width: 0; }
+.ws-sisi__kepala .ws-panel-merek small { margin-top: .1rem; color: var(--ws-green); font-weight: 600; font-size: .74rem; letter-spacing: .02em; }
 .ws-sisi nav { flex: 1; overflow-y: auto; padding: 0 .75rem; }
 .ws-sisi__menu { list-style: none; margin: 0; padding: 0; }
 .ws-sisi__judul { margin: .25rem .85rem .4rem; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8a959e; }
@@ -1046,3 +1050,13 @@ input[data-berkas-utama]:focus-visible ~ .ws-berkas__tombol label:first-child, i
 .ws-lampiran ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .2rem; }
 .ws-lampiran span { color: #5b6660; }
 .ws-lampiran .form-check-input:checked { background-color: var(--ws-green); border-color: var(--ws-green); }
+
+/* ---- Pengaturan profil ---- */
+.ws-atur { display: grid; gap: 1rem; align-items: start; }
+@media (min-width: 992px) { .ws-atur { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.ws-atur__data { margin: 1rem 0; border-top: 1px solid var(--ws-line); }
+.ws-atur__data > div { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid var(--ws-line); }
+.ws-atur__data dt { font-weight: 500; color: #5b6660; font-size: .9rem; }
+.ws-atur__data dd { margin: 0; font-weight: 600; text-align: right; }
+.ws-atur__form { margin-top: 1rem; }
+.ws-atur__form .form-check-input:checked { background-color: var(--ws-green); border-color: var(--ws-green); }

@@ -87,6 +87,14 @@
     }, true);
   });
 
+  /* Tampilkan/sembunyikan isian PIN di form yang sama */
+  document.querySelectorAll("[data-tampil-pin]").forEach((cek) => cek.addEventListener("change", () => {
+    cek.closest("form").querySelectorAll('input[type="password"], input[data-pin]').forEach((i) => {
+      i.dataset.pin = "1";
+      i.type = cek.checked ? "text" : "password";
+    });
+  }));
+
   /* Anonim: sembunyikan & nonaktifkan identitas (field disabled tidak ikut terkirim) */
   document.querySelectorAll("[data-anonim]").forEach((cek) => {
     const kotak = document.querySelector(cek.dataset.anonim);

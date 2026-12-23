@@ -40,9 +40,6 @@
         @if ($terakhir->status === PS::BELUM_LENGKAP)
           <div class="ws-perbaiki"><strong>Perlu diperbaiki:</strong> {{ $terakhir->catatan ?: 'Hubungi kantor desa.' }}</div>
         @endif
-        <div class="ws-sambut__aksi">
-          <a class="ws-tautan" href="{{ route('web.mandiri.surat.saya') }}">Lihat semua permohonan</a>
-        </div>
       @else
         <span class="ws-sambut__label">Permohonan terakhir</span>
         <h2>Belum ada pengajuan</h2>

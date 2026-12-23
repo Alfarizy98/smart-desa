@@ -22,6 +22,7 @@
       $aktif ? ['web.mandiri.dokumen', 'bi-folder2-open', 'Dokumen', ['web.mandiri.dokumen', 'web.mandiri.dokumen.tambah']] : null,
       $aktif ? ['web.mandiri.biodata', 'bi-person-vcard', 'Biodata', ['web.mandiri.biodata', 'web.mandiri.koreksi']] : null,
       $aktif ? ['web.mandiri.pesan', 'bi-envelope-open', 'Pesan', ['web.mandiri.pesan', 'web.mandiri.pesan.*'], $pesanBaru] : null,
+      $aktif ? ['web.mandiri.pengaturan', 'bi-gear', 'Pengaturan', ['web.mandiri.pengaturan']] : null,
   ]));
   $judulHalaman = trim($__env->yieldContent('title'));
 @endphp
