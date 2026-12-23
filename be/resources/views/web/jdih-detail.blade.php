@@ -90,7 +90,7 @@
         </div>
       </div>
 
-      <aside class="col-lg-4">
+      <aside class="col-lg-4 ws-sisi-turun">
         <div class="ws-sticky">
           @if ($terkait->isNotEmpty())
             <h2 class="ws-sidebar-title">Produk Hukum Sejenis</h2>
@@ -105,7 +105,7 @@
             @endforeach
           @endif
 
-          <h2 class="ws-sidebar-title mt-4">Berita Terkini</h2>
+          <h2 @class(['ws-sidebar-title', 'mt-4' => $terkait->isNotEmpty()])>Berita Terkini</h2>
           @forelse ($terkini as $t)
             <a class="ws-populer" href="{{ $t->url }}">
               <h4 class="ws-clamp-2">{{ $t->judul }}</h4>
