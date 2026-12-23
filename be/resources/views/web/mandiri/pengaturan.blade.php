@@ -30,7 +30,7 @@
         <span class="ws-ikon-kotak" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
         <div>
           <h2 id="atPin">Ganti PIN login</h2>
-          <span class="ws-biodata-panel__sub">PIN dipakai bersama NIK atau no. HP saat masuk.</span>
+          <span class="ws-biodata-panel__sub">PIN 6 digit dipakai bersama NIK saat masuk.</span>
         </div>
       </div>
 
@@ -43,13 +43,13 @@
         </div>
         <div class="ws-ajukan__isian">
           <label for="atPinBaru">PIN baru</label>
-          <input type="password" class="form-control @error('password') is-invalid @enderror" id="atPinBaru" name="password" maxlength="72" autocomplete="new-password" aria-describedby="atPinKet" required />
+          <input type="password" class="form-control @error('password') is-invalid @enderror" id="atPinBaru" name="password" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password" aria-describedby="atPinKet" required />
           <x-ferr for="password" pesan="Masukkan PIN baru." />
-          <small id="atPinKet">Minimal 8 karakter, berisi huruf dan angka, tidak memuat NIK atau no. HP.</small>
+          <small id="atPinKet">6 digit angka. Hindari angka berurutan/berulang, tanggal lahir, atau potongan NIK dan no. HP.</small>
         </div>
         <div class="ws-ajukan__isian">
           <label for="atPinUlang">Ulangi PIN baru</label>
-          <input type="password" class="form-control" id="atPinUlang" name="password_confirmation" maxlength="72" autocomplete="new-password" required />
+          <input type="password" class="form-control" id="atPinUlang" name="password_confirmation" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="new-password" required />
         </div>
         <div class="form-check mb-3">
           <input class="form-check-input" type="checkbox" id="atTampil" data-tampil-pin />

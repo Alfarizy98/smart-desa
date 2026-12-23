@@ -193,7 +193,7 @@
   <button type="button" class="ws-naik" id="wsNaik" aria-label="Kembali ke atas"><i class="bi bi-arrow-up"></i></button>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="{{ asset('assets/js/web.js') }}"></script>
+  <script src="{{ asset('assets/js/web.js') }}?v={{ filemtime(public_path('assets/js/web.js')) }}"></script>
   @stack('scripts')
 </body>
 </html>

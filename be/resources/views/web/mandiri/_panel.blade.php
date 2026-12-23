@@ -62,6 +62,11 @@
         </a>
         <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#wmSisi" aria-label="Tutup menu"></button>
       </div>
+      {{-- Profil akun: di bawah brand, di atas menu --}}
+      <a class="ws-sisi__saya" href="{{ $aktif ? route('web.mandiri.pengaturan') : route('web.mandiri.beranda') }}" title="Pengaturan profil">
+        <span class="ws-sisi__inisial" aria-hidden="true">{{ $inisial }}</span>
+        <span><strong>{{ \Illuminate\Support\Str::title(mb_strtolower($akun->nama)) }}</strong><small>NIK {{ \App\Models\Penduduk::samarkanNik($akun->nik) }}</small></span>
+      </a>
       <nav aria-label="Menu Layanan Mandiri">
         <p class="ws-sisi__judul" aria-hidden="true">Menu</p>
         <ul class="ws-sisi__menu">
@@ -78,10 +83,6 @@
         </ul>
       </nav>
       <div class="ws-sisi__kaki">
-        <div class="ws-sisi__saya">
-          <span class="ws-sisi__inisial" aria-hidden="true">{{ $inisial }}</span>
-          <span><strong>{{ \Illuminate\Support\Str::title(mb_strtolower($akun->nama)) }}</strong><small>NIK {{ \App\Models\Penduduk::samarkanNik($akun->nik) }}</small></span>
-        </div>
         <form method="post" action="{{ route('web.mandiri.keluar') }}">
           @csrf
           <button type="submit" class="ws-sisi__keluar"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Keluar</button>
@@ -90,6 +91,9 @@
     </aside>
 
     <main class="ws-panel__isi" id="konten">
+      @if ($aktif && session('mandiri.perlu_pin') && ! request()->routeIs('web.mandiri.pengaturan'))
+        <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="status"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> Login kini memakai PIN 6 digit angka. Ganti kata sandi lama Anda menjadi PIN. <a class="alert-link" href="{{ route('web.mandiri.pengaturan') }}">Ganti PIN sekarang</a></div>
+      @endif
       @yield('content')
       <footer class="ws-panel__kaki">© {{ now()->year }} Pemerintah {{ $namaDesa }}</footer>
     </main>

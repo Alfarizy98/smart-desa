@@ -4,11 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Middleware\WargaMasuk;
 use App\Models\IdentitasDesa;
-use App\Models\JenisSurat;
 use App\Models\Keluarga;
 use App\Models\Penduduk;
 use App\Models\Pengaduan;
-use App\Models\PengaturanWeb;
 use App\Models\PermohonanSurat;
 use App\Models\Surat;
 use App\Models\WargaAkun;
@@ -22,7 +20,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -41,14 +38,10 @@ class WebMandiriController extends Controller
 
     private const OTP_SEHARI = 5;
 
-    public function landing(): View
+    /** Tautan "Layanan Mandiri" (menu situs) langsung ke halaman masuk; yang sudah masuk ke beranda akunnya. */
+    public function landing(): RedirectResponse
     {
-        return view('web.mandiri.landing', [
-            'jenisList' => JenisSurat::untukOnline()->with(['syarat' => fn ($q) => $q->where('aktif', true)])->orderBy('nama')->get(),
-            'akun' => Auth::guard('warga')->user(),
-            'wa' => PengaturanWeb::ambil()->mediaSosial()['WhatsApp'][0] ?? null,
-            'desa' => IdentitasDesa::ambil(),
-        ]);
+        return redirect()->route(Auth::guard('warga')->check() ? 'web.mandiri.beranda' : 'web.mandiri.masuk');
     }
 
     /* ---------------------------------------------------------------- masuk */
@@ -60,9 +53,10 @@ class WebMandiriController extends Controller
 
     public function prosesMasuk(Request $request): RedirectResponse
     {
-        $d = $request->validate(['nik' => ['required', 'string', 'max:25'], 'password' => ['required', 'string', 'max:72']],
-            [], ['nik' => 'NIK atau no. HP', 'password' => 'kata sandi']);
-        $akun = WargaAkun::cari($d['nik']);
+        $request->merge(['nik' => preg_replace('/\s+/', '', (string) $request->input('nik'))]);
+        $d = $request->validate(['nik' => ['required', 'digits:16'], 'password' => ['required', 'string', 'max:72']],
+            ['nik.digits' => 'NIK harus 16 digit angka sesuai KTP.', 'password.required' => 'Masukkan PIN Anda.'], ['nik' => 'NIK', 'password' => 'PIN']);
+        $akun = WargaAkun::where('nik', $d['nik'])->first();
 
         // Dihitung per akun (NIK & no. HP satu hitungan), juga untuk yang tidak terdaftar → pesan terkunci seragam
         $kunci = 'mandiri-masuk:'.($akun->nik ?? preg_replace('/\D/', '', $d['nik']));
@@ -72,7 +66,7 @@ class WebMandiriController extends Controller
         }
         // Hash tetap dihitung bila akun tidak ada, supaya lama respons tidak membedakan
         if (! Hash::check($d['password'], $akun?->sandi ?? self::hashPembanding()) || ! $akun?->sandi) {
-            throw ValidationException::withMessages(['nik' => 'NIK/no. HP atau kata sandi salah.']);
+            throw ValidationException::withMessages(['nik' => 'NIK atau PIN salah.']);
         }
         RateLimiter::clear($kunci);
 
@@ -85,6 +79,10 @@ class WebMandiriController extends Controller
             throw ValidationException::withMessages(['nik' => 'Akun ini tidak dapat digunakan. Hubungi kantor desa.']);
         }
         $this->loginkan($request, $akun);
+        // Akun lama bersandi format lama: tetap bisa masuk, lalu diminta ganti ke PIN 6 digit
+        if (! preg_match('/^\d{6}$/', $d['password'])) {
+            session(['mandiri.perlu_pin' => true]);
+        }
 
         return redirect()->route('web.mandiri.beranda');
     }
@@ -131,7 +129,7 @@ class WebMandiriController extends Controller
         if ($akun && ! $akun->bolehDitimpa()) {
             throw ValidationException::withMessages(['nik' => $akun->status === WargaAkun::DIBLOKIR
                 ? 'NIK ini tidak dapat didaftarkan. Hubungi kantor desa.'
-                : 'NIK sudah terdaftar. Silakan masuk, atau gunakan Lupa kata sandi.']);
+                : 'NIK sudah terdaftar. Silakan masuk, atau gunakan Lupa PIN.']);
         }
     }
 
@@ -160,15 +158,16 @@ class WebMandiriController extends Controller
             'no_hp' => ['required', 'regex:'.self::HP],
             'kanal' => ['required', Rule::in(['hp', 'email'])],
             'email' => ['nullable', 'required_if:kanal,email', 'email', 'max:150'],
-            'password' => ['required', 'string', 'max:72', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => WargaAkun::aturanPin(),
             'setuju' => ['accepted'],
         ], [
             'no_hp.regex' => 'No. HP harus nomor seluler Indonesia (08… / +628…).',
             'tanggal_lahir.date_format' => 'Tulis tanggal lahir seperti 17/08/1990 (tanggal/bulan/tahun).',
             'email.required_if' => 'Isi email bila kode OTP dikirim lewat email.',
-            'password.confirmed' => 'Ulangi kata sandi dengan isian yang sama.',
+            'password.confirmed' => 'Ulangi PIN dengan isian yang sama.',
+            'password.digits' => 'PIN harus 6 digit angka.',
             'setuju.accepted' => 'Centang persetujuan ini untuk melanjutkan.',
-        ], ['nama' => 'nama lengkap', 'tanggal_lahir' => 'tanggal lahir', 'no_hp' => 'no. HP', 'password' => 'kata sandi']);
+        ], ['nama' => 'nama lengkap', 'tanggal_lahir' => 'tanggal lahir', 'no_hp' => 'no. HP', 'password' => 'PIN']);
 
         $lahir = Carbon::createFromFormat('!d/m/Y', $d['tanggal_lahir']);
         $hp = WargaAkun::hpBaku($d['no_hp']);
@@ -176,7 +175,7 @@ class WebMandiriController extends Controller
             'tanggal_lahir' => $lahir->format('dmy') !== self::tanggalDariNik($nik) ? 'Tanggal lahir tidak sesuai dengan NIK. Periksa keduanya di KTP.' : null,
             'no_hp' => $this->kontakDipakai('no_hp', $hp, $nik) ? 'No. HP ini sudah dipakai akun lain.' : null,
             'email' => $d['email'] && $this->kontakDipakai('email', $d['email'], $nik) ? 'Email ini sudah dipakai akun lain.' : null,
-            'password' => str_contains($d['password'], $nik) || str_contains($d['password'], $hp) ? 'Kata sandi jangan memuat NIK atau no. HP.' : null,
+            'password' => WargaAkun::pinLemah($d['password'], $nik, $hp),
         ]);
         if ($salah) {
             throw ValidationException::withMessages($salah);
@@ -227,7 +226,7 @@ class WebMandiriController extends Controller
         $akun = $this->pendaftaran();
 
         return $akun ? view('web.mandiri.daftar-kode', ['akun' => $akun])
-            : redirect()->route('web.mandiri.masuk')->with('gagal', 'Untuk memasukkan kode OTP, masuk dulu dengan NIK dan kata sandi yang Anda buat saat mendaftar.');
+            : redirect()->route('web.mandiri.masuk')->with('gagal', 'Untuk memasukkan kode OTP, masuk dulu dengan NIK dan PIN yang Anda buat saat mendaftar.');
     }
 
     public function prosesKode(Request $request): RedirectResponse
@@ -319,19 +318,24 @@ class WebMandiriController extends Controller
         $d = $request->validate([
             'nik' => ['required', 'string', 'max:25'],
             'otp' => ['required', 'digits:6'],
-            'password' => ['required', 'string', 'max:72', 'confirmed', Password::min(8)->letters()->numbers()],
-        ], ['password.confirmed' => 'Ulangi kata sandi dengan isian yang sama.'], ['nik' => 'NIK atau no. HP', 'otp' => 'kode OTP', 'password' => 'kata sandi']);
+            'password' => WargaAkun::aturanPin(),
+        ], ['password.confirmed' => 'Ulangi PIN dengan isian yang sama.', 'password.digits' => 'PIN harus 6 digit angka.'], ['nik' => 'NIK atau no. HP', 'otp' => 'kode OTP', 'password' => 'PIN']);
 
         $akun = WargaAkun::cari($d['nik']);
+        // PIN lemah ditolak sebelum OTP dicocokkan (tidak menghabiskan kode). Hanya memakai NIK yang diketik
+        // dan pola umum, jadi jawabannya sama untuk akun ada/tidak dan tidak membocorkan no. HP akun.
+        if ($lemah = WargaAkun::pinLemah($d['password'], preg_replace('/\D/', '', $d['nik']))) {
+            throw ValidationException::withMessages(['password' => $lemah]);
+        }
         $boleh = $akun?->terverifikasi() && $akun->status !== WargaAkun::DIBLOKIR;
         if (! $boleh || ! $akun->cocokkanOtp($d['otp'], WargaAkun::OTP_SANDI)) {
             throw ValidationException::withMessages(['otp' => 'Kode OTP salah atau tidak berlaku lagi. Setelah 5 kali salah, minta kode baru.']);
         }
-        $this->simpanAman(fn () => $akun->gantiSandi($d['password']), 'kata sandi');
+        $this->simpanAman(fn () => $akun->gantiSandi($d['password']), 'PIN');
         RateLimiter::clear('mandiri-masuk:'.$akun->nik);
         session()->forget('mandiri');
 
-        return redirect()->route('web.mandiri.masuk')->with('sukses', 'Kata sandi sudah diganti. Silakan masuk.');
+        return redirect()->route('web.mandiri.masuk')->with('sukses', 'PIN sudah diganti. Silakan masuk dengan PIN baru.');
     }
 
     /* ----------------------------------------------------------- dashboard */
@@ -442,7 +446,7 @@ class WebMandiriController extends Controller
     }
 
     /**
-     * Ganti PIN (kata sandi) login dengan PIN lama. Aturan PIN baru sama dengan saat mendaftar.
+     * Ganti PIN login dengan PIN lama. Aturan PIN baru sama dengan saat mendaftar (6 digit, tidak mudah ditebak).
      * Sidik sandi di session diperbarui, jadi perangkat lain yang masih masuk otomatis keluar.
      */
     public function gantiPin(Request $request): RedirectResponse
@@ -450,9 +454,10 @@ class WebMandiriController extends Controller
         $akun = Auth::guard('warga')->user();
         $d = $request->validate([
             'pin_lama' => ['required', 'string', 'max:72'],
-            'password' => ['required', 'string', 'max:72', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password' => WargaAkun::aturanPin(),
         ], [
             'pin_lama.required' => 'Masukkan PIN yang Anda pakai sekarang.',
+            'password.digits' => 'PIN baru harus 6 digit angka.',
             'password.required' => 'Masukkan PIN baru.',
             'password.confirmed' => 'Ulangi PIN baru dengan isian yang sama.',
         ], ['pin_lama' => 'PIN lama', 'password' => 'PIN baru']);
@@ -468,8 +473,7 @@ class WebMandiriController extends Controller
         }
         $salah = match (true) {
             Hash::check($d['password'], $akun->sandi) => 'PIN baru harus berbeda dari PIN lama.',
-            str_contains($d['password'], $akun->nik) || ($akun->no_hp && str_contains($d['password'], $akun->no_hp)) => 'PIN jangan memuat NIK atau no. HP.',
-            default => null,
+            default => WargaAkun::pinLemah($d['password'], $akun->nik, $akun->no_hp),
         };
         if ($salah) {
             throw ValidationException::withMessages(['password' => $salah]);
@@ -477,6 +481,7 @@ class WebMandiriController extends Controller
 
         $this->simpanAman(fn () => $akun->gantiSandi($d['password']), 'PIN');
         RateLimiter::clear($kunci);
+        $request->session()->forget('mandiri.perlu_pin');
         $request->session()->regenerate();
         $request->session()->put('mandiri.masuk.sidik', $akun->fresh()->sidikSandi());
 

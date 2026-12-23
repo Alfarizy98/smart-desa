@@ -13,5 +13,5 @@
   @else
     @include('web.mandiri._kartu-surat')
   @endif
-  <p class="mt-4 mb-0"><a class="ws-tautan" href="{{ $akun ? route('web.mandiri.beranda') : route('web.mandiri') }}">Kembali</a></p>
+  <p class="mt-4 mb-0"><a class="ws-tautan" href="{{ $akun ? route('web.mandiri.beranda') : route('web.mandiri.masuk') }}">Kembali</a></p>
 @endsection

@@ -21,7 +21,7 @@
         <label for="wmIsiPesan">Isi pesan</label>
         <textarea class="form-control @error('isi') is-invalid @enderror" id="wmIsiPesan" name="isi" rows="7" maxlength="2000" placeholder="Tulis pesan Anda" required>{{ old('isi') }}</textarea>
         <x-ferr for="isi" pesan="Tulis isi pesan." />
-        <small>Petugas kantor desa membalas pada jam kerja. Jangan menuliskan kata sandi atau kode OTP.</small>
+        <small>Petugas kantor desa membalas pada jam kerja. Jangan menuliskan PIN atau kode OTP.</small>
       </div>
     </div>
 

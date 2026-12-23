@@ -1,9 +1,9 @@
 @extends('web.mandiri._tata')
 
-@section('title', 'Lupa Kata Sandi — Layanan Mandiri')
+@section('title', 'Lupa PIN — Layanan Mandiri')
 
 @section('isi')
-  <h1>Lupa kata sandi</h1>
+  <h1>Lupa PIN</h1>
   <p class="ws-akun__ket">Kode OTP dikirim ke no. HP atau email yang Anda daftarkan.</p>
   <form method="post" action="{{ route('web.mandiri.lupa.proses') }}" class="ws-form" data-layanan-form>
     @csrf

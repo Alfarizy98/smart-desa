@@ -47,6 +47,47 @@
   });
 })();
 
+/* Aparatur desa (section beranda): carousel bergeser otomatis */
+(function () {
+  "use strict";
+  /* Aparatur desa: geser otomatis satu kartu tiap data-jeda ms (bawaan 3 detik), kembali ke awal di ujung.
+     Berhenti saat kursor/fokus ada di daftar atau tombol, saat disentuh, saat tab tidak terlihat,
+     dan tidak berjalan bila pengguna memilih "kurangi animasi". */
+  document.querySelectorAll("[data-aparatur]").forEach((jalur) => {
+    const jeda = Number(jalur.dataset.jeda) || 3000;
+    const tombol = document.querySelectorAll(`[aria-controls="${jalur.id}"][data-aparatur-geser]`);
+    const hemat = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const langkah = () => {
+      const kartu = jalur.querySelector(".ws-aparatur__item");
+      return kartu ? kartu.getBoundingClientRect().width + parseFloat(getComputedStyle(jalur).columnGap || 0) : jalur.clientWidth;
+    };
+    const geser = (arah) => {
+      const ujung = jalur.scrollWidth - jalur.clientWidth;
+      if (ujung <= 2) return;
+      let tujuan = jalur.scrollLeft + arah * langkah();
+      if (arah > 0 && jalur.scrollLeft >= ujung - 2) tujuan = 0;          // di ujung kanan → kembali ke awal
+      else if (arah < 0 && jalur.scrollLeft <= 2) tujuan = ujung;         // di awal → ke ujung
+      jalur.scrollTo({ left: Math.max(0, Math.min(tujuan, ujung)), behavior: hemat ? "auto" : "smooth" });
+    };
+    tombol.forEach((b) => b.addEventListener("click", () => geser(Number(b.dataset.aparaturGeser))));
+
+    if (hemat) return;
+    let berhenti = false;
+    let pewaktu = null;
+    const mulai = () => { clearInterval(pewaktu); pewaktu = setInterval(() => { if (!berhenti && !document.hidden) geser(1); }, jeda); };
+    const jedaDulu = () => { berhenti = true; };
+    const lanjut = () => { berhenti = false; mulai(); };
+    [jalur, ...tombol].forEach((el) => {
+      el.addEventListener("mouseenter", jedaDulu);
+      el.addEventListener("mouseleave", lanjut);
+      el.addEventListener("focusin", jedaDulu);
+      el.addEventListener("focusout", lanjut);
+    });
+    jalur.addEventListener("touchstart", jedaDulu, { passive: true });
+    jalur.addEventListener("touchend", () => setTimeout(lanjut, jeda), { passive: true });
+    mulai();
+  });
+})();
 /* Navbar desktop: klik menu induk (punya halaman sendiri) → buka halamannya;
    dropdown sudah terbuka lewat hover. Di HP klik tetap membuka/menutup dropdown. */
 (function () {

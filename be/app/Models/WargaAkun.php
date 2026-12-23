@@ -12,7 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Hash;
 
 /**
- * Akun warga Layanan Mandiri (guard "warga"): masuk dengan NIK/no. HP + kata sandi.
+ * Akun warga Layanan Mandiri (guard "warga"): masuk dengan NIK + PIN 6 digit (kolom sandi, di-hash).
  *
  * terverifikasi_at kosong = OTP pendaftaran belum dimasukkan; baris itu belum "memiliki" NIK
  * maupun no. HP-nya dan boleh ditimpa pendaftaran baru. Setelah OTP benar: data cocok → Aktif,
@@ -139,6 +139,26 @@ class WargaAkun extends Authenticatable
         $this->forceFill(['sandi' => Hash::make($sandi), 'otp' => null, 'otp_kedaluwarsa' => null, 'otp_gagal' => 0, 'otp_tujuan' => null])->save();
     }
 
+    /** Aturan validasi PIN baru (daftar, lupa PIN, ganti PIN). */
+    public static function aturanPin(): array
+    {
+        return ['required', 'string', 'digits:6', 'confirmed'];
+    }
+
+    /** Alasan PIN ditolak karena mudah ditebak, atau null bila aman. */
+    public static function pinLemah(string $pin, string $nik, ?string $hp = null): ?string
+    {
+        $h = (int) substr($nik, 6, 2);
+        $tanggal = array_filter([substr($nik, 6, 6), sprintf('%02d', $h > 40 ? $h - 40 : $h).substr($nik, 8, 4)]);
+        $lemah = preg_match('/^(\d)\1{5}$/', $pin)                                    // 111111
+            || str_contains('01234567890', $pin) || str_contains('09876543210', $pin)    // 123456, 654321
+            || preg_match('/^(\d\d)\1\1$/', $pin) || preg_match('/^(\d{3})\1$/', $pin) // 121212, 123123
+            || in_array($pin, $tanggal, true)                                             // tanggal lahir di NIK
+            || str_contains($nik, $pin) || ($hp && str_contains($hp, $pin));
+
+        return $lemah ? 'PIN terlalu mudah ditebak. Hindari angka berurutan/berulang, tanggal lahir, atau potongan NIK dan no. HP.' : null;
+    }
+
     /** Penanda kata sandi untuk session: berubah saat diganti, sehingga perangkat lain ikut keluar. */
     public function sidikSandi(): string
     {
@@ -239,7 +259,7 @@ class WargaAkun extends Authenticatable
     public function getUrlKirimAttribute(): string
     {
         $daftar = $this->otp_tujuan === self::OTP_DAFTAR;
-        $pesan = 'Kode OTP Layanan Mandiri Anda untuk '.($daftar ? 'pendaftaran akun' : 'mengganti kata sandi').": {$this->otp}. Berlaku sampai "
+        $pesan = 'Kode OTP Layanan Mandiri Anda untuk '.($daftar ? 'pendaftaran akun' : 'mengganti PIN').": {$this->otp}. Berlaku sampai "
             .$this->otp_kedaluwarsa?->translatedFormat('j F Y H:i').'. Masukkan di '.route($daftar ? 'web.mandiri.kode' : 'web.mandiri.sandi')
             .'. Jangan berikan kode ini kepada siapa pun.';
 

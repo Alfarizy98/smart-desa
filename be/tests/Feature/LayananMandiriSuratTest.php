@@ -88,7 +88,9 @@ class LayananMandiriSuratTest extends TestCase
     {
         $this->usaha->syarat()->attach(SyaratSurat::create(['kode' => 'PS-01', 'nama' => 'Fotokopi KTP', 'wajib' => true, 'aktif' => true])->id);
         $mati = [$this->jenis('Surat Nonaktif', ['aktif' => false]), $this->jenis('Surat Kosong', ['template_html' => null])];
-        $this->get(route('web.mandiri'))->assertOk()->assertSee('Keterangan Usaha')->assertSee('1 hari kerja')->assertSee('Fotokopi KTP')->assertDontSee('Surat Nonaktif')->assertDontSee('Surat Kosong');
+        // /layanan-mandiri langsung ke halaman masuk (yang sudah masuk: ke beranda akun)
+        $this->get(route('web.mandiri'))->assertRedirect(route('web.mandiri.masuk'));
+        $this->get(route('web.mandiri.surat'))->assertOk()->assertSee('Keterangan Usaha')->assertDontSee('Surat Nonaktif')->assertDontSee('Surat Kosong');
         $this->get(route('web.mandiri.surat', ['q' => 'domi']))->assertOk()->assertDontSee('Keterangan Usaha');
         $this->get(route('web.mandiri.surat.detail', $this->usaha->id))->assertOk()->assertSee('Dokumen yang perlu disiapkan')->assertSee('Rp5.000')->assertSee('Masuk untuk Mengajukan');
         foreach ($mati as $j) {
@@ -432,6 +434,7 @@ class LayananMandiriSuratTest extends TestCase
     public function test_panel_sidebar_pesan_dan_biodata(): void
     {
         $this->masuk();
+        $this->get(route('web.mandiri'))->assertRedirect(route('web.mandiri.beranda'));
         $r = $this->get(route('web.mandiri.beranda'))->assertOk()->assertSee('Selamat ')->assertSee('Siti Aminah')->assertSee('Belum ada pengajuan')
             ->assertSee('Belum ada pesan');
         foreach (['dokumen', 'biodata', 'pesan', 'surat'] as $m) {

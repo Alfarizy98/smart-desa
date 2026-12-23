@@ -25,7 +25,7 @@ class LayananMandiriTest extends TestCase
 
     private const NIK = '3203015708900002';
 
-    private const SANDI = 'melati27kebun';
+    private const SANDI = '583920';
 
     private Penduduk $warga;
 
@@ -91,7 +91,8 @@ class LayananMandiriTest extends TestCase
 
     public function test_halaman_publik_terbuka(): void
     {
-        foreach (['web.mandiri', 'web.mandiri.masuk', 'web.mandiri.daftar', 'web.mandiri.lupa', 'web.mandiri.sandi', 'web.mandiri.surat'] as $r) {
+        $this->get(route('web.mandiri'))->assertRedirect(route('web.mandiri.masuk'));
+        foreach (['web.mandiri.masuk', 'web.mandiri.daftar', 'web.mandiri.lupa', 'web.mandiri.sandi', 'web.mandiri.surat'] as $r) {
             $this->get(route($r))->assertOk();
         }
         $this->get(route('web.mandiri.data'))->assertRedirect(route('web.mandiri.daftar'));
@@ -118,7 +119,7 @@ class LayananMandiriTest extends TestCase
         $this->get(route('web.mandiri.beranda'))->assertRedirect(route('web.mandiri.masuk'));
         $this->masuk()->assertRedirect(route('web.mandiri.beranda'));
         $this->post(route('web.mandiri.keluar'));
-        $this->masuk(id: '+62 812-3456-789')->assertRedirect(route('web.mandiri.beranda')); // no. HP juga bisa
+        $this->masuk(id: '+62 812-3456-789')->assertSessionHasErrors(['nik' => 'NIK harus 16 digit angka sesuai KTP.']); // masuk hanya dengan NIK
     }
 
     public function test_nik_salah_format_dan_sudah_terdaftar(): void
@@ -130,7 +131,7 @@ class LayananMandiriTest extends TestCase
         $this->assertSame('290200', WebMandiriController::tanggalDariNik('3203012902000001'));
 
         $this->akunAktif();
-        $this->post(route('web.mandiri.daftar.nik'), ['nik' => self::NIK])->assertSessionHasErrors(['nik' => 'NIK sudah terdaftar. Silakan masuk, atau gunakan Lupa kata sandi.']);
+        $this->post(route('web.mandiri.daftar.nik'), ['nik' => self::NIK])->assertSessionHasErrors(['nik' => 'NIK sudah terdaftar. Silakan masuk, atau gunakan Lupa PIN.']);
     }
 
     public function test_isian_data_diri_ditolak(): void
@@ -138,8 +139,10 @@ class LayananMandiriTest extends TestCase
         $kasus = [
             [['tanggal_lahir' => '18/08/1990'], 'tanggal_lahir'], [['tanggal_lahir' => '31/02/1990'], 'tanggal_lahir'], [['tanggal_lahir' => '1990-08-17'], 'tanggal_lahir'],
             [['no_hp' => '0211234567'], 'no_hp'], [['kanal' => 'email'], 'email'], [['kanal' => 'sms'], 'kanal'], [['email' => 'bukan-email'], 'email'],
-            [['password' => 'pendek1', 'password_confirmation' => 'pendek1'], 'password'], [['password' => 'tanpaangka', 'password_confirmation' => 'tanpaangka'], 'password'],
-            [['password_confirmation' => 'beda12345'], 'password'], [['password' => 'a'.self::NIK, 'password_confirmation' => 'a'.self::NIK], 'password'],
+            [['password' => '12345', 'password_confirmation' => '12345'], 'password'], [['password' => 'abcdef', 'password_confirmation' => 'abcdef'], 'password'],
+            [['password' => '123456', 'password_confirmation' => '123456'], 'password'], [['password' => '777777', 'password_confirmation' => '777777'], 'password'],
+            [['password' => '170890', 'password_confirmation' => '170890'], 'password'], [['password' => '456789', 'password_confirmation' => '456789'], 'password'],
+            [['password_confirmation' => '583921'], 'password'], [['password' => '015708', 'password_confirmation' => '015708'], 'password'],
             [['setuju' => null], 'setuju'],
         ];
         foreach ($kasus as [$ubah, $kolom]) {
@@ -210,7 +213,7 @@ class LayananMandiriTest extends TestCase
         $sesiKorban = session()->all();
         // Penyerang menimpa pendaftaran dengan kata sandinya, tetapi memakai no. HP korban
         $this->flushSession();
-        $this->daftar(['password' => 'penyerang99x', 'password_confirmation' => 'penyerang99x']);
+        $this->daftar(['password' => '730418', 'password_confirmation' => '730418']);
         $kode = $a->fresh()->otp;
         // Korban menerima kode itu di HP-nya dan memasukkannya: tidak boleh mengaktifkan akun penyerang
         $this->flushSession();
@@ -336,7 +339,7 @@ class LayananMandiriTest extends TestCase
         }
         $this->assertSame(...array_values($pesan));
         $this->assertStringContainsString('Terlalu banyak', $pesan[self::NIK][5]);
-        $this->masuk(id: '08123456789')->assertSessionHasErrors('nik'); // lewat no. HP pun terkunci
+        $this->masuk(id: '08123456789')->assertSessionHasErrors('nik'); // no. HP tidak bisa dipakai masuk
         $this->travel(16)->minutes();
         $this->masuk()->assertRedirect(route('web.mandiri.beranda'));
     }
@@ -353,20 +356,20 @@ class LayananMandiriTest extends TestCase
         $kode = $a->fresh()->otp;
         $this->assertNotNull($kode);
 
-        $isi = fn (array $u = []) => $u + ['nik' => self::NIK, 'otp' => $kode, 'password' => 'baru2026desa', 'password_confirmation' => 'baru2026desa'];
+        $isi = fn (array $u = []) => $u + ['nik' => self::NIK, 'otp' => $kode, 'password' => '947261', 'password_confirmation' => '947261'];
         $this->post(route('web.mandiri.sandi.proses'), $isi(['password' => '123', 'password_confirmation' => '123']))->assertSessionHasErrors('password');
         $this->assertSame(0, $a->fresh()->otp_gagal); // kata sandi lemah tidak menghabiskan jatah OTP
         $this->post(route('web.mandiri.sandi.proses'), $isi(['otp' => $this->salah($kode)]))->assertSessionHasErrors('otp');
         $this->post(route('web.mandiri.sandi.proses'), $isi())->assertRedirect(route('web.mandiri.masuk'));
         $this->post(route('web.mandiri.sandi.proses'), $isi())->assertSessionHasErrors('otp'); // sekali pakai
         $this->masuk()->assertSessionHasErrors('nik');
-        $this->masuk('baru2026desa')->assertRedirect(route('web.mandiri.beranda'));
+        $this->masuk('947261')->assertRedirect(route('web.mandiri.beranda'));
     }
 
     public function test_kode_pendaftaran_tidak_bisa_dipakai_mengganti_kata_sandi(): void
     {
         $a = $this->daftar();
-        $this->post(route('web.mandiri.sandi.proses'), ['nik' => self::NIK, 'otp' => $a->otp, 'password' => 'baru2026desa', 'password_confirmation' => 'baru2026desa'])
+        $this->post(route('web.mandiri.sandi.proses'), ['nik' => self::NIK, 'otp' => $a->otp, 'password' => '947261', 'password_confirmation' => '947261'])
             ->assertSessionHasErrors('otp');
         $this->assertTrue(Hash::check(self::SANDI, $a->fresh()->sandi));
     }
@@ -378,7 +381,7 @@ class LayananMandiriTest extends TestCase
             fn () => $this->travel(16)->minutes(),
             fn () => $a->fresh()->forceFill(['status' => WargaAkun::DIBLOKIR])->save(),
             fn () => $this->warga->fresh()->update(['status_dasar' => 'pindah']),
-            fn () => $a->fresh()->gantiSandi('baru2026desa'),
+            fn () => $a->fresh()->gantiSandi('947261'),
         ];
         foreach ($akhiri as $i => $f) {
             $this->warga->fresh()->update(['status_dasar' => 'hidup']);

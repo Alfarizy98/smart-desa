@@ -43,7 +43,7 @@ class PengaturanWargaTest extends TestCase
 
     private function ganti(array $ubah = [])
     {
-        return $this->put(route('web.mandiri.pengaturan.pin'), $ubah + ['pin_lama' => 'lama1234', 'password' => 'baru5678', 'password_confirmation' => 'baru5678']);
+        return $this->put(route('web.mandiri.pengaturan.pin'), $ubah + ['pin_lama' => 'lama1234', 'password' => '730418', 'password_confirmation' => '730418']);
     }
 
     public function test_halaman_pengaturan_dan_menu_sidebar(): void
@@ -60,13 +60,13 @@ class PengaturanWargaTest extends TestCase
     {
         $this->masuk();
         $this->ganti()->assertRedirect(route('web.mandiri.pengaturan'))->assertSessionHas('sukses');
-        $this->assertTrue(Hash::check('baru5678', $this->akun->fresh()->sandi));
+        $this->assertTrue(Hash::check('730418', $this->akun->fresh()->sandi));
         // Sesi ini tetap masuk (sidik diperbarui)
         $this->get(route('web.mandiri.beranda'))->assertOk();
 
         Auth::guard('warga')->logout();
         $this->post(route('web.mandiri.masuk.proses'), ['nik' => $this->akun->nik, 'password' => 'lama1234'])->assertSessionHasErrors('nik');
-        $this->post(route('web.mandiri.masuk.proses'), ['nik' => $this->akun->nik, 'password' => 'baru5678'])->assertSessionHasNoErrors();
+        $this->post(route('web.mandiri.masuk.proses'), ['nik' => $this->akun->nik, 'password' => '730418'])->assertSessionHasNoErrors();
     }
 
     public function test_perangkat_lain_keluar_setelah_pin_diganti(): void
@@ -79,15 +79,32 @@ class PengaturanWargaTest extends TestCase
         $this->get(route('web.mandiri.pengaturan'))->assertRedirect(route('web.mandiri.masuk'));
     }
 
+    public function test_halaman_masuk_nik_dan_pin(): void
+    {
+        $this->get(route('web.mandiri.masuk'))->assertOk()->assertSee('Masuk ke akun Anda')->assertSee('16 digit sesuai KTP')
+            ->assertSee('6 digit angka')->assertSee('Lupa PIN?')->assertSee('Daftar dengan NIK')->assertSee('Kembali ke situs desa')
+            ->assertDontSee('non-warga');
+    }
+
+    public function test_akun_bersandi_lama_tetap_masuk_lalu_diminta_ganti_pin(): void
+    {
+        $this->post(route('web.mandiri.masuk.proses'), ['nik' => $this->akun->nik, 'password' => 'lama1234'])->assertRedirect(route('web.mandiri.beranda'));
+        $this->get(route('web.mandiri.beranda'))->assertSee('Ganti PIN sekarang');
+        $this->ganti();
+        $this->get(route('web.mandiri.beranda'))->assertDontSee('Ganti PIN sekarang');
+    }
+
     public function test_validasi_pin(): void
     {
         $this->masuk();
         $this->ganti(['pin_lama' => 'salah999'])->assertSessionHasErrors('pin_lama');
-        $this->ganti(['password' => 'pendek1', 'password_confirmation' => 'pendek1'])->assertSessionHasErrors('password');
-        $this->ganti(['password' => '12345678', 'password_confirmation' => '12345678'])->assertSessionHasErrors('password');
-        $this->ganti(['password_confirmation' => 'beda5678'])->assertSessionHasErrors('password');
-        $this->ganti(['password' => 'lama1234', 'password_confirmation' => 'lama1234'])->assertSessionHasErrors('password');
-        $this->ganti(['password' => 'a08123456789', 'password_confirmation' => 'a08123456789'])->assertSessionHasErrors('password');
+        $this->ganti(['password' => '12345', 'password_confirmation' => '12345'])->assertSessionHasErrors('password');
+        $this->ganti(['password' => 'abc123', 'password_confirmation' => 'abc123'])->assertSessionHasErrors('password');
+        $this->ganti(['password' => '123456', 'password_confirmation' => '123456'])->assertSessionHasErrors('password');
+        $this->ganti(['password' => '121212', 'password_confirmation' => '121212'])->assertSessionHasErrors('password');
+        $this->ganti(['password_confirmation' => '730419'])->assertSessionHasErrors('password');
+        $this->ganti(['password' => '812345', 'password_confirmation' => '812345'])->assertSessionHasErrors('password'); // potongan no. HP
+        $this->ganti(['password' => '170890', 'password_confirmation' => '170890'])->assertSessionHasErrors('password'); // tanggal lahir di NIK
         $this->assertTrue(Hash::check('lama1234', $this->akun->fresh()->sandi));
     }
 

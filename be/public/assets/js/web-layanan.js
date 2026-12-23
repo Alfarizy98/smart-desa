@@ -95,6 +95,16 @@
     });
   }));
 
+  /* Tombol mata: tampilkan/sembunyikan satu isian PIN */
+  document.querySelectorAll("[data-intip]").forEach((b) => b.addEventListener("click", () => {
+    const i = document.querySelector(b.dataset.intip);
+    const tampil = i.type === "password";
+    i.type = tampil ? "text" : "password";
+    b.setAttribute("aria-pressed", String(tampil));
+    b.setAttribute("aria-label", tampil ? "Sembunyikan PIN" : "Tampilkan PIN");
+    b.querySelector("i").className = tampil ? "bi bi-eye-slash" : "bi bi-eye";
+  }));
+
   /* Anonim: sembunyikan & nonaktifkan identitas (field disabled tidak ikut terkirim) */
   document.querySelectorAll("[data-anonim]").forEach((cek) => {
     const kotak = document.querySelector(cek.dataset.anonim);

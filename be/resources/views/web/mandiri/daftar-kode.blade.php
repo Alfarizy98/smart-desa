@@ -7,7 +7,7 @@
   @php $petugas = app(\App\Contracts\PengirimPesan::class)->lewatPetugas(); @endphp
   <p class="ws-akun__ket">
     @if ($petugas)
-      Permintaan Anda sudah masuk ke petugas desa. Petugas akan mengirim kode 6 angka ke <strong>{{ $akun->kontak_tersamar }}</strong>. Halaman ini boleh ditutup; setelah menerima kode, masuk dengan NIK dan kata sandi Anda untuk melanjutkan.
+      Permintaan Anda sudah masuk ke petugas desa. Petugas akan mengirim kode 6 angka ke <strong>{{ $akun->kontak_tersamar }}</strong>. Halaman ini boleh ditutup; setelah menerima kode, masuk dengan NIK dan PIN Anda untuk melanjutkan.
     @else
       Kode 6 angka dikirim ke <strong>{{ $akun->kontak_tersamar }}</strong>.
     @endif
