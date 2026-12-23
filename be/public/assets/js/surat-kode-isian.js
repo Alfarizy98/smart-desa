@@ -39,11 +39,23 @@
       if (sel) setAktif(sel, aktif);
     });
     $$(".js-tipe-hint", form).forEach((h) => { h.hidden = h.dataset.tipe !== tipe; });
+    // Manual: bentuk isian + contoh; daftar pilihan hanya untuk bentuk "pilihan"
+    const manual = $(".js-manual", form);
+    if (!manual) return;
+    manual.hidden = tipe !== "manual";
+    $$("select, input", manual).forEach((el) => { el.disabled = tipe !== "manual"; });
+    const bentuk = $(".js-bentuk", form);
+    const pilihan = $(".js-pilihan", form);
+    const pakai = tipe === "manual" && bentuk && bentuk.value === "pilihan";
+    pilihan.hidden = !pakai;
+    setAktif($("textarea", pilihan), pakai);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     $$("form.js-kode-form").forEach((f) => {
       $$(".js-tipe", f).forEach((r) => r.addEventListener("change", () => syncTipe(f)));
+      const bentuk = $(".js-bentuk", f);
+      bentuk && bentuk.addEventListener("change", () => syncTipe(f));
       // select.js (Tom Select) dimuat paling akhir → sinkron ulang setelahnya
       setTimeout(() => syncTipe(f), 0);
     });
@@ -63,6 +75,9 @@
       setVal($('[name="keterangan"]', f), d.keterangan);
       $$(".js-tipe", f).forEach((r) => { r.checked = r.value === d.tipe; });
       $$(".js-sumber select", f).forEach((s) => setVal(s, ""));
+      setVal($('[name="jenis_input"]', f), d.jenis_input || "teks");
+      setVal($('[name="pilihan"]', f), d.pilihan);
+      setVal($('[name="petunjuk"]', f), d.petunjuk);
       syncTipe(f);
       setVal($(`[name="sumber_${d.tipe}"]`, f), d.sumber_field);
     });

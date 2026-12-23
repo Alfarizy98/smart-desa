@@ -32,6 +32,7 @@ class KodeIsianRequest extends FormRequest
                 KodeIsian::DESA => $this->input('sumber_desa') ?: null,
                 default => null,
             },
+            'jenis_input' => $tipe === KodeIsian::MANUAL ? ($this->input('jenis_input') ?: KodeIsian::INPUT_TEKS) : KodeIsian::INPUT_TEKS,
         ]);
     }
 
@@ -50,6 +51,9 @@ class KodeIsianRequest extends FormRequest
                 'nullable',
                 Rule::in(array_keys(KodeIsian::sumberUntuk($this->input('tipe')))),
             ],
+            'jenis_input' => ['required', Rule::in(array_keys(KodeIsian::INPUT))],
+            'pilihan' => [Rule::requiredIf(fn () => $this->input('jenis_input') === KodeIsian::INPUT_PILIHAN), 'nullable', 'string', 'max:2000'],
+            'petunjuk' => ['nullable', 'string', 'max:150'],
         ];
     }
 
@@ -59,6 +63,7 @@ class KodeIsianRequest extends FormRequest
             'kode.regex' => 'Kode hanya huruf kecil, angka, dan garis bawah, diawali huruf (mis. nama_usaha).',
             'kode.not_in' => 'Kode ini sudah dipakai kode isian bawaan Sistem.',
             'sumber_field.required' => 'Pilih data yang diambil.',
+            'pilihan.required' => 'Tulis daftar pilihannya, satu pilihan per baris.',
         ];
     }
 
@@ -69,6 +74,12 @@ class KodeIsianRequest extends FormRequest
 
     public function dataKode(): array
     {
-        return collect($this->validated())->only(['kode', 'keterangan', 'tipe', 'sumber_field'])->all();
+        $d = collect($this->validated())->only(['kode', 'keterangan', 'tipe', 'sumber_field', 'jenis_input', 'pilihan', 'petunjuk'])->all();
+        $manual = $d['tipe'] === KodeIsian::MANUAL;
+        $d['pilihan'] = $manual && $d['jenis_input'] === KodeIsian::INPUT_PILIHAN
+            ? implode("\n", (new KodeIsian(['pilihan' => $d['pilihan']]))->daftarPilihan()) : null;
+        $d['petunjuk'] = $manual ? ($d['petunjuk'] ?? null) : null;
+
+        return $d;
     }
 }

@@ -103,8 +103,7 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
         Route::get('surat', 'katalog')->name('.surat');
         Route::get('surat/{jenis}', 'detail')->whereNumber('jenis')->name('.surat.detail');
         Route::middleware('warga:aktif')->whereNumber(['jenis', 'permohonan'])->group(function () {
-            Route::get('surat/{jenis}/isi/{langkah?}', 'isi')->where('langkah', '[123]')->name('.surat.isi');
-            Route::post('surat/{jenis}/isi/{langkah}', 'simpan')->where('langkah', '[12]')->name('.surat.simpan');
+            Route::get('surat/{jenis}/isi', 'isi')->name('.surat.isi');
             Route::put('surat/{jenis}/draf', 'simpanOtomatis')->middleware('throttle:60,1')->name('.surat.draf');
             Route::delete('surat/{jenis}/draf', 'hapusDraf')->name('.surat.draf.hapus');
             Route::post('surat/{jenis}/kirim', 'kirim')->middleware('throttle:layanan-publik')->name('.surat.kirim');

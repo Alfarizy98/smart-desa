@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Contracts\PengirimPesan;
 use App\Models\JenisSurat;
+use App\Models\Penduduk;
 use App\Models\PermohonanDraf;
 use App\Models\PermohonanSurat;
 use App\Models\WargaAkun;
@@ -24,9 +25,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
- * Pengajuan surat dari akun warga: 1 pemohon → 2 data surat → 3 tinjau → terkirim.
- * Isian disimpan sebagai draf (satu per jenis surat) dan draf itu habis dipakai saat dikirim,
- * sehingga tombol kirim yang tertekan dua kali tidak membuat dua pengajuan.
+ * Pengajuan surat dari akun warga: satu halaman isian → terkirim. Isian tersimpan otomatis sebagai
+ * draf (satu per jenis surat) dan dihapus saat dikirim. Kiriman ganda tertahan oleh kunci baris akun
+ * dan aturan "jenis & pemohon yang sama masih diproses".
  *
  * Pemohon hanya boleh pemilik akun atau anggota satu KK. Isian khusus tiap jenis surat
  * mengikuti kode isian manual di templatenya, dan terbawa ke form Cetak Surat petugas.
@@ -62,39 +63,53 @@ class WebMandiriSuratController extends Controller
 
     /* -------------------------------------------------------- isian & draf */
 
-    public function isi(int $jenis, int $langkah = 1): View|RedirectResponse
+    /** Satu halaman: pemohon (data diambil dari data desa), isian khusus jenis surat, keperluan, kirim. */
+    public function isi(int $jenis): View
     {
         $jenis = JenisSurat::untukOnline()->with(['syarat' => fn ($q) => $q->where('aktif', true)])->findOrFail($jenis);
-        $draf = $this->draf($jenis);
-        // Langkah tidak bisa dilompati: isian sebelumnya harus sudah benar
-        for ($i = 1; $i < $langkah; $i++) {
-            $cek = $this->validator($i, $jenis, $this->dataDraf($draf));
-            if ($cek->fails()) {
-                return redirect()->route('web.mandiri.surat.isi', [$jenis->id, $i])
-                    ->withErrors($draf->exists ? $cek->errors() : []);
-            }
-        }
+        $calon = $this->akun()->calonPemohon();
 
-        return view("web.mandiri.isi-{$langkah}", [
-            'jenis' => $jenis, 'draf' => $draf, 'langkah' => $langkah,
-            'calon' => $langkah === 1 ? $this->akun()->calonPemohon() : null,
+        return view('web.mandiri.isi', [
+            'jenis' => $jenis,
+            'draf' => $this->draf($jenis),
+            'calon' => $calon,
+            'info' => $calon->mapWithKeys(fn (Penduduk $p) => [$p->id => self::infoPemohon($p)]),
             'manual' => KodeIsianRegistry::manualDalam($jenis->template_html),
+            'berlaku' => self::berlaku($jenis),
         ]);
     }
 
-    public function simpan(Request $request, int $jenis, int $langkah): RedirectResponse
+    /** Data pemohon yang ditampilkan (hanya dibaca) di form, sama seperti yang tercetak di surat. */
+    public static function infoPemohon(Penduduk $p): array
     {
-        $jenis = JenisSurat::untukOnline()->findOrFail($jenis);
-        $d = $this->validator($langkah, $jenis, $this->rapikan($request, $jenis))->validate();
-        $draf = $this->draf($jenis)->fill($langkah === 1
-            ? ['penduduk_id' => $d['penduduk_id']]
-            : ['keperluan' => $d['keperluan'], 'isian' => $d['isian'] ?? []]);
-        if ($langkah === 1) {
-            $this->cekBatas($this->akun(), $jenis, $draf); // beri tahu sekarang, sebelum warga mengisi datanya
-        }
-        $this->simpanAman(fn () => $draf->save(), 'draf');
+        $besar = fn (?string $v) => filled($v) ? mb_strtoupper(trim($v)) : '-';
+        $rtRw = $p->rt || $p->rw ? 'RT '.($p->rt ?: '-').' / RW '.($p->rw ?: '-') : null;
 
-        return redirect()->route('web.mandiri.surat.isi', [$jenis->id, $langkah + 1]);
+        return [
+            'tempat' => $besar($p->tempat_lahir),
+            'tanggal' => $p->tanggal_lahir ? mb_strtoupper($p->tanggal_lahir->locale('id')->translatedFormat('d F Y')) : '-',
+            'umur' => $p->umur !== null ? $p->umur.' TAHUN' : '-',
+            'alamat' => $besar(implode(' - ', array_filter([$p->alamat, $rtRw, $p->dusun ? (preg_match('/^dusun\b/i', trim($p->dusun)) ? $p->dusun : 'Dusun '.$p->dusun) : null]))),
+            'pendidikan' => $besar($p->pendidikan_kk),
+            'wn' => $besar($p->kewarganegaraan),
+            'agama' => $besar($p->agama),
+        ];
+    }
+
+    /** Perkiraan masa berlaku dari teks "1 Bulan", "6 Bulan", "1 Tahun", … (null bila tidak terbaca). */
+    public static function berlaku(JenisSurat $jenis): ?array
+    {
+        if (! preg_match('/(\d+)\s*(hari|minggu|bulan|tahun)/i', (string) $jenis->masa_berlaku, $m)) {
+            return null;
+        }
+        $dari = today();
+
+        return [$dari, match (strtolower($m[2])) {
+            'hari' => $dari->copy()->addDays((int) $m[1]),
+            'minggu' => $dari->copy()->addWeeks((int) $m[1]),
+            'bulan' => $dari->copy()->addMonthsNoOverflow((int) $m[1]),
+            default => $dari->copy()->addYears((int) $m[1]),
+        }];
     }
 
     /** Simpan otomatis saat mengetik: isian boleh belum lengkap, tetapi hanya kolom yang dikenal. */
@@ -108,7 +123,7 @@ class WebMandiriSuratController extends Controller
         }
         if ($request->has('keperluan')) {
             $draf->fill(['keperluan' => Str::limit($d['keperluan'], 255, '') ?: null,
-                'isian' => array_map(fn ($v) => Str::limit($v, 255, ''), $d['isian'])]);
+                'isian' => array_map(fn ($v) => Str::limit($v, 500, ''), $d['isian'])]);
         }
         $draf->save();
 
@@ -117,9 +132,9 @@ class WebMandiriSuratController extends Controller
 
     public function hapusDraf(int $jenis): RedirectResponse
     {
-        $this->akun()->draf()->where('jenis_surat_id', $jenis)->delete();
+        $hapus = $this->akun()->draf()->where('jenis_surat_id', $jenis)->delete();
 
-        return redirect()->route('web.mandiri.beranda')->with('sukses', 'Draf dihapus.');
+        return redirect()->route('web.mandiri.beranda')->with($hapus ? ['sukses' => 'Isian yang belum dikirim sudah dihapus.'] : []);
     }
 
     /* --------------------------------------------------------------- kirim */
@@ -127,19 +142,13 @@ class WebMandiriSuratController extends Controller
     public function kirim(Request $request, int $jenis): RedirectResponse
     {
         $jenis = JenisSurat::untukOnline()->findOrFail($jenis);
-        $request->validate(['pernyataan' => ['accepted']], ['pernyataan.accepted' => 'Centang pernyataan ini untuk mengirim.']);
+        $d = $this->validator($jenis, $this->rapikan($request, $jenis) + ['pernyataan' => $request->input('pernyataan')])->validate();
         $akun = $this->akun();
+        $draf = $this->draf($jenis)->fill(['penduduk_id' => (int) $d['penduduk_id'], 'keperluan' => $d['keperluan'], 'isian' => $d['isian'] ?? []]);
 
-        $p = $this->simpanAman(fn () => NomorUnik::simpan(function () use ($akun, $jenis) {
-            // Baris akun dikunci: kiriman kedua menunggu, lalu mendapati drafnya sudah habis dipakai
+        $p = $this->simpanAman(fn () => NomorUnik::simpan(function () use ($akun, $jenis, $draf) {
+            // Baris akun dikunci: kiriman kedua menunggu, lalu tertahan aturan "masih diproses"
             WargaAkun::whereKey($akun->id)->lockForUpdate()->first();
-            $draf = $akun->draf()->where('jenis_surat_id', $jenis->id)->first();
-            if (! $draf) {
-                return null;
-            }
-            foreach ([1, 2] as $i) {
-                $this->validator($i, $jenis, $this->dataDraf($draf))->validate();
-            }
             $this->cekBatas($akun, $jenis, $draf);
             $p = PermohonanSurat::create([
                 'no_antrean' => PermohonanSurat::antreanBerikutnya(),
@@ -156,7 +165,7 @@ class WebMandiriSuratController extends Controller
                 'tanggal_kirim' => now(),
                 'status' => PermohonanSurat::DIPERIKSA,
             ]);
-            $draf->delete();
+            PermohonanDraf::where('warga_akun_id', $akun->id)->where('jenis_surat_id', $jenis->id)->delete();
 
             return $p;
         }), 'pengajuan surat');
@@ -216,11 +225,6 @@ class WebMandiriSuratController extends Controller
             ['penduduk_id' => $this->akun()->penduduk_id]);
     }
 
-    private function dataDraf(PermohonanDraf $draf): array
-    {
-        return ['penduduk_id' => $draf->penduduk_id, 'keperluan' => $draf->keperluan, 'isian' => $draf->isian ?? []];
-    }
-
     /** Hanya kolom yang dikenal, spasi berlebih dibuang. */
     private function rapikan(Request $request, JenisSurat $jenis): array
     {
@@ -234,23 +238,27 @@ class WebMandiriSuratController extends Controller
         ];
     }
 
-    private function validator(int $langkah, JenisSurat $jenis, array $data): \Illuminate\Validation\Validator
+    private function validator(JenisSurat $jenis, array $data): \Illuminate\Validation\Validator
     {
-        if ($langkah === 1) {
-            // Jenis surat khusus warga: anggota KK yang non-warga tidak bisa menjadi pemohon
-            $boleh = $this->akun()->calonPemohon()->reject(fn ($p) => $p->isNonWarga() && ! $jenis->boleh_non_warga);
-
-            return Validator::make($data, ['penduduk_id' => ['required', Rule::in($boleh->pluck('id')->all())]],
-                ['penduduk_id.*' => 'Pilih diri sendiri atau anggota Kartu Keluarga Anda.']);
-        }
-        $aturan = ['keperluan' => ['required', 'string', 'min:5', 'max:255']];
-        $nama = [];
+        // Jenis surat khusus warga: anggota KK yang non-warga tidak bisa menjadi pemohon
+        $boleh = $this->akun()->calonPemohon()->reject(fn ($p) => $p->isNonWarga() && ! $jenis->boleh_non_warga);
+        $aturan = [
+            'penduduk_id' => ['required', Rule::in($boleh->pluck('id')->all())],
+            'keperluan' => ['required', 'string', 'min:5', 'max:255'],
+            'pernyataan' => ['accepted'],
+        ];
+        $nama = ['keperluan' => 'keperluan'];
         foreach (KodeIsianRegistry::manualDalam($jenis->template_html) as $k) {
-            $aturan["isian.{$k->kode}"] = ['required', 'string', 'max:255'];
+            $aturan["isian.{$k->kode}"] = $k->aturan();
             $nama["isian.{$k->kode}"] = mb_strtolower($k->keterangan);
         }
 
-        return Validator::make($data, $aturan, [], $nama);
+        return Validator::make($data, $aturan, [
+            'penduduk_id.*' => 'Pilih diri sendiri atau anggota Kartu Keluarga Anda.',
+            'pernyataan.accepted' => 'Centang pernyataan ini untuk mengirim.',
+            'isian.*.in' => 'Pilih salah satu pilihan yang tersedia.',
+            'isian.*.regex' => 'Isi dengan angka saja, mis. 250 atau 150.000.000.',
+        ], $nama);
     }
 
     private function cekBatas(WargaAkun $akun, JenisSurat $jenis, PermohonanDraf $draf): void

@@ -94,7 +94,7 @@
                         <button class="btn btn-ghost" type="button" title="Ubah" aria-label="Ubah [{{ $k->kode }}]"
                                 data-bs-toggle="modal" data-bs-target="#editKodeModal"
                                 data-action="{{ route('kode-isian.update', $k) }}"
-                                data-kode-isian="{{ json_encode(['id' => $k->id, 'kode' => $k->kode, 'keterangan' => $k->keterangan, 'tipe' => $k->tipe, 'sumber_field' => $k->sumber_field]) }}"><i class="bi bi-pencil text-warning"></i></button>
+                                data-kode-isian="{{ json_encode(['id' => $k->id, 'kode' => $k->kode, 'keterangan' => $k->keterangan, 'tipe' => $k->tipe, 'sumber_field' => $k->sumber_field, 'jenis_input' => $k->jenis_input, 'pilihan' => $k->pilihan, 'petunjuk' => $k->petunjuk]) }}"><i class="bi bi-pencil text-warning"></i></button>
                         <button class="btn btn-ghost" type="button" title="Hapus" aria-label="Hapus [{{ $k->kode }}]"
                                 data-bs-toggle="modal" data-bs-target="#deleteKodeModal"
                                 data-action="{{ route('kode-isian.destroy', $k) }}" data-nama="[{{ $k->kode }}]"
@@ -104,7 +104,7 @@
                     <td class="mono fw-semibold">[{{ $k->kode }}]</td>
                     <td>{{ $k->keterangan }}</td>
                     <td><span class="badge-soft {{ $tipeBadge[$k->tipe] ?? '' }}">{{ $k->tipe_label }}</span></td>
-                    <td class="text-muted-2 small">{{ $k->sumber_label ?? 'Diisi operator saat cetak' }}</td>
+                    <td class="text-muted-2 small">{{ $k->sumber_label ?? 'Diisi warga/operator · '.(\App\Models\KodeIsian::INPUT[$k->jenis_input] ?? 'Teks singkat') }}</td>
                     <td class="small" @if ($jmlDipakai($k->kode)) title="{{ $judulDipakai($k->kode) }}" @endif>
                       {{ $jmlDipakai($k->kode) ? $jmlDipakai($k->kode).' template' : '—' }}
                     </td>
@@ -196,9 +196,28 @@
                     <label for="{{ $p }}Tipe{{ $t }}"><i class="bi {{ $ik }}"></i> {{ $tipe[$t] }}</label>
                   @endforeach
                 </div>
-                <div class="form-hint js-tipe-hint" data-tipe="manual" @if($tipeAktif !== 'manual') hidden @endif>Operator mengisi nilainya di form cetak surat (mis. nama usaha).</div>
+                <div class="form-hint js-tipe-hint" data-tipe="manual" @if($tipeAktif !== 'manual') hidden @endif>Diisi warga saat mengajukan surat, atau operator di form cetak (mis. nama usaha).</div>
                 <div class="form-hint js-tipe-hint" data-tipe="penduduk" @if($tipeAktif !== 'penduduk') hidden @endif>Diambil otomatis dari data pemohon (warga maupun non-warga).</div>
                 <div class="form-hint js-tipe-hint" data-tipe="desa" @if($tipeAktif !== 'desa') hidden @endif>Diambil otomatis dari Identitas Desa.</div>
+              </div>
+              @php $bentuk = $o('jenis_input', 'teks'); @endphp
+              <div class="js-manual" @if($tipeAktif !== 'manual') hidden @endif>
+                <div class="mb-3">
+                  <label class="form-label req" for="{{ $p }}Bentuk">Bentuk isian</label>
+                  <select class="form-select js-bentuk" id="{{ $p }}Bentuk" name="jenis_input" data-search="false" @if($tipeAktif !== 'manual') disabled @endif>
+                    @foreach (\App\Models\KodeIsian::INPUT as $b => $label)<option value="{{ $b }}" @selected($bentuk === $b)>{{ $label }}</option>@endforeach
+                  </select>
+                </div>
+                <div class="mb-3 js-pilihan" @if($bentuk !== 'pilihan') hidden @endif>
+                  <label class="form-label req" for="{{ $p }}Pilihan">Daftar pilihan</label>
+                  <textarea class="form-control @if($modalError === $mode) @error('pilihan') is-invalid @enderror @endif" id="{{ $p }}Pilihan" name="pilihan" rows="4" maxlength="2000" placeholder="Satu pilihan per baris, mis.&#10;Darat&#10;Sawah&#10;Pekarangan" @if($bentuk === 'pilihan' && $tipeAktif === 'manual') required @else disabled @endif>{{ $o('pilihan') }}</textarea>
+                  <x-ferr for="pilihan" pesan="Tulis daftar pilihannya, satu pilihan per baris." />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label" for="{{ $p }}Petunjuk">Contoh isian</label>
+                  <input type="text" class="form-control" id="{{ $p }}Petunjuk" name="petunjuk" value="{{ $o('petunjuk') }}" maxlength="150" placeholder="mis. 250 m²" @if($tipeAktif !== 'manual') disabled @endif />
+                  <div class="form-hint">Tampil samar di dalam kolom sebagai contoh untuk warga.</div>
+                </div>
               </div>
               @foreach ($sumber as $t => $opsi)
                 <div class="mb-3 js-sumber" data-tipe="{{ $t }}" @if($tipeAktif !== $t) hidden @endif>

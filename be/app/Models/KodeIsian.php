@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 
 /**
  * Kode isian KUSTOM template surat. Kode SISTEM (bawaan) ada di
@@ -29,6 +31,53 @@ class KodeIsian extends Model
         self::DESA => 'Identitas Desa',
         self::MANUAL => 'Isian Manual',
     ];
+
+    public const INPUT_TEKS = 'teks';
+
+    public const INPUT_PARAGRAF = 'paragraf';
+
+    public const INPUT_ANGKA = 'angka';
+
+    public const INPUT_TANGGAL = 'tanggal';
+
+    public const INPUT_PILIHAN = 'pilihan';
+
+    /** Bentuk isian manual (form warga & form cetak) */
+    public const INPUT = [
+        self::INPUT_TEKS => 'Teks singkat',
+        self::INPUT_PARAGRAF => 'Teks panjang',
+        self::INPUT_ANGKA => 'Angka',
+        self::INPUT_TANGGAL => 'Tanggal',
+        self::INPUT_PILIHAN => 'Pilihan',
+    ];
+
+    /** @return list<string> */
+    public function daftarPilihan(): array
+    {
+        return array_values(array_unique(array_filter(array_map('trim', preg_split('/\R/', (string) $this->pilihan)), 'strlen')));
+    }
+
+    /** Aturan validasi nilai isian ini (selalu wajib). */
+    public function aturan(): array
+    {
+        return match ($this->jenis_input) {
+            self::INPUT_PARAGRAF => ['required', 'string', 'max:500'],
+            self::INPUT_ANGKA => ['required', 'string', 'max:30', 'regex:/^[0-9][0-9.,]*$/'],
+            self::INPUT_TANGGAL => ['required', 'date_format:Y-m-d'],
+            self::INPUT_PILIHAN => ['required', 'string', Rule::in($this->daftarPilihan())],
+            default => ['required', 'string', 'max:255'],
+        };
+    }
+
+    /** Nilai yang ditulis di surat: tanggal disimpan Y-m-d, dicetak "23 Desember 2026". */
+    public function nilaiCetak(mixed $nilai): mixed
+    {
+        if ($this->jenis_input === self::INPUT_TANGGAL && is_string($nilai) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $nilai)) {
+            return Carbon::parse($nilai)->locale('id')->translatedFormat('j F Y');
+        }
+
+        return $nilai;
+    }
 
     /** kolom/atribut Penduduk => label */
     public const SUMBER_PENDUDUK = [

@@ -73,7 +73,7 @@
             <span class="ws-ikon-kotak" aria-hidden="true"><i class="bi bi-file-earmark-text"></i></span>
             <span class="ws-pesan__isi"><strong>{{ $d->jenisSurat->nama }}</strong><span>Draf{{ $d->pemohon ? ' a.n. '.$d->pemohon->nama : '' }} · {{ $d->updated_at->translatedFormat('d F Y H.i') }}</span></span>
             <span class="ws-aksi">
-              <a class="ws-tautan" href="{{ route('web.mandiri.surat.isi', [$d->jenis_surat_id, $d->keperluan ? 2 : 1]) }}">Lanjutkan</a>
+              <a class="ws-tautan" href="{{ route('web.mandiri.surat.isi', $d->jenis_surat_id) }}">Lanjutkan</a>
               <form method="post" action="{{ route('web.mandiri.surat.draf.hapus', $d->jenis_surat_id) }}" data-layanan-form data-konfirmasi="Hapus draf {{ $d->jenisSurat->nama }}?">
                 @csrf @method('DELETE')
                 <button type="submit" class="ws-tautan-tombol">Hapus</button>

@@ -218,6 +218,7 @@ perlu diubah lewat **global scope**.
 > `warga_akun` terpisah dari `users`; aktivasi lewat OTP). Ajukan (dengan draf), pantau, dan batalkan
 > surat dari akun juga selesai (`WebMandiriSuratController`). Warga tidak mengunggah berkas.
 > **2026-12-23**: warga mengunduh sendiri PDF bertanda tangan yang diunggah petugas dari Permohonan Surat.
+> **2026-12-23**: form pengajuan jadi satu halaman; kolom per jenis surat = kode isian manual di template, bentuknya (`kode_isian.jenis_input`, `pilihan`, `petunjuk`) diatur petugas di Kode Isian.
 - **Warga**: login akun tertaut (`users.penduduk_id`), hanya penduduk `status_dasar='hidup'`
   & `status_warga='warga'`. Ajukan/cetak surat sendiri (pemohon = dirinya).
 - **Non-warga**: form publik/mandiri; jenis surat DIFILTER `boleh_non_warga=true`; data

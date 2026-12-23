@@ -1,4 +1,4 @@
-@extends('web.mandiri._tata', ['tahap' => 4, 'langkahnya' => ['Pemohon', 'Data surat', 'Tinjau', 'Kirim']])
+@extends('web.mandiri._tata')
 
 @section('title', 'Pengajuan Terkirim')
 

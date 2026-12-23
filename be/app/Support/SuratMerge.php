@@ -174,7 +174,7 @@ class SuratMerge
                 : null,
             KodeIsian::DESA => $this->teks($this->desa->{$k->sumber_field}),
             KodeIsian::MANUAL => array_key_exists($k->kode, $konteks['manual'] ?? [])
-                ? $this->teks($konteks['manual'][$k->kode])
+                ? $this->teks($k->nilaiCetak($konteks['manual'][$k->kode]))
                 : null,
             default => null,
         };

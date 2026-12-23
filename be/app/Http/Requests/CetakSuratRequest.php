@@ -70,7 +70,7 @@ class CetakSuratRequest extends FormRequest
                 ->where('jenis_surat_id', $this->jenis()->id)->where('status', PermohonanSurat::DIPERIKSA)],
         ];
         foreach (KodeIsianRegistry::manualDalam($this->jenis()->template_html) as $k) {
-            $rules["manual.{$k->kode}"] = ['required', 'string', 'max:255'];
+            $rules["manual.{$k->kode}"] = $k->aturan();
         }
 
         return $rules;

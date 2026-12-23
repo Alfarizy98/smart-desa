@@ -122,8 +122,7 @@
                   @foreach ($manual as $k)
                     <div class="col-12 col-lg-6">
                       <label class="form-label req" for="fmManual{{ $loop->index }}">{{ $k->keterangan }}</label>
-                      <input type="text" class="form-control @error('manual.'.$k->kode) is-invalid @enderror" id="fmManual{{ $loop->index }}"
-                             name="manual[{{ $k->kode }}]" value="{{ old('manual.'.$k->kode, $draf['manual'][$k->kode] ?? '') }}" required maxlength="255" />
+                      @include('surat._input-isian', ['nama' => 'manual['.$k->kode.']', 'id' => 'fmManual'.$loop->index, 'galat' => 'manual.'.$k->kode, 'nilai' => old('manual.'.$k->kode, $draf['manual'][$k->kode] ?? '')])
                       <x-ferr :for="'manual.'.$k->kode" :pesan="$k->keterangan.' wajib diisi.'" />
                       <div class="form-hint mono">[{{ $k->kode }}]</div>
                     </div>

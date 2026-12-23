@@ -4,8 +4,10 @@
 
   /* Cegah kirim ganda; aktif lagi bila halaman dibuka dari cache "kembali" */
   document.querySelectorAll("[data-layanan-form]").forEach((form) => {
-    const tombol = form.querySelector('[type="submit"]');
-    const teks = tombol.textContent;
+    // Tombol kirim bisa berada di luar <form> (atribut form="id")
+    const tombol = form.querySelector('[type="submit"]') || (form.id && document.querySelector(`[type="submit"][form="${form.id}"]`));
+    if (!tombol) return;
+    const teks = tombol.innerHTML;
     form.addEventListener("submit", (e) => {
       if (form.dataset.konfirmasi && !confirm(form.dataset.konfirmasi)) {
         e.preventDefault();
@@ -16,7 +18,7 @@
     });
     window.addEventListener("pageshow", () => {
       tombol.disabled = false;
-      tombol.textContent = teks;
+      tombol.innerHTML = teks;
     });
     const salah = form.querySelector(".is-invalid");
     if (salah) salah.focus();
@@ -100,11 +102,21 @@
       clearTimeout(tunda);
       tunda = setTimeout(simpan, 800);
     });
-    form.addEventListener("submit", () => {
+    // Kirim atau Batal: draf tidak disimpan lagi saat halaman ditinggalkan
+    document.addEventListener("submit", () => {
       clearTimeout(tunda);
       tunda = null;
     });
     window.addEventListener("pagehide", () => tunda && simpan());
+  });
+
+  /* Pemohon dipilih → data pemohon (hanya dibaca) ikut berganti */
+  document.querySelectorAll("[data-pemohon]").forEach((pilih) => {
+    const data = JSON.parse(pilih.dataset.pemohon);
+    pilih.addEventListener("change", () => {
+      const d = data[pilih.value] || {};
+      pilih.form.querySelectorAll("[data-info]").forEach((el) => (el.value = d[el.dataset.info] ?? "-"));
+    });
   });
 
   /* Tombol "Minta kode baru": hitung mundur jeda */

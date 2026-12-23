@@ -122,6 +122,21 @@ class KodeIsianTest extends TestCase
         $this->assertNull($k->sumber_field); // manual → sumber diabaikan
     }
 
+    public function test_bentuk_isian_manual(): void
+    {
+        $this->post(route('kode-isian.store'), ['kode' => 'letak', 'keterangan' => 'Letak', 'tipe' => 'manual', 'jenis_input' => 'pilihan', 'pilihan' => ''])
+            ->assertSessionHasErrors('pilihan');
+        $this->post(route('kode-isian.store'), ['kode' => 'letak', 'keterangan' => 'Letak', 'tipe' => 'manual', 'jenis_input' => 'pilihan',
+            'pilihan' => " Darat \n\nSawah\nDarat", 'petunjuk' => 'Pilih letak'])->assertSessionHasNoErrors();
+        $k = KodeIsian::where('kode', 'letak')->sole();
+        $this->assertSame(['pilihan', "Darat\nSawah", 'Pilih letak'], [$k->jenis_input, $k->pilihan, $k->petunjuk]);
+        $this->get(route('kode-isian.index'))->assertSee('Diisi warga/operator · Pilihan');
+
+        // Bukan manual → bentuk diabaikan
+        $this->post(route('kode-isian.store'), ['kode' => 'kades2', 'keterangan' => 'X', 'tipe' => 'desa', 'sumber_desa' => 'website', 'jenis_input' => 'pilihan', 'pilihan' => 'A']);
+        $this->assertSame(['teks', null], array_values(KodeIsian::where('kode', 'kades2')->sole()->only('jenis_input', 'pilihan')));
+    }
+
     public function test_store_menolak_kode_sistem_duplikat_dan_sumber_tidak_valid(): void
     {
         $this->post(route('kode-isian.store'), [

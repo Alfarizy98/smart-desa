@@ -64,16 +64,13 @@ class LayananMandiriSuratTest extends TestCase
         session(['mandiri.masuk' => ['aktif' => now()->getTimestamp(), 'sidik' => $this->akun->fresh()->sidikSandi()]]);
     }
 
-    private function isi(JenisSurat $j, ?Penduduk $p = null, array $isian = ['nama_usaha' => 'Warung Berkah'])
+    /** Kirim form pengajuan satu halaman (data lengkap & benar, kecuali diubah). */
+    private function kirim(JenisSurat $j, array $ubah = [], ?Penduduk $p = null)
     {
-        $this->post(route('web.mandiri.surat.simpan', [$j->id, 1]), ['penduduk_id' => ($p ?? $this->warga)->id]);
-
-        return $this->post(route('web.mandiri.surat.simpan', [$j->id, 2]), ['keperluan' => 'Mendaftar sekolah anak', 'isian' => $isian]);
-    }
-
-    private function kirim(JenisSurat $j, array $ubah = [])
-    {
-        return $this->post(route('web.mandiri.surat.kirim', $j->id), $ubah + ['pernyataan' => '1']);
+        return $this->post(route('web.mandiri.surat.kirim', $j->id), $ubah + [
+            'penduduk_id' => ($p ?? $this->warga)->id, 'keperluan' => 'Mendaftar sekolah anak',
+            'isian' => ['nama_usaha' => 'Warung Berkah'], 'pernyataan' => '1',
+        ]);
     }
 
     public function test_katalog_publik_dan_akun_belum_aktif_tidak_bisa_mengajukan(): void
@@ -96,17 +93,22 @@ class LayananMandiriSuratTest extends TestCase
         $this->assertSame(0, PermohonanSurat::count() + PermohonanDraf::count());
     }
 
-    public function test_langkah_lengkap_sampai_petugas(): void
+    public function test_form_satu_halaman_sampai_petugas(): void
     {
         $this->masuk();
-        $this->get(route('web.mandiri.surat.isi', $this->usaha->id))->assertOk()->assertSee('Rafi Anak')->assertDontSee('Budi Tetangga');
-        $this->get(route('web.mandiri.surat.isi', [$this->usaha->id, 3]))->assertRedirect(route('web.mandiri.surat.isi', [$this->usaha->id, 2])); // tak bisa melompat
-        $this->isi($this->usaha, null, [])->assertSessionHasErrors('isian.nama_usaha');
-        $this->isi($this->usaha, $this->anak)->assertSessionHasNoErrors()->assertRedirect(route('web.mandiri.surat.isi', [$this->usaha->id, 3]));
-        $this->get(route('web.mandiri.surat.isi', [$this->usaha->id, 3]))->assertOk()->assertSee('Rafi Anak')->assertSee('Warung Berkah');
+        $this->warga->update(['tempat_lahir' => 'Cianjur', 'agama' => 'Islam', 'pendidikan_kk' => 'SLTA/Sederajat']);
+        $this->anak->update(['tempat_lahir' => 'Bandung']);
+        $this->get(route('web.mandiri.surat.isi', $this->usaha->id))->assertOk()
+            ->assertSee('RAFI ANAK')->assertDontSee('BUDI TETANGGA')
+            ->assertSeeInOrder(['NIK / Nama', $this->warga->nik, 'Tempat / Tanggal Lahir / Umur', 'CIANJUR', '17 AGUSTUS 1990', 'SLTA/SEDERAJAT', 'ISLAM', 'Nama usaha', 'Keperluan', 'Batal', 'Kirim'])
+            ->assertSee('BANDUNG');                                      // data anggota KK untuk ganti pemohon
 
+        $this->kirim($this->usaha, ['isian' => []])->assertSessionHasErrors('isian.nama_usaha');
         $this->kirim($this->usaha, ['pernyataan' => null])->assertSessionHasErrors('pernyataan');
-        $r = $this->kirim($this->usaha, ['penduduk_id' => $this->lain->id, 'status' => 'Siap Diambil']);
+        $this->kirim($this->usaha, ['keperluan' => 'abc'])->assertSessionHasErrors('keperluan');
+        $this->assertSame(0, PermohonanSurat::count());
+
+        $r = $this->kirim($this->usaha, ['status' => 'Siap Diambil', 'isian' => ['nama_usaha' => 'Warung Berkah', 'asing' => 'x']], $this->anak);
         $p = PermohonanSurat::sole();
         $r->assertRedirect(route('web.mandiri.surat.terkirim', $p->id));
         $this->assertSame([$this->anak->id, $this->akun->id, 'Online', 'Sedang Diperiksa', 'A-001', '08123456789', ['nama_usaha' => 'Warung Berkah']],
@@ -115,8 +117,8 @@ class LayananMandiriSuratTest extends TestCase
         $this->get(route('web.mandiri.surat.terkirim', $p->id))->assertOk()->assertSee('A-001')->assertSee('Diajukan');
         $this->get(route('web.mandiri.beranda'))->assertSee('Diajukan')->assertSee('a.n. Rafi Anak')->assertDontSee('Sedang Diperiksa');
 
-        // Kirim kedua (tombol tertekan dua kali) tidak membuat pengajuan baru
-        $this->kirim($this->usaha)->assertRedirect(route('web.mandiri.beranda'))->assertSessionHas('sukses');
+        // Kirim kedua (tombol tertekan dua kali) tertahan: jenis & pemohon yang sama masih diproses
+        $this->kirim($this->usaha, [], $this->anak)->assertSessionHasErrors('batas');
         $this->assertSame(1, PermohonanSurat::count());
 
         // Isian warga ikut terbawa ke form cetak petugas
@@ -125,19 +127,57 @@ class LayananMandiriSuratTest extends TestCase
         $this->get(route('cetak-surat.form', [$this->usaha, 'permohonan' => $p->id]))->assertOk()->assertSee('value="Warung Berkah"', false);
     }
 
+    public function test_bentuk_isian_mengikuti_kode_isian_petugas(): void
+    {
+        $this->masuk();
+        KodeIsian::create(['kode' => 'letak_tanah', 'keterangan' => 'Letak tanah', 'tipe' => KodeIsian::MANUAL, 'jenis_input' => 'pilihan', 'pilihan' => "Darat\nSawah"]);
+        KodeIsian::create(['kode' => 'luas_tanah', 'keterangan' => 'Luas tanah', 'tipe' => KodeIsian::MANUAL, 'jenis_input' => 'angka', 'petunjuk' => 'mis. 250']);
+        KodeIsian::create(['kode' => 'tgl_beli', 'keterangan' => 'Tanggal beli', 'tipe' => KodeIsian::MANUAL, 'jenis_input' => 'tanggal']);
+        $tanah = $this->jenis('Keterangan Harga Tanah', ['template_html' => '<p>[luas_tanah] [letak_tanah] [tgl_beli] [keperluan]</p>', 'masa_berlaku' => '1 Bulan']);
+
+        $this->get(route('web.mandiri.surat.isi', $tanah->id))->assertOk()
+            ->assertSeeInOrder(['Luas tanah', 'placeholder="mis. 250"', 'Letak tanah', '-- Pilih Letak tanah --', 'Darat', 'Sawah', 'Tanggal beli', 'type="date"'], false)
+            ->assertSee('Berlaku Dari - Sampai')->assertSee(today()->format('d-m-Y'))->assertSee(today()->addMonthNoOverflow()->format('d-m-Y'));
+
+        $isian = ['luas_tanah' => '250', 'letak_tanah' => 'Darat', 'tgl_beli' => '2026-01-05'];
+        $this->kirim($tanah, ['isian' => ['luas_tanah' => '25O', 'letak_tanah' => 'Bulan', 'tgl_beli' => '05/01/2026']])
+            ->assertSessionHasErrors(['isian.luas_tanah', 'isian.letak_tanah', 'isian.tgl_beli']);
+        $this->kirim($tanah, ['isian' => $isian])->assertSessionHasNoErrors();
+        $this->assertSame($isian, PermohonanSurat::sole()->isian);
+        $this->get(route('web.mandiri.surat.isi', $this->usaha->id))->assertDontSee('Berlaku Dari');   // tanpa masa berlaku
+
+        // Petugas memakai bentuk yang sama; tanggal tercetak dalam format Indonesia
+        $this->actingAs($this->buatPengguna(\App\Models\HakAkses::create(['nama' => 'Super Admin', 'status' => 'Aktif', 'inti' => true, 'izin' => []])));
+        $this->get(route('cetak-surat.form', [$tanah, 'permohonan' => PermohonanSurat::sole()->id]))->assertOk()
+            ->assertSee('<option selected>Darat</option>', false)->assertSee('value="2026-01-05"', false);
+        $this->assertStringContainsString('250 Darat 5 Januari 2026', (new \App\Support\SuratMerge)->gabung($tanah->template_html, ['manual' => $isian]));
+    }
+
+    public function test_info_pemohon_dan_masa_berlaku(): void
+    {
+        foreach (['Dusun Melati', 'Melati'] as $nama) {      // nama dusun dengan/tanpa awalan "Dusun" tidak dobel
+            $d = \App\Models\Wilayah::create(['level' => 'dusun', 'nama' => $nama, 'urutan' => 99]);
+            $rw = \App\Models\Wilayah::create(['level' => 'rw', 'nama' => '001', 'parent_id' => $d->id]);
+            $rt = \App\Models\Wilayah::create(['level' => 'rt', 'nama' => '005', 'parent_id' => $rw->id]);
+            $this->warga->update(['alamat' => 'Jl. Cempaka 5', 'wilayah_id' => $rt->id]);
+            $this->assertSame('JL. CEMPAKA 5 - RT 005 / RW 001 - DUSUN MELATI', WebMandiriSuratController::infoPemohon($this->warga->fresh())['alamat']);
+        }
+
+        $this->assertNull(WebMandiriSuratController::berlaku($this->jenis('A', ['masa_berlaku' => null])));
+        $this->assertNull(WebMandiriSuratController::berlaku($this->jenis('B', ['masa_berlaku' => 'Selamanya'])));
+        [$dari, $sampai] = WebMandiriSuratController::berlaku($this->jenis('C', ['masa_berlaku' => '2 Minggu']));
+        $this->assertSame([today()->toDateString(), today()->addWeeks(2)->toDateString()], [$dari->toDateString(), $sampai->toDateString()]);
+    }
+
     public function test_pemohon_di_luar_kk_ditolak(): void
     {
         $this->masuk();
         $this->anak->update(['status_dasar' => 'mati']);
         foreach ([$this->lain, $this->anak] as $p) {
-            $this->post(route('web.mandiri.surat.simpan', [$this->usaha->id, 1]), ['penduduk_id' => $p->id])->assertSessionHasErrors('penduduk_id');
+            $this->kirim($this->usaha, [], $p)->assertSessionHasErrors('penduduk_id');
             $this->putJson(route('web.mandiri.surat.draf', $this->usaha->id), ['penduduk_id' => $p->id])->assertOk();
-            $this->assertSame($this->warga->id, PermohonanDraf::sole()->penduduk_id);
+            $this->assertNotSame($p->id, PermohonanDraf::sole()->penduduk_id);
         }
-        // Draf lama yang pemohonnya pindah KK juga tertahan saat dikirim
-        $this->isi($this->usaha);
-        PermohonanDraf::query()->update(['penduduk_id' => $this->lain->id]);
-        $this->kirim($this->usaha)->assertSessionHasErrors('penduduk_id');
         $this->assertSame(0, PermohonanSurat::count());
 
         // Tanpa No. KK: hanya diri sendiri, bukan semua penduduk tanpa KK
@@ -151,8 +191,9 @@ class LayananMandiriSuratTest extends TestCase
         $this->masuk();
         $this->anak->update(['status_warga' => Penduduk::NON_WARGA]);
         $umum = $this->jenis('Domisili', ['boleh_non_warga' => true]);
-        $this->post(route('web.mandiri.surat.simpan', [$this->usaha->id, 1]), ['penduduk_id' => $this->anak->id])->assertSessionHasErrors('penduduk_id');
-        $this->post(route('web.mandiri.surat.simpan', [$umum->id, 1]), ['penduduk_id' => $this->anak->id])->assertSessionHasNoErrors();
+        $this->get(route('web.mandiri.surat.isi', $this->usaha->id))->assertSee('khusus warga desa');
+        $this->kirim($this->usaha, [], $this->anak)->assertSessionHasErrors('penduduk_id');
+        $this->kirim($umum, ['isian' => []], $this->anak)->assertSessionHasNoErrors();
     }
 
     public function test_draf_otomatis_dilanjutkan_dan_dihapus(): void
@@ -163,34 +204,28 @@ class LayananMandiriSuratTest extends TestCase
         $d = PermohonanDraf::sole();
         $this->assertSame([255, ['nama_usaha' => 'War'], $this->akun->id], [strlen($d->keperluan), $d->isian, $d->warga_akun_id]);
         $this->get(route('web.mandiri.beranda'))->assertSee('Belum dikirim')->assertSee('Lanjutkan');
-        $this->get(route('web.mandiri.surat.isi', [$this->usaha->id, 2]))->assertSee('value="War"', false);
+        $this->get(route('web.mandiri.surat.isi', $this->usaha->id))->assertSee('value="War"', false);
 
         // Draf akun lain tidak ikut terhapus / terlihat
         $b = (new WargaAkun)->forceFill(['nik' => $this->lain->nik, 'nama_pendaftar' => 'Budi', 'tanggal_lahir' => '1990-01-01', 'no_hp' => '0899999999', 'diminta_at' => now(), 'sandi' => 'y']);
         $b->selesaikanPendaftaran();
         $b->draf()->create(['jenis_surat_id' => $this->usaha->id, 'keperluan' => 'Rahasia Budi']);
-        $this->get(route('web.mandiri.surat.isi', [$this->usaha->id, 2]))->assertDontSee('Rahasia Budi');
-        $this->delete(route('web.mandiri.surat.draf.hapus', $this->usaha->id));
+        $this->get(route('web.mandiri.surat.isi', $this->usaha->id))->assertDontSee('Rahasia Budi');
+        $this->delete(route('web.mandiri.surat.draf.hapus', $this->usaha->id))->assertSessionHas('sukses');   // tombol Batal
         $this->assertSame(['Rahasia Budi'], PermohonanDraf::pluck('keperluan')->all());
+        $this->delete(route('web.mandiri.surat.draf.hapus', $this->usaha->id))->assertSessionMissing('sukses');
     }
 
     public function test_batas_pengajuan(): void
     {
         $this->masuk();
         [$a, $b, $c, $d] = array_map(fn ($n) => $this->jenis("Surat {$n}"), ['A', 'B', 'C', 'D']);
-        $coba = function (JenisSurat $j) {
-            $this->isi($j);
-
-            return $this->kirim($j);
-        };
+        $coba = fn (JenisSurat $j) => $this->kirim($j, ['isian' => []]);
         $batalTerakhir = fn () => $this->put(route('web.mandiri.surat.batal', PermohonanSurat::latest('id')->value('id')))->assertSessionHas('sukses');
 
         $coba($a)->assertSessionHasNoErrors();
         $coba($a)->assertSessionHasErrors('batas');            // jenis & pemohon sama masih diproses
-        $this->post(route('web.mandiri.surat.simpan', [$a->id, 1]), ['penduduk_id' => $this->warga->id])
-            ->assertSessionHasErrors('batas');                // sudah diberi tahu sejak langkah pertama
-        $this->isi($a, $this->anak);
-        $this->kirim($a)->assertSessionHasNoErrors();          // pemohon lain boleh
+        $this->kirim($a, ['isian' => []], $this->anak)->assertSessionHasNoErrors();   // pemohon lain boleh
         $coba($b)->assertSessionHasNoErrors();
         $coba($c)->assertSessionHasErrors('batas');            // sudah 3 aktif
         $batalTerakhir();
