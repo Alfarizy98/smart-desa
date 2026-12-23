@@ -13,7 +13,7 @@
       ['mutasi', 'mutasi.index', 'bi-arrow-left-right', 'tint-amber', 'Mutasi Penduduk', 'Catat pindah masuk dan pindah keluar beserta alamat asal/tujuan.'],
       ['surat_cetak', 'cetak-surat.index', 'bi-printer-fill', 'tint-purple', 'Cetak Surat', 'Pilih jenis surat → isi data pemohon → periksa di editor → terbitkan. Surat tersimpan di Arsip Layanan.'],
       ['surat_permohonan', 'permohonan-surat.index', 'bi-envelope-paper-fill', 'tint-amber', 'Permohonan Surat', 'Periksa permohonan warga (tanda Online = diajukan sendiri lewat Layanan Mandiri), lalu proses lewat Cetak Surat. Status berlanjut sampai surat diambil.'],
-      ['warga_akun', 'warga-akun.index', 'bi-person-badge-fill', 'tint-green', 'Akun Warga', 'Teruskan kode OTP ke warga yang mendaftar Layanan Mandiri, buat kode baru untuk yang lupa PIN, atau blokir akun.'],
+      ['warga_akun', 'warga-akun.index', 'bi-person-badge-fill', 'tint-green', 'Akun Warga', 'Setujui atau tolak pendaftar Layanan Mandiri yang datanya tidak cocok, teruskan kode OTP, atau blokir akun.'],
       ['pengaduan', 'pengaduan.index', 'bi-megaphone-fill', 'tint-cyan', 'Pengaduan Warga', 'Baca pengaduan, beri tanggapan, dan ubah statusnya (Diproses/Selesai/Ditolak).'],
       ['laporan', 'laporan.index', 'bi-file-earmark-bar-graph-fill', 'tint-green', 'Laporan', 'Rekap kependudukan per periode, dapat diekspor ke Excel/PDF.'],
       ['pengguna', 'pengguna.index', 'bi-person-gear', 'tint-gray', 'Pengguna & Hak Akses', 'Super Admin membuat akun, mengatur hak akses, dan mereset kata sandi.'],

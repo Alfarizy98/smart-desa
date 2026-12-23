@@ -76,11 +76,51 @@
     input.value = semula;
   });
 
-  /* Ajukan surat: tampilkan persyaratan jenis yang dipilih saja */
-  document.querySelectorAll("[data-syarat-pilih]").forEach((pilih) => {
-    const sync = () => document.querySelectorAll("[data-syarat]").forEach((d) => (d.hidden = d.dataset.syarat !== pilih.value));
-    pilih.addEventListener("change", sync);
-    window.addEventListener("pageshow", sync);
+  /* Simpan draf otomatis: 0,8 detik setelah berhenti mengetik, dan saat halaman ditinggalkan */
+  document.querySelectorAll("[data-draf]").forEach((form) => {
+    const ket = document.querySelector("[data-draf-status]");
+    let tunda = null;
+    const simpan = async () => {
+      clearTimeout(tunda);
+      tunda = null;
+      const isi = new FormData(form);
+      isi.set("_method", "PUT");
+      try {
+        const r = await fetch(form.dataset.draf, { method: "POST", body: isi, headers: { Accept: "application/json" }, keepalive: true });
+        if (r.redirected || !r.ok) throw new Error();
+        ket.textContent = `Draf tersimpan ${(await r.json()).jam}`;
+      } catch (e) {
+        ket.textContent = "Draf belum tersimpan. Periksa sambungan, atau masuk lagi.";
+      }
+    };
+    form.addEventListener("input", () => {
+      clearTimeout(tunda);
+      tunda = setTimeout(simpan, 800);
+    });
+    form.addEventListener("submit", () => {
+      clearTimeout(tunda);
+      tunda = null;
+    });
+    window.addEventListener("pagehide", () => tunda && simpan());
+  });
+
+  /* Tombol "Minta kode baru": hitung mundur jeda */
+  document.querySelectorAll("[data-jeda]").forEach((tombol) => {
+    const teks = tombol.textContent;
+    let sisa = Number(tombol.dataset.jeda);
+    const hitung = () => {
+      tombol.disabled = sisa > 0;
+      tombol.textContent = sisa > 0 ? `${teks} (${sisa} dtk)` : teks;
+      if (sisa-- > 0) setTimeout(hitung, 1000);
+    };
+    window.addEventListener("pageshow", hitung, { once: true });
+  });
+
+  /* Email wajib hanya bila OTP dikirim lewat email */
+  document.querySelectorAll("[data-perlu]").forEach((radio) => {
+    const target = document.querySelector(radio.dataset.perlu);
+    const sync = () => (target.required = radio.checked);
+    radio.form.addEventListener("change", sync);
     sync();
   });
 

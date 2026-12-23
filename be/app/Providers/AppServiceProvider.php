@@ -14,7 +14,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Ganti dengan pengirim WhatsApp/email asli bila sudah tersedia
+        $this->app->bind(\App\Contracts\PengirimPesan::class, \App\Support\PesanLewatPetugas::class);
     }
 
     public function boot(): void
@@ -32,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         // Form publik tanpa login: rem spam & tebak-tebakan. Batas per jam dibuat longgar
         // karena satu alamat IP bisa dipakai banyak warga (Wi-Fi balai desa, operator seluler).
         RateLimiter::for('layanan-publik', function (Request $request) {
-            $penuh = fn () => back()->withInput($request->except(['_token', 'lampiran', 'pin', 'pin_confirmation', 'otp']))
+            $penuh = fn () => back()->withInput($request->except(['_token', 'lampiran', 'password', 'password_confirmation', 'otp']))
                 ->with('gagal', 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.');
 
             return [

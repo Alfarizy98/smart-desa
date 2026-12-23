@@ -79,7 +79,7 @@ class DashboardController extends Controller
             'aktivitas' => $this->aktivitas(),
             'permohonan' => $permohonan,
             // Kode OTP hanya untuk petugas yang boleh memprosesnya, bukan peran lihat-saja
-            'mintaOtp' => $request->user()->can('warga_akun.ubah')
+            'mintaOtp' => $request->user()->can('warga_akun.ubah') && app(\App\Contracts\PengirimPesan::class)->lewatPetugas()
                 ? WargaAkun::with('penduduk')->perluKode()->latest('diminta_at')->limit(5)->get() : null,
             'jumlahPermohonan' => PermohonanSurat::whereIn('status', self::PERMOHONAN_TERBUKA)->count(),
             'wilayah' => [

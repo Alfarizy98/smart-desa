@@ -148,6 +148,18 @@ class JenisSuratController extends Controller
             : "{$jenisSurat->nama} dihapus dari favorit.");
     }
 
+    /** Info untuk katalog warga. Boleh juga untuk jenis Sistem: nama & template bawaannya tidak berubah. */
+    public function layanan(Request $request, JenisSurat $jenisSurat): RedirectResponse
+    {
+        $d = $request->validate([
+            'estimasi' => ['nullable', 'string', 'max:60'],
+            'biaya' => ['nullable', 'integer', 'min:0', 'max:10000000'],
+        ]);
+        $this->simpanAman(fn () => $jenisSurat->update(['estimasi' => $d['estimasi'] ?? null, 'biaya' => $d['biaya'] ?? 0]), 'jenis surat');
+
+        return back()->with('sukses', "Info layanan {$jenisSurat->nama} disimpan.");
+    }
+
     /* ------------------------------------------------------ aksi massal */
 
     public function nonaktifTerpilih(Request $request): RedirectResponse

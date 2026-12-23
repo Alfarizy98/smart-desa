@@ -4,7 +4,7 @@
 
 @section('isi')
   <h1>Daftar akun</h1>
-  <p class="ws-akun__ket">Untuk warga berusia 17 tahun ke atas yang tercatat di data desa. Siapkan KTP dan Kartu Keluarga.</p>
+  <p class="ws-akun__ket">Untuk warga berusia 17 tahun ke atas atau sudah menikah. Siapkan KTP Anda.</p>
   <form method="post" action="{{ route('web.mandiri.daftar.nik') }}" class="ws-form" data-layanan-form>
     @csrf
     <div class="mb-4">
@@ -15,5 +15,5 @@
     </div>
     <button type="submit" class="ws-btn ws-btn--primary">Lanjut</button>
   </form>
-  <p class="ws-akun__lain small text-muted">Sudah punya akun? <a class="ws-tautan" href="{{ route('web.mandiri') }}">Masuk</a>.</p>
+  <p class="ws-akun__lain small text-muted">Sudah punya akun? <a class="ws-tautan" href="{{ route('web.mandiri.masuk') }}">Masuk</a>.</p>
 @endsection

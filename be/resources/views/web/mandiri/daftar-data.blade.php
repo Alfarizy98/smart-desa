@@ -12,33 +12,44 @@
 
 @section('isi')
   <h1>Data diri</h1>
-  <p class="ws-akun__ket">Isi sesuai KTP dan Kartu Keluarga. Data ini dicocokkan dengan data desa untuk NIK <strong>{{ $d['nik'] }}</strong>. <a class="ws-tautan" href="{{ route('web.mandiri.daftar') }}">Ubah NIK</a></p>
+  <p class="ws-akun__ket">Isi sesuai KTP. NIK dan tanggal lahir dicocokkan dengan data desa. NIK Anda <strong>{{ $nik }}</strong>. <a class="ws-tautan" href="{{ route('web.mandiri.daftar') }}">Ubah NIK</a></p>
   <form method="post" action="{{ route('web.mandiri.daftar.data') }}" class="ws-form" data-layanan-form>
     @csrf
     <div class="mb-3">
       <label class="form-label" for="wmNama">Nama lengkap</label>
-      <input type="text" class="form-control @error('nama') is-invalid @enderror" id="wmNama" name="nama" value="{{ old('nama', $d['nama'] ?? '') }}" maxlength="150" autocomplete="name" required />
+      <input type="text" class="form-control @error('nama') is-invalid @enderror" id="wmNama" name="nama" value="{{ old('nama') }}" maxlength="150" autocomplete="name" required />
       <x-ferr for="nama" />
     </div>
     <div class="mb-3">
       <label class="form-label" for="wmLahir">Tanggal lahir</label>
       <div class="input-group has-validation ws-tanggal" id="wmLahirGrup" data-tanggal-lahir data-td-target-input="nearest" data-td-target-toggle="nearest">
-        <input type="text" class="form-control @error('tanggal_lahir') is-invalid @enderror" id="wmLahir" name="tanggal_lahir" value="{{ old('tanggal_lahir', $d['tanggal_lahir'] ?? '') }}" data-td-target="#wmLahirGrup" inputmode="numeric" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxlength="10" placeholder="dd/mm/yyyy" title="dd/mm/yyyy, contoh 17/08/1990" autocomplete="off" required />
+        <input type="text" class="form-control @error('tanggal_lahir') is-invalid @enderror" id="wmLahir" name="tanggal_lahir" value="{{ old('tanggal_lahir') }}" data-td-target="#wmLahirGrup" inputmode="numeric" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxlength="10" placeholder="dd/mm/yyyy" title="dd/mm/yyyy, contoh 17/08/1990" autocomplete="off" required />
         <button type="button" class="input-group-text" data-td-target="#wmLahirGrup" data-td-toggle="datetimepicker" aria-label="Buka kalender"><i class="bi bi-calendar3" aria-hidden="true"></i></button>
         <x-ferr for="tanggal_lahir" />
       </div>
     </div>
     <div class="mb-3">
-      <label class="form-label" for="wmKk">No. Kartu Keluarga</label>
-      <input type="text" class="form-control @error('no_kk') is-invalid @enderror" id="wmKk" name="no_kk" value="{{ old('no_kk', $d['no_kk'] ?? '') }}" inputmode="numeric" pattern="[0-9]{16}" maxlength="16" title="16 angka" autocomplete="off" required />
-      <x-ferr for="no_kk" />
-    </div>
-    <div class="mb-4">
       <label class="form-label" for="wmHp">No. HP</label>
-      <input type="tel" class="form-control @error('no_hp') is-invalid @enderror" id="wmHp" name="no_hp" value="{{ old('no_hp', $d['no_hp'] ?? '') }}" maxlength="20" autocomplete="tel" placeholder="08…" required />
+      <input type="tel" class="form-control @error('no_hp') is-invalid @enderror" id="wmHp" name="no_hp" value="{{ old('no_hp') }}" maxlength="20" autocomplete="tel" placeholder="08…" required />
       <x-ferr for="no_hp" />
-      <div class="form-text">Petugas mengirim kode OTP ke nomor ini. Pakai nomor yang terhubung WhatsApp bila ada.</div>
     </div>
-    <button type="submit" class="ws-btn ws-btn--primary">Lanjut</button>
+    <fieldset class="mb-3">
+      <legend class="form-label">Kirim kode OTP ke</legend>
+      <div class="form-check"><input class="form-check-input" type="radio" name="kanal" id="wmKanalHp" value="hp" @checked(old('kanal', 'hp') === 'hp') /><label class="form-check-label" for="wmKanalHp">No. HP (WhatsApp)</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="kanal" id="wmKanalEmail" value="email" @checked(old('kanal') === 'email') data-perlu="#wmEmail" /><label class="form-check-label" for="wmKanalEmail">Email</label></div>
+    </fieldset>
+    <div class="mb-3">
+      <label class="form-label" for="wmEmail">Email <span>(wajib bila OTP lewat email)</span></label>
+      <input type="email" class="form-control @error('email') is-invalid @enderror" id="wmEmail" name="email" value="{{ old('email') }}" maxlength="150" autocomplete="email" />
+      <x-ferr for="email" />
+    </div>
+    @include('web.mandiri._sandi-baru')
+    <div class="form-check mb-4">
+      <input class="form-check-input @error('setuju') is-invalid @enderror" type="checkbox" name="setuju" id="wmSetuju" value="1" @checked(old('setuju')) required />
+      <label class="form-check-label" for="wmSetuju">Saya setuju data pribadi saya diproses pemerintah desa untuk verifikasi akun dan layanan surat, sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</label>
+      <x-ferr for="setuju" />
+    </div>
+    @error('otp')<div class="alert alert-danger" role="alert">{{ $message }}</div>@enderror
+    <button type="submit" class="ws-btn ws-btn--primary">Daftar &amp; Minta Kode OTP</button>
   </form>
 @endsection

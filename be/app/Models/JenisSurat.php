@@ -56,12 +56,12 @@ class JenisSurat extends Model
 
     /**
      * Yang boleh diajukan warga lewat Layanan Mandiri: aktif dan sudah punya template
-     * (tanpa template petugas tidak bisa memprosesnya), serta sesuai status warga pemohon.
+     * (tanpa template petugas tidak bisa memprosesnya), serta sesuai status warga pemohon (null = katalog).
      */
-    public function scopeUntukOnline(Builder $q, Penduduk $pemohon): Builder
+    public function scopeUntukOnline(Builder $q, ?Penduduk $pemohon = null): Builder
     {
         return $q->where('aktif', true)->whereNotNull('template_html')->where('template_html', '!=', '')
-            ->when($pemohon->isNonWarga(), fn ($q) => $q->where('boleh_non_warga', true));
+            ->when($pemohon?->isNonWarga(), fn ($q) => $q->where('boleh_non_warga', true));
     }
 
     public function scopeFilter(Builder $q, array $in): Builder

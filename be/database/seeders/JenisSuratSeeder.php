@@ -17,6 +17,7 @@ class JenisSuratSeeder extends Seeder
         'Surat Keterangan Tidak Mampu (SKTM)' => ['sktm', false],
         'Surat Keterangan Usaha' => ['usaha', true],
         'Pengantar Permohonan KTP' => ['pengantar-ktp', false],
+        'Keterangan Pengantar SKCK' => ['pengantar-skck', false],
     ];
 
     public function run(): void
@@ -34,12 +35,13 @@ class JenisSuratSeeder extends Seeder
                 'aktif' => $row['status'] === 'Aktif',
                 'favorit' => (bool) $row['favorit'],
                 'boleh_non_warga' => $bolehNonWarga,
-                'template_html' => $file ? $this->template($file) : null,
+                'template_html' => $file ? self::template($file) : null,
             ]);
         }
     }
 
-    private function template(string $file): string
+    /** Juga dipakai migrasi yang mengisi template jenis surat bawaan. */
+    public static function template(string $file): string
     {
         $baca = fn (string $f) => trim(file_get_contents(database_path("seeders/data/template-surat/{$f}.html")));
 

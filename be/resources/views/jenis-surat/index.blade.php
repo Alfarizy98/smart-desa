@@ -173,6 +173,9 @@
                                   data-jenis="{{ json_encode(['id' => $s->id, 'nama' => $s->nama, 'kode_klasifikasi' => $s->kode_klasifikasi, 'kategori_surat_id' => $s->kategori_surat_id, 'masa_berlaku' => $s->masa_berlaku ?? '-', 'lampiran' => $s->lampiran_teks, 'status' => $s->aktif ? 'Aktif' : 'Nonaktif', 'boleh_non_warga' => $s->boleh_non_warga]) }}"><i class="bi bi-pencil text-warning"></i></button>
                           <a class="btn btn-ghost" href="{{ route('jenis-surat.template', $s) }}" title="Ubah template" aria-label="Ubah template {{ $s->nama }}"><i class="bi bi-file-earmark-code text-primary"></i></a>
                         @endif
+                        <button class="btn btn-ghost" type="button" title="Estimasi &amp; biaya" aria-label="Estimasi dan biaya {{ $s->nama }}"
+                                data-bs-toggle="modal" data-bs-target="#layananModal" data-action="{{ route('jenis-surat.layanan', $s) }}"
+                                data-nama="{{ $s->nama }}" data-estimasi="{{ $s->estimasi }}" data-biaya="{{ $s->biaya ?: '' }}"><i class="bi bi-clock-history text-info"></i></button>
                         <form method="post" action="{{ route('jenis-surat.duplikat', $s) }}" class="d-inline">
                           @csrf
                           <button class="btn btn-ghost" type="submit" title="Duplikat" aria-label="Duplikat {{ $s->nama }}"><i class="bi bi-copy text-success"></i></button>
@@ -322,6 +325,31 @@
     </div>
   @endforeach
 
+  <!-- Estimasi & biaya di katalog Layanan Mandiri (semua jenis, termasuk Sistem) -->
+  <div class="modal fade" id="layananModal" tabindex="-1" aria-labelledby="layananLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" method="post" id="layananForm">
+        @csrf @method('PUT')
+        <div class="modal-header">
+          <h5 class="modal-title" id="layananLabel">Estimasi &amp; biaya</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted-2"><strong id="layananNama"></strong>. Tampil di katalog Layanan Mandiri warga.</p>
+          <div class="row g-3">
+            <div class="col-7"><label class="form-label" for="layananEstimasi">Estimasi proses</label><input type="text" class="form-control" id="layananEstimasi" name="estimasi" maxlength="60" placeholder="mis. 1 hari kerja" /></div>
+            <div class="col-5"><label class="form-label" for="layananBiaya">Biaya (Rp)</label><input type="number" class="form-control" id="layananBiaya" name="biaya" min="0" max="10000000" placeholder="0" /></div>
+          </div>
+          <div class="form-hint">Biaya kosong atau 0 tidak ditampilkan.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Konfirmasi Hapus (hanya jenis Kustom) -->
   <div class="modal fade" id="deleteSuratModal" tabindex="-1" aria-labelledby="deleteSuratLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -343,4 +371,13 @@
 
 @push('scripts')
   <script src="{{ asset('assets/js/surat-pengaturan.js') }}"></script>
+  <script>
+    document.getElementById('layananModal').addEventListener('show.bs.modal', (e) => {
+      const d = e.relatedTarget.dataset;
+      document.getElementById('layananForm').action = d.action;
+      document.getElementById('layananNama').textContent = d.nama;
+      document.getElementById('layananEstimasi').value = d.estimasi;
+      document.getElementById('layananBiaya').value = d.biaya;
+    });
+  </script>
 @endpush

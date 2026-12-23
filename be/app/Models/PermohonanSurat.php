@@ -19,6 +19,7 @@ class PermohonanSurat extends Model
 
     protected $casts = [
         'tanggal_kirim' => 'datetime',
+        'isian' => 'array',
     ];
 
     public const OPERATOR = 'Operator';
@@ -102,10 +103,16 @@ class PermohonanSurat extends Model
         return in_array($this->status, [self::BELUM_LENGKAP, self::DIPERIKSA], true);
     }
 
-    /** Pemohon boleh membatalkan sendiri: diajukan online dan suratnya belum terbit. */
+    /** Warga boleh membatalkan pengajuannya sendiri selama suratnya belum diproses petugas. */
     public function bisaDibatalkanWarga(): bool
     {
         return $this->sumber === self::ONLINE && $this->bisaDiubah();
+    }
+
+    /** Status yang dilihat warga: pengajuan online yang belum disentuh petugas = "Diajukan". */
+    public function getStatusWargaAttribute(): string
+    {
+        return $this->sumber === self::ONLINE && $this->status === self::DIPERIKSA ? 'Diajukan' : $this->status;
     }
 
     /** No. antrean berikutnya: A-001, A-002, … (urut global). */

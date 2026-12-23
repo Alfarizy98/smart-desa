@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Contracts\PengirimPesan;
 use App\Models\Pengaduan;
 use App\Models\PermohonanSurat;
 use App\Models\User;
@@ -15,7 +16,7 @@ use Illuminate\Support\HtmlString;
  * langsung dari data (tanpa tabel notifikasi):
  *  - permohonan surat "Sedang Diperiksa" (perlu diproses) & "Menunggu Tandatangan";
  *  - pengaduan warga berstatus "Baru";
- *  - pendaftar Layanan Mandiri yang menunggu kode OTP.
+ *  - akun Layanan Mandiri yang menunggu kode OTP atau verifikasi petugas.
  * Hanya modul yang boleh dilihat pengguna yang ikut. Begitu statusnya berubah,
  * notifikasi hilang sendiri. "Belum dibaca" = masuk setelah users.notifikasi_dibaca_at.
  */
@@ -70,15 +71,16 @@ class Notifikasi
         }
 
         if ($user->boleh('warga_akun')) {
-            WargaAkun::with('penduduk')->where('status', WargaAkun::MENUNGGU)
+            WargaAkun::with('penduduk')
+                ->where(fn ($q) => $q->perluDiperiksa()->when(app(PengirimPesan::class)->lewatPetugas(), fn ($q) => $q->orWhere(fn ($q) => $q->perluKode())))
                 ->latest('diminta_at')->limit(self::BATAS_SUMBER)->get()
                 ->each(fn (WargaAkun $a) => $item->push([
                     'jenis' => 'Layanan Mandiri',
                     'ikon' => 'bi-person-badge-fill',
                     'tint' => 'tint-green',
-                    'teks' => new HtmlString('<b>'.e($a->penduduk->nama).'</b> meminta kode OTP Layanan Mandiri'),
+                    'teks' => new HtmlString('<b>'.e($a->nama).'</b> '.($a->otp ? 'meminta kode OTP Layanan Mandiri' : 'menunggu verifikasi akun Layanan Mandiri')),
                     'waktu' => $a->diminta_at,
-                    'url' => route('warga-akun.index', ['q' => $a->penduduk->nik]),
+                    'url' => route('warga-akun.index', ['q' => $a->nik]),
                     'baru' => ! $dibaca || $a->diminta_at->gt($dibaca),
                 ]));
         }

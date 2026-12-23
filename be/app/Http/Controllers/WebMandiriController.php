@@ -3,29 +3,48 @@
 namespace App\Http\Controllers;
 
 use App\Http\Middleware\WargaMasuk;
+use App\Models\IdentitasDesa;
+use App\Models\JenisSurat;
 use App\Models\Penduduk;
+use App\Models\Pengaduan;
+use App\Models\PengaturanWeb;
 use App\Models\PermohonanSurat;
 use App\Models\WargaAkun;
-use Closure;
+use App\Support\NomorUnik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
- * Layanan Mandiri warga: masuk (NIK + PIN), daftar 3 langkah (NIK → data diri → ajukan
- * kode OTP), dan aktivasi. Kode OTP muncul di dasbor admin; petugas memeriksa identitas
- * lalu meneruskannya ke warga, jadi petugaslah yang menentukan akun boleh aktif.
+ * Layanan Mandiri warga: landing, daftar (NIK → data diri → OTP), masuk, lupa kata sandi, dashboard.
+ * Pengajuan surat ada di WebMandiriSuratController.
  *
- * Pesan gagal sengaja seragam agar halaman ini tidak bisa dipakai menebak NIK terdaftar.
+ * Kata sandi sudah dibuat saat mendaftar, jadi OTP pendaftaran hanya diterima dari sesi yang
+ * mendaftar atau yang tahu kata sandinya (lewat Masuk). Tanpa itu, orang lain bisa menimpa
+ * pendaftaran dengan kata sandinya lalu menunggu pemilik HP memasukkan OTP.
  */
 class WebMandiriController extends Controller
 {
-    private const HP = '/^(\+62|0)8\d{7,12}$/';
+    private const HP = '/^(\+62|62|0)8\d{7,12}$/';
+
+    private const OTP_SEHARI = 5;
+
+    public function landing(): View
+    {
+        return view('web.mandiri.landing', [
+            'jenisList' => JenisSurat::untukOnline()->with(['syarat' => fn ($q) => $q->where('aktif', true)])->orderBy('nama')->get(),
+            'akun' => Auth::guard('warga')->user(),
+            'wa' => PengaturanWeb::ambil()->mediaSosial()['WhatsApp'][0] ?? null,
+            'desa' => IdentitasDesa::ambil(),
+        ]);
+    }
 
     /* ---------------------------------------------------------------- masuk */
 
@@ -36,32 +55,30 @@ class WebMandiriController extends Controller
 
     public function prosesMasuk(Request $request): RedirectResponse
     {
-        $d = $request->validate(['nik' => ['required', 'digits:16'], 'pin' => ['required', 'digits:6']], [], ['nik' => 'NIK', 'pin' => 'PIN']);
+        $d = $request->validate(['nik' => ['required', 'string', 'max:25'], 'password' => ['required', 'string', 'max:72']],
+            [], ['nik' => 'NIK atau no. HP', 'password' => 'kata sandi']);
+        $akun = WargaAkun::cari($d['nik']);
 
-        // Dihitung per NIK walau NIK tidak terdaftar → pesan terkunci tidak membocorkan apa pun
-        $kunci = 'mandiri-masuk:'.$d['nik'];
+        // Dihitung per akun (NIK & no. HP satu hitungan), juga untuk yang tidak terdaftar → pesan terkunci seragam
+        $kunci = 'mandiri-masuk:'.($akun->nik ?? preg_replace('/\D/', '', $d['nik']));
         if (RateLimiter::hit($kunci, 15 * 60) > 5) {
             $menit = max(1, (int) ceil(RateLimiter::availableIn($kunci) / 60));
             throw ValidationException::withMessages(['nik' => "Terlalu banyak percobaan. Coba lagi dalam {$menit} menit."]);
         }
-
-        $akun = WargaAkun::cariNik($d['nik']);
         // Hash tetap dihitung bila akun tidak ada, supaya lama respons tidak membedakan
-        $benar = Hash::check($d['pin'], $akun?->pin ?? self::hashPembanding());
-        if (! $akun?->pin || ! $benar) {
-            if ($akun && ! $akun->pinTerkunci()) {
-                $akun->increment('pin_gagal');
-            }
-            throw ValidationException::withMessages(['nik' => 'NIK atau PIN salah.']);
+        if (! Hash::check($d['password'], $akun?->sandi ?? self::hashPembanding()) || ! $akun?->sandi) {
+            throw ValidationException::withMessages(['nik' => 'NIK/no. HP atau kata sandi salah.']);
         }
-        if ($akun->pinTerkunci()) {
-            throw ValidationException::withMessages(['nik' => 'Akun terkunci karena terlalu banyak salah PIN. Minta kode baru ke petugas desa untuk membuat PIN lagi.']);
+        RateLimiter::clear($kunci);
+
+        if (! $akun->terverifikasi() && $akun->status !== WargaAkun::DIBLOKIR) {
+            $this->ingatPendaftaran($akun);
+
+            return redirect()->route('web.mandiri.kode');
         }
         if (! $akun->bisaMasuk()) {
             throw ValidationException::withMessages(['nik' => 'Akun ini tidak dapat digunakan. Hubungi kantor desa.']);
         }
-
-        RateLimiter::clear($kunci);
         $this->loginkan($request, $akun);
 
         return redirect()->route('web.mandiri.beranda');
@@ -71,7 +88,7 @@ class WebMandiriController extends Controller
     {
         WargaMasuk::keluarkan($request);
 
-        return redirect()->route('web.mandiri')->with('sukses', 'Anda sudah keluar.');
+        return redirect()->route('web.mandiri.masuk')->with('sukses', 'Anda sudah keluar.');
     }
 
     /* ------------------------------------------------- daftar: 1 NIK */
@@ -83,20 +100,43 @@ class WebMandiriController extends Controller
 
     public function simpanNik(Request $request): RedirectResponse
     {
-        $d = $request->validate(['nik' => ['required', 'digits:16']], [], ['nik' => 'NIK']);
-        // NIK belum diperiksa di sini; hasilnya baru diketahui bersama data diri
-        session(['mandiri.daftar' => ['nik' => $d['nik']]]);
+        $nik = $request->validate(['nik' => ['required', 'digits:16']], [], ['nik' => 'NIK'])['nik'];
+        if (! self::tanggalDariNik($nik)) {
+            throw ValidationException::withMessages(['nik' => 'Format NIK salah: angka ke-7 sampai ke-12 bukan tanggal lahir yang benar. Periksa kembali KTP Anda.']);
+        }
+        $this->pastikanNikBebas($nik);
+        session(['mandiri.daftar' => ['nik' => $nik]]);
 
         return redirect()->route('web.mandiri.data');
+    }
+
+    /** "ddmmyy" dari digit 7–12 NIK (perempuan: tanggal + 40), atau null bila bukan tanggal. */
+    public static function tanggalDariNik(string $nik): ?string
+    {
+        [$h, $b, $t] = array_map('intval', [substr($nik, 6, 2), substr($nik, 8, 2), substr($nik, 10, 2)]);
+        $h = $h > 40 ? $h - 40 : $h;
+
+        // Abad tidak tertulis di NIK; 2000 dipakai agar 29 Februari tahun kabisat apa pun lolos di sini
+        return checkdate($b, $h, 2000) ? sprintf('%02d%02d%02d', $h, $b, $t) : null;
+    }
+
+    private function pastikanNikBebas(string $nik): void
+    {
+        $akun = WargaAkun::where('nik', $nik)->first();
+        if ($akun && ! $akun->bolehDitimpa()) {
+            throw ValidationException::withMessages(['nik' => $akun->status === WargaAkun::DIBLOKIR
+                ? 'NIK ini tidak dapat didaftarkan. Hubungi kantor desa.'
+                : 'NIK sudah terdaftar. Silakan masuk, atau gunakan Lupa kata sandi.']);
+        }
     }
 
     /* ------------------------------------------------- daftar: 2 data diri */
 
     public function dataDiri(): View|RedirectResponse
     {
-        $d = session('mandiri.daftar');
+        $nik = session('mandiri.daftar.nik');
 
-        return empty($d['nik']) ? redirect()->route('web.mandiri.daftar') : view('web.mandiri.daftar-data', ['d' => $d]);
+        return $nik ? view('web.mandiri.daftar-data', ['nik' => $nik]) : redirect()->route('web.mandiri.daftar');
     }
 
     public function simpanDataDiri(Request $request): RedirectResponse
@@ -105,145 +145,256 @@ class WebMandiriController extends Controller
         if (! $nik) {
             return redirect()->route('web.mandiri.daftar');
         }
-        $request->merge(['no_hp' => preg_replace('/[\s\-]/', '', (string) $request->input('no_hp'))]);
+        $request->merge([
+            'no_hp' => preg_replace('/[\s\-]/', '', (string) $request->input('no_hp')),
+            'email' => mb_strtolower(trim((string) $request->input('email'))) ?: null,
+        ]);
         $d = $request->validate([
             'nama' => ['required', 'string', 'max:150'],
             'tanggal_lahir' => ['required', 'date_format:d/m/Y', 'before:today'],
-            'no_kk' => ['required', 'digits:16'],
             'no_hp' => ['required', 'regex:'.self::HP],
-        ], ['no_hp.regex' => 'No. HP harus nomor seluler Indonesia (08… / +628…).', 'tanggal_lahir.date_format' => 'Tulis tanggal lahir seperti 17/08/1990 (tanggal/bulan/tahun).'],
-            ['nama' => 'nama lengkap', 'tanggal_lahir' => 'tanggal lahir', 'no_kk' => 'No. KK', 'no_hp' => 'no. HP']);
+            'kanal' => ['required', Rule::in(['hp', 'email'])],
+            'email' => ['nullable', 'required_if:kanal,email', 'email', 'max:150'],
+            'password' => ['required', 'string', 'max:72', 'confirmed', Password::min(8)->letters()->numbers()],
+            'setuju' => ['accepted'],
+        ], [
+            'no_hp.regex' => 'No. HP harus nomor seluler Indonesia (08… / +628…).',
+            'tanggal_lahir.date_format' => 'Tulis tanggal lahir seperti 17/08/1990 (tanggal/bulan/tahun).',
+            'email.required_if' => 'Isi email bila kode OTP dikirim lewat email.',
+            'password.confirmed' => 'Ulangi kata sandi dengan isian yang sama.',
+            'setuju.accepted' => 'Centang persetujuan ini untuk melanjutkan.',
+        ], ['nama' => 'nama lengkap', 'tanggal_lahir' => 'tanggal lahir', 'no_hp' => 'no. HP', 'password' => 'kata sandi']);
 
-        $penduduk = Penduduk::semua()->where('nik', $nik)->where('no_kk', $d['no_kk'])
-            ->whereDate('tanggal_lahir', Carbon::createFromFormat('d/m/Y', $d['tanggal_lahir'])->toDateString())->where('status_dasar', 'hidup')->first();
-        if (! $penduduk) {
-            return back()->withInput()->with('gagal', 'NIK, No. KK, dan tanggal lahir tidak cocok dengan data desa. Periksa kembali, atau hubungi kantor desa bila data Anda belum terdaftar.');
+        $lahir = Carbon::createFromFormat('!d/m/Y', $d['tanggal_lahir']);
+        $hp = WargaAkun::hpBaku($d['no_hp']);
+        $salah = array_filter([
+            'tanggal_lahir' => $lahir->format('dmy') !== self::tanggalDariNik($nik) ? 'Tanggal lahir tidak sesuai dengan NIK. Periksa keduanya di KTP.' : null,
+            'no_hp' => $this->kontakDipakai('no_hp', $hp, $nik) ? 'No. HP ini sudah dipakai akun lain.' : null,
+            'email' => $d['email'] && $this->kontakDipakai('email', $d['email'], $nik) ? 'Email ini sudah dipakai akun lain.' : null,
+            'password' => str_contains($d['password'], $nik) || str_contains($d['password'], $hp) ? 'Kata sandi jangan memuat NIK atau no. HP.' : null,
+        ]);
+        if ($salah) {
+            throw ValidationException::withMessages($salah);
         }
-        if ($penduduk->umur < Penduduk::UMUR_PEMILIH && $penduduk->status_kawin === 'Belum Kawin') {
-            return back()->withInput()->with('gagal', 'Akun hanya untuk warga berusia 17 tahun ke atas. Untuk anak, ajukan lewat orang tua di kantor desa.');
+        if ($lahir->age < Penduduk::UMUR_PEMILIH && ! Penduduk::semua()->where('nik', $nik)->whereDate('tanggal_lahir', $lahir->toDateString())
+            ->where('status_dasar', 'hidup')->whereNotNull('status_kawin')->where('status_kawin', '!=', 'Belum Kawin')->exists()) {
+            throw ValidationException::withMessages(['tanggal_lahir' => 'Akun hanya untuk warga berusia 17 tahun ke atas. Surat untuk anak diajukan lewat akun orang tua.']);
         }
-        if ($r = $this->tolakBilaPunyaAkun(WargaAkun::where('penduduk_id', $penduduk->id)->first())) {
-            return $r;
-        }
+        $this->pastikanNikBebas($nik);
+        $this->batasiOtp($nik);
 
-        session(['mandiri.daftar' => ['nik' => $nik, 'penduduk_id' => $penduduk->id] + $d]);
+        $akun = $this->simpanAman(function () use ($nik, $d, $hp, $lahir) {
+            $a = WargaAkun::firstOrNew(['nik' => $nik]);
+            $a->forceFill([
+                'penduduk_id' => null, 'nama_pendaftar' => trim($d['nama']), 'tanggal_lahir' => $lahir, 'no_hp' => $hp,
+                'email' => $d['email'], 'kanal' => $d['kanal'], 'sandi' => Hash::make($d['password']), 'setuju_pada' => now(),
+                'status' => WargaAkun::MENUNGGU, 'terverifikasi_at' => null, 'alasan_tolak' => null,
+            ]);
+            $a->buatOtp(WargaAkun::OTP_DAFTAR);
+
+            return $a;
+        }, 'pendaftaran');
+
+        session()->forget('mandiri.daftar');
+        $this->ingatPendaftaran($akun);
 
         return redirect()->route('web.mandiri.kode');
     }
 
-    /* ------------------------------------------------- daftar: 3 ajukan OTP */
+    /** Dipakai akun lain yang sudah membuktikannya lewat OTP? (pendaftaran yang ditolak tidak mengunci kontak) */
+    private function kontakDipakai(string $kolom, string $nilai, string $nik): bool
+    {
+        return WargaAkun::where($kolom, $nilai)->where('nik', '!=', $nik)->whereNotNull('terverifikasi_at')
+            ->where('status', '!=', WargaAkun::DITOLAK)->exists();
+    }
+
+    private function batasiOtp(string $nik): void
+    {
+        if (RateLimiter::hit('mandiri-otp:'.$nik, 24 * 3600) > self::OTP_SEHARI) {
+            throw ValidationException::withMessages(['otp' => 'Permintaan kode untuk NIK ini sudah mencapai batas hari ini. Coba lagi besok, atau hubungi kantor desa.']);
+        }
+    }
+
+    /* ------------------------------------------------- daftar: 3 OTP */
 
     public function kode(): View|RedirectResponse
     {
-        $d = session('mandiri.daftar');
+        $akun = $this->pendaftaran();
 
-        return empty($d['penduduk_id']) ? redirect()->route('web.mandiri.daftar') : view('web.mandiri.daftar-kode', ['d' => $d]);
+        return $akun ? view('web.mandiri.daftar-kode', ['akun' => $akun])
+            : redirect()->route('web.mandiri.masuk')->with('gagal', 'Untuk memasukkan kode OTP, masuk dulu dengan NIK dan kata sandi yang Anda buat saat mendaftar.');
     }
 
-    public function ajukanKode(): RedirectResponse
+    public function prosesKode(Request $request): RedirectResponse
     {
-        $d = session('mandiri.daftar');
-        if (empty($d['penduduk_id'])) {
-            return redirect()->route('web.mandiri.daftar');
+        $akun = $this->pendaftaran();
+        if (! $akun) {
+            return redirect()->route('web.mandiri.kode');
         }
-        if (RateLimiter::hit('mandiri-otp:'.$d['penduduk_id'], 24 * 3600) > 5) {
-            return back()->with('gagal', 'Permintaan kode sudah terlalu sering hari ini. Hubungi kantor desa.');
+        $d = $request->validate(['otp' => ['required', 'digits:6']], [], ['otp' => 'kode OTP']);
+        if (! $akun->cocokkanOtp($d['otp'], WargaAkun::OTP_DAFTAR)) {
+            throw ValidationException::withMessages(['otp' => $this->pesanOtpSalah($akun->refresh())]);
         }
-
-        $akun = WargaAkun::where('penduduk_id', $d['penduduk_id'])->first();
-        if ($r = $this->tolakBilaPunyaAkun($akun)) {
-            return $r;
+        // Nomor yang sama bisa saja baru dibuktikan akun lain setelah formulir ini dikirim
+        if ($this->kontakDipakai('no_hp', $akun->no_hp, $akun->nik)) {
+            throw ValidationException::withMessages(['otp' => 'No. HP Anda baru saja dipakai akun lain. Daftar ulang dengan nomor lain.']);
         }
-        $this->simpanAman(function () use ($d, $akun) {
-            $akun ??= new WargaAkun(['penduduk_id' => $d['penduduk_id']]);
-            $gantiHp = $akun->no_hp !== $d['no_hp'];
-            $akun->forceFill(['nama_pendaftar' => $d['nama'], 'no_hp' => $d['no_hp'], 'status' => WargaAkun::MENUNGGU, 'diminta_at' => now()]);
-            // Kode yang masih berlaku dipakai terus, kecuali no. HP-nya berganti
-            $gantiHp || ! $akun->otpBerlaku() ? $akun->buatOtp() : $akun->save();
-        }, 'pendaftaran');
-
-        session()->forget('mandiri.daftar');
-        session(['mandiri.nik' => $d['nik']]);
-
-        return redirect()->route('web.mandiri.aktivasi')->with('terkirim', true);
-    }
-
-    private function tolakBilaPunyaAkun(?WargaAkun $akun): ?RedirectResponse
-    {
-        $pesan = match ($akun?->status) {
-            WargaAkun::AKTIF => 'NIK ini sudah punya akun. Silakan masuk dengan PIN Anda.',
-            WargaAkun::DIBLOKIR => 'Akun untuk NIK ini diblokir. Hubungi kantor desa.',
-            default => null,
-        };
-
-        return $pesan ? redirect()->route('web.mandiri')->with('gagal', $pesan) : null;
-    }
-
-    /* ------------------------------------------------------------- aktivasi */
-
-    /** Dibuka juga oleh warga yang lupa PIN, setelah petugas membuatkan kode baru. */
-    public function aktivasi(): View
-    {
-        return view('web.mandiri.aktivasi', ['nik' => session('mandiri.nik')]);
-    }
-
-    public function prosesAktivasi(Request $request): RedirectResponse
-    {
-        $d = $request->validate([
-            'nik' => ['required', 'digits:16'],
-            'otp' => ['required', 'digits:6'],
-            'pin' => ['required', 'digits:6', 'confirmed', function (string $a, mixed $v, Closure $gagal) use ($request) {
-                if (self::pinLemah((string) $v, (string) $request->input('nik'))) {
-                    $gagal('PIN terlalu mudah ditebak. Hindari angka berulang, berurutan, tanggal lahir, atau potongan NIK.');
-                }
-            }],
-        ], ['pin.confirmed' => 'Ulangi PIN dengan angka yang sama.'], ['nik' => 'NIK', 'otp' => 'kode OTP', 'pin' => 'PIN']);
-
-        $akun = WargaAkun::cariNik($d['nik']);
-        $boleh = $akun && in_array($akun->status, [WargaAkun::MENUNGGU, WargaAkun::AKTIF], true) && $akun->penduduk->status_dasar === 'hidup';
-        if (! $boleh || ! $akun->cocokkanOtp($d['otp'])) {
-            throw ValidationException::withMessages(['otp' => 'Kode OTP salah atau sudah tidak berlaku. Setelah 5 kali salah, kode hangus dan Anda perlu meminta kode baru ke petugas desa.']);
-        }
-
-        $this->simpanAman(fn () => $akun->aktifkan($d['pin']), 'akun');
-        RateLimiter::clear('mandiri-masuk:'.$d['nik']);
+        $this->simpanAman(fn () => $akun->selesaikanPendaftaran(), 'akun');
         $this->loginkan($request, $akun);
 
-        return redirect()->route('web.mandiri.beranda')->with('sukses', 'Akun Anda aktif. Mulai sekarang, masuk dengan NIK dan PIN ini.');
+        return redirect()->route('web.mandiri.beranda')->with($akun->isAktif() ? ['sukses' => 'Akun Anda sudah aktif.'] : []);
     }
 
-    /** PIN berulang/berurutan, potongan NIK, atau tanggal lahir (diambil dari NIK; perempuan: tanggal + 40). */
-    public static function pinLemah(string $pin, string $nik): bool
+    public function kirimUlang(): RedirectResponse
     {
-        $tgl = (int) substr($nik, 6, 2);
-        $hari = sprintf('%02d', $tgl > 40 ? $tgl - 40 : $tgl);
-        [$bln, $thn] = [substr($nik, 8, 2), substr($nik, 10, 2)];
+        $akun = $this->pendaftaran();
+        if (! $akun) {
+            return redirect()->route('web.mandiri.kode');
+        }
+        if ($sisa = $akun->sisaJeda()) {
+            throw ValidationException::withMessages(['otp' => "Tunggu {$sisa} detik sebelum meminta kode baru."]);
+        }
+        $this->batasiOtp($akun->nik);
+        $this->simpanAman(fn () => $akun->buatOtp(WargaAkun::OTP_DAFTAR), 'kode OTP');
 
-        return preg_match('/^(\d)\1{5}$|^(\d{2})\2{2}$|^(\d{3})\3$/', $pin)
-            || str_contains('01234567890', $pin) || str_contains('09876543210', $pin)
-            || str_contains($nik, $pin)
-            || in_array($pin, [$hari.$bln.$thn, $thn.$bln.$hari, $bln.$hari.$thn], true);
+        return back()->with('sukses', 'Kode baru sudah diminta. Kode sebelumnya tidak berlaku lagi.');
     }
 
-    /* -------------------------------------------------------- beranda warga */
+    private function pesanOtpSalah(WargaAkun $a): string
+    {
+        return match (true) {
+            $a->otp_gagal >= WargaAkun::MAKS_OTP_GAGAL => 'Kode hangus karena terlalu banyak salah. Minta kode baru.',
+            ! $a->otpBerlaku() => 'Kode OTP sudah kedaluwarsa. Minta kode baru.',
+            default => 'Kode OTP salah. Sisa percobaan: '.(WargaAkun::MAKS_OTP_GAGAL - $a->otp_gagal).'.',
+        };
+    }
+
+    private function ingatPendaftaran(WargaAkun $akun): void
+    {
+        session(['mandiri.verifikasi' => ['id' => $akun->id, 'sidik' => $akun->sidikSandi()]]);
+    }
+
+    /** Akun yang sedang didaftarkan sesi ini; gugur bila pendaftarannya ditimpa (kata sandi berubah). */
+    private function pendaftaran(): ?WargaAkun
+    {
+        $s = session('mandiri.verifikasi');
+        $a = $s ? WargaAkun::find($s['id']) : null;
+
+        return $a && ! $a->terverifikasi() && $a->status === WargaAkun::MENUNGGU && hash_equals($a->sidikSandi(), $s['sidik']) ? $a : null;
+    }
+
+    /* ---------------------------------------------------- lupa kata sandi */
+
+    public function lupa(): View
+    {
+        return view('web.mandiri.lupa');
+    }
+
+    /** Jawabannya selalu sama, terdaftar atau tidak. */
+    public function prosesLupa(Request $request): RedirectResponse
+    {
+        $d = $request->validate(['nik' => ['required', 'string', 'max:25']], [], ['nik' => 'NIK atau no. HP']);
+        $akun = WargaAkun::cari($d['nik']);
+        if ($akun?->terverifikasi() && $akun->status !== WargaAkun::DIBLOKIR && ! ($akun->otp && $akun->sisaJeda())
+            && RateLimiter::hit('mandiri-otp:'.$akun->nik, 24 * 3600) <= self::OTP_SEHARI) {
+            $this->simpanAman(fn () => $akun->buatOtp(WargaAkun::OTP_SANDI), 'kode OTP');
+        }
+        session(['mandiri.lupa' => $d['nik']]);
+
+        return redirect()->route('web.mandiri.sandi')->with('sukses', 'Jika akun terdaftar, kode OTP dikirim ke no. HP atau email akun tersebut.');
+    }
+
+    public function sandi(): View
+    {
+        return view('web.mandiri.sandi', ['nik' => session('mandiri.lupa')]);
+    }
+
+    public function prosesSandi(Request $request): RedirectResponse
+    {
+        $d = $request->validate([
+            'nik' => ['required', 'string', 'max:25'],
+            'otp' => ['required', 'digits:6'],
+            'password' => ['required', 'string', 'max:72', 'confirmed', Password::min(8)->letters()->numbers()],
+        ], ['password.confirmed' => 'Ulangi kata sandi dengan isian yang sama.'], ['nik' => 'NIK atau no. HP', 'otp' => 'kode OTP', 'password' => 'kata sandi']);
+
+        $akun = WargaAkun::cari($d['nik']);
+        $boleh = $akun?->terverifikasi() && $akun->status !== WargaAkun::DIBLOKIR;
+        if (! $boleh || ! $akun->cocokkanOtp($d['otp'], WargaAkun::OTP_SANDI)) {
+            throw ValidationException::withMessages(['otp' => 'Kode OTP salah atau tidak berlaku lagi. Setelah 5 kali salah, minta kode baru.']);
+        }
+        $this->simpanAman(fn () => $akun->gantiSandi($d['password']), 'kata sandi');
+        RateLimiter::clear('mandiri-masuk:'.$akun->nik);
+        session()->forget('mandiri');
+
+        return redirect()->route('web.mandiri.masuk')->with('sukses', 'Kata sandi sudah diganti. Silakan masuk.');
+    }
+
+    /* ----------------------------------------------------------- dashboard */
 
     public function beranda(): View
     {
         $akun = Auth::guard('warga')->user();
+        if (! $akun->isAktif()) {
+            return view('web.mandiri.status-akun', ['akun' => $akun, 'desa' => IdentitasDesa::ambil()]);
+        }
 
         return view('web.mandiri.beranda', [
             'akun' => $akun,
-            'penduduk' => $akun->penduduk,
-            'permohonan' => PermohonanSurat::where('penduduk_id', $akun->penduduk_id)->latest('tanggal_kirim')->limit(10)->get(),
+            'p' => $akun->penduduk->load('wilayahRt.parent'),
+            'desa' => IdentitasDesa::ambil(),
+            'draf' => $akun->draf()->with(['jenisSurat:id,nama', 'pemohon:id,nama'])->latest('updated_at')->get(),
+            'permohonan' => PermohonanSurat::where(fn ($q) => $q->where('warga_akun_id', $akun->id)->orWhere('penduduk_id', $akun->penduduk_id))
+                ->latest('tanggal_kirim')->latest('id')->limit(20)->get(),
         ]);
+    }
+
+    /* ---------------------------------------------------- koreksi data warga */
+
+    /** Bagian kartu yang bisa dilaporkan salah => isi yang tercatat sekarang. */
+    private function bagianKartu(Penduduk $p): array
+    {
+        return [
+            'Nama' => $p->nama, 'NIK' => $p->nik, 'Tempat/Tgl Lahir' => $p->tempat_lahir.', '.$p->tanggal_lahir?->format('d-m-Y'),
+            'Jenis Kelamin' => $p->jenis_kelamin_label, 'Gol. Darah' => $p->golongan_darah, 'Alamat' => $p->alamat, 'RT/RW' => $p->rt.'/'.$p->rw,
+            'Agama' => $p->agama, 'Status Perkawinan' => $p->status_kawin, 'Pekerjaan' => $p->pekerjaan, 'Kewarganegaraan' => $p->kewarganegaraan,
+        ];
+    }
+
+    public function koreksi(): View
+    {
+        return view('web.mandiri.koreksi', ['bagian' => $this->bagianKartu(Auth::guard('warga')->user()->penduduk)]);
+    }
+
+    /** Laporan masuk ke modul Pengaduan; data penduduk hanya diubah petugas. */
+    public function kirimKoreksi(Request $request): RedirectResponse
+    {
+        $akun = Auth::guard('warga')->user();
+        $p = $akun->penduduk;
+        $bagian = $this->bagianKartu($p);
+        $d = $request->validate([
+            'bagian' => ['required', Rule::in(array_keys($bagian))],
+            'seharusnya' => ['required', 'string', 'max:255'],
+        ], [], ['bagian' => 'data yang salah', 'seharusnya' => 'isi yang benar']);
+        if (RateLimiter::hit('mandiri-koreksi:'.$akun->id, 24 * 3600) > 5) {
+            throw ValidationException::withMessages(['bagian' => 'Laporan koreksi hari ini sudah mencapai batas. Coba lagi besok.']);
+        }
+        $t = $this->simpanAman(fn () => NomorUnik::simpan(fn () => Pengaduan::create([
+            'kode_tiket' => Pengaduan::kodeBaru(), 'kategori' => 'Pelayanan Publik', 'judul' => 'Koreksi data penduduk: '.$d['bagian'],
+            'isi' => "Diajukan lewat akun Layanan Mandiri.\nTercatat: ".($bagian[$d['bagian']] ?: '-')."\nSeharusnya: ".$d['seharusnya'],
+            'nama_pelapor' => $p->nama, 'nik_pelapor' => $p->nik, 'kontak' => $akun->no_hp, 'penduduk_id' => $p->id,
+            'anonim' => false, 'tanggal_lapor' => now()->toDateString(), 'status' => 'Baru',
+        ])), 'koreksi');
+
+        return redirect()->route('web.mandiri.beranda')
+            ->with('sukses', "Laporan koreksi terkirim dengan nomor {$t->kode_tiket}. Petugas akan memeriksanya; siapkan KTP dan KK bila diminta.");
     }
 
     private function loginkan(Request $request, WargaAkun $akun): void
     {
-        $akun->forceFill(['pin_gagal' => 0, 'login_terakhir' => now()])->save();
+        $akun->forceFill(['login_terakhir' => now()])->save();
         Auth::guard('warga')->login($akun); // session id ikut diganti (cegah session fixation)
         $request->session()->forget('mandiri');
-        $request->session()->put('mandiri.masuk', ['aktif' => now()->getTimestamp(), 'sidik' => $akun->sidikPin()]);
+        $request->session()->put('mandiri.masuk', ['aktif' => now()->getTimestamp(), 'sidik' => $akun->sidikSandi()]);
     }
 
     private static function hashPembanding(): string

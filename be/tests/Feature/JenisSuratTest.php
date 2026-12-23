@@ -45,7 +45,7 @@ class JenisSuratTest extends TestCase
         $this->assertStringContainsString('[nama_pemohon]', $domisili->template_html);
         $this->assertStringContainsString('[nama_desa]', $domisili->template_html); // kop terpasang
         $this->assertStringNotContainsString('{{KOP}}', $domisili->template_html);
-        $this->assertSame(4, JenisSurat::whereNotNull('template_html')->count());
+        $this->assertSame(5, JenisSurat::whereNotNull('template_html')->count());
         $this->assertNull($this->jenis('Keterangan Kematian')->masa_berlaku); // "-" = kosong
     }
 

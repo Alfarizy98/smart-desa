@@ -1,13 +1,14 @@
+{{-- Kerangka halaman Layanan Mandiri. $tahap + $langkahnya = indikator langkah; $lebar = 'lebar' utk dashboard/katalog --}}
 @extends('layouts.web')
 
 @push('meta')<meta name="robots" content="noindex" />@endpush
 
 @section('content')
   <div class="container">
-    <div class="ws-akun">
+    <div @class(['ws-akun', 'ws-akun--lebar' => isset($lebar)])>
       @isset($tahap)
-        <ol class="ws-tahap" aria-label="Langkah pendaftaran">
-          @foreach (['NIK', 'Data diri', 'Kode OTP'] as $i => $nama)
+        <ol class="ws-tahap" aria-label="Langkah">
+          @foreach ($langkahnya ?? ['NIK', 'Data diri', 'Kode OTP'] as $i => $nama)
             <li @class(['is-lewat' => $i + 1 < $tahap, 'is-kini' => $i + 1 === $tahap]) @if ($i + 1 === $tahap) aria-current="step" @endif>{{ $i + 1 }}. {{ $nama }}</li>
           @endforeach
         </ol>

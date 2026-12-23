@@ -73,24 +73,41 @@ Route::name('web.')->controller(WebLayananController::class)->group(function () 
 });
 // Layanan Mandiri: akun warga (guard "warga", terpisah dari admin)
 Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriController::class)->group(function () {
-    Route::get('/', 'masuk');
+    Route::get('/', 'landing');
+    Route::get('masuk', 'masuk')->name('.masuk');
     Route::get('daftar', 'daftar')->name('.daftar');
     Route::get('daftar/data-diri', 'dataDiri')->name('.data');
     Route::get('daftar/kode', 'kode')->name('.kode');
-    Route::get('aktivasi', 'aktivasi')->name('.aktivasi');
+    Route::get('lupa-sandi', 'lupa')->name('.lupa');
+    Route::get('lupa-sandi/kode', 'sandi')->name('.sandi');
     Route::post('keluar', 'keluar')->name('.keluar');
-    Route::post('daftar', 'simpanNik')->name('.daftar.nik'); // hanya menyimpan ke session, tidak memeriksa apa pun
     Route::middleware('throttle:layanan-publik')->group(function () {
-        Route::post('masuk', 'prosesMasuk')->name('.masuk');
+        Route::post('masuk', 'prosesMasuk')->name('.masuk.proses');
+        Route::post('daftar', 'simpanNik')->name('.daftar.nik');
         Route::post('daftar/data-diri', 'simpanDataDiri')->name('.daftar.data');
-        Route::post('daftar/kode', 'ajukanKode')->name('.daftar.ajukan');
-        Route::post('aktivasi', 'prosesAktivasi')->name('.aktivasi.proses');
+        Route::post('daftar/kode', 'prosesKode')->name('.kode.proses');
+        Route::post('daftar/kode/ulang', 'kirimUlang')->name('.kode.ulang');
+        Route::post('lupa-sandi', 'prosesLupa')->name('.lupa.proses');
+        Route::post('lupa-sandi/kode', 'prosesSandi')->name('.sandi.proses');
     });
-    Route::middleware('warga')->group(function () {
-        Route::get('beranda', 'beranda')->name('.beranda');
-        Route::get('surat', [WebMandiriSuratController::class, 'form'])->name('.surat');
-        Route::post('surat', [WebMandiriSuratController::class, 'kirim'])->middleware('throttle:layanan-publik')->name('.surat.kirim');
-        Route::put('surat/{permohonan}/batal', [WebMandiriSuratController::class, 'batal'])->whereNumber('permohonan')->name('.surat.batal');
+    Route::get('beranda', 'beranda')->middleware('warga')->name('.beranda');
+    Route::middleware('warga:aktif')->group(function () {
+        Route::get('koreksi', 'koreksi')->name('.koreksi');
+        Route::post('koreksi', 'kirimKoreksi')->middleware('throttle:layanan-publik')->name('.koreksi.kirim');
+    });
+    // Katalog & detail surat boleh dilihat siapa saja; mengajukan harus akun Aktif
+    Route::controller(WebMandiriSuratController::class)->group(function () {
+        Route::get('surat', 'katalog')->name('.surat');
+        Route::get('surat/{jenis}', 'detail')->whereNumber('jenis')->name('.surat.detail');
+        Route::middleware('warga:aktif')->whereNumber(['jenis', 'permohonan'])->group(function () {
+            Route::get('surat/{jenis}/isi/{langkah?}', 'isi')->where('langkah', '[123]')->name('.surat.isi');
+            Route::post('surat/{jenis}/isi/{langkah}', 'simpan')->where('langkah', '[12]')->name('.surat.simpan');
+            Route::put('surat/{jenis}/draf', 'simpanOtomatis')->middleware('throttle:60,1')->name('.surat.draf');
+            Route::delete('surat/{jenis}/draf', 'hapusDraf')->name('.surat.draf.hapus');
+            Route::post('surat/{jenis}/kirim', 'kirim')->middleware('throttle:layanan-publik')->name('.surat.kirim');
+            Route::get('pengajuan/{permohonan}/terkirim', 'terkirim')->name('.surat.terkirim');
+            Route::put('pengajuan/{permohonan}/batal', 'batal')->name('.surat.batal');
+        });
     });
 });
 // CSS & aset tema yang sedang dipakai (premium tidak tersaji tanpa lisensi/pratinjau)
@@ -208,6 +225,7 @@ Route::prefix('jenis-surat')->name('jenis-surat.')->controller(JenisSuratControl
     Route::delete('terpilih', 'destroyTerpilih')->name('destroy-terpilih');
     Route::get('{jenisSurat}/template', 'template')->name('template');
     Route::put('{jenisSurat}/template', 'simpanTemplate')->name('template.update');
+    Route::put('{jenisSurat}/layanan', 'layanan')->name('layanan');
     Route::post('{jenisSurat}/duplikat', 'duplikat')->name('duplikat');
     Route::post('{jenisSurat}/favorit', 'favorit')->name('favorit');
     Route::post('{jenisSurat}/pratinjau', 'pratinjau')->name('pratinjau');

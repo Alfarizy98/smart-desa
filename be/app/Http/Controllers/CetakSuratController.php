@@ -90,7 +90,7 @@ class CetakSuratController extends Controller
         $permohonan = $this->permohonanUntuk($jenisSurat, $request->query('permohonan', $draf['permohonan_id'] ?? null));
         if ($permohonan && ($draf['permohonan_id'] ?? null) !== $permohonan->id) {
             $draf = ['permohonan_id' => $permohonan->id, 'penduduk_id' => $permohonan->penduduk_id,
-                'keperluan' => $permohonan->keperluan];
+                'keperluan' => $permohonan->keperluan, 'manual' => $permohonan->isian ?? []];
         }
         // Dari daftar Penduduk (?penduduk=ID): draf milik pemohon lain tidak ikut terbawa
         $dipilih = $request->query('permohonan') ? null : $this->pendudukDari($request);

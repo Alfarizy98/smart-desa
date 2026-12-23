@@ -635,3 +635,60 @@ body.ws { font-size: 16px; line-height: 1.6; color: #1f2933; }
 .tempus-dominus-widget.light [class^="date-container-"] div:not(.no-highlight):not(.disabled):not(.active):hover { background: var(--ws-green-soft); color: var(--ws-green-dark); }
 .tempus-dominus-widget.light [class^="date-container-"] div:not(.no-highlight).active { background-color: var(--ws-green) !important; color: #fff !important; text-shadow: none; }
 .tempus-dominus-widget.light [class^="date-container-"] div.today:not(.active)::before { border-bottom-color: var(--ws-green) !important; }
+/* Layanan Mandiri: landing, katalog, isian, dashboard */
+.ws-akun--lebar { max-width: 720px; }
+.ws-btn--terang { background: #fff; color: var(--ws-dark) !important; }
+.ws-btn--terang:hover { background: var(--ws-green-soft); }
+.ws-tautan { color: var(--ws-green); text-decoration: underline; }
+.ws-mandiri { padding-top: 1rem; padding-bottom: 4rem; }
+.ws-mandiri section { margin-top: 2.25rem; }
+.ws-mandiri h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; }
+.ws-lipat { border-bottom: 1px solid var(--ws-line); }
+.ws-lipat summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .75rem; padding: .9rem 1.75rem .9rem 0; cursor: pointer; position: relative; list-style: none; }
+.ws-lipat summary::-webkit-details-marker { display: none; }
+.ws-lipat summary::after { content: "+"; position: absolute; right: .35rem; top: .7rem; font-size: 1.25rem; color: var(--ws-green); }
+.ws-lipat[open] summary::after { content: "\2212"; }
+.ws-lipat small, .ws-katalog small, .ws-pilih small { color: var(--ws-muted); }
+.ws-lipat > :last-child:not(summary) { display: inline-block; margin-bottom: 1rem; }
+.ws-cara { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+.ws-cara li { display: flex; gap: .9rem; }
+.ws-cara i { flex: none; width: 3.5rem; height: 3.5rem; display: grid; place-items: center; font-size: 1.6rem; color: var(--ws-green); background: var(--ws-green-soft); border-radius: var(--ws-radius); }
+.ws-cara span { display: block; color: var(--ws-muted); }
+.ws-cari-surat { display: flex; gap: .5rem; margin: 1rem 0 1.25rem; }
+.ws-cari-surat .ws-btn.ws-btn { width: auto; }
+.ws-katalog__item { display: flex; align-items: center; gap: .9rem; padding: .95rem .25rem; border-bottom: 1px solid var(--ws-line); color: var(--ws-ink); }
+.ws-katalog__item > i { color: var(--ws-green); font-size: 1.2rem; }
+.ws-katalog__item span { flex: 1; }
+.ws-katalog__item small, .ws-pilih small { display: block; }
+.ws-pilih { display: flex; gap: .75rem; align-items: flex-start; border: 1px solid var(--ws-line); border-radius: var(--ws-radius); padding: .85rem 1rem; margin-bottom: .6rem; cursor: pointer; }
+.ws-pilih:has(input:checked) { border-color: var(--ws-green); background: var(--ws-green-soft); }
+.ws-pilih.is-tutup { opacity: .6; cursor: default; }
+.ws-tinjau > div { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--ws-line); margin-bottom: .75rem; }
+.ws-tinjau h2 { font-size: 1.05rem; font-weight: 700; }
+.ws-aksi { display: flex; gap: 1.25rem; align-items: baseline; margin-top: .25rem; }
+.ws-tautan-tombol:disabled { color: var(--ws-muted); text-decoration: none; }
+.ws-status.is-draf { background: #e9ecef; color: #495057; }
+.ws-status.is-menunggu-verifikasi { background: #fff3d6; color: #6b4a00; }
+/* Kartu Data Warga: warnanya tetap, tidak mengikuti tema */
+.ws-kartu { container-type: inline-size; background: linear-gradient(135deg, #e4f2fc 0%, #c6e2f6 55%, #dceefa 100%); border: 1px solid #7fb2da; border-radius: 16px; padding: 1.1rem 1.35rem 1.25rem; color: #12305e; }
+.ws-kartu header { text-align: center; line-height: 1.35; }
+.ws-kartu header strong { display: block; }
+.ws-kartu__nik { font-size: 1.3rem; font-weight: 700; letter-spacing: .08em; margin: .6rem 0 .7rem; font-variant-numeric: tabular-nums; }
+.ws-kartu__nik span { font-size: 1rem; letter-spacing: 0; margin-right: .6rem; }
+.ws-kartu__badan { display: grid; grid-template-columns: 1fr 9rem; gap: 1.5rem; }
+.ws-kartu dl { display: grid; grid-template-columns: max-content 1fr; gap: .18rem .6rem; margin: 0; font-size: .92rem; align-content: start; }
+.ws-kartu dt { font-weight: 400; }
+.ws-kartu dt.is-jorok { padding-left: 1.1rem; }
+.ws-kartu dd { margin: 0; font-weight: 600; padding-left: .8rem; position: relative; overflow-wrap: anywhere; }
+.ws-kartu dd::before { content: ":"; position: absolute; left: 0; }
+.ws-kartu__sisi { text-align: center; font-size: .85rem; }
+.ws-kartu__inisial { display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: 10px; background: #198754; color: #fff; font-size: 2.6rem; font-weight: 700; margin-bottom: .6rem; }
+.ws-kartu__sisi em { display: block; margin-top: .5rem; font-family: "Segoe Script", "Brush Script MT", cursive; font-size: 1.05rem; overflow-wrap: anywhere; }
+@container (max-width: 520px) {
+  .ws-kartu__badan { grid-template-columns: 1fr; gap: 1rem; }
+  .ws-kartu__sisi { order: -1; display: flex; align-items: center; gap: 1rem; text-align: left; }
+  .ws-kartu__inisial { width: 4.5rem; aspect-ratio: 1; font-size: 1.7rem; margin: 0; flex: none; }
+  .ws-kartu__nik { font-size: 1.1rem; letter-spacing: .04em; }
+  .ws-kartu dl { font-size: .85rem; }
+}
+@media (max-width: 575.98px) { .ws-cara { grid-template-columns: 1fr; } .ws-kartu { padding: 1rem; } }
