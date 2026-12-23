@@ -5,7 +5,7 @@
     @include('web.section._kepala', ['kpDesk' => 'Letak kantor '.strtolower($desa->sebutan_desa).' dan sebaran wilayah administratif.'])
     <div class="row g-4 align-items-stretch">
       @if ($d['peta'])
-        <div class="{{ $w ? 'col-lg-7' : 'col-12' }}">
+        <div class="{{ $w ? 'col-lg-7' : 'col-12' }} d-flex flex-column">
           <div class="ws-peta-besar">
             <iframe src="{{ $d['peta'] }}" title="Peta {{ $desa->sebutan_desa }} {{ $desa->nama_desa }}" loading="lazy" referrerpolicy="no-referrer"></iframe>
             <a class="ws-peta-besar__buka" href="{{ $d['petaBesar'] }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Buka peta</a>
