@@ -16,8 +16,21 @@ use Illuminate\Routing\Route;
 class PetaIzin
 {
     /** Cukup login (tanpa cek matriks). */
-    public const UMUM = ['beranda', 'logout', 'akun.edit', 'akun.update', 'akun.password', 'penduduk.cari',
+    public const UMUM = ['beranda', 'logout', 'akun.edit', 'akun.update', 'akun.password',
         'notifikasi.index', 'notifikasi.dibaca', 'info.privasi', 'info.ketentuan', 'info.bantuan'];
+
+    /**
+     * Route yang dipakai beberapa modul: cukup salah satu izin ini.
+     * Pencarian penduduk (NIK + nama) = kolom pilih di form-form berikut.
+     */
+    public const SALAH_SATU = [
+        'penduduk.cari' => [
+            'penduduk.lihat', 'surat_pengaturan.lihat', 'surat_cetak.tambah',
+            'surat_permohonan.tambah', 'surat_permohonan.ubah',
+            'kk.tambah', 'kk.ubah', 'mutasi.tambah', 'mutasi.ubah', 'peristiwa.tambah', 'peristiwa.ubah',
+            'pemdes.tambah', 'pemdes.ubah', 'wilayah.tambah', 'wilayah.ubah',
+        ],
+    ];
 
     /** awalan nama route => kunci modul HakAkses::MODUL */
     public const MODUL = [

@@ -191,6 +191,23 @@ class PengaduanTest extends TestCase
         $this->assertStringNotContainsString('3201014503920001', $biasa[4]);
     }
 
+    public function test_ekspor_excel_menulis_teks_berawalan_sama_dengan_bukan_sebagai_rumus(): void
+    {
+        $rumus = '=HYPERLINK("http://contoh.test","Lihat")';
+        $this->tiket('PGD-2026-001')->update(['judul' => $rumus, 'nama_pelapor' => '=1+1']);
+        $berkas = tempnam(sys_get_temp_dir(), 'pgd');
+        file_put_contents($berkas, \Maatwebsite\Excel\Facades\Excel::raw(new \App\Exports\PengaduanExport, \Maatwebsite\Excel\Excel::XLSX));
+        $sheet = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx')->load($berkas)->getActiveSheet();
+        unlink($berkas);
+
+        $baris = collect(range(2, $sheet->getHighestRow()))->first(fn ($n) => $sheet->getCell("B{$n}")->getValue() === 'PGD-2026-001');
+        foreach (["D{$baris}" => '=1+1', "I{$baris}" => $rumus] as $sel => $isi) {
+            $this->assertSame('s', $sheet->getCell($sel)->getDataType());
+            $this->assertSame($isi, $sheet->getCell($sel)->getValue());
+        }
+        $this->assertSame('n', $sheet->getCell('A2')->getDataType());
+    }
+
     public function test_menu_sidebar_dan_breadcrumb(): void
     {
         $this->get(route('pengaduan.index'))->assertOk()

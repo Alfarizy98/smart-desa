@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\HakAkses;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -12,13 +13,18 @@ use Illuminate\Validation\Validator;
 /**
  * Tambah/Ubah pengguna (modal). Kata sandi hanya saat tambah (ubah memakai
  * aksi Reset Kata Sandi). Penjaga: akun sendiri tidak bisa mengubah peran/status
- * sendiri, dan Super Admin aktif terakhir tidak boleh hilang.
+ * sendiri, Super Admin aktif terakhir tidak boleh hilang, dan selain Super Admin
+ * hanya bisa mengelola akun/peran yang izinnya tidak melebihi izinnya sendiri.
  */
 class PenggunaRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return true;
+        $target = $this->route('pengguna');
+
+        return ! $target instanceof User || $this->user()->bolehKelola($target)
+            ? Response::allow()
+            : Response::deny('Akun ini memiliki izin yang lebih tinggi dari Anda. Hanya Super Admin yang dapat mengubahnya.');
     }
 
     protected function prepareForValidation(): void
@@ -69,6 +75,10 @@ class PenggunaRequest extends FormRequest
             // Peran Nonaktif tidak boleh diberikan (kecuali memang sudah peran akun itu).
             if ($peran->status !== 'Aktif' && $user?->hak_akses_id !== $peran->id) {
                 $v->errors()->add('hak_akses_id', "Hak akses {$peran->nama} sedang Nonaktif dan tidak bisa diberikan.");
+            }
+
+            if ($user?->hak_akses_id !== $peran->id && ! $this->user()->bolehBerikan($peran)) {
+                $v->errors()->add('hak_akses_id', "Anda tidak bisa memberikan hak akses {$peran->nama} karena izinnya melebihi izin Anda.");
             }
 
             if (! $user) {

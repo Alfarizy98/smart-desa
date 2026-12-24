@@ -113,6 +113,7 @@
                 @foreach ($pengguna as $u)
                   @php
                     $diriSendiri = $u->is($saya);
+                    $bolehKelola = $saya->bolehKelola($u);
                     $data = ['id' => $u->id, 'nama' => $u->name, 'username' => $u->username, 'email' => $u->email,
                              'hak_akses_id' => $u->hak_akses_id, 'status' => $u->status, 'sendiri' => $diriSendiri,
                              'action' => route('pengguna.update', $u)];
@@ -121,17 +122,20 @@
                     <td class="text-muted-2">{{ $pengguna->firstItem() + $loop->index }}</td>
                     <td class="text-nowrap">
                       <div class="row-actions">
-                        @can('pengguna.ubah')
+                        @if (! $bolehKelola && ($saya->can('pengguna.ubah') || $saya->can('pengguna.hapus')))
+                          <span class="text-soft" title="Izin akun ini lebih tinggi dari Anda; hanya Super Admin yang dapat mengelolanya"><i class="bi bi-lock" aria-hidden="true"></i><span class="visually-hidden">Hanya Super Admin yang dapat mengelola akun ini</span></span>
+                        @endif
+                        @if ($bolehKelola && $saya->can('pengguna.ubah'))
                           <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah pengguna {{ $u->name }}" data-bs-toggle="modal" data-bs-target="#editUserModal" data-user="{{ json_encode($data) }}"><i class="bi bi-pencil text-warning"></i></button>
                           <button type="button" class="btn btn-ghost" title="Reset Kata Sandi" aria-label="Reset kata sandi {{ $u->name }}" data-bs-toggle="modal" data-bs-target="#resetPassModal" data-action="{{ route('pengguna.reset-password', $u) }}" data-nama="{{ $u->name }}"><i class="bi bi-key text-info"></i></button>
-                        @endcan
-                        @can('pengguna.hapus')
+                        @endif
+                        @if ($bolehKelola && $saya->can('pengguna.hapus'))
                           @if ($diriSendiri)
                             <button type="button" class="btn btn-ghost is-disabled" title="Akun sendiri, tidak dapat dihapus" aria-label="Hapus pengguna {{ $u->name }} (dinonaktifkan)" tabindex="-1" aria-disabled="true"><i class="bi bi-trash text-danger"></i></button>
                           @else
                             <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus pengguna {{ $u->name }}" data-bs-toggle="modal" data-bs-target="#deleteUserModal" data-action="{{ route('pengguna.destroy', $u) }}" data-nama="{{ $u->name }}"><i class="bi bi-trash text-danger"></i></button>
                           @endif
-                        @endcan
+                        @endif
                       </div>
                     </td>
                     <td>
@@ -195,7 +199,7 @@
     $opsiPeran = fn (bool $semua) => $hakAksesList->map(fn ($h) => [
         'id' => $h->id,
         'nama' => $h->nama.($h->jabatan ? ' · '.$h->jabatan->kode : '').($h->status !== 'Aktif' ? ' (Nonaktif)' : ''),
-        'aktif' => $h->status === 'Aktif',
+        'aktif' => $h->status === 'Aktif' && $saya->bolehBerikan($h), // false = hanya tampil bila memang peran akun itu
     ])->filter(fn ($h) => $semua || $h['aktif']);
     $lama = old('_modal');
   @endphp

@@ -61,6 +61,7 @@ class PenggunaController extends Controller
 
     public function resetPassword(Request $request, User $pengguna): RedirectResponse
     {
+        $this->pastikanBolehKelola($request, $pengguna);
         $data = $request->validate(
             ['password' => ['required', 'confirmed', Password::min(8)]],
             [], ['password' => 'kata sandi baru']
@@ -141,6 +142,7 @@ class PenggunaController extends Controller
         if ($pengguna->is($request->user())) {
             throw ValidationException::withMessages(['pengguna' => 'Akun Anda sendiri tidak dapat dihapus.']);
         }
+        $this->pastikanBolehKelola($request, $pengguna);
         if ($pengguna->isSuperAdmin() && $pengguna->status === 'Aktif' && User::jumlahSuperAdminAktif() <= 1) {
             throw ValidationException::withMessages(['pengguna' => 'Super Admin aktif terakhir tidak dapat dihapus.']);
         }
@@ -149,5 +151,11 @@ class PenggunaController extends Controller
         $pengguna->delete(); // jejak di arsip surat/log/tanggapan tetap ada (user_id → null)
 
         return redirect()->route('pengguna.index')->with('sukses', "Pengguna {$nama} berhasil dihapus.");
+    }
+
+    private function pastikanBolehKelola(Request $request, User $pengguna): void
+    {
+        abort_unless($request->user()->bolehKelola($pengguna), 403,
+            'Akun ini memiliki izin yang lebih tinggi dari Anda. Hanya Super Admin yang dapat mengelolanya.');
     }
 }

@@ -235,6 +235,7 @@
           <!-- Kolom kiri -->
           <div class="col-12 col-xl-8">
 
+            @if ($terbaru)
             <!-- Penduduk terbaru -->
             <div class="card mb-3">
               <div class="card-header">
@@ -269,8 +270,8 @@
                             </div>
                           </div>
                         </td>
-                        <td class="mono">{{ $p->nik }}</td>
-                        <td class="mono">{{ $p->no_kk ?? '-' }}</td>
+                        <td class="mono">{{ $p->nik_tersamar ?? '-' }}</td>
+                        <td class="mono">{{ \App\Models\Penduduk::samarkanNik($p->no_kk) ?? '-' }}</td>
                         <td>{{ $p->dusun ?? '-' }}</td>
                         <td><span class="badge-soft {{ $badgeStatus[$p->status_dasar] ?? 'is-inactive' }}">{{ ucfirst($p->status_dasar) }}</span></td>
                         <td class="text-end">
@@ -292,6 +293,8 @@
                 </table>
               </div>
             </div>
+
+            @endif
 
             <!-- Aksi cepat -->
             <div class="card mb-3">
@@ -320,6 +323,7 @@
               </div>
             </div>
 
+            @if ($aktivitas)
             <!-- Aktivitas terbaru -->
             <div class="card">
               <div class="card-header">
@@ -342,11 +346,13 @@
                 @endif
               </div>
             </div>
+            @endif
           </div>
 
           <!-- Panel kanan -->
           <div class="col-12 col-xl-4">
 
+            @if ($permohonan)
             <!-- Permohonan surat yang perlu ditindaklanjuti -->
             <div class="card mb-3">
               <div class="card-header">
@@ -371,6 +377,8 @@
                 @endif
               </div>
             </div>
+
+            @endif
 
             <!-- Informasi desa -->
             <div class="card">

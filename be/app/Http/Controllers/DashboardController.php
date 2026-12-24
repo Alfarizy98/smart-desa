@@ -66,7 +66,13 @@ class DashboardController extends Controller
             'pct_perempuan' => $total ? round($perempuan / $total * 100, 1) : 0,
         ];
 
-        $permohonan = PermohonanSurat::whereIn('status', self::PERMOHONAN_TERBUKA)
+        // Data pribadi (nama, NIK) hanya untuk yang berizin di modulnya; angka ringkasan untuk semua
+        $user = $request->user();
+        $lihatPenduduk = $user->can('penduduk.lihat');
+        $lihatArsip = $user->can('surat_arsip.lihat');
+        $lihatPermohonan = $user->can('surat_permohonan.lihat');
+
+        $permohonan = ! $lihatPermohonan ? null : PermohonanSurat::whereIn('status', self::PERMOHONAN_TERBUKA)
             ->orderBy('tanggal_kirim')->limit(5)->get();
 
         return view('dashboard.index', [
@@ -75,8 +81,8 @@ class DashboardController extends Controller
             'stat' => $stat,
             'pendidikan' => $this->pendidikan(),
             'pekerjaan' => $this->pekerjaan($total),
-            'terbaru' => Penduduk::with('wilayahRt.parent.parent')->latest('id')->limit(6)->get(),
-            'aktivitas' => $this->aktivitas(),
+            'terbaru' => ! $lihatPenduduk ? null : Penduduk::with('wilayahRt.parent.parent')->latest('id')->limit(6)->get(),
+            'aktivitas' => $lihatPenduduk || $lihatArsip ? $this->aktivitas($lihatPenduduk, $lihatArsip) : null,
             'permohonan' => $permohonan,
             // Kode OTP hanya untuk petugas yang boleh memprosesnya, bukan peran lihat-saja
             'mintaOtp' => $request->user()->can('warga_akun.ubah') && app(\App\Contracts\PengirimPesan::class)->lewatPetugas()
@@ -153,7 +159,7 @@ class DashboardController extends Controller
     }
 
     /** Linimasa gabungan: peristiwa penduduk, penduduk baru, dan surat — 6 terbaru. */
-    private function aktivitas(): Collection
+    private function aktivitas(bool $penduduk, bool $arsip): Collection
     {
         $ikon = [
             'lahir' => ['bi-balloon-heart', 'var(--sd-accent-rose)', 'Kelahiran dicatat'],
@@ -163,7 +169,7 @@ class DashboardController extends Controller
             'ubah_data' => ['bi-house-heart', 'var(--sd-accent-blue)', 'Kartu Keluarga diperbarui'],
         ];
 
-        $log = LogPenduduk::with('penduduk')->latest('id')->limit(6)->get()->map(fn ($l) => [
+        $log = ($penduduk ? LogPenduduk::with('penduduk')->latest('id')->limit(6)->get() : collect())->map(fn ($l) => [
             'waktu' => $l->created_at,
             'ikon' => $ikon[$l->peristiwa][0] ?? 'bi-pencil-square',
             'warna' => $ikon[$l->peristiwa][1] ?? 'var(--sd-accent-purple)',
@@ -171,7 +177,7 @@ class DashboardController extends Controller
             'isi' => trim(($l->penduduk?->nama ? $l->penduduk->nama.' — ' : '').$l->keterangan, ' —'),
         ]);
 
-        $baru = Penduduk::latest('id')->limit(6)->get()->map(fn ($p) => [
+        $baru = ($penduduk ? Penduduk::latest('id')->limit(6)->get() : collect())->map(fn ($p) => [
             'waktu' => $p->created_at,
             'ikon' => 'bi-person-plus',
             'warna' => 'var(--sd-primary)',
@@ -179,7 +185,7 @@ class DashboardController extends Controller
             'isi' => $p->nama.($p->dusun ? ' — '.$p->dusun : ''),
         ]);
 
-        $surat = Surat::latest('id')->limit(6)->get()->map(fn ($s) => [
+        $surat = ($arsip ? Surat::latest('id')->limit(6)->get() : collect())->map(fn ($s) => [
             'waktu' => $s->created_at,
             'ikon' => 'bi-envelope-paper',
             'warna' => 'var(--sd-accent-amber)',
@@ -187,7 +193,8 @@ class DashboardController extends Controller
             'isi' => $s->nama_surat.($s->no_surat ? ' #'.$s->no_surat : '').' — '.$s->nama_pemohon,
         ]);
 
-        return $log->concat($baru)->concat($surat)
+        // toBase: hasil map() Eloquent yang kosong tetap koleksi Eloquent
+        return $log->toBase()->concat($baru)->concat($surat)
             ->filter(fn ($a) => $a['waktu'])
             ->sortByDesc(fn ($a) => $a['waktu']->getTimestamp())
             ->take(6)->values();

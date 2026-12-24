@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\HakAkses;
 use App\Support\PetaIzin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -78,6 +79,21 @@ class PetaIzinTest extends TestCase
         $this->get(route('penduduk.index'))->assertOk();
         $this->get(route('penduduk.create'))->assertForbidden();
         $this->post(route('penduduk.store'), [])->assertForbidden();
+    }
+
+    public function test_cari_penduduk_hanya_untuk_modul_yang_memakainya(): void
+    {
+        $jdih = $this->buatPeran('Petugas JDIH', ['jdih' => ['lihat', 'tambah'], 'surat_permohonan' => ['lihat']]);
+        $this->actingAs($this->buatPengguna($jdih, ['username' => 'jdih']));
+        $this->getJson(route('penduduk.cari', ['q' => 'a', 'detail' => 1]))->assertForbidden();
+
+        foreach (PetaIzin::SALAH_SATU['penduduk.cari'] as $i => $izin) {
+            [$modul, $aksi] = explode('.', $izin);
+            $this->assertArrayHasKey($modul, HakAkses::daftarModul());
+            $peran = $this->buatPeran("Peran {$i}", [$modul => [$aksi]]);
+            $this->actingAs($this->buatPengguna($peran, ['username' => "staf{$i}"]));
+            $this->getJson(route('penduduk.cari', ['q' => 'a']))->assertOk();
+        }
     }
 
     public function test_gate_modul_aksi_untuk_blade(): void

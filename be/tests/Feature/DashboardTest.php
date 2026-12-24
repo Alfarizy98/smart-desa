@@ -37,6 +37,24 @@ class DashboardTest extends TestCase
             ->assertDontSee('.html"', false);
     }
 
+    public function test_data_pribadi_hanya_untuk_yang_berizin_dan_nik_disamarkan(): void
+    {
+        $p = Penduduk::latest('id')->firstOrFail();
+        $this->get('/admin')->assertOk()->assertSee('Penduduk Terbaru')
+            ->assertSee($p->nama)->assertSee($p->nik_tersamar)->assertDontSee($p->nik);
+
+        $jdih = $this->buatPeran('Petugas JDIH', ['jdih' => ['lihat']]);
+        $this->actingAs($this->buatPengguna($jdih, ['username' => 'jdih']));
+        $this->get('/admin')->assertOk()->assertSee('Total Penduduk')
+            ->assertDontSee('Penduduk Terbaru')->assertDontSee('Aktivitas Terbaru')->assertDontSee('perlu tindakan')
+            ->assertDontSee($p->nama)->assertDontSee('Indah Setiawan');
+
+        // Hanya arsip surat: aktivitas surat tampil, aktivitas penduduk tidak
+        $arsip = $this->buatPeran('Petugas Arsip', ['surat_arsip' => ['lihat']]);
+        $this->actingAs($this->buatPengguna($arsip, ['username' => 'arsip']));
+        $this->get('/admin')->assertOk()->assertSee('Surat dibuat')->assertDontSee('Penduduk terdaftar')->assertDontSee('Penduduk Terbaru');
+    }
+
     public function test_penduduk_mati_dan_non_warga_tidak_dihitung(): void
     {
         $awal = Penduduk::where('status_dasar', 'hidup')->count();

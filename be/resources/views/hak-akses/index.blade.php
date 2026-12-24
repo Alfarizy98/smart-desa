@@ -95,10 +95,10 @@
                     <td><span class="badge-soft {{ $h->status === 'Aktif' ? 'is-active' : 'is-inactive' }}">{{ $h->status }}</span></td>
                     <td class="text-end">
                       <div class="row-actions">
-                        @can('pengguna.ubah')
+                        @if (auth()->user()->can('pengguna.ubah') && auth()->user()->bolehBerikan($h))
                           <button type="button" class="btn btn-ghost" title="Ubah" aria-label="Ubah hak akses {{ $h->nama }}" data-bs-toggle="modal" data-bs-target="#editHakModal" data-hak="{{ json_encode($data) }}"><i class="bi bi-pencil text-warning"></i></button>
-                        @endcan
-                        @can('pengguna.hapus')
+                        @endif
+                        @if (auth()->user()->can('pengguna.hapus') && auth()->user()->bolehBerikan($h))
                           @if ($h->inti)
                             <button type="button" class="btn btn-ghost is-disabled" title="Hak akses inti, tidak dapat dihapus" aria-label="Hapus hak akses {{ $h->nama }} (dinonaktifkan)" tabindex="-1" aria-disabled="true"><i class="bi bi-trash text-danger"></i></button>
                           @elseif ($h->pengguna_count)
@@ -106,7 +106,7 @@
                           @else
                             <button type="button" class="btn btn-ghost" title="Hapus" aria-label="Hapus hak akses {{ $h->nama }}" data-bs-toggle="modal" data-bs-target="#deleteHakModal" data-action="{{ route('hak-akses.destroy', $h) }}" data-nama="{{ $h->nama }}"><i class="bi bi-trash text-danger"></i></button>
                           @endif
-                        @endcan
+                        @endif
                       </div>
                     </td>
                   </tr>

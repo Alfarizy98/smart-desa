@@ -83,6 +83,34 @@ class User extends Authenticatable
         return (bool) $this->hakAkses?->boleh($modul, $aksi);
     }
 
+    /** Semua izin di matriks $izin juga dimiliki akun ini. */
+    public function mencakupIzin(?array $izin): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+        $punya = $this->izinEfektif();
+        foreach ($izin ?? [] as $modul => $aksi) {
+            if (array_diff((array) $aksi, $punya[$modul] ?? [])) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** Boleh memakai/mengelola peran ini: bukan Super Admin dan izinnya tidak melebihi izin sendiri. */
+    public function bolehBerikan(HakAkses $peran): bool
+    {
+        return $this->isSuperAdmin() || (! $peran->inti && $this->mencakupIzin($peran->izin));
+    }
+
+    /** Boleh mengubah/mereset/menghapus akun ini: akun yang izinnya lebih tinggi tidak bisa disentuh. */
+    public function bolehKelola(User $target): bool
+    {
+        return $this->isSuperAdmin() || (! $target->isSuperAdmin() && $this->mencakupIzin($target->izinEfektif()));
+    }
+
     public function getInisialAttribute(): string
     {
         $nama = trim(preg_replace('/^(H|Hj|Dr|Ir)\.\s*/i', '', (string) strtok((string) $this->name, ',')));

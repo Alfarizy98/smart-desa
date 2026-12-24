@@ -98,19 +98,23 @@ class PenggunaTest extends TestCase
 
     public function test_super_admin_aktif_terakhir_dilindungi(): void
     {
-        // Admin kedua (operator berizin penuh pengguna) mencoba menurunkan satu-satunya Super Admin.
-        $kelola = $this->buatPeran('Pengelola', ['pengguna' => ['lihat', 'tambah', 'ubah', 'hapus']]);
-        $pengelola = $this->buatPengguna($kelola, ['username' => 'pengelola']);
-        $this->actingAs($pengelola);
-
         $data = ['nama' => 'Admin Uji', 'username' => 'uji.admin', 'email' => $this->admin->email,
                  'hak_akses_id' => $this->operator->id, 'status' => 'Aktif'];
+
+        // Satu-satunya Super Admin tidak bisa menurunkan / menghapus dirinya.
         $this->put(route('pengguna.update', $this->admin), $data)->assertSessionHasErrors('hak_akses_id');
         $this->delete(route('pengguna.destroy', $this->admin))->assertSessionHasErrors('pengguna');
         $this->assertModelExists($this->admin);
 
-        // Bila ada Super Admin lain, boleh.
-        $this->buatPengguna($this->admin->hakAkses, ['username' => 'admin.dua']);
+        // Pengelola pengguna (bukan Super Admin) tidak boleh menyentuh Super Admin sama sekali.
+        $kelola = $this->buatPeran('Pengelola', ['pengguna' => ['lihat', 'tambah', 'ubah', 'hapus'], 'penduduk' => ['lihat', 'tambah']]);
+        $this->actingAs($this->buatPengguna($kelola, ['username' => 'pengelola']));
+        $this->put(route('pengguna.update', $this->admin), $data)->assertForbidden();
+        $this->delete(route('pengguna.destroy', $this->admin))->assertForbidden();
+        $this->assertTrue($this->admin->fresh()->isSuperAdmin());
+
+        // Super Admin lain boleh menurunkannya.
+        $this->actingAs($this->buatPengguna($this->admin->hakAkses, ['username' => 'admin.dua']));
         $this->put(route('pengguna.update', $this->admin), $data)->assertSessionHasNoErrors();
         $this->assertFalse($this->admin->fresh()->isSuperAdmin());
     }
@@ -173,6 +177,41 @@ class PenggunaTest extends TestCase
         $this->assertNull($u->izin_khusus);
         $this->assertTrue($u->boleh('penduduk', 'tambah'));
         $this->assertFalse($u->boleh('statistik', 'lihat'));
+    }
+
+    public function test_pengelola_tidak_bisa_naik_menjadi_atau_mengambil_alih_super_admin(): void
+    {
+        $kelola = $this->buatPeran('Pengelola', ['pengguna' => ['lihat', 'tambah', 'ubah', 'hapus'], 'jdih' => ['lihat']]);
+        $jdih = $this->buatPeran('Petugas JDIH', ['jdih' => ['lihat']]);
+        $this->buatPengguna($this->admin->hakAkses, ['username' => 'super.dua', 'name' => 'Super Dua']);
+        $kuat = $this->buatPengguna($this->operator, ['username' => 'kuat', 'name' => 'Staf Kuat']);
+        // Izin khusus yang lebih luas dari grupnya ikut dihitung
+        $khusus = $this->buatPengguna($jdih, ['username' => 'khusus', 'izin_khusus' => ['penduduk' => ['lihat']]]);
+        $this->actingAs($this->buatPengguna($kelola, ['username' => 'pengelola']));
+        $sandi = ['password' => 'sandibaru99', 'password_confirmation' => 'sandibaru99'];
+
+        foreach ([$this->admin->hak_akses_id, $this->operator->id] as $peran) {
+            $this->post(route('pengguna.store'), $this->input(['hak_akses_id' => $peran]))->assertSessionHasErrors('hak_akses_id');
+        }
+        $this->assertDatabaseMissing('users', ['username' => 'siti.nurjanah']);
+
+        foreach ([$this->admin, $kuat, $khusus] as $target) {
+            $lama = $target->password;
+            $this->put(route('pengguna.reset-password', $target), $sandi)->assertForbidden();
+            $this->put(route('pengguna.update', $target), ['nama' => 'X', 'username' => 'x.y', 'email' => 'x@desa.id', 'hak_akses_id' => $jdih->id, 'status' => 'Aktif'])->assertForbidden();
+            $this->delete(route('pengguna.destroy', $target))->assertForbidden();
+            $this->assertSame($lama, $target->fresh()->password);
+        }
+
+        // Akun yang izinnya tidak melebihi miliknya tetap bisa dikelola, tapi tidak bisa dinaikkan
+        $this->post(route('pengguna.store'), $this->input(['hak_akses_id' => $jdih->id]))->assertSessionHasNoErrors();
+        $siti = User::where('username', 'siti.nurjanah')->firstOrFail();
+        $ubah = ['nama' => 'Siti', 'username' => 'siti.nurjanah', 'email' => 'siti@desa.id', 'status' => 'Aktif'];
+        $this->put(route('pengguna.update', $siti), $ubah + ['hak_akses_id' => $this->admin->hak_akses_id])->assertSessionHasErrors('hak_akses_id');
+        $this->put(route('pengguna.update', $siti), $ubah + ['hak_akses_id' => $jdih->id])->assertSessionHasNoErrors();
+        $this->put(route('pengguna.reset-password', $siti), $sandi)->assertSessionHasNoErrors();
+        $this->get(route('pengguna.index'))->assertOk()
+            ->assertDontSee('Reset kata sandi Staf Kuat')->assertSee('Reset kata sandi Siti');
     }
 
     public function test_non_super_admin_tidak_boleh_atur_hak_akses_khusus_pengguna(): void

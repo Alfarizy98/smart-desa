@@ -33,6 +33,12 @@ class CekIzin
             return $next($request);
         }
 
+        foreach (PetaIzin::SALAH_SATU[$route->getName()] ?? [] as $izin) {
+            if ($user->boleh(...explode('.', $izin))) {
+                return $next($request);
+            }
+        }
+
         $peta = PetaIzin::untuk($route);
         if (! $peta) {
             abort(403, 'Halaman ini belum terdaftar di matriks hak akses.');

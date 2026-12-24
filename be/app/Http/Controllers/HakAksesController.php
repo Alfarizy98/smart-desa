@@ -7,6 +7,7 @@ use App\Models\HakAkses;
 use App\Models\Jabatan;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -62,8 +63,10 @@ class HakAksesController extends Controller
         return redirect()->route('hak-akses.index')->with('sukses', "Hak akses {$hakAkses->nama} berhasil diperbarui.");
     }
 
-    public function destroy(HakAkses $hakAkses): RedirectResponse
+    public function destroy(Request $request, HakAkses $hakAkses): RedirectResponse
     {
+        abort_unless($request->user()->bolehBerikan($hakAkses), 403,
+            'Hak akses ini memiliki izin yang melebihi izin Anda. Hanya Super Admin yang dapat menghapusnya.');
         if ($hakAkses->inti) {
             throw ValidationException::withMessages(['hak_akses' => 'Hak akses inti (Super Admin) tidak dapat dihapus.']);
         }

@@ -68,7 +68,7 @@ class HakAksesTest extends TestCase
 
     public function test_tidak_bisa_mengunci_diri_lewat_peran_sendiri(): void
     {
-        $kelola = $this->buatPeran('Pengelola', ['pengguna' => ['lihat', 'ubah']]);
+        $kelola = $this->buatPeran('Pengelola', ['pengguna' => ['lihat', 'ubah'], 'penduduk' => ['lihat']]);
         $this->actingAs($this->buatPengguna($kelola, ['username' => 'pengelola']));
 
         $this->put(route('hak-akses.update', $kelola), ['nama' => 'Pengelola', 'status' => 'Nonaktif', 'perm' => ['pengguna' => ['lihat', 'ubah']]])
@@ -78,6 +78,30 @@ class HakAksesTest extends TestCase
         $this->put(route('hak-akses.update', $kelola), ['nama' => 'Pengelola', 'status' => 'Aktif', 'perm' => ['pengguna' => ['ubah'], 'penduduk' => ['lihat']]])
             ->assertSessionHasNoErrors();
         $this->assertSame(['penduduk' => ['lihat'], 'pengguna' => ['lihat', 'ubah']], $kelola->fresh()->izin);
+    }
+
+    public function test_selain_super_admin_tidak_bisa_memberi_izin_melebihi_miliknya(): void
+    {
+        $kelola = $this->buatPeran('Pengelola', ['pengguna' => ['lihat', 'tambah', 'ubah', 'hapus'], 'jdih' => ['lihat']]);
+        $kuat = $this->buatPeran('Lebih Kuat', ['penduduk' => ['lihat', 'hapus']]);
+        $this->actingAs($this->buatPengguna($kelola, ['username' => 'pengelola']));
+
+        // Melebarkan peran sendiri & membuat peran yang lebih kuat ditolak
+        $this->put(route('hak-akses.update', $kelola), ['nama' => 'Pengelola', 'status' => 'Aktif', 'perm' => HakAkses::izinPenuh()])
+            ->assertSessionHasErrors('perm');
+        $this->post(route('hak-akses.store'), ['nama' => 'Baru', 'status' => 'Aktif', 'perm' => ['penduduk' => ['lihat']]])
+            ->assertSessionHasErrors('perm');
+        // Peran yang lebih kuat dan Super Admin tidak bisa disentuh
+        $this->put(route('hak-akses.update', $kuat), ['nama' => 'Lemah', 'status' => 'Nonaktif'])->assertForbidden();
+        $this->delete(route('hak-akses.destroy', $kuat))->assertForbidden();
+        $this->put(route('hak-akses.update', $this->admin->hak_akses_id), ['nama' => 'X', 'status' => 'Aktif'])->assertForbidden();
+        $this->assertSame('Lebih Kuat', $kuat->fresh()->nama);
+
+        // Sebatas izinnya sendiri tetap boleh
+        $this->post(route('hak-akses.store'), ['nama' => 'Petugas JDIH', 'status' => 'Aktif', 'perm' => ['jdih' => ['lihat']]])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('hak_akses', ['nama' => 'Petugas JDIH']);
+        $this->get(route('hak-akses.index'))->assertOk()->assertDontSee('Ubah hak akses Lebih Kuat')->assertSee('Ubah hak akses Petugas JDIH');
     }
 
     public function test_grup_hak_akses_berdasarkan_jabatan_bisa_dicustom(): void

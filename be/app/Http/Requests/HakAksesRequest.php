@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\HakAkses;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -10,13 +11,18 @@ use Illuminate\Validation\Validator;
 /**
  * Tambah/Ubah hak akses + matriks izin perm[<modul>][] = lihat|tambah|ubah|hapus.
  * Peran inti (Super Admin) selalu Aktif & berizin penuh (matriksnya diabaikan).
+ * Selain Super Admin hanya bisa mengelola peran & memberi izin sebatas izinnya sendiri.
  * Peran milik akun sendiri tidak bisa dinonaktifkan / dicabut izin kelola penggunanya.
  */
 class HakAksesRequest extends FormRequest
 {
-    public function authorize(): bool
+    public function authorize(): Response
     {
-        return true;
+        $hak = $this->route('hakAkses');
+
+        return ! $hak instanceof HakAkses || $this->user()->bolehBerikan($hak)
+            ? Response::allow()
+            : Response::deny('Hak akses ini memiliki izin yang melebihi izin Anda. Hanya Super Admin yang dapat mengubahnya.');
     }
 
     public function rules(): array
@@ -50,6 +56,10 @@ class HakAksesRequest extends FormRequest
                 if (! isset(HakAkses::daftarModul()[$modul])) {
                     $v->errors()->add('perm', "Modul \"{$modul}\" tidak dikenal.");
                 }
+            }
+
+            if (! $this->user()->mencakupIzin(HakAkses::normalisasiIzin($this->input('perm', [])))) {
+                $v->errors()->add('perm', 'Anda hanya bisa memberikan izin yang Anda miliki sendiri.');
             }
 
             /** @var HakAkses|null $hak */
