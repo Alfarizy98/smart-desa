@@ -24,6 +24,7 @@ class WargaAkunController extends Controller
                 ->when($q !== '', fn ($x) => $x->where(fn ($w) => $w->where('nik', 'like', "%{$q}%")->orWhere('nama_pendaftar', 'like', "%{$q}%")
                     ->orWhereHas('penduduk', fn ($p) => $p->withoutGlobalScope(WargaScope::class)->where('nama', 'like', "%{$q}%"))))
                 ->orderByRaw('case when status = ? then 0 else 1 end', [WargaAkun::MENUNGGU])
+                ->orderByRaw('case when verifikasi_diajukan_at is null then 1 else 0 end')
                 ->latest('diminta_at')->latest('id')->paginate(25)->withQueryString(),
             'stats' => WargaAkun::stats(),
             'lewatPetugas' => app(PengirimPesan::class)->lewatPetugas(),
@@ -37,6 +38,9 @@ class WargaAkunController extends Controller
         if ($wargaAkun->status === WargaAkun::DIBLOKIR) {
             return back()->with('gagal', 'Akun yang diblokir tidak bisa dibuatkan kode.');
         }
+        if ($wargaAkun->terdaftar() && ! $wargaAkun->terverifikasi()) {
+            return back()->with('gagal', 'Akun ini menunggu verifikasi petugas dan belum memerlukan kode.');
+        }
         $this->simpanAman(fn () => $wargaAkun->buatOtp($wargaAkun->terverifikasi() ? WargaAkun::OTP_SANDI : WargaAkun::OTP_DAFTAR), 'akun warga');
 
         return back()->with('sukses', "Kode baru untuk {$wargaAkun->nama} sudah dibuat.");
@@ -45,9 +49,9 @@ class WargaAkunController extends Controller
     public function status(Request $request, WargaAkun $wargaAkun): RedirectResponse
     {
         $a = $wargaAkun;
-        // Pendaftar yang belum memasukkan OTP belum bisa diputuskan petugas
+        // Pendaftar yang belum memasukkan OTP maupun mengajukan verifikasi belum bisa diputuskan
         $boleh = match (true) {
-            ! $a->terverifikasi() => [],
+            ! $a->terdaftar() => [],
             $a->status === WargaAkun::MENUNGGU => [WargaAkun::AKTIF, WargaAkun::DITOLAK],
             $a->status === WargaAkun::AKTIF => [WargaAkun::DIBLOKIR],
             $a->status === WargaAkun::DIBLOKIR => [WargaAkun::AKTIF],
@@ -69,6 +73,9 @@ class WargaAkunController extends Controller
                 return back()->with('gagal', "Belum ada penduduk berstatus hidup dengan NIK {$a->nik}. Perbaiki atau tambahkan datanya di Data Penduduk, lalu setujui lagi.");
             }
             $isi['penduduk_id'] = $p->id;
+        }
+        if ($d['status'] === WargaAkun::AKTIF) {
+            $isi['terverifikasi_at'] = $a->terverifikasi_at ?? now(); // identitas diperiksa petugas
         }
         $menunggu = $a->status === WargaAkun::MENUNGGU;
         $this->simpanAman(fn () => $a->forceFill($isi)->save(), 'akun warga');

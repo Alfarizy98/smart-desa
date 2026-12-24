@@ -25,8 +25,8 @@ class PengaturanWargaTest extends TestCase
     {
         parent::setUp();
         $this->seed(IdentitasDesaSeeder::class);
-        Penduduk::create(['nama' => 'Siti Aminah', 'nik' => '3203015708900002', 'no_kk' => '3203010101100001', 'tanggal_lahir' => '1990-08-17']);
-        $a = (new WargaAkun)->forceFill(['nik' => '3203015708900002', 'nama_pendaftar' => 'Siti Aminah', 'tanggal_lahir' => '1990-08-17',
+        Penduduk::create(['nama' => 'Siti Aminah', 'nik' => '3203015708900002', 'no_kk' => '3203010101100001', 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-08-17']);
+        $a = (new WargaAkun)->forceFill(['nik' => '3203015708900002', 'nama_pendaftar' => 'Siti Aminah', 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-08-17',
             'no_hp' => '08123456789', 'diminta_at' => now(), 'sandi' => 'x']);
         $a->selesaikanPendaftaran();
         $a->forceFill(['sandi' => Hash::make('lama1234')])->save();

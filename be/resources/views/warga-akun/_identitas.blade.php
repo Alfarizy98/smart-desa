@@ -9,8 +9,11 @@
   @if (! $p)
     <div class="text-danger small"><i class="bi bi-exclamation-triangle"></i> NIK tidak ditemukan pada penduduk berstatus hidup.</div>
   @else
-    @if (mb_strtolower(trim($a->nama_pendaftar)) !== mb_strtolower(trim($p->nama)))
+    @if (! \App\Models\WargaAkun::samaTeks($a->nama_pendaftar, $p->nama))
       <div class="text-danger small"><i class="bi bi-exclamation-triangle"></i> Mengisi nama "{{ $a->nama_pendaftar }}", di data desa "{{ $p->nama }}"</div>
+    @endif
+    @if ($a->tempat_lahir && ! \App\Models\WargaAkun::samaTeks($a->tempat_lahir, $p->tempat_lahir))
+      <div class="text-danger small"><i class="bi bi-exclamation-triangle"></i> Tempat lahir diisi "{{ $a->tempat_lahir }}", di data desa {{ $p->tempat_lahir ? '"'.$p->tempat_lahir.'"' : 'kosong' }}</div>
     @endif
     @if ($a->tanggal_lahir && $a->tanggal_lahir->toDateString() !== $p->tanggal_lahir?->toDateString())
       <div class="text-danger small"><i class="bi bi-exclamation-triangle"></i> Tanggal lahir diisi {{ $a->tanggal_lahir->format('d-m-Y') }}, di data desa {{ $p->tanggal_lahir?->format('d-m-Y') ?? 'kosong' }}</div>

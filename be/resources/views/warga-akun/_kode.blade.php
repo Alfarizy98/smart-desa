@@ -9,7 +9,7 @@
   @elseif ($a->otp)
     <span class="badge-soft is-inactive">{{ $a->otp_gagal >= \App\Models\WargaAkun::MAKS_OTP_GAGAL ? 'Kode hangus (5× salah)' : 'Kode kedaluwarsa' }}</span>
   @endif
-  @if ($a->status !== \App\Models\WargaAkun::DIBLOKIR && ! $a->otpBerlaku())
+  @if ($a->status !== \App\Models\WargaAkun::DIBLOKIR && ! $a->otpBerlaku() && ($a->terverifikasi() || ! $a->terdaftar()))
     <form method="post" action="{{ route('warga-akun.kode', $a) }}">@csrf @method('PUT')
       <button type="submit" class="btn btn-ghost btn-sm">{{ $a->terverifikasi() ? 'Buat kode ganti kata sandi' : 'Buat kode baru' }}</button>
     </form>

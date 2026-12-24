@@ -12,13 +12,18 @@
 
 @section('isi')
   <h1>Data diri</h1>
-  <p class="ws-akun__ket">Isi sesuai KTP. NIK dan tanggal lahir dicocokkan dengan data desa. NIK Anda <strong>{{ $nik }}</strong>. <a class="ws-tautan" href="{{ route('web.mandiri.daftar') }}">Ubah NIK</a></p>
+  <p class="ws-akun__ket">Isi sesuai KTP. NIK, nama, tempat dan tanggal lahir dicocokkan dengan data desa. NIK Anda <strong>{{ $nik }}</strong>. <a class="ws-tautan" href="{{ route('web.mandiri.daftar') }}">Ubah NIK</a></p>
   <form method="post" action="{{ route('web.mandiri.daftar.data') }}" class="ws-form" data-layanan-form>
     @csrf
     <div class="mb-3">
-      <label class="form-label" for="wmNama">Nama lengkap</label>
+      <label class="form-label" for="wmNama">Nama lengkap sesuai KTP</label>
       <input type="text" class="form-control @error('nama') is-invalid @enderror" id="wmNama" name="nama" value="{{ old('nama') }}" maxlength="150" autocomplete="name" required />
       <x-ferr for="nama" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label" for="wmTempat">Tempat lahir</label>
+      <input type="text" class="form-control @error('tempat_lahir') is-invalid @enderror" id="wmTempat" name="tempat_lahir" value="{{ old('tempat_lahir') }}" maxlength="100" required />
+      <x-ferr for="tempat_lahir" />
     </div>
     <div class="mb-3">
       <label class="form-label" for="wmLahir">Tanggal lahir</label>
@@ -35,12 +40,12 @@
     </div>
     <fieldset class="mb-3">
       <legend class="form-label">Kirim kode OTP ke</legend>
-      <div class="form-check"><input class="form-check-input" type="radio" name="kanal" id="wmKanalHp" value="hp" @checked(old('kanal', 'hp') === 'hp') /><label class="form-check-label" for="wmKanalHp">No. HP (WhatsApp)</label></div>
-      <div class="form-check"><input class="form-check-input" type="radio" name="kanal" id="wmKanalEmail" value="email" @checked(old('kanal') === 'email') data-perlu="#wmEmail" /><label class="form-check-label" for="wmKanalEmail">Email</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="kanal" id="wmKanalHp" value="hp" @checked(old('kanal', 'hp') === 'hp') /><label class="form-check-label" for="wmKanalHp">WhatsApp (ke no. HP)</label></div>
+      <div class="form-check"><input class="form-check-input" type="radio" name="kanal" id="wmKanalEmail" value="email" @checked(old('kanal') === 'email') /><label class="form-check-label" for="wmKanalEmail">Email</label></div>
     </fieldset>
     <div class="mb-3">
-      <label class="form-label" for="wmEmail">Email <span>(wajib bila OTP lewat email)</span></label>
-      <input type="email" class="form-control @error('email') is-invalid @enderror" id="wmEmail" name="email" value="{{ old('email') }}" maxlength="150" autocomplete="email" />
+      <label class="form-label" for="wmEmail">Email</label>
+      <input type="email" class="form-control @error('email') is-invalid @enderror" id="wmEmail" name="email" value="{{ old('email') }}" maxlength="150" autocomplete="email" required />
       <x-ferr for="email" />
     </div>
     @include('web.mandiri._sandi-baru')
@@ -52,4 +57,36 @@
     @error('otp')<div class="alert alert-danger" role="alert">{{ $message }}</div>@enderror
     <button type="submit" class="ws-btn ws-btn--primary">Daftar &amp; Minta Kode OTP</button>
   </form>
+
+  @if (session('tidak_cocok'))
+    <div class="modal fade" id="wmTidakCocok" tabindex="-1" aria-labelledby="wmTidakCocokJudul" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title h5" id="wmTidakCocokJudul">Data Anda belum cocok</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-0">Data yang Anda isi tidak sama dengan data di desa, jadi kode OTP belum dikirim. Periksa kembali isian Anda, atau ajukan verifikasi agar petugas memeriksanya.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="ws-btn ws-btn--outline" data-bs-dismiss="modal">Perbaiki Data</button>
+            <form method="post" action="{{ route('web.mandiri.daftar.verifikasi') }}">
+              @csrf
+              <button type="submit" class="ws-btn ws-btn--primary">Ajukan Verifikasi</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  @endif
 @endsection
+
+@push('scripts')
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const el = document.getElementById('wmTidakCocok');
+      if (el && window.bootstrap) bootstrap.Modal.getOrCreateInstance(el).show();
+    });
+  </script>
+@endpush

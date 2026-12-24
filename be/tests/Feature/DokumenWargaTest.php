@@ -41,8 +41,8 @@ class DokumenWargaTest extends TestCase
 
     private function buatAkun(string $nama, string $nik, string $kk): WargaAkun
     {
-        Penduduk::create(['nama' => $nama, 'nik' => $nik, 'no_kk' => $kk, 'tanggal_lahir' => '1990-01-01']);
-        $a = (new WargaAkun)->forceFill(['nik' => $nik, 'nama_pendaftar' => $nama, 'tanggal_lahir' => '1990-01-01',
+        Penduduk::create(['nama' => $nama, 'nik' => $nik, 'no_kk' => $kk, 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-01-01']);
+        $a = (new WargaAkun)->forceFill(['nik' => $nik, 'nama_pendaftar' => $nama, 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-01-01',
             'no_hp' => '0812'.substr($nik, -7), 'diminta_at' => now(), 'sandi' => 'x']);
         $a->selesaikanPendaftaran();
 

@@ -33,8 +33,8 @@ class PesanWargaTest extends TestCase
 
     private function buatAkun(string $nama, string $nik, string $hp): WargaAkun
     {
-        Penduduk::create(['nama' => $nama, 'nik' => $nik, 'no_kk' => substr($nik, 0, 15).'1', 'tanggal_lahir' => '1990-01-01']);
-        $a = (new WargaAkun)->forceFill(['nik' => $nik, 'nama_pendaftar' => $nama, 'tanggal_lahir' => '1990-01-01',
+        Penduduk::create(['nama' => $nama, 'nik' => $nik, 'no_kk' => substr($nik, 0, 15).'1', 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-01-01']);
+        $a = (new WargaAkun)->forceFill(['nik' => $nik, 'nama_pendaftar' => $nama, 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-01-01',
             'no_hp' => $hp, 'diminta_at' => now(), 'sandi' => 'x']);
         $a->selesaikanPendaftaran();
 

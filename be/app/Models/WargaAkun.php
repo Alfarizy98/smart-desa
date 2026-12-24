@@ -14,9 +14,11 @@ use Illuminate\Support\Facades\Hash;
 /**
  * Akun warga Layanan Mandiri (guard "warga"): masuk dengan NIK + PIN 6 digit (kolom sandi, di-hash).
  *
- * terverifikasi_at kosong = OTP pendaftaran belum dimasukkan; baris itu belum "memiliki" NIK
- * maupun no. HP-nya dan boleh ditimpa pendaftaran baru. Setelah OTP benar: data cocok → Aktif,
- * tidak cocok → Menunggu Verifikasi (diperiksa petugas).
+ * NIK, nama, tempat dan tanggal lahir dicocokkan SEBELUM OTP dibuat. Cocok → OTP → Aktif.
+ * Tidak cocok → tanpa OTP; warga bisa mengajukan verifikasi (Menunggu Verifikasi, diperiksa petugas).
+ *
+ * terverifikasi_at = kontak terbukti lewat OTP, atau identitas disetujui petugas. Selama kosong,
+ * baris itu belum "memiliki" no. HP-nya. Baris yang belum OTP dan belum diajukan boleh ditimpa.
  */
 class WargaAkun extends Authenticatable
 {
@@ -34,6 +36,7 @@ class WargaAkun extends Authenticatable
         'diminta_at' => 'datetime',
         'login_terakhir' => 'datetime',
         'terverifikasi_at' => 'datetime',
+        'verifikasi_diajukan_at' => 'datetime',
         'setuju_pada' => 'datetime',
         'tanggal_lahir' => 'date',
     ];
@@ -93,10 +96,16 @@ class WargaAkun extends Authenticatable
         return $this->terverifikasi_at !== null;
     }
 
-    /** NIK ini masih bebas didaftarkan? (belum ber-OTP, atau pendaftarannya ditolak) */
+    /** Pendaftarannya sudah masuk: OTP benar, atau diajukan ke petugas. */
+    public function terdaftar(): bool
+    {
+        return $this->terverifikasi() || $this->verifikasi_diajukan_at !== null;
+    }
+
+    /** NIK ini masih bebas didaftarkan? (pendaftaran belum selesai, atau sudah ditolak) */
     public function bolehDitimpa(): bool
     {
-        return $this->status !== self::DIBLOKIR && (! $this->terverifikasi() || $this->status === self::DITOLAK);
+        return $this->status !== self::DIBLOKIR && (! $this->terdaftar() || $this->status === self::DITOLAK);
     }
 
     public function isAktif(): bool
@@ -109,16 +118,27 @@ class WargaAkun extends Authenticatable
     {
         return match ($this->status) {
             self::AKTIF => $this->isAktif(),
-            self::MENUNGGU, self::DITOLAK => $this->terverifikasi(),
+            self::MENUNGGU, self::DITOLAK => $this->terdaftar(),
             default => false,
         };
     }
 
-    /** Penduduk hidup dengan NIK akun ini; $tepat = tanggal lahirnya juga harus sama. */
+    /** Penduduk hidup dengan NIK akun ini; $tepat = nama, tempat & tanggal lahirnya juga harus sama. */
     public function cariPenduduk(bool $tepat = true): ?Penduduk
     {
-        return Penduduk::semua()->where('nik', $this->nik)->where('status_dasar', 'hidup')
+        $p = Penduduk::semua()->where('nik', $this->nik)->where('status_dasar', 'hidup')
             ->when($tepat, fn ($q) => $q->whereDate('tanggal_lahir', $this->tanggal_lahir?->toDateString()))->first();
+
+        return ! $tepat || ($p && self::samaTeks($this->nama_pendaftar, $p->nama) && self::samaTeks($this->tempat_lahir, $p->tempat_lahir))
+            ? $p : null;
+    }
+
+    /** Sama tanpa memandang huruf besar/kecil, spasi, dan tanda baca. Isian kosong tidak pernah cocok. */
+    public static function samaTeks(?string $a, ?string $b): bool
+    {
+        $baku = fn (?string $s) => preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower((string) $s));
+
+        return $baku($a) !== '' && $baku($a) === $baku($b);
     }
 
     /** OTP pendaftaran benar: cocokkan dengan data desa, lalu Aktif atau Menunggu Verifikasi. */
@@ -215,10 +235,10 @@ class WargaAkun extends Authenticatable
         return $q->whereNotNull('otp')->where('otp_kedaluwarsa', '>', now())->where('otp_gagal', '<', self::MAKS_OTP_GAGAL);
     }
 
-    /** Sudah ber-OTP tetapi datanya belum cocok: menunggu keputusan petugas. */
+    /** Data belum cocok dan warga sudah mengajukan verifikasi: menunggu keputusan petugas. */
     public function scopePerluDiperiksa(Builder $q): Builder
     {
-        return $q->where('status', self::MENUNGGU)->whereNotNull('terverifikasi_at');
+        return $q->where('status', self::MENUNGGU)->whereNotNull('verifikasi_diajukan_at');
     }
 
     /* --------------------------------------------------------------- kontak */

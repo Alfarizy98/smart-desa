@@ -103,9 +103,9 @@ class Notifikasi
                     'ikon' => 'bi-person-badge-fill',
                     'tint' => 'tint-green',
                     'teks' => new HtmlString('<b>'.e($a->nama).'</b> '.($a->otp ? 'meminta kode OTP Layanan Mandiri' : 'menunggu verifikasi akun Layanan Mandiri')),
-                    'waktu' => $a->diminta_at,
+                    'waktu' => $w = $a->otp ? $a->diminta_at : ($a->verifikasi_diajukan_at ?? $a->diminta_at),
                     'url' => route('warga-akun.index', ['q' => $a->nik]),
-                    'baru' => ! $dibaca || $a->diminta_at->gt($dibaca),
+                    'baru' => ! $dibaca || $w->gt($dibaca),
                 ]));
         }
 

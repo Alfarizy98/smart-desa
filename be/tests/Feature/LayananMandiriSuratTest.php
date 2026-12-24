@@ -42,12 +42,12 @@ class LayananMandiriSuratTest extends TestCase
         parent::setUp();
         $this->seed(IdentitasDesaSeeder::class);
         $kk = '3203010101100001';
-        $this->warga = Penduduk::create(['nama' => 'Siti Aminah', 'nik' => '3203015708900002', 'no_kk' => $kk, 'tanggal_lahir' => '1990-08-17']);
+        $this->warga = Penduduk::create(['nama' => 'Siti Aminah', 'nik' => '3203015708900002', 'no_kk' => $kk, 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-08-17']);
         $this->anak = Penduduk::create(['nama' => 'Rafi Anak', 'nik' => '3203010101150003', 'no_kk' => $kk, 'tanggal_lahir' => '2015-01-01']);
-        $this->lain = Penduduk::create(['nama' => 'Budi Tetangga', 'nik' => '3203010101900009', 'no_kk' => '3203010101100002', 'tanggal_lahir' => '1990-01-01']);
+        $this->lain = Penduduk::create(['nama' => 'Budi Tetangga', 'nik' => '3203010101900009', 'no_kk' => '3203010101100002', 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-01-01']);
         KodeIsian::create(['kode' => 'nama_usaha', 'keterangan' => 'Nama usaha', 'tipe' => KodeIsian::MANUAL]);
         $this->usaha = $this->jenis('Keterangan Usaha', ['template_html' => '<p>[nama_usaha] [keperluan]</p>', 'estimasi' => '1 hari kerja', 'biaya' => 5000]);
-        $this->akun = (new WargaAkun)->forceFill(['nik' => $this->warga->nik, 'nama_pendaftar' => 'Siti Aminah', 'tanggal_lahir' => '1990-08-17',
+        $this->akun = (new WargaAkun)->forceFill(['nik' => $this->warga->nik, 'nama_pendaftar' => 'Siti Aminah', 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-08-17',
             'no_hp' => '08123456789', 'diminta_at' => now(), 'sandi' => 'x']);
         $this->akun->selesaikanPendaftaran();
         $this->withoutMiddleware(ThrottleRequests::class);
@@ -272,7 +272,7 @@ class LayananMandiriSuratTest extends TestCase
         $this->halamanIsi($this->usaha->id)->assertSee('value="War"', false);
 
         // Draf akun lain tidak ikut terhapus / terlihat
-        $b = (new WargaAkun)->forceFill(['nik' => $this->lain->nik, 'nama_pendaftar' => 'Budi', 'tanggal_lahir' => '1990-01-01', 'no_hp' => '0899999999', 'diminta_at' => now(), 'sandi' => 'y']);
+        $b = (new WargaAkun)->forceFill(['nik' => $this->lain->nik, 'nama_pendaftar' => 'Budi Tetangga', 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-01-01', 'no_hp' => '0899999999', 'diminta_at' => now(), 'sandi' => 'y']);
         $b->selesaikanPendaftaran();
         $b->draf()->create(['jenis_surat_id' => $this->usaha->id, 'keperluan' => 'Rahasia Budi']);
         $this->halamanIsi($this->usaha->id)->assertDontSee('Rahasia Budi');

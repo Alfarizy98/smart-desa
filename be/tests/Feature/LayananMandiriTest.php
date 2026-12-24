@@ -40,7 +40,7 @@ class LayananMandiriTest extends TestCase
 
     private function data(array $ubah = []): array
     {
-        return array_merge(['nama' => 'Siti Aminah', 'tanggal_lahir' => '17/08/1990', 'no_hp' => '0812 3456 789', 'kanal' => 'hp',
+        return array_merge(['nama' => 'Siti Aminah', 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '17/08/1990', 'no_hp' => '0812 3456 789', 'email' => 'siti@contoh.test', 'kanal' => 'hp',
             'password' => self::SANDI, 'password_confirmation' => self::SANDI, 'setuju' => '1'], $ubah);
     }
 
@@ -58,6 +58,20 @@ class LayananMandiriTest extends TestCase
         return WargaAkun::where('nik', $nik)->sole();
     }
 
+    /** Data tidak cocok: tidak ada OTP, warga mengajukan verifikasi ke petugas lewat pop-up. */
+    private function ajukan(array $ubah = [], string $nik = self::NIK): WargaAkun
+    {
+        $this->kirimData($ubah, $nik)->assertSessionHas('tidak_cocok')->assertRedirect(route('web.mandiri.data'));
+        $this->post(route('web.mandiri.daftar.verifikasi'))->assertRedirect(route('web.mandiri.beranda'));
+
+        return WargaAkun::where('nik', $nik)->sole();
+    }
+
+    private function budi(): void
+    {
+        Penduduk::create(['nama' => 'Budi', 'nik' => '3203010101900009', 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-01-01']);
+    }
+
     private function otp(string $otp)
     {
         return $this->post(route('web.mandiri.kode.proses'), ['otp' => $otp]);
@@ -70,7 +84,7 @@ class LayananMandiriTest extends TestCase
 
     private function akunAktif(): WargaAkun
     {
-        $a = (new WargaAkun)->forceFill(['nik' => self::NIK, 'nama_pendaftar' => 'Siti Aminah', 'tanggal_lahir' => '1990-08-17',
+        $a = (new WargaAkun)->forceFill(['nik' => self::NIK, 'nama_pendaftar' => 'Siti Aminah', 'tempat_lahir' => 'Cianjur', 'tanggal_lahir' => '1990-08-17',
             'no_hp' => '08123456789', 'diminta_at' => now()->subHour(), 'sandi' => Hash::make(self::SANDI)]);
         $a->selesaikanPendaftaran();
 
@@ -122,6 +136,73 @@ class LayananMandiriTest extends TestCase
         $this->masuk(id: '+62 812-3456-789')->assertSessionHasErrors(['nik' => 'NIK harus 16 digit angka sesuai KTP.']); // masuk hanya dengan NIK
     }
 
+    public function test_nama_dan_tempat_lahir_harus_cocok_agar_aktif(): void
+    {
+        foreach ([['nama' => 'Siti Aminah Putri'], ['tempat_lahir' => 'Bandung']] as $beda) {
+            $this->kirimData($beda)->assertSessionHas('tidak_cocok')->assertRedirect(route('web.mandiri.data'));
+        }
+        $this->assertSame(0, WargaAkun::count()); // OTP tidak dibuat
+        $this->get(route('web.mandiri.data'))->assertOk();
+
+        // Beda huruf besar/kecil, spasi, dan tanda baca tetap dianggap sama
+        $a = $this->daftar(['nama' => '  SITI   AMINAH. ', 'tempat_lahir' => 'cianjur']);
+        $this->otp($a->otp);
+        $this->assertSame(WargaAkun::AKTIF, $a->fresh()->status);
+    }
+
+    public function test_tempat_lahir_kosong_di_data_desa_menunggu_petugas(): void
+    {
+        $this->warga->update(['tempat_lahir' => null]);
+        $this->assertSame(WargaAkun::MENUNGGU, $this->ajukan()->status);
+    }
+
+    public function test_data_tidak_cocok_tanpa_otp_lalu_mengajukan_verifikasi(): void
+    {
+        $this->kirimData(['tempat_lahir' => 'Bandung'])->assertSessionHas('tidak_cocok');
+        $this->get(route('web.mandiri.data'))->assertOk()->assertSee('id="wmTidakCocok"', false)->assertSee('kode OTP belum dikirim');
+        $this->assertSame(0, WargaAkun::count());
+
+        $this->post(route('web.mandiri.daftar.verifikasi'))->assertRedirect(route('web.mandiri.beranda'))->assertSessionHas('sukses');
+        $a = WargaAkun::sole();
+        $this->assertSame([WargaAkun::MENUNGGU, null, false, true], [$a->status, $a->otp, $a->terverifikasi(), $a->terdaftar()]);
+        $this->assertSame(1, WargaAkun::perluDiperiksa()->count());
+        $this->get(route('web.mandiri.beranda'))->assertSee('Pengajuan verifikasi dikirim')->assertDontSee('id="wmVerifikasi"', false);
+
+        $this->post(route('web.mandiri.keluar'));
+        $this->masuk()->assertRedirect(route('web.mandiri.beranda'));
+        $this->post(route('web.mandiri.keluar'));
+        $this->post(route('web.mandiri.daftar.nik'), ['nik' => self::NIK])->assertSessionHasErrors('nik'); // tidak bisa ditimpa
+        $this->post(route('web.mandiri.daftar.verifikasi'))->assertRedirect(route('web.mandiri.daftar'));
+    }
+
+    public function test_data_desa_berubah_setelah_otp_dibuat_bisa_diajukan_dari_status_akun(): void
+    {
+        $a = $this->daftar();
+        $this->warga->update(['tempat_lahir' => 'Bandung']);
+        $this->otp($a->otp);
+        $this->assertSame([WargaAkun::MENUNGGU, 0], [$a->fresh()->status, WargaAkun::perluDiperiksa()->count()]);
+        $this->get(route('web.mandiri.beranda'))->assertSee('id="wmVerifikasi"', false);
+
+        $this->post(route('web.mandiri.verifikasi'))->assertSessionHas('sukses');
+        $waktu = $a->fresh()->verifikasi_diajukan_at;
+        $this->travel(1)->minutes();
+        $this->post(route('web.mandiri.verifikasi'));
+        $this->assertEquals($waktu, $a->fresh()->verifikasi_diajukan_at); // sekali saja
+    }
+
+    public function test_tebakan_data_dibatasi_per_hari(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $this->kirimData(['tempat_lahir' => 'Kota '.$i])->assertSessionHas('tidak_cocok');
+        }
+        $this->kirimData(['tempat_lahir' => 'Bogor'])->assertSessionHasErrors('otp');
+    }
+
+    public function test_pengajuan_verifikasi_wajib_masuk(): void
+    {
+        $this->post(route('web.mandiri.verifikasi'))->assertRedirect(route('web.mandiri.masuk'));
+    }
+
     public function test_nik_salah_format_dan_sudah_terdaftar(): void
     {
         foreach (['123', '3203019908900002', '3203015713900002'] as $nik) { // pendek, tanggal 99, bulan 13
@@ -138,7 +219,7 @@ class LayananMandiriTest extends TestCase
     {
         $kasus = [
             [['tanggal_lahir' => '18/08/1990'], 'tanggal_lahir'], [['tanggal_lahir' => '31/02/1990'], 'tanggal_lahir'], [['tanggal_lahir' => '1990-08-17'], 'tanggal_lahir'],
-            [['no_hp' => '0211234567'], 'no_hp'], [['kanal' => 'email'], 'email'], [['kanal' => 'sms'], 'kanal'], [['email' => 'bukan-email'], 'email'],
+            [['no_hp' => '0211234567'], 'no_hp'], [['email' => ''], 'email'], [['tempat_lahir' => ''], 'tempat_lahir'], [['kanal' => 'sms'], 'kanal'], [['email' => 'bukan-email'], 'email'],
             [['password' => '12345', 'password_confirmation' => '12345'], 'password'], [['password' => 'abcdef', 'password_confirmation' => 'abcdef'], 'password'],
             [['password' => '123456', 'password_confirmation' => '123456'], 'password'], [['password' => '777777', 'password_confirmation' => '777777'], 'password'],
             [['password' => '170890', 'password_confirmation' => '170890'], 'password'], [['password' => '456789', 'password_confirmation' => '456789'], 'password'],
@@ -157,7 +238,7 @@ class LayananMandiriTest extends TestCase
         $lahir = now()->subYears(16);
         $nik = '320301'.$lahir->format('dmy').'0007';
         $this->kirimData(['tanggal_lahir' => $lahir->format('d/m/Y')], $nik)->assertSessionHasErrors('tanggal_lahir');
-        Penduduk::create(['nama' => 'Ani', 'nik' => $nik, 'tanggal_lahir' => $lahir->toDateString(), 'status_kawin' => 'Kawin']);
+        Penduduk::create(['nama' => 'Siti Aminah', 'tempat_lahir' => 'Cianjur', 'nik' => $nik, 'tanggal_lahir' => $lahir->toDateString(), 'status_kawin' => 'Kawin']);
         $this->kirimData(['tanggal_lahir' => $lahir->format('d/m/Y')], $nik)->assertRedirect(route('web.mandiri.kode'));
     }
 
@@ -165,14 +246,16 @@ class LayananMandiriTest extends TestCase
     {
         $this->akunAktif()->forceFill(['email' => 'siti@contoh.test'])->save();
         $nik = '3203010101900009';
-        $lain = ['nama' => 'Budi', 'tanggal_lahir' => '01/01/1990'];
+        $this->budi();
+        $lain = ['nama' => 'Budi', 'tanggal_lahir' => '01/01/1990', 'email' => 'budi@contoh.test'];
         $this->kirimData($lain + ['no_hp' => '+628123456789'], $nik)->assertSessionHasErrors('no_hp');
-        $this->kirimData($lain + ['no_hp' => '081299999999', 'email' => 'SITI@contoh.test'], $nik)->assertSessionHasErrors('email');
+        $this->kirimData(['no_hp' => '081299999999', 'email' => 'SITI@contoh.test'] + $lain, $nik)->assertSessionHasErrors('email');
         $this->kirimData($lain + ['no_hp' => '081299999999'], $nik)->assertSessionHasNoErrors();
     }
 
     public function test_nomor_yang_dibuktikan_lebih_dulu_menang(): void
     {
+        $this->budi();
         $b = $this->daftar(['nama' => 'Budi', 'tanggal_lahir' => '01/01/1990'], '3203010101900009'); // nomor sama, belum OTP
         $this->akunAktif();
         $this->otp($b->otp)->assertSessionHasErrors('otp');
@@ -237,9 +320,8 @@ class LayananMandiriTest extends TestCase
     public function test_data_tidak_cocok_menunggu_lalu_disetujui(): void
     {
         $this->warga->update(['tanggal_lahir' => '1990-08-18']);
-        $a = $this->daftar();
-        $this->otp($a->otp)->assertRedirect(route('web.mandiri.beranda'));
-        $this->assertSame([WargaAkun::MENUNGGU, null], [$a->fresh()->status, $a->fresh()->penduduk_id]);
+        $a = $this->ajukan();
+        $this->assertSame([WargaAkun::MENUNGGU, null], [$a->status, $a->penduduk_id]);
         $this->get(route('web.mandiri.beranda'))->assertOk()->assertSee('membawa KTP dan KK')->assertDontSee('ws-ektp', false)->assertDontSee(self::NIK);
         $this->get(route('web.mandiri.koreksi'))->assertRedirect(route('web.mandiri.beranda'));
 
@@ -258,10 +340,8 @@ class LayananMandiriTest extends TestCase
     public function test_ditolak_menampilkan_alasan_dan_boleh_daftar_ulang(): void
     {
         $this->warga->update(['status_dasar' => 'pindah']);
-        $a = $this->daftar();
+        $a = $this->ajukan();
         $this->superAdmin();
-        $this->put(route('warga-akun.status', $a), ['status' => WargaAkun::DITOLAK, 'alasan' => 'x'])->assertSessionHasErrors('status'); // belum OTP
-        $this->otp($a->otp);
         $this->put(route('warga-akun.status', $a), ['status' => WargaAkun::DITOLAK])->assertSessionHasErrors('alasan');
         $this->put(route('warga-akun.status', $a), ['status' => WargaAkun::DITOLAK, 'alasan' => 'Sudah pindah domisili'])->assertSessionHas('sukses');
         Auth::forgetGuards();
@@ -274,11 +354,11 @@ class LayananMandiriTest extends TestCase
 
     public function test_admin_melihat_dan_meneruskan_kode(): void
     {
-        $a = $this->daftar(['no_hp' => '089999999999', 'nama' => 'Orang Lain']);
+        $a = $this->daftar(['no_hp' => '089999999999']);
         $this->superAdmin();
-        $this->get(route('beranda'))->assertOk()->assertSee($a->otp)->assertSee('No. HP berbeda')->assertSee('Mengisi nama')
+        $this->get(route('beranda'))->assertOk()->assertSee($a->otp)->assertSee('No. HP berbeda')
             ->assertSee('https://wa.me/6289999999999', false);
-        $this->get(route('warga-akun.index', ['q' => 'orang']))->assertOk()->assertSee($a->otp);
+        $this->get(route('warga-akun.index', ['q' => 'siti']))->assertOk()->assertSee($a->otp);
         $this->get(route('notifikasi.index'))->assertSee('meminta kode OTP')->assertDontSee($a->otp);
         $this->put(route('warga-akun.status', $a), ['status' => WargaAkun::AKTIF])->assertSessionHasErrors('status'); // tak bisa lewati OTP
 

@@ -88,12 +88,14 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
         Route::post('masuk', 'prosesMasuk')->name('.masuk.proses');
         Route::post('daftar', 'simpanNik')->name('.daftar.nik');
         Route::post('daftar/data-diri', 'simpanDataDiri')->name('.daftar.data');
+        Route::post('daftar/verifikasi', 'ajukanDaftar')->name('.daftar.verifikasi');
         Route::post('daftar/kode', 'prosesKode')->name('.kode.proses');
         Route::post('daftar/kode/ulang', 'kirimUlang')->name('.kode.ulang');
         Route::post('lupa-sandi', 'prosesLupa')->name('.lupa.proses');
         Route::post('lupa-sandi/kode', 'prosesSandi')->name('.sandi.proses');
     });
     Route::get('beranda', 'beranda')->middleware('warga')->name('.beranda');
+    Route::post('verifikasi', 'ajukanVerifikasi')->middleware(['warga', 'throttle:layanan-publik'])->name('.verifikasi');
     Route::middleware('warga:aktif')->group(function () {
         Route::get('surat-saya', 'surat')->name('.surat.saya');
         Route::get('biodata', 'biodata')->name('.biodata');

@@ -58,13 +58,14 @@
                   <tr>
                     <td>@include('warga-akun._identitas')</td>
                     <td><span class="badge-soft {{ WargaAkun::STATUS[$a->status][0] }}">{{ $a->status }}</span>
-                      @unless ($a->terverifikasi())<div class="text-muted-2 small mt-1">Belum memasukkan OTP</div>@endunless
+                      @unless ($a->terdaftar())<div class="text-muted-2 small mt-1">Belum memasukkan OTP</div>@endunless
+                      @if ($a->status === WargaAkun::MENUNGGU && $a->terdaftar())<div class="text-muted-2 small mt-1">{{ $a->verifikasi_diajukan_at ? 'Mengajukan verifikasi '.$a->verifikasi_diajukan_at->translatedFormat('d M Y H:i') : 'Belum mengajukan verifikasi' }}</div>@endif
                       @if ($a->alasan_tolak)<div class="text-muted-2 small mt-1">{{ $a->alasan_tolak }}</div>@endif</td>
                     @if ($bolehUbah && $lewatPetugas)<td>@include('warga-akun._kode')</td>@endif
                     <td class="text-muted-2 text-nowrap">{{ $a->login_terakhir?->translatedFormat('d M Y H:i') ?? 'Belum pernah' }}</td>
                     @if ($bolehUbah)
                       <td>
-                        @if ($a->status === WargaAkun::MENUNGGU && $a->terverifikasi())
+                        @if ($a->status === WargaAkun::MENUNGGU && $a->terdaftar())
                           <div class="d-flex gap-1">
                             <form method="post" action="{{ route('warga-akun.status', $a) }}" data-confirm="Setujui akun ini?" data-pesan="Pastikan KTP dan KK sudah dicocokkan.">
                               @csrf @method('PUT')
