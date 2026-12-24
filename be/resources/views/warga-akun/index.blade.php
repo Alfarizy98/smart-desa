@@ -39,6 +39,8 @@
           @endforeach
         </div>
 
+        @include('warga-akun._pengajuan-data')
+
         <div class="card">
           <div class="card-header flex-column align-items-stretch">
             <div class="table-toolbar">

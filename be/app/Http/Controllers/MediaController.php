@@ -55,7 +55,7 @@ class MediaController extends Controller
                 $isPdf = $file->getMimeType() === 'application/pdf' || strtolower($file->getClientOriginalExtension()) === 'pdf';
                 $batasKb = $isPdf ? Media::MAKS_PDF_KB : Media::MAKS_KB;
                 if (($file->getSize() / 1024) > $batasKb) {
-                    $fail($isPdf ? 'Berkas PDF melebihi 10 MB.' : 'Gambar melebihi 4 MB.');
+                    $fail($isPdf ? 'Berkas PDF melebihi 5 MB.' : 'Gambar melebihi 4 MB.');
                 }
             }];
 

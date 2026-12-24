@@ -3,12 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\PengirimPesan;
+use App\Models\PengajuanData;
+use App\Models\Penduduk;
 use App\Models\Scopes\WargaScope;
 use App\Models\WargaAkun;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /** Admin: akun Layanan Mandiri — setujui/tolak yang menunggu verifikasi, teruskan kode OTP, blokir. */
@@ -29,7 +33,38 @@ class WargaAkunController extends Controller
             'stats' => WargaAkun::stats(),
             'lewatPetugas' => app(PengirimPesan::class)->lewatPetugas(),
             'activeKey' => 'warga-akun',
+            'pengajuanData' => PengajuanData::orderByRaw('case when selesai_at is null then 0 else 1 end')->latest()->limit(30)->get(),
         ]);
+    }
+
+    public function fotoKk(PengajuanData $pengajuanData): StreamedResponse
+    {
+        abort_unless($pengajuanData->foto_kk && Storage::disk(PengajuanData::DISK)->exists($pengajuanData->foto_kk), 404);
+
+        return Storage::disk(PengajuanData::DISK)->response($pengajuanData->foto_kk, null,
+            ['X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
+    }
+
+    /** Data sudah diinput di Data Penduduk: tandai selesai dan hapus foto KK. */
+    public function selesaiInput(PengajuanData $pengajuanData): RedirectResponse
+    {
+        if (! Penduduk::semua()->where('nik', $pengajuanData->nik)->exists()) {
+            return back()->with('gagal', "NIK {$pengajuanData->nik} belum ada di Data Penduduk. Input dulu datanya.");
+        }
+        $foto = $pengajuanData->foto_kk;
+        $this->simpanAman(fn () => $pengajuanData->forceFill(['selesai_at' => now(), 'foto_kk' => null])->save(), 'pengajuan data');
+        if ($foto) {
+            Storage::disk(PengajuanData::DISK)->delete($foto);
+        }
+
+        return back()->with('sukses', "Pengajuan {$pengajuanData->nama} selesai. Kabari warga lewat tombol WhatsApp.");
+    }
+
+    public function hapusPengajuan(PengajuanData $pengajuanData): RedirectResponse
+    {
+        $this->simpanAman(fn () => $pengajuanData->delete(), 'pengajuan data');
+
+        return back()->with('sukses', 'Pengajuan dihapus.');
     }
 
     /** Kode baru: OTP pendaftaran hangus/kedaluwarsa, atau warga lupa kata sandi. Kata sandi lama berlaku sampai diganti. */

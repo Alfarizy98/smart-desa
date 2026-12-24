@@ -35,7 +35,7 @@ class Media extends Model
 
     public const MAKS_KB = 4096;
 
-    public const MAKS_PDF_KB = 10240;
+    public const MAKS_PDF_KB = 5120;
 
     public function isPdf(): bool
     {

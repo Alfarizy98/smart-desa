@@ -89,6 +89,7 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
         Route::post('daftar', 'simpanNik')->name('.daftar.nik');
         Route::post('daftar/data-diri', 'simpanDataDiri')->name('.daftar.data');
         Route::post('daftar/verifikasi', 'ajukanDaftar')->name('.daftar.verifikasi');
+        Route::post('daftar/data-baru', 'kirimDataBaru')->name('.daftar.data-baru');
         Route::post('daftar/kode', 'prosesKode')->name('.kode.proses');
         Route::post('daftar/kode/ulang', 'kirimUlang')->name('.kode.ulang');
         Route::post('lupa-sandi', 'prosesLupa')->name('.lupa.proses');
@@ -338,6 +339,9 @@ Route::prefix('pengaduan')->name('pengaduan.')->controller(PengaduanController::
 Route::get('warga-akun', [WargaAkunController::class, 'index'])->name('warga-akun.index');
 Route::put('warga-akun/{wargaAkun}/kode', [WargaAkunController::class, 'kodeBaru'])->name('warga-akun.kode');
 Route::put('warga-akun/{wargaAkun}/status', [WargaAkunController::class, 'status'])->name('warga-akun.status');
+Route::get('warga-akun/pengajuan-data/{pengajuanData}/foto', [WargaAkunController::class, 'fotoKk'])->name('warga-akun.pengajuan.foto');
+Route::put('warga-akun/pengajuan-data/{pengajuanData}', [WargaAkunController::class, 'selesaiInput'])->name('warga-akun.pengajuan.selesai');
+Route::delete('warga-akun/pengajuan-data/{pengajuanData}', [WargaAkunController::class, 'hapusPengajuan'])->name('warga-akun.pengajuan.hapus');
 
 /* -------------------------------- Layanan Mandiri: pesan warga ↔ petugas (petugas membalas) */
 Route::prefix('pesan-warga')->name('pesan-warga.')->controller(PesanWargaController::class)->group(function () {

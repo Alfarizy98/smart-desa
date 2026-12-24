@@ -123,11 +123,12 @@ class WargaAkun extends Authenticatable
         };
     }
 
-    /** Penduduk hidup dengan NIK akun ini; $tepat = nama, tempat & tanggal lahirnya juga harus sama. */
+    /** Penduduk hidup dengan NIK akun ini; $tepat = No. KK, nama, tempat & tanggal lahirnya juga harus sama. */
     public function cariPenduduk(bool $tepat = true): ?Penduduk
     {
         $p = Penduduk::semua()->where('nik', $this->nik)->where('status_dasar', 'hidup')
-            ->when($tepat, fn ($q) => $q->whereDate('tanggal_lahir', $this->tanggal_lahir?->toDateString()))->first();
+            ->when($tepat, fn ($q) => $q->whereDate('tanggal_lahir', $this->tanggal_lahir?->toDateString()))
+            ->when($tepat && $this->no_kk, fn ($q) => $q->where('no_kk', $this->no_kk))->first();
 
         return ! $tepat || ($p && self::samaTeks($this->nama_pendaftar, $p->nama) && self::samaTeks($this->tempat_lahir, $p->tempat_lahir))
             ? $p : null;

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Contracts\PengirimPesan;
 use App\Models\Pengaduan;
+use App\Models\PengajuanData;
 use App\Models\PermohonanSurat;
 use App\Models\Pesan;
 use App\Models\User;
@@ -106,6 +107,19 @@ class Notifikasi
                     'waktu' => $w = $a->otp ? $a->diminta_at : ($a->verifikasi_diajukan_at ?? $a->diminta_at),
                     'url' => route('warga-akun.index', ['q' => $a->nik]),
                     'baru' => ! $dibaca || $w->gt($dibaca),
+                ]));
+        }
+
+        if ($user->boleh('warga_akun')) {
+            PengajuanData::whereNull('selesai_at')->latest()->limit(self::BATAS_SUMBER)->get()
+                ->each(fn (PengajuanData $p) => $item->push([
+                    'jenis' => 'Layanan Mandiri',
+                    'ikon' => 'bi-card-image',
+                    'tint' => 'tint-green',
+                    'teks' => new HtmlString('<b>'.e($p->nama).'</b> mengirim foto KK untuk diinput'),
+                    'waktu' => $p->created_at,
+                    'url' => route('warga-akun.index'),
+                    'baru' => ! $dibaca || $p->created_at->gt($dibaca),
                 ]));
         }
 

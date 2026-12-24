@@ -327,7 +327,7 @@
             <input type="file" id="uploadPdfInput" name="file_pdf" accept="application/pdf" class="d-none" />
             <div class="invalid-feedback d-block d-none" id="uploadPdfError">Pilih berkas PDF terlebih dahulu.</div>
             <div class="form-hint mt-2">
-              Format file PDF. Maksimal 10 MB. File yang diupload akan menggantikan file sebelumnya.
+              Format file PDF. Maksimal 5 MB. File yang diupload akan menggantikan file sebelumnya.
             </div>
           </div>
           <div class="modal-footer">

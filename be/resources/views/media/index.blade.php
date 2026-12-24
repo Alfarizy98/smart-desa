@@ -54,7 +54,7 @@
               <input type="hidden" name="jenis_unggah" value="pdf" />
               <div class="card-header d-flex align-items-center justify-content-between">
                 <h2 class="card-title mb-0"><i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> Unggah Dokumen PDF</h2>
-                <small class="text-muted-2">Format PDF · maks. 10 MB · siap dipilih pada form JDIH</small>
+                <small class="text-muted-2">Format PDF · maks. 5 MB · siap dipilih pada form JDIH</small>
               </div>
               <div class="card-body">
                 <div class="row g-3 align-items-end">

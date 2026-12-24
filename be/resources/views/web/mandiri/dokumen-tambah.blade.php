@@ -40,7 +40,7 @@
           <label for="wmKamera" class="ws-berkas__pilih"><i class="bi bi-camera-fill" aria-hidden="true"></i> Kamera</label>
         </div>
         <x-ferr for="berkas" pesan="Pilih file atau ambil foto dokumen." />
-        <small id="wmBerkasKet">JPG, PNG, atau PDF, maksimal 10 MB.</small>
+        <small id="wmBerkasKet">JPG, PNG, atau PDF, maksimal 5 MB.</small>
       </div>
 
       @if ($punyaKk)

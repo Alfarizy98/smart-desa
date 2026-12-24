@@ -12,9 +12,14 @@
 
 @section('isi')
   <h1>Data diri</h1>
-  <p class="ws-akun__ket">Isi sesuai KTP. NIK, nama, tempat dan tanggal lahir dicocokkan dengan data desa. NIK Anda <strong>{{ $nik }}</strong>. <a class="ws-tautan" href="{{ route('web.mandiri.daftar') }}">Ubah NIK</a></p>
+  <p class="ws-akun__ket">Isi sesuai KTP dan KK. NIK, No. KK, nama, tempat dan tanggal lahir dicocokkan dengan data desa. NIK Anda <strong>{{ $nik }}</strong>. <a class="ws-tautan" href="{{ route('web.mandiri.daftar') }}">Ubah NIK</a></p>
   <form method="post" action="{{ route('web.mandiri.daftar.data') }}" class="ws-form" data-layanan-form>
     @csrf
+    <div class="mb-3">
+      <label class="form-label" for="wmKkNo">No. KK</label>
+      <input type="text" class="form-control @error('no_kk') is-invalid @enderror" id="wmKkNo" name="no_kk" value="{{ old('no_kk') }}" inputmode="numeric" pattern="[0-9]{16}" maxlength="16" title="16 digit angka sesuai Kartu Keluarga" autocomplete="off" required />
+      <x-ferr for="no_kk" />
+    </div>
     <div class="mb-3">
       <label class="form-label" for="wmNama">Nama lengkap sesuai KTP</label>
       <input type="text" class="form-control @error('nama') is-invalid @enderror" id="wmNama" name="nama" value="{{ old('nama') }}" maxlength="150" autocomplete="name" required />
@@ -58,34 +63,13 @@
     <button type="submit" class="ws-btn ws-btn--primary">Daftar &amp; Minta Kode OTP</button>
   </form>
 
-  @if (session('tidak_cocok'))
-    <div class="modal fade" id="wmTidakCocok" tabindex="-1" aria-labelledby="wmTidakCocokJudul" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h2 class="modal-title h5" id="wmTidakCocokJudul">Data Anda belum cocok</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-          </div>
-          <div class="modal-body">
-            <p class="mb-0">Data yang Anda isi tidak sama dengan data di desa, jadi kode OTP belum dikirim. Periksa kembali isian Anda, atau ajukan verifikasi agar petugas memeriksanya.</p>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="ws-btn ws-btn--outline" data-bs-dismiss="modal">Perbaiki Data</button>
-            <form method="post" action="{{ route('web.mandiri.daftar.verifikasi') }}">
-              @csrf
-              <button type="submit" class="ws-btn ws-btn--primary">Ajukan Verifikasi</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  @endif
+  @include('web.mandiri._popup-daftar')
 @endsection
 
 @push('scripts')
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const el = document.getElementById('wmTidakCocok');
+      const el = document.getElementById('wmHasil');
       if (el && window.bootstrap) bootstrap.Modal.getOrCreateInstance(el).show();
     });
   </script>

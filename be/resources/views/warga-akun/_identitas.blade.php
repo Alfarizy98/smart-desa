@@ -12,6 +12,9 @@
     @if (! \App\Models\WargaAkun::samaTeks($a->nama_pendaftar, $p->nama))
       <div class="text-danger small"><i class="bi bi-exclamation-triangle"></i> Mengisi nama "{{ $a->nama_pendaftar }}", di data desa "{{ $p->nama }}"</div>
     @endif
+    @if ($a->no_kk && $a->no_kk !== $p->no_kk)
+      <div class="text-danger small"><i class="bi bi-exclamation-triangle"></i> No. KK diisi {{ $a->no_kk }}, di data desa {{ $p->no_kk ?: 'kosong' }}</div>
+    @endif
     @if ($a->tempat_lahir && ! \App\Models\WargaAkun::samaTeks($a->tempat_lahir, $p->tempat_lahir))
       <div class="text-danger small"><i class="bi bi-exclamation-triangle"></i> Tempat lahir diisi "{{ $a->tempat_lahir }}", di data desa {{ $p->tempat_lahir ? '"'.$p->tempat_lahir.'"' : 'kosong' }}</div>
     @endif

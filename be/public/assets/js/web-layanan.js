@@ -72,8 +72,8 @@
       const ukuran = f && (f.size >= 1048576 ? `${(f.size / 1048576).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(f.size / 1024))} KB`);
       nama.value = f ? `${f.name} (${ukuran})` : "";
       nama.classList.toggle("is-invalid", !!besar);
-      if (galat && besar) galat.textContent = "Ukuran file maksimal 10 MB.";
-      utama.setCustomValidity(besar ? "Ukuran file maksimal 10 MB." : "");
+      if (galat && besar) galat.textContent = "Ukuran file maksimal 5 MB.";
+      utama.setCustomValidity(besar ? "Ukuran file maksimal 5 MB." : "");
     };
     utama.addEventListener("change", tampil);
     kamera?.addEventListener("change", () => {

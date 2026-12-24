@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Middleware\WargaMasuk;
 use App\Models\IdentitasDesa;
 use App\Models\Keluarga;
+use App\Models\PengajuanData;
 use App\Models\Penduduk;
 use App\Models\Pengaduan;
 use App\Models\PermohonanSurat;
@@ -19,6 +20,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -40,6 +43,9 @@ class WebMandiriController extends Controller
 
     /** Batas isian yang tidak cocok per NIK per hari, supaya data desa tidak bisa ditebak-tebak. */
     private const COCOK_SEHARI = 5;
+
+    /** Isian tidak cocok ke berapa sampai warga boleh meminta petugas mencocokkan. */
+    private const COCOK_AJUKAN = 3;
 
     /** Tautan "Layanan Mandiri" (menu situs) langsung ke halaman masuk; yang sudah masuk ke beranda akunnya. */
     public function landing(): RedirectResponse
@@ -156,6 +162,7 @@ class WebMandiriController extends Controller
             'email' => mb_strtolower(trim((string) $request->input('email'))) ?: null,
         ]);
         $d = $request->validate([
+            'no_kk' => ['required', 'digits:16'],
             'nama' => ['required', 'string', 'max:150'],
             'tempat_lahir' => ['required', 'string', 'max:100'],
             'tanggal_lahir' => ['required', 'date_format:d/m/Y', 'before:today'],
@@ -170,7 +177,7 @@ class WebMandiriController extends Controller
             'password.confirmed' => 'Ulangi PIN dengan isian yang sama.',
             'password.digits' => 'PIN harus 6 digit angka.',
             'setuju.accepted' => 'Centang persetujuan ini untuk melanjutkan.',
-        ], ['nama' => 'nama lengkap', 'tempat_lahir' => 'tempat lahir', 'tanggal_lahir' => 'tanggal lahir', 'no_hp' => 'no. HP', 'password' => 'PIN']);
+        ], ['no_kk' => 'No. KK', 'nama' => 'nama lengkap', 'tempat_lahir' => 'tempat lahir', 'tanggal_lahir' => 'tanggal lahir', 'no_hp' => 'no. HP', 'password' => 'PIN']);
 
         $lahir = Carbon::createFromFormat('!d/m/Y', $d['tanggal_lahir']);
         $hp = WargaAkun::hpBaku($d['no_hp']);
@@ -189,7 +196,7 @@ class WebMandiriController extends Controller
         }
         $this->pastikanNikBebas($nik);
         $isian = [
-            'nama_pendaftar' => trim($d['nama']), 'tempat_lahir' => trim($d['tempat_lahir']), 'tanggal_lahir' => $lahir->toDateString(),
+            'no_kk' => $d['no_kk'], 'nama_pendaftar' => trim($d['nama']), 'tempat_lahir' => trim($d['tempat_lahir']), 'tanggal_lahir' => $lahir->toDateString(),
             'no_hp' => $hp, 'email' => $d['email'], 'kanal' => $d['kanal'], 'sandi' => Hash::make($d['password']),
         ];
 
@@ -197,9 +204,19 @@ class WebMandiriController extends Controller
             if (RateLimiter::hit('mandiri-cocok:'.$nik, 24 * 3600) > self::COCOK_SEHARI) {
                 throw ValidationException::withMessages(['otp' => 'Data tidak cocok sudah terlalu sering untuk NIK ini. Coba lagi besok, atau datang ke kantor desa membawa KTP dan KK.']);
             }
-            session(['mandiri.ajuan' => ['nik' => $nik] + $isian]);
+            session()->forget(['mandiri.ajuan', 'mandiri.belum_ada']);
+            $kembali = redirect()->route('web.mandiri.data')->withInput($request->except('password', 'password_confirmation'));
+            if (! $this->adaDiDataDesa($nik, $isian)) {
+                session(['mandiri.belum_ada' => ['nik' => $nik, 'no_kk' => $isian['no_kk'], 'nama' => $isian['nama_pendaftar']]]);
 
-            return redirect()->route('web.mandiri.data')->withInput($request->except('password', 'password_confirmation'))->with('tidak_cocok', true);
+                return $kembali->with('belum_ada', true);
+            }
+            session(['mandiri.gagal' => $gagal = session('mandiri.gagal', 0) + 1]);
+            if ($gagal >= self::COCOK_AJUKAN) {
+                session(['mandiri.ajuan' => ['nik' => $nik] + $isian]);
+            }
+
+            return $kembali->with('tidak_cocok', true);
         }
 
         $this->batasiOtp($nik);
@@ -210,7 +227,7 @@ class WebMandiriController extends Controller
             return $a;
         }, 'pendaftaran');
 
-        session()->forget(['mandiri.daftar', 'mandiri.ajuan']);
+        session()->forget(['mandiri.daftar', 'mandiri.ajuan', 'mandiri.belum_ada', 'mandiri.gagal']);
         $this->ingatPendaftaran($akun);
 
         return redirect()->route('web.mandiri.kode');
@@ -236,10 +253,56 @@ class WebMandiriController extends Controller
             return $a;
         }, 'pengajuan verifikasi');
 
-        session()->forget(['mandiri.daftar', 'mandiri.ajuan']);
+        session()->forget(['mandiri.daftar', 'mandiri.ajuan', 'mandiri.belum_ada', 'mandiri.gagal']);
         $this->loginkan($request, $akun);
 
         return redirect()->route('web.mandiri.beranda')->with('sukses', 'Pengajuan verifikasi sudah dikirim ke petugas.');
+    }
+
+    /** Data belum ada: simpan foto KK & no. HP untuk diinput petugas. Tidak membuat akun. */
+    public function kirimDataBaru(Request $request): RedirectResponse
+    {
+        $isian = session('mandiri.belum_ada');
+        if (! $isian || $isian['nik'] !== session('mandiri.daftar.nik')) {
+            return redirect()->route('web.mandiri.daftar');
+        }
+        $request->merge(['hp_kabar' => preg_replace('/[\s\-]/', '', (string) $request->input('hp_kabar'))]);
+        $v = Validator::make($request->all(), [
+            'foto_kk' => ['required', 'file', 'mimes:jpg,jpeg,png', 'max:'.PengajuanData::MAKS_KB],
+            'hp_kabar' => ['required', 'regex:'.self::HP],
+        ], [
+            'foto_kk.required' => 'Pilih foto KK.', 'foto_kk.mimes' => 'Foto KK harus JPG atau PNG.',
+            'foto_kk.max' => 'Foto KK maksimal 5 MB.', 'foto_kk.uploaded' => 'Foto KK gagal diunggah. Pastikan ukurannya maksimal 5 MB.',
+            'hp_kabar.regex' => 'No. HP harus nomor seluler Indonesia (08… / +628…).',
+        ], ['hp_kabar' => 'no. HP']);
+        if (PengajuanData::where('nik', $isian['nik'])->whereNull('selesai_at')->exists()) {
+            $v->after(fn ($v) => $v->errors()->add('foto_kk', 'Foto KK untuk NIK ini sudah dikirim. Tunggu kabar dari petugas.'));
+        }
+        if ($v->fails()) {
+            return redirect()->route('web.mandiri.data')->withErrors($v)
+                ->withInput(['no_kk' => $isian['no_kk'], 'nama' => $isian['nama'], 'hp_kabar' => $request->input('hp_kabar')])->with('belum_ada', true);
+        }
+
+        $this->simpanAman(function () use ($request, $isian) {
+            $foto = $request->file('foto_kk')->store(PengajuanData::FOLDER, PengajuanData::DISK);
+            try {
+                PengajuanData::create($isian + ['no_hp' => WargaAkun::hpBaku($request->input('hp_kabar')), 'foto_kk' => $foto]);
+            } catch (\Throwable $e) {
+                Storage::disk(PengajuanData::DISK)->delete($foto);
+                throw $e;
+            }
+        }, 'pengajuan data');
+        session()->forget(['mandiri.daftar', 'mandiri.belum_ada', 'mandiri.gagal']);
+
+        return redirect()->route('web.mandiri.masuk')->with('sukses', 'Foto KK sudah dikirim. Petugas akan mengabari lewat no. HP setelah data Anda diinput.');
+    }
+
+    /** NIK atau No. KK tercatat, atau ada penduduk dengan nama & tanggal lahir itu (keduanya salah ketik). */
+    private function adaDiDataDesa(string $nik, array $isian): bool
+    {
+        return Penduduk::semua()->where(fn ($q) => $q->where('nik', $nik)->orWhere('no_kk', $isian['no_kk']))->exists()
+            || Penduduk::semua()->whereDate('tanggal_lahir', $isian['tanggal_lahir'])->pluck('nama')
+                ->contains(fn ($nama) => WargaAkun::samaTeks($nama, $isian['nama_pendaftar']));
     }
 
     private function cocokDenganDataDesa(string $nik, array $isian): bool

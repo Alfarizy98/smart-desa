@@ -83,6 +83,8 @@ class PetaIzin
         'surat.pdf.unggah' => 'ubah',
         // membalas pesan warga = menulis pesan baru
         'pesan-warga.balas' => 'tambah',
+        // foto KK = data pribadi satu keluarga: hanya petugas yang menanganinya
+        'warga-akun.pengajuan.foto' => 'ubah',
     ];
 
     /** @return array{0:string,1:string}|null  [modul, aksi]; null = tidak terpetakan */

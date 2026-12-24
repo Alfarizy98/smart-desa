@@ -9,7 +9,7 @@ return [
     'folder_unggahan' => storage_path('app/tema'),
 
     /* Unggahan paket tema (.zip) */
-    'maks_zip_kb' => 10240,
+    'maks_zip_kb' => 5120,
 
     /*
      | Lisensi tema premium (ECDSA P-256). Kunci PUBLIK dipasang di semua server desa;

@@ -26,8 +26,8 @@ class DokumenWarga extends Model
 
     public const MAKS_PER_AKUN = 30;
 
-    /** Ukuran maksimal dalam KB (10 MB). */
-    public const MAKS_KB = 10240;
+    /** Ukuran maksimal dalam KB (5 MB). */
+    public const MAKS_KB = 5120;
 
     public const JENIS = [
         'KTP', 'Kartu Keluarga', 'Akta Kelahiran', 'Buku Nikah / Akta Perkawinan', 'Ijazah',

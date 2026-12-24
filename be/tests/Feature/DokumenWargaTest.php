@@ -72,7 +72,7 @@ class DokumenWargaTest extends TestCase
         $this->masuk($this->akun);
         $this->get(route('web.mandiri.dokumen'))->assertOk()->assertSee('Belum ada dokumen')->assertSee('Tambah');
         $this->get(route('web.mandiri.dokumen.tambah'))->assertOk()->assertSee('Tambah dokumen')->assertSee('Pilih jenis dokumen')
-            ->assertSee('Kamera')->assertSee('JPG, PNG, atau PDF, maksimal 10 MB.')->assertSee('Berlaku juga untuk anggota keluarga')
+            ->assertSee('Kamera')->assertSee('JPG, PNG, atau PDF, maksimal 5 MB.')->assertSee('Berlaku juga untuk anggota keluarga')
             ->assertSee('enctype="multipart/form-data"', false);
     }
 

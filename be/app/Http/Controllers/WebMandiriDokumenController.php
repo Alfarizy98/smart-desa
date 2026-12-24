@@ -52,8 +52,8 @@ class WebMandiriDokumenController extends Controller
             'jenis.required' => 'Pilih jenis dokumen.',
             'berkas.required' => 'Pilih file atau ambil foto dokumen.',
             'berkas.mimes' => 'File harus JPG, PNG, atau PDF.',
-            'berkas.max' => 'Ukuran file maksimal 10 MB.',
-            'berkas.uploaded' => 'File gagal diunggah. Pastikan ukurannya tidak lebih dari 10 MB.',
+            'berkas.max' => 'Ukuran file maksimal 5 MB.',
+            'berkas.uploaded' => 'File gagal diunggah. Pastikan ukurannya tidak lebih dari 5 MB.',
         ], ['nama' => 'nama dokumen', 'jenis' => 'jenis dokumen', 'berkas' => 'file dokumen']);
 
         if (DokumenWarga::where('warga_akun_id', $akun->id)->count() >= DokumenWarga::MAKS_PER_AKUN) {
