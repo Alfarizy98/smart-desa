@@ -27,6 +27,9 @@ class Media extends Model
 
     public const FOLDER = ['Gambar', 'PDF'];
 
+    /** Pilihan folder saat mengunggah: gambar → Gambar, PDF → PDF (lihat simpanUnggahan). */
+    public const FOLDER_OTOMATIS = 'Otomatis';
+
     public const MIME = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
     public const MIME_PDF = ['pdf'];
@@ -35,7 +38,7 @@ class Media extends Model
 
     public const MAKS_KB = 4096;
 
-    public const MAKS_PDF_KB = 5120;
+    public const MAKS_PDF_KB = 2048;
 
     public function isPdf(): bool
     {

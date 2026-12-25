@@ -2244,11 +2244,14 @@ button.status-pill { cursor: pointer; font-family: inherit; }
 .media-drop strong { color: var(--sd-heading); }
 .media-drop span { font-size: .82rem; }
 .media-drop:hover, .media-drop.is-over { border-color: var(--sd-primary); background: var(--sd-primary-soft); }
-.media-antre { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: .6rem; margin-top: 1rem; }
+.media-antre { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: .6rem; margin-top: 1rem; }
 .media-antre figure { margin: 0; position: relative; }
 .media-antre img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--sd-radius-sm); border: 1px solid var(--sd-border); }
 .media-antre figcaption { font-size: .7rem; color: var(--sd-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.media-antre figure.is-error img { outline: 2px solid var(--sd-accent-rose); }
+.media-antre__berkas { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: var(--sd-radius-sm); border: 1px solid var(--sd-border); background: var(--sd-bg); color: var(--sd-text-muted); font-size: 2.6rem; }
+.media-antre__berkas.is-pdf { color: var(--sd-accent-rose); }
+.media-antre__judul { margin-top: .3rem; font-size: .72rem; padding: .2rem .4rem; }
+.media-antre figure.is-error .media-antre__berkas, .media-antre figure.is-error img { outline: 2px solid var(--sd-accent-rose); }
 
 .media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
 .media-item { position: relative; border: 1px solid var(--sd-border); border-radius: var(--sd-radius); background: var(--sd-surface); overflow: hidden; transition: .2s var(--sd-ease); }

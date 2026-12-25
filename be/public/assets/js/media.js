@@ -1,6 +1,6 @@
 /* ==========================================================================
    Smart Desa — media.js · Halaman Media Library.
-     1. Unggah: tarik-lepas / pilih banyak berkas → antrean. Setiap gambar baru langsung
+     1. Unggah: tarik-lepas / pilih banyak gambar & PDF → antrean. Setiap gambar baru langsung
         dibuka di editor (crop, filter, watermark, kompresi — media-editor.js); bisa
         "Pakai Gambar Asli". Gambar di antrean bisa diedit ulang / dibuang. Berkas hasil
         dimasukkan kembali ke <input type=file> (DataTransfer) + judul[] → kirim natif.
@@ -12,7 +12,11 @@
   "use strict";
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => Array.from(c.querySelectorAll(s));
-  const MAKS = 4 * 1024 * 1024;
+  const MB = 1024 * 1024;
+  const MAKS_GAMBAR = 4 * MB, MAKS_PDF = 2 * MB; // = Media::MAKS_KB / MAKS_PDF_KB
+  const isPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+  const isGambar = (f) => /^image\/(jpeg|png|webp|gif)$/.test(f.type);
+  const tidakSah = (f) => (isPdf(f) ? f.size > MAKS_PDF : !isGambar(f) || f.size > MAKS_GAMBAR);
   const konfirmasi = (opt) => (window.SD && window.SD.confirm ? window.SD.confirm(opt) : Promise.resolve(window.confirm(opt.message || opt.title)));
   const peringatan = (title, message) => (window.SD && window.SD.alert ? window.SD.alert({ title, message }) : alert(message));
   const judulDariNama = (n) => n.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, (c) => c.toUpperCase());
@@ -40,15 +44,37 @@
       wadah.innerHTML = "";
       wadah.hidden = antrean.length === 0;
       $("#mdHint").hidden = antrean.length === 0 || !window.SD.editorGambar;
+      // Batas satu kiriman di server (post_max_size); sisakan ruang untuk isian form
+      const maksTotal = Number($("#unggahForm").dataset.maksTotal) || 0;
+      const total = antrean.reduce((n, a) => n + a.file.size, 0);
+      const lebih = maksTotal > 0 && total > maksTotal - 64 * 1024;
+      $("#mdTotal").hidden = !lebih;
+      if (lebih) $("#mdTotal").textContent = `Total ${(total / MB).toFixed(1).replace(".", ",")} MB melebihi batas server ${Math.floor(maksTotal / MB)} MB sekali unggah. Buang sebagian berkas lalu unggah bertahap.`;
       let salah = 0;
       antrean.forEach((a, i) => {
         const fig = document.createElement("figure");
-        const tidakSah = a.file.size > MAKS || !/^image\//.test(a.file.type);
-        if (tidakSah) { fig.classList.add("is-error"); salah++; }
-        const img = document.createElement("img");
-        img.src = URL.createObjectURL(a.file); img.alt = "";
-        const cap = document.createElement("figcaption");
-        cap.textContent = (tidakSah ? "⚠ " : "") + a.judul;
+        const buruk = tidakSah(a.file);
+        if (buruk) { fig.classList.add("is-error"); salah++; }
+        let img, cap;
+        if (isGambar(a.file)) {
+          img = document.createElement("img");
+          img.src = URL.createObjectURL(a.file); img.alt = "";
+        } else {
+          img = document.createElement("div");
+          img.className = "media-antre__berkas" + (isPdf(a.file) ? " is-pdf" : "");
+          img.innerHTML = `<i class="bi ${isPdf(a.file) ? "bi-file-earmark-pdf-fill" : "bi-file-earmark-x"}" aria-hidden="true"></i>`;
+        }
+        if (isPdf(a.file)) {
+          // PDF tidak lewat editor, jadi judulnya diketik di sini (kosong = pakai nama file)
+          cap = document.createElement("input");
+          cap.type = "text"; cap.className = "form-control form-control-sm media-antre__judul"; cap.maxLength = 150;
+          cap.value = a.judul; cap.placeholder = "Judul PDF"; cap.setAttribute("aria-label", "Judul " + a.file.name);
+          cap.addEventListener("input", () => { a.judul = cap.value; $("#mdJudul").children[i].value = cap.value; });
+          cap.addEventListener("keydown", (e) => { if (e.key === "Enter") e.preventDefault(); });
+        } else {
+          cap = document.createElement("figcaption");
+          cap.textContent = (buruk ? "⚠ " : "") + a.judul;
+        }
         cap.title = `${a.judul} · ${Math.max(1, Math.round(a.file.size / 1024))} KB`;
         const aksi = document.createElement("div");
         aksi.className = "media-antre__aksi";
@@ -72,7 +98,7 @@
         }
         wadah.append(fig);
       });
-      kirim.disabled = antrean.length === 0 || antrean.length > 20 || salah > 0;
+      kirim.disabled = antrean.length === 0 || antrean.length > 20 || salah > 0 || lebih;
       jumlah.textContent = antrean.length ? `(${antrean.length})` : "";
       return salah;
     }
@@ -97,11 +123,11 @@
       Array.from(files).forEach((f) => antrean.push({ file: f, judul: judulDariNama(f.name), diedit: false }));
       if (antrean.length > 20) {
         antrean.splice(20);
-        peringatan("Terlalu banyak berkas", "Maksimal 20 gambar sekali unggah; sisanya tidak dimasukkan.");
+        peringatan("Terlalu banyak berkas", "Maksimal 20 berkas sekali unggah; sisanya tidak dimasukkan.");
       }
       sinkron();
-      const salah = antrean.slice(awal).filter((a) => a.file.size > MAKS || !/^image\//.test(a.file.type)).length;
-      if (salah) { peringatan("Ada berkas yang tidak valid", `${salah} berkas bukan gambar atau melebihi 4 MB (ditandai merah). Edit untuk mengecilkan, atau buang dari antrean.`); }
+      const salah = antrean.slice(awal).filter((a) => tidakSah(a.file)).length;
+      if (salah) { peringatan("Ada berkas yang tidak valid", `${salah} berkas bukan gambar/PDF atau terlalu besar (gambar maks. 4 MB, PDF maks. 2 MB), ditandai merah. Edit gambar untuk mengecilkan, atau buang dari antrean.`); }
       // Langsung buka editor untuk gambar yang baru ditambahkan
       edit(antrean.map((_, i) => i).filter((i) => i >= awal));
     }

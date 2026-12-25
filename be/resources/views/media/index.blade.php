@@ -18,10 +18,7 @@
             <p>Pustaka gambar &amp; dokumen PDF desa. Berkas di sini dapat dipakai ulang untuk artikel, halaman statis, hero web, dan dokumen JDIH.</p>
           </div>
           @if ($bolehTambah)
-            <div class="d-flex flex-wrap gap-2">
-              <button class="btn btn-soft d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#unggahPdfPanel" aria-expanded="{{ old('jenis_unggah') === 'pdf' && $errors->any() ? 'true' : 'false' }}" aria-controls="unggahPdfPanel"><i class="bi bi-file-earmark-pdf text-danger"></i> Unggah PDF</button>
-              <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#unggahPanel" aria-expanded="{{ old('jenis_unggah') !== 'pdf' && $errors->any() ? 'true' : 'false' }}" aria-controls="unggahPanel"><i class="bi bi-cloud-arrow-up"></i> Unggah Gambar</button>
-            </div>
+            <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" data-bs-toggle="collapse" data-bs-target="#unggahPanel" aria-expanded="{{ $errors->hasAny(['berkas', 'berkas.*', 'folder']) ? 'true' : 'false' }}" aria-controls="unggahPanel"><i class="bi bi-cloud-arrow-up"></i> Unggah Berkas</button>
           @endif
         </div>
 
@@ -47,57 +44,21 @@
         </div>
 
         @if ($bolehTambah)
-          {{-- Panel Unggah PDF (khusus dokumen seperti JDIH / peraturan / lampiran) --}}
-          <div class="collapse {{ old('jenis_unggah') === 'pdf' && $errors->hasAny(['berkas', 'berkas.*', 'folder']) ? 'show' : '' }} mb-4" id="unggahPdfPanel">
-            <form class="card border-danger-subtle" id="unggahPdfForm" method="post" action="{{ route('media.store') }}" enctype="multipart/form-data">
-              @csrf
-              <input type="hidden" name="jenis_unggah" value="pdf" />
-              <div class="card-header d-flex align-items-center justify-content-between">
-                <h2 class="card-title mb-0"><i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> Unggah Dokumen PDF</h2>
-                <small class="text-muted-2">Format PDF · maks. 5 MB · siap dipilih pada form JDIH</small>
-              </div>
-              <div class="card-body">
-                <div class="row g-3 align-items-end">
-                  <div class="col-md-4">
-                    <label class="form-label req" for="pdfBerkas">Berkas PDF</label>
-                    <input type="file" class="form-control" id="pdfBerkas" name="berkas[]" accept="application/pdf,.pdf" required />
-                  </div>
-                  <div class="col-md-4">
-                    <label class="form-label" for="pdfJudul">Judul Dokumen (Opsional)</label>
-                    <input type="text" class="form-control" id="pdfJudul" name="judul[]" maxlength="150" placeholder="Kosongkan untuk pakai nama file" />
-                  </div>
-                  <div class="col-md-2">
-                    <label class="form-label req" for="pdfFolder">Folder</label>
-                    <select class="form-select" id="pdfFolder" name="folder">
-                      @foreach (Media::FOLDER as $f)
-                        <option @selected(old('folder', 'PDF') === $f)>{{ $f }}</option>
-                      @endforeach
-                    </select>
-                  </div>
-                  <div class="col-md-2 d-grid">
-                    <button type="submit" class="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2"><i class="bi bi-upload"></i> Unggah PDF</button>
-                  </div>
-                </div>
-                @if (old('jenis_unggah') === 'pdf' && $errors->hasAny(['berkas', 'berkas.*']))
-                  <div class="text-danger small mt-2">{{ collect($errors->get('berkas'))->merge(collect($errors->getMessages())->filter(fn ($v, $k) => str_starts_with($k, 'berkas.'))->flatten())->first() }}</div>
-                @endif
-              </div>
-            </form>
-          </div>
-
-          <div class="collapse {{ old('jenis_unggah') !== 'pdf' && $errors->hasAny(['berkas', 'berkas.*', 'folder']) ? 'show' : '' }} mb-4" id="unggahPanel">
-            <form class="card" id="unggahForm" method="post" action="{{ route('media.store') }}" enctype="multipart/form-data" novalidate>
+          {{-- Satu form untuk gambar & PDF: tarik-lepas / pilih banyak berkas → antrean (media.js) --}}
+          <div class="collapse {{ $errors->hasAny(['berkas', 'berkas.*', 'folder']) ? 'show' : '' }} mb-4" id="unggahPanel">
+            <form class="card" id="unggahForm" method="post" action="{{ route('media.store') }}" enctype="multipart/form-data" data-maks-total="{{ ini_parse_quantity(ini_get('post_max_size') ?: '0') }}" novalidate>
               @csrf
               <div class="card-body">
                 <label class="media-drop" id="mediaDrop" for="mdBerkas">
                   <i class="bi bi-cloud-arrow-up"></i>
-                  <strong>Tarik &amp; lepas gambar ke sini</strong>
-                  <span>atau klik untuk memilih · JPG, PNG, WEBP, GIF · maks. 4 MB per gambar · hingga 20 gambar</span>
-                  <input type="file" id="mdBerkas" name="berkas[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="visually-hidden" />
+                  <strong>Tarik &amp; lepas gambar atau PDF ke sini</strong>
+                  <span>atau klik untuk memilih · JPG, PNG, WEBP, GIF maks. 4 MB · PDF maks. 2 MB · hingga 20 berkas</span>
+                  <input type="file" id="mdBerkas" name="berkas[]" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf,.pdf" multiple class="visually-hidden" />
                 </label>
                 <div class="media-antre" id="mediaAntre" hidden></div>
                 <div id="mdJudul"></div>
-                <div class="form-hint mt-2" id="mdHint" hidden><i class="bi bi-magic"></i> Klik <i class="bi bi-crop"></i> pada gambar untuk crop, filter, watermark &amp; kompresi sebelum diunggah.</div>
+                <div class="text-danger small mt-2" id="mdTotal" role="alert" hidden></div>
+                <div class="form-hint mt-2" id="mdHint" hidden><i class="bi bi-magic"></i> Klik <i class="bi bi-crop"></i> pada gambar untuk crop, filter, watermark &amp; kompresi sebelum diunggah. Judul PDF bisa diketik langsung di bawah ikonnya. Folder Otomatis: gambar ke Gambar, PDF ke PDF.</div>
                 @if ($errors->hasAny(['berkas', 'berkas.*']))
                   <div class="text-danger small mt-2">{{ collect($errors->get('berkas'))->merge(collect($errors->getMessages())->filter(fn ($v, $k) => str_starts_with($k, 'berkas.'))->flatten())->first() }}</div>
                 @endif
@@ -105,8 +66,9 @@
                   <div>
                     <label class="form-label req" for="mdFolder">Simpan ke folder</label>
                     <select class="form-select" id="mdFolder" name="folder" style="min-width:200px">
+                      <option value="{{ Media::FOLDER_OTOMATIS }}">Otomatis</option>
                       @foreach (Media::FOLDER as $f)
-                        <option @selected(old('folder', $folderAktif ?: 'Gambar') === $f)>{{ $f }}</option>
+                        <option @selected(old('folder') === $f)>{{ $f }}</option>
                       @endforeach
                     </select>
                   </div>
@@ -147,7 +109,7 @@
             @if ($media->isEmpty())
               <div class="empty-state">
                 <i class="bi bi-collection-fill"></i>
-                <p>{{ request()->hasAny(['q', 'folder', 'jenis']) ? 'Tidak ada berkas yang cocok.' : 'Belum ada berkas. Klik "Unggah Gambar" atau "Unggah PDF" untuk menambahkan.' }}</p>
+                <p>{{ request()->hasAny(['q', 'folder', 'jenis']) ? 'Tidak ada berkas yang cocok.' : 'Belum ada berkas. Klik "Unggah Berkas" untuk menambahkan.' }}</p>
               </div>
             @else
               <div class="media-grid" id="mediaGrid">

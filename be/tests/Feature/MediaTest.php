@@ -109,6 +109,24 @@ class MediaTest extends TestCase
         Storage::disk('public')->assertExists($m->path);
     }
 
+    public function test_unggah_campuran_gambar_dan_pdf_dalam_satu_form(): void
+    {
+        $this->get(route('media.index'))->assertOk()->assertSee('id="unggahForm"', false)->assertDontSee('unggahPdfForm');
+
+        $this->post(route('media.store'), [
+            'berkas' => [UploadedFile::fake()->image('rapat.jpg'), UploadedFile::fake()->create('perdes.pdf', 2048, 'application/pdf')],
+            'judul' => ['Rapat Desa', ''],
+            'folder' => Media::FOLDER_OTOMATIS,
+        ])->assertRedirect(route('media.index'))->assertSessionHas('sukses', '2 berkas berhasil diunggah ke folder Gambar dan PDF.');
+        $this->assertSame(['Rapat Desa' => 'Gambar', 'Perdes' => 'PDF'], Media::orderBy('id')->pluck('folder', 'judul')->all());
+
+        // Satu jenis saja → langsung ke foldernya; batas PDF 2 MB per file
+        $this->post(route('media.store'), ['berkas' => [UploadedFile::fake()->create('apbdes.pdf', 10, 'application/pdf')], 'folder' => Media::FOLDER_OTOMATIS])
+            ->assertRedirect(route('media.index', ['folder' => 'PDF']));
+        $this->post(route('media.store'), ['berkas' => [UploadedFile::fake()->create('besar.pdf', 2049, 'application/pdf')], 'folder' => Media::FOLDER_OTOMATIS])
+            ->assertSessionHasErrors('berkas.0');
+    }
+
     public function test_pemilih_json_dan_unggah_via_fetch(): void
     {
         $this->unggah(2, 'Gambar');

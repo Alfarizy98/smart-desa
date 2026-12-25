@@ -55,14 +55,14 @@ class MediaController extends Controller
                 $isPdf = $file->getMimeType() === 'application/pdf' || strtolower($file->getClientOriginalExtension()) === 'pdf';
                 $batasKb = $isPdf ? Media::MAKS_PDF_KB : Media::MAKS_KB;
                 if (($file->getSize() / 1024) > $batasKb) {
-                    $fail($isPdf ? 'Berkas PDF melebihi 5 MB.' : 'Gambar melebihi 4 MB.');
+                    $fail($isPdf ? 'Berkas PDF melebihi 2 MB.' : 'Gambar melebihi 4 MB.');
                 }
             }];
 
         $request->validate([
             'berkas' => ['required', 'array', 'max:20'],
             'berkas.*' => $aturanBerkas,
-            'folder' => ['required', Rule::in(Media::FOLDER)],
+            'folder' => ['required', Rule::in([...Media::FOLDER, Media::FOLDER_OTOMATIS])],
             'judul' => ['nullable', 'array'],
             'judul.*' => ['nullable', 'string', 'max:150'],
         ], [
@@ -84,8 +84,11 @@ class MediaController extends Controller
 
         $satuan = $jenisUnggah === 'pdf' ? 'berkas PDF' : 'berkas';
 
-        return redirect()->route('media.index', ['folder' => $request->input('folder')])
-            ->with('sukses', $baru->count()." {$satuan} berhasil diunggah ke folder ".$request->input('folder').'.');
+        $folder = $baru->pluck('folder')->unique();
+
+        // Kiriman campuran (folder Otomatis) → tampilkan semua folder
+        return redirect()->route('media.index', $folder->count() === 1 ? ['folder' => $folder->first()] : [])
+            ->with('sukses', $baru->count()." {$satuan} berhasil diunggah ke folder ".$folder->join(', ', ' dan ').'.');
     }
 
     /**
