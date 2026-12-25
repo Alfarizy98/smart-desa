@@ -1,58 +1,49 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Smart Desa — Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi Laravel 13 (PHP ≥ 8.4) dengan Blade SSR. Cara memasang, daftar modul, alur Layanan
+Mandiri, dan batas unggahan ada di [`../README.md`](../README.md). Halaman ini untuk pengembang.
 
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Perintah
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan serve            # http://localhost:8000
+php artisan migrate          # setelah menarik perubahan baru
+php artisan test             # SQLite in-memory, tidak menyentuh DB lokal
+php artisan optimize:clear   # bersihkan cache konfigurasi, route, dan view
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Tema premium (hanya di mesin penjual): `tema:kunci`, `tema:paket`, `tema:lisensi`.
 
-## Contributing
+## Susunan kode
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Lokasi | Isi |
+|---|---|
+| `routes/web.php` | Semua route: situs publik, Layanan Mandiri, panel admin |
+| `app/Http/Controllers`, `app/Http/Requests` | Controller dan validasi |
+| `app/Models` | Model; `Scopes/WargaScope` menyembunyikan penduduk non-warga |
+| `app/Services` | Proses multi-tabel (surat, mutasi, kelahiran, kematian, KK, pengaduan) |
+| `app/Support` | Peta izin, penomoran, penggabung surat, pembersih HTML, notifikasi, tema |
+| `app/Contracts` | `PengirimPesan` (adapter OTP & notifikasi) |
+| `app/Exports` | Ekspor Excel |
+| `resources/views/web` | Situs publik; `web/mandiri` = panel warga |
+| `resources/themes` | Tema web bawaan |
+| `tests/Feature` | Tes per modul |
 
-## Code of Conduct
+## Hal yang perlu diperhatikan
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Route admin baru wajib dipetakan** di `App\Support\PetaIzin`. Tanpa itu ditolak 403, dan
+  `PetaIzinTest` gagal.
+- **Penduduk non-warga** tersembunyi secara bawaan. Pakai `Penduduk::semua()` bila non-warga juga
+  harus ikut.
+- **Halaman warga** memakai middleware `warga` atau `warga:aktif`, bukan `auth:warga`. Data selalu
+  dibatasi ke pemilik akun di server.
+- **Berkas berisi data pribadi** disimpan di disk `local` (privat) dan hanya dikirim lewat
+  controller yang memeriksa izin.
+- **Jangan hubungi layanan WhatsApp/email asli** dari tes atau saat pengembangan. Buat di balik
+  `PengirimPesan`.
+- **Data uji** memakai data fiktif saja.
 
-## Security Vulnerabilities
+## Dokumen rencana
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- [`docs/rencana-modul-surat.md`](docs/rencana-modul-surat.md)
+- [`docs/rencana-datepicker-tempusdominus.md`](docs/rencana-datepicker-tempusdominus.md)

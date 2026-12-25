@@ -44,6 +44,9 @@ php artisan storage:link         # foto/logo unggahan tampil via /storage
 php artisan serve                # http://localhost:8000
 ```
 
+`.env.example` sudah memakai `APP_LOCALE=id`. Bila `.env` lama masih `en`, ganti ke `id` agar tanggal
+tampil dalam Bahasa Indonesia.
+
 Situs publik desa ada di `http://localhost:8000/` (tanpa login); panel admin di `/admin/...`.
 Masuk di `http://localhost:8000/masuk` dengan akun seeder, mis. **`andi.baso`** (Super Admin)
 — semua akun dummy memakai kata sandi `admin123`. Ganti sebelum dipakai sungguhan.
@@ -68,6 +71,32 @@ DB_PASSWORD=
 Aset UI dimuat via CDN (Bootstrap & Bootstrap Icons) sehingga `npm install` /
 Vite **tidak wajib** untuk pengembangan Blade saat ini.
 
+### Batas unggahan
+
+| Unggahan | Batas |
+|---|---|
+| Foto KK (pendaftaran warga) | 5 MB, JPG/PNG |
+| Dokumen warga | 5 MB, JPG/PNG/PDF, maks. 30 berkas per akun |
+| PDF di Media & Library, JDIH, dan arsip surat | 5 MB |
+| Paket tema (`.zip`) | 5 MB |
+| Gambar di Media & Library | 4 MB per gambar, maks. 20 sekali unggah |
+| Gambar hero beranda | 4 MB |
+| Foto penduduk, perangkat desa, SOTK, sampul artikel, foto pengaduan, logo | 2 MB |
+| Favicon | 512 KB |
+
+Batas PHP harus mengikuti, karena bawaannya hanya 2 MB per berkas. Setel di `php.ini`, lalu
+jalankan ulang server:
+
+```ini
+upload_max_filesize = 5M
+; Media & Library mengirim semua berkas dalam satu permintaan (hingga 20 × 5 MB).
+; Cukup 8M bila unggahan selalu satu per satu.
+post_max_size = 105M
+max_file_uploads = 20
+```
+
+Di server produksi, batas web server juga harus sama (mis. `client_max_body_size` pada Nginx).
+
 ## Melihat prototipe frontend
 
 Tidak perlu build — buka langsung `index.html` di browser, atau serve statis:
@@ -80,7 +109,7 @@ npx serve .        # atau: php -S localhost:3000
 
 | Modul | Prototipe FE | Backend Laravel |
 |---|---|---|
-| Beranda (dashboard) | ✅ `index.html` | ✅ (`/admin`): ringkasan dari data penduduk & layanan |
+| Beranda (dashboard) | ✅ `index.html` | ✅ (`/admin`): ringkasan dari data penduduk & layanan; data pribadi hanya tampil bagi yang berizin, NIK & No. KK disamarkan |
 | Data Penduduk (warga + non-warga) | ✅ list + form + detail | ✅ CRUD (`/admin/penduduk`) + seeder, status warga/non-warga |
 | Kartu Keluarga | ✅ list + form + detail | ✅ CRUD (`/admin/kartu-keluarga`) |
 | Mutasi Penduduk (pindah masuk/keluar) | ✅ list + form | ✅ CRUD (`/admin/mutasi`) |
@@ -94,7 +123,7 @@ npx serve .        # atau: php -S localhost:3000
 | Section Beranda | — | ✅ (`/admin/section-beranda`): nyalakan/matikan + urutkan (seret / ↑↓) section beranda, judul/alis/deskripsi per section; section baru Galeri (folder Media Library + lightbox), Peta & Wilayah (koordinat Identitas Desa + rekap wilayah), APBDes (anggaran/realisasi), Produk UMKM (gambar Media Library + tombol WhatsApp); section tanpa isi otomatis disembunyikan |
 | Situs web publik | — | ✅ `/`, `/berita`, `/kategori/{slug}`, `/artikel/{slug}`, `/halaman/{slug}`, `/sotk`, `/jdih`: beranda gaya portal desa, halaman berita/artikel gaya portal berita (slider, daftar bernomor, terpopuler, bagikan), bagan SOTK, katalog produk hukum |
 | Pengaduan warga (publik) | — | ✅ `/pengaduan` (boleh anonim — identitas tidak disimpan; foto opsional) + `/pengaduan/status` (nomor tiket + kode lacak, dibuka lewat session 15 menit) |
-| Layanan Mandiri (akun warga) | — | ✅ `/layanan-mandiri` langsung dialihkan ke halaman masuk (yang sudah masuk: ke beranda akun); katalog surat tanpa login tetap di `/layanan-mandiri/surat`. **Daftar**: NIK → data diri + PIN 6 digit + persetujuan UU PDP → OTP. NIK + tanggal lahir cocok dengan data desa → `Aktif`; tidak cocok → `Menunggu Verifikasi`, disetujui/ditolak petugas di `/admin/warga-akun`. **Masuk** (`/layanan-mandiri/masuk`, layar terbelah: foto = gambar hero Pengaturan Web, kartu masuk di kanan): NIK + PIN 6 digit angka; lupa PIN lewat OTP. PIN ditolak bila mudah ditebak (`WargaAkun::pinLemah`: berulang/berurutan, tanggal lahir di NIK, potongan NIK/no. HP). Akun lama yang masih bersandi format lama tetap bisa masuk lalu diminta mengganti ke PIN. **Panel warga** (sidebar, `web/mandiri/_panel`): Beranda (sapaan, permohonan terakhir + tahapnya, menu layanan, draf, pesan terbaru), Surat (`/layanan-mandiri/surat-saya`: tombol Ajukan ke katalog, tab Permohonan — semua pengajuan + status, ketuk untuk tahap/catatan/batal — dan Arsip — semua surat Selesai ber-PDF tanda tangan atas nama pemilik akun, termasuk yang dibuat di kantor, plus yang diajukan akun ini untuk anggota KK; tombol Lihat (jendela pratinjau di halaman yang sama) & Unduh PDF, `Surat::scopeArsipWarga`), Dokumen (`/layanan-mandiri/dokumen`: warga mengunggah KTP/KK/berkas lain — JPG, PNG, PDF maks. 10 MB, maks. 30 per akun, jenis dicek dari isi file — lewat Pilih file atau Kamera; disimpan privat di `storage/app/private/dokumen-warga` dan hanya dibuka lewat controller; opsi "Berlaku juga untuk anggota keluarga" menampilkannya di akun anggota satu KK; dokumen dilampirkan ke permohonan yang masih Diperiksa/Belum Lengkap bila petugas memintanya, petugas membukanya dari daftar Permohonan Surat dan mendapat notifikasi; tabel `dokumen_warga`, `permohonan_lampiran`), Biodata (kartu bergaya E-KTP di kiri, panel Kartu Keluarga & koreksi di kanan, tombol Lihat KK → jendela Kartu Keluarga dengan NIK anggota lain disamarkan, Cetak & Unduh PDF `/layanan-mandiri/biodata/kartu-keluarga.pdf`, Ajukan Koreksi ke Pengaduan), Pesan (`/layanan-mandiri/pesan`: tab Masuk — balasan petugas, lencana jumlah belum dibaca di sidebar — dan Terkirim; Tulis pesan (subjek + isi, maks. 20 pesan baru sehari); buka percakapan untuk membaca & membalas; di bawah kotak Masuk tetap ada kabar otomatis status permohonan & tanggapan pengaduan dari `App\Support\PesanWarga`). Pengaturan (`/layanan-mandiri/pengaturan`: ringkasan profil akun dan Ganti PIN login — PIN lama wajib, aturan PIN baru sama dengan saat mendaftar (6 digit, tidak mudah ditebak), 5x salah dikunci 15 menit; setelah diganti perangkat lain otomatis keluar, sesi yang mengganti tetap masuk). Profil akun di sidebar berada di bawah brand desa dan menautkan ke Pengaturan. **Pesan Warga (admin)** `/admin/pesan-warga`: daftar percakapan (Belum dibaca/Semua, cari nama/NIK/subjek), buka & balas; warga diberi tahu lewat `PengirimPesan`; percakapan selalu dimulai warga. Izin modul `pesan_warga` (lihat = baca, tambah = balas) — saat migrasi diturunkan dari izin Pengaduan tiap peran; peran lihat-saja tidak menandai pesan dibaca. Tabel `pesan` (utas = pesan pertama + balasan ber-`utas_id`). **Ajukan surat**: langkah 1 (`/layanan-mandiri/surat/ajukan`) pilih jenis surat, keterangan tambahan (opsional), no. HP aktif (diisi dari akun, bisa diganti; disimpan di draf lalu ke permohonan, terlihat petugas) → langkah 2 satu halaman (`web/mandiri/isi`) — pilih NIK/Nama (diri/anggota KK), data pemohon tampil hanya-baca (TTL/umur, alamat, pendidikan/WN/agama), lalu kolom per jenis surat (kode isian manual di template, bentuknya mengikuti Kode Isian), keperluan, perkiraan berlaku dari–sampai, pernyataan → Batal/Kirim; draf tersimpan otomatis, maks. 3 aktif & 5 sehari, batal hanya sebelum diproses. **Unduh surat**: surat yang diterbitkan petugas (Cetak Surat) langsung tersimpan di arsip dan permohonan terkait langsung *Siap Diambil* tanpa menunggu tanda tangan; warga mengunduhnya dari dashboard (`PermohonanSurat::bisaDiunduh`, PDF dibuat dari isi surat lewat `SuratService::kirimPdf`); setelah diunduh → Sudah Diambil. PDF unggahan (mis. bertanda tangan) opsional dan menggantikan PDF buatan sistem. Tanda tangan elektronik (TTE) direncanakan menyusul. Selain di menu Dokumen, warga tidak mengunggah berkas. OTP/notifikasi lewat kontrak `App\Contracts\PengirimPesan`; implementasi sekarang tiruan (`PesanLewatPetugas`: kode tampil di dasbor admin untuk diteruskan petugas), diganti di `AppServiceProvider`. Estimasi & biaya diisi di Pengaturan Surat. Tabel `warga_akun`, `permohonan_draf`; guard `warga` |
+| Layanan Mandiri (akun warga) | — | ✅ `/layanan-mandiri` + `/admin/warga-akun`, `/admin/pesan-warga` (lihat [Layanan Mandiri](#layanan-mandiri-akun-warga)) |
 | Wilayah Administratif (Dusun → RW → RT) | ✅ 3 level | ✅ (`/admin/wilayah` → `/admin/wilayah/{id}`): CRUD + urutan + ekspor, agregat dari penduduk/KK |
 | Identitas Desa | ✅ settings form | ✅ (`/admin/identitas-desa`) |
 | Pemerintah Desa (+ bagan organisasi) | ✅ | ✅ (`/admin/pemerintah-desa`): CRUD + foto + urutan + ekspor + biodata PDF; isi otomatis dari penduduk; sumber penanda tangan surat |
@@ -109,17 +138,121 @@ npx serve .        # atau: php -S localhost:3000
 | Profil Saya | — | ✅ (`/admin/akun`): ubah data akun & kata sandi |
 | Pengaturan Sistem | — | ✅ (`/admin/pengaturan`): brand/logo, regional, keamanan login, kontak bantuan, mode pemeliharaan |
 | Tema Web | — | ✅ (`/admin/tema`, Pengaturan → Tema Web): koleksi tema (bawaan `resources/themes`, unggahan `.zip` → `storage/app/tema`), pratinjau khusus admin, sesuaikan warna/font/sudut dengan pratinjau langsung, **tema premium berlisensi** (ECDSA, per domain, opsional masa berlaku). Repo hanya berisi tema gratis; sumber tema premium disimpan di luar repo dan dijual sebagai .zip. Penjual: `php artisan tema:kunci` (sekali), `php artisan tema:paket <folder-tema>` (buat & periksa .zip), `php artisan tema:lisensi <tema> <domain> --pembeli= --sampai=`; kunci privat hanya di mesin penjual |
-| Notifikasi (lonceng topbar) | ✅ (dummy) | ✅ (`/admin/notifikasi`): diturunkan dari data — permohonan surat menunggu diperiksa/TTD & pengaduan baru, sesuai hak akses; "Tandai dibaca" per pengguna |
+| Notifikasi (lonceng topbar) | ✅ (dummy) | ✅ (`/admin/notifikasi`): diturunkan dari data — permohonan surat, pengaduan baru, kode OTP & verifikasi akun warga, foto KK yang menunggu diinput, pesan warga; sesuai hak akses; "Tandai dibaca" per pengguna |
 | Halaman informasi footer | — | ✅ `/admin/privasi`, `/admin/ketentuan`, `/admin/bantuan` (panduan modul sesuai hak akses + FAQ) |
 
 Hak akses: setiap route di balik login melewati middleware `izin` dan **wajib** terpetakan
 di `App\Support\PetaIzin` (route baru tanpa peta ditolak 403; `PetaIzinTest` memeriksanya).
-Halaman yang cukup login saja masuk `PetaIzin::UMUM`.
+Halaman yang cukup login saja masuk `PetaIzin::UMUM`; route yang dipakai beberapa modul (pencarian
+penduduk) masuk `PetaIzin::SALAH_SATU`.
+
+Pengaman lain:
+
+- Hanya Super Admin yang bisa membuat atau mengubah akun Super Admin.
+- Staf lain tidak bisa memberi izin, atau mengelola akun dan peran, yang izinnya melebihi miliknya.
+- Teks berawalan `=` di ekspor Excel ditulis sebagai teks, bukan rumus (`App\Support\NilaiExcelAman`).
+- Berkas dari warga (Dokumen dan foto KK) disimpan privat di `storage/app/private`.
 
 Semua form simpan memakai popup konfirmasi & popup error (`SD.formGuard`).
 Menu sidebar yang halamannya belum dibangun di Laravel bertanda **"Segera"**.
 
-### Progres modul Layanan Surat
+## Layanan Mandiri (akun warga)
+
+Akun warga memakai guard `warga`, terpisah dari akun admin. `/layanan-mandiri` mengarah ke halaman
+masuk (yang sudah masuk: ke beranda akunnya). Katalog surat `/layanan-mandiri/surat` bisa dilihat
+tanpa login.
+
+### Pendaftaran
+
+```
+1. NIK
+2. Data diri: No. KK, nama sesuai KTP, tempat & tanggal lahir, no. HP, email,
+   pengiriman OTP (WhatsApp atau email), PIN 6 digit, persetujuan UU PDP
+3. Data dicocokkan dengan Data Penduduk SEBELUM OTP dibuat
+   ├─ cocok       → OTP → akun Aktif
+   ├─ tidak cocok → pop-up "Data tidak cocok"; pada percobaan ke-3 muncul "Ajukan Verifikasi"
+   │                → Menunggu Verifikasi (tanpa OTP) → petugas menyetujui atau menolak
+   └─ belum ada   → pop-up kirim foto KK + no. HP → petugas menginput data
+                    → petugas mengabari warga → warga mendaftar ulang
+```
+
+- **Cocok** berarti NIK, No. KK, nama, tempat lahir, dan tanggal lahir sama, dan penduduknya
+  berstatus hidup. No. HP tidak ikut dicocokkan. Nama dan tempat lahir dibandingkan tanpa
+  memandang huruf besar/kecil, spasi, dan tanda baca.
+- **Belum ada** berarti NIK dan No. KK tidak tercatat, serta tidak ada penduduk dengan nama dan
+  tanggal lahir tersebut.
+- Syarat umur: 17 tahun ke atas, atau sudah menikah. Satu penduduk hanya punya satu akun.
+- Bila data desa berubah setelah OTP dibuat, akun menjadi *Menunggu Verifikasi* dan warga
+  mengajukan verifikasi dari halaman status akunnya.
+- Pendaftaran yang ditolak boleh diulang.
+- **Keterbatasan:** semua data yang dicocokkan tercetak di KTP/KK, sehingga pemegang fotokopinya
+  masih bisa mendaftar memakai no. HP sendiri.
+
+### Masuk & PIN
+
+- Masuk di `/layanan-mandiri/masuk` (foto = gambar hero dari Pengaturan Web) dengan NIK + PIN
+  6 digit angka. Lupa PIN lewat OTP.
+- PIN yang mudah ditebak ditolak (`WargaAkun::pinLemah`: berulang/berurutan, tanggal lahir di NIK,
+  potongan NIK atau no. HP).
+- Akun lama dengan sandi format lama tetap bisa masuk, lalu diminta mengganti ke PIN.
+- Keluar otomatis setelah 15 menit tanpa aktivitas.
+- Warga yang *Menunggu Verifikasi* atau *Ditolak* tetap bisa masuk, hanya untuk melihat status akunnya.
+
+### Panel warga
+
+| Menu | Isi |
+|---|---|
+| Beranda | Sapaan, permohonan terakhir beserta tahapnya, menu layanan, draf, pesan terbaru |
+| Surat (`surat-saya`) | Tombol Ajukan; tab **Permohonan** (status, tahap, catatan, batal) dan **Arsip** (surat selesai atas nama pemilik akun, termasuk yang dibuat di kantor, dan yang diajukan akun ini untuk anggota KK; lihat di halaman yang sama atau unduh PDF) |
+| Dokumen | Unggah KTP/KK/berkas lain (pilih file atau kamera, jenis dicek dari isinya); opsi berlaku untuk anggota satu KK; dilampirkan ke permohonan yang *Diperiksa*/*Belum Lengkap* bila petugas memintanya |
+| Biodata | Kartu bergaya E-KTP, Kartu Keluarga (NIK anggota lain disamarkan, cetak & unduh PDF), Ajukan Koreksi ke Pengaduan |
+| Pesan | Tab Masuk (dengan lencana belum dibaca) dan Terkirim; tulis dan balas pesan ke petugas (maks. 20 pesan baru sehari), ditambah kabar otomatis status permohonan & tanggapan pengaduan |
+| Pengaturan | Ringkasan profil dan ganti PIN (PIN lama wajib, 5× salah dikunci 15 menit, perangkat lain otomatis keluar) |
+
+Profil akun di sidebar menautkan ke Pengaturan. Warga hanya bisa mengunggah berkas di dua tempat:
+menu Dokumen dan foto KK saat pendaftaran.
+
+**Ajukan surat** terdiri dari dua langkah: pilih jenis surat (keterangan tambahan dan no. HP aktif),
+lalu satu halaman isian (pemohon diri sendiri atau anggota KK, kolom sesuai jenis surat, keperluan,
+masa berlaku, pernyataan). Draf tersimpan otomatis. Maks. 3 pengajuan aktif dan 5 sehari; hanya bisa
+dibatalkan sebelum diproses.
+
+Surat yang diterbitkan petugas langsung masuk arsip dan permohonannya menjadi *Siap Diambil* tanpa
+menunggu tanda tangan. Warga mengunduh PDF yang dibuat dari isi surat; PDF unggahan (mis. bertanda
+tangan) opsional dan menggantikannya (`PermohonanSurat::bisaDiunduh`, `SuratService::kirimPdf`).
+Setelah diunduh, permohonan menjadi *Sudah Diambil*. Estimasi dan biaya diisi di Pengaturan Surat.
+Tanda tangan elektronik (TTE) direncanakan menyusul.
+
+### Sisi petugas
+
+- **Akun Warga** (`/admin/warga-akun`): menyetujui atau menolak pendaftar yang menunggu verifikasi
+  (cocokkan KTP & KK dulu; NIK harus sudah ada di Data Penduduk), meneruskan kode OTP, memblokir akun.
+- **Pengajuan input data** (di halaman yang sama): lihat foto KK, input datanya di Data Penduduk,
+  tandai *Sudah diinput* (foto KK terhapus), lalu kabari warga lewat WhatsApp.
+- **Pesan Warga** (`/admin/pesan-warga`): daftar percakapan (Belum dibaca/Semua, cari nama, NIK, atau
+  subjek), buka dan balas; percakapan selalu dimulai warga. Izin modul `pesan_warga` (lihat = baca,
+  tambah = balas; peran lihat-saja tidak menandai pesan sebagai dibaca).
+
+### Pengiriman OTP & notifikasi
+
+Lewat kontrak `App\Contracts\PengirimPesan`. Implementasi sekarang **tiruan**
+(`PesanLewatPetugas`): tidak ada yang terkirim otomatis, baik WhatsApp maupun email. Kode tampil di
+panel admin dan diteruskan petugas. Ganti implementasinya di `AppServiceProvider` untuk memakai
+layanan sungguhan.
+
+### Batas percobaan
+
+| Hal | Batas |
+|---|---|
+| Kode OTP | berlaku 24 jam, hangus setelah 5× salah, minta ulang setelah 60 detik |
+| Permintaan OTP | 5 per NIK per hari |
+| Isian daftar yang tidak cocok | 5 per NIK per hari |
+| Masuk | 5 percobaan per 15 menit |
+| Formulir publik | 8 kiriman per menit dan 60 per jam untuk tiap alamat IP |
+
+Tabel: `warga_akun`, `pengajuan_data`, `permohonan_draf`, `dokumen_warga`, `permohonan_lampiran`, `pesan` (utas = pesan pertama + balasan ber-`utas_id`).
+
+## Progres modul Layanan Surat
 
 Rencana lengkap: [`be/docs/rencana-modul-surat.md`](be/docs/rencana-modul-surat.md).
 
@@ -149,6 +282,9 @@ Catatan untuk langkah berikutnya:
 (model + seeder dari `referensi.json`).
 
 ## Struktur repo
+
+Panduan untuk pengembang backend (perintah, susunan kode, hal yang perlu diperhatikan):
+[`be/README.md`](be/README.md).
 
 ```
 smart-desa/
