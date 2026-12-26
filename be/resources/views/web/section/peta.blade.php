@@ -1,4 +1,4 @@
-{{-- Peta & wilayah: peta OSM dari koordinat Identitas Desa + rekap dusun/RW/RT/KK/jiwa --}}
+{{-- Peta & wilayah: peta interaktif dari koordinat Identitas Desa + rekap dusun/RW/RT/KK/jiwa --}}
 @php $w = $d['wilayah']; @endphp
 <section class="ws-section ws-section--alt" id="sec-peta">
   <div class="container">
@@ -7,8 +7,8 @@
       @if ($d['peta'])
         <div class="{{ $w ? 'col-lg-7' : 'col-12' }} d-flex flex-column">
           <div class="ws-peta-besar">
-            <iframe src="{{ $d['peta'] }}" title="Peta {{ $desa->sebutan_desa }} {{ $desa->nama_desa }}" loading="lazy" referrerpolicy="no-referrer"></iframe>
-            <a class="ws-peta-besar__buka" href="{{ $d['petaBesar'] }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Buka peta</a>
+            @include('web._peta', $d['peta'] + ['judul' => 'Kantor '.$desa->sebutan_desa.' '.$desa->nama_desa, 'alamat' => $desa->alamat_kantor, 'penuh' => true])
+            <a class="ws-peta-besar__buka" href="{{ route('web.peta') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Buka peta</a>
           </div>
           @if ($desa->alamat_kantor)
             <p class="ws-peta-alamat"><i class="bi bi-building"></i> {{ $desa->alamat_kantor }}</p>

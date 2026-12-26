@@ -163,14 +163,13 @@
         <div class="col-sm-6 col-lg-4">
           @if ($web->tampil_peta && $desa->latitude && $desa->longitude)
             @php
-              $lat = (float) $desa->latitude; $lng = (float) $desa->longitude; $d = 0.01;
-              $peta = 'https://www.openstreetmap.org/export/embed.html?bbox='.($lng - $d).'%2C'.($lat - $d).'%2C'.($lng + $d).'%2C'.($lat + $d).'&layer=mapnik&marker='.$lat.'%2C'.$lng;
+              $lat = (float) $desa->latitude; $lng = (float) $desa->longitude;
             @endphp
             <h2 class="ws-footer__title">Lokasi Kantor</h2>
             <div class="ws-peta">
-              <iframe src="{{ $peta }}" title="Peta lokasi kantor {{ $namaDesa }}" loading="lazy" referrerpolicy="no-referrer"></iframe>
+              @include('web._peta', ['lat' => $lat, 'lng' => $lng, 'd' => 0.006, 'judul' => 'Kantor '.$namaDesa, 'alamat' => $desa->alamat_kantor])
             </div>
-            <a class="ws-footer__link" href="https://www.openstreetmap.org/?mlat={{ $lat }}&mlon={{ $lng }}#map=16/{{ $lat }}/{{ $lng }}" target="_blank" rel="noopener"><i class="bi bi-map"></i> Buka peta lebih besar</a>
+            <a class="ws-footer__link" href="{{ route('web.peta') }}" target="_blank" rel="noopener"><i class="bi bi-map"></i> Buka peta lebih besar</a>
           @else
             <h2 class="ws-footer__title">Tautan</h2>
             <ul class="ws-footer__tautan">

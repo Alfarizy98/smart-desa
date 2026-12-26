@@ -170,7 +170,10 @@ class WebSectionTest extends TestCase
         // Peta: koordinat dari Identitas Desa + rekap wilayah
         IdentitasDesa::query()->updateOrCreate([], ['nama_desa' => 'Sukamaju', 'kode_desa' => '3203', 'latitude' => -7.1234567, 'longitude' => 107.1234567]);
         $this->put(route('section-beranda.update', 'peta'), ['aktif' => '1', 'zoom' => 'dekat', 'tampil_wilayah' => '1'])->assertSessionHas('sukses');
-        $this->get('/')->assertSee('id="sec-peta"', false)->assertSee('openstreetmap.org/export/embed.html', false)->assertSee('marker=-7.1234567', false);
+        $this->get('/')->assertSee('id="sec-peta"', false)->assertSee('data-lat="-7.1234567"', false)->assertSee('assets/js/peta.js', false)
+            ->assertSee(route('web.peta'), false)->assertDontSee('openstreetmap.org/?mlat', false)
+            ->assertSee('openstreetmap.org/export/embed.html', false)->assertSee('marker=-7.1234567', false);
+        $this->get(route('web.peta'))->assertOk()->assertSee('data-lat="-7.1234567"', false)->assertSee('Kantor Desa Sukamaju');
         $this->put(route('section-beranda.update', 'peta'), ['aktif' => '1', 'zoom' => 'sangat-dekat'])->assertSessionHasErrors('zoom');
     }
 

@@ -61,6 +61,7 @@ Route::name('web.')->controller(WebController::class)->group(function () {
     Route::get('halaman/{slug}', 'halaman')->where('slug', '[a-z0-9-]+')->name('halaman');
     Route::get('sotk', 'sotk')->name('sotk'); // bagan Struktur Organisasi Pemerintah Desa
     Route::get('umkm', 'umkm')->name('umkm'); // produk UMKM (isi: Section Beranda → Produk UMKM)
+    Route::get('peta', 'peta')->name('peta'); // peta besar lokasi kantor (koordinat: Identitas Desa)
     Route::get('jdih', 'jdih')->name('jdih');
     Route::get('jdih/{slug}', 'jdihDetail')->where('slug', '[a-z0-9-]+')->name('jdih.detail');
     Route::get('jdih/{slug}/unduh', 'jdihUnduh')->where('slug', '[a-z0-9-]+')->name('jdih.unduh');

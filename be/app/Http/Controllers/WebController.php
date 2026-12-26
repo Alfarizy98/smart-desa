@@ -105,14 +105,21 @@ class WebController extends Controller
         return null;
     }
 
+    /** Halaman peta besar: tujuan tombol "Buka peta" di beranda & footer. */
+    public function peta(): View
+    {
+        $s = WebSection::where('kunci', 'peta')->first() ?? new WebSection(['kunci' => 'peta']);
+
+        return view('web.peta', ['peta' => $this->dataPeta($s)['peta'], 'desa' => IdentitasDesa::ambil()]);
+    }
+
     private function dataPeta(WebSection $s): array
     {
         $desa = IdentitasDesa::ambil();
         $lat = $desa->latitude ? (float) $desa->latitude : -6.9175;
         $lng = $desa->longitude ? (float) $desa->longitude : 107.6191;
         $d = WebSection::ZOOM[$s->o('zoom')] ?? WebSection::ZOOM['sedang'];
-        $peta = 'https://www.openstreetmap.org/export/embed.html?bbox='.($lng - $d * 1.6).'%2C'.($lat - $d).'%2C'.($lng + $d * 1.6).'%2C'.($lat + $d).'&layer=mapnik&marker='.$lat.'%2C'.$lng;
-        $besar = "https://www.openstreetmap.org/?mlat={$lat}&mlon={$lng}#map=15/{$lat}/{$lng}";
+        $peta = ['lat' => $lat, 'lng' => $lng, 'd' => $d];
 
         $wilayah = null;
         if ($s->o('tampil_wilayah')) {
@@ -137,7 +144,7 @@ class WebController extends Controller
             ];
         }
 
-        return ['peta' => $peta, 'petaBesar' => $besar, 'wilayah' => $wilayah];
+        return ['peta' => $peta, 'wilayah' => $wilayah];
     }
 
     private function dataApbdes(WebSection $s): array
