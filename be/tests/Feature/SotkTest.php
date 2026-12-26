@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Jabatan;
+use App\Models\PemerintahDesa;
 use App\Models\Sotk;
 use Database\Seeders\AplikasiWebSeeder;
 use Database\Seeders\IdentitasDesaSeeder;
@@ -43,25 +45,98 @@ class SotkTest extends TestCase
         return ['slot' => $slot];
     }
 
-    public function test_seeder_membuat_semua_slot_dan_mengisi_dari_perangkat(): void
+    private function kadusBaru(int $n): void
+    {
+        for ($i = 1; $i <= $n; $i++) {
+            $j = Jabatan::create(['urutan' => 100 + $i, 'nama' => "Kepala Dusun Uji $i", 'kode' => "KADUS-U$i", 'status' => 'Aktif']);
+            PemerintahDesa::create(['urutan' => 100 + $i, 'jabatan_id' => $j->id, 'nama' => "Kadus $i", 'jenis_kelamin' => 'L', 'status_pegawai' => 'Aktif']);
+        }
+    }
+
+    public function test_bagan_mengikuti_data_perangkat_desa(): void
     {
         $this->seed(SotkSeeder::class); // ulang → tidak menggandakan
+        $this->assertSame(5, Sotk::count()); // hanya kotak manual yang disimpan
 
-        $this->assertSame(count(Sotk::SLOT), Sotk::count());
-        $kades = Sotk::where('slot', 'kades')->first();
-        $this->assertSame('H. Sudirman, S.Sos', $kades->nama);
-        $this->assertFalse($kades->kosong);
-        $this->assertNotNull($kades->pemerintah_desa_id);
-        $this->assertSame('Asep Sunarya', Sotk::where('slot', 'kadus_l1')->value('nama'));
-        $this->assertTrue(Sotk::where('slot', 'kadus_r7')->first()->isLowong());
+        $s = Sotk::semua();
+        $this->assertSame('H. Sudirman, S.Sos', $s['kades']->nama);
+        $this->assertSame('KAUR UMUM & TATA USAHA', $s['kaur_right_1']->jabatan);
+        $this->assertTrue($s['kasi_left_2']->isLowong()); // Yanti Herawati nonaktif
+        $this->assertSame(['Asep Sunarya', 'Ujang Solihin', 'Dadang Supriatna', 'Endang Kusnadi'],
+            $s->filter->isKadus()->pluck('nama')->values()->all());
+
+        // Perubahan di Perangkat Desa langsung terlihat tanpa menyimpan SOTK
+        PemerintahDesa::pemegang('SEKDES')->update(['nama_dengan_gelar' => 'Sekdes Baru, S.H.']);
+        PemerintahDesa::where('nama', 'Endang Kusnadi')->update(['status_pegawai' => 'Nonaktif']);
+        $this->get(route('web.sotk'))->assertSee('SEKDES BARU, S.H.')->assertDontSee('ENDANG KUSNADI');
+        $this->assertSame(4, Sotk::semua()->filter->isKadus()->count()); // jabatannya tetap ada → lowong
+
+        // Kode jabatan diganti desa → dikenali dari namanya
+        Jabatan::where('kode', 'KASI-PEM')->update(['kode' => 'KSP', 'nama' => 'Kepala Seksi Pemerintahan']);
+        $this->assertSame('Asep Saepudin', Sotk::semua()['kasi_left_1']->nama);
+    }
+
+    public function test_kepala_dusun_seimbang_kiri_kanan_berapa_pun_jumlahnya(): void
+    {
+        PemerintahDesa::whereHas('jabatan', fn ($q) => $q->where('kode', 'like', 'KADUS%'))->delete();
+        Jabatan::where('kode', 'like', 'KADUS%')->delete();
+        $this->get(route('web.sotk'))->assertOk()->assertDontSee('badge_kadus');
+
+        for ($n = 1; $n <= 15; $n++) {
+            $this->kadusBaru(1 === $n ? 1 : 0);
+            if ($n > 1) {
+                $j = Jabatan::where('kode', 'KADUS-U1')->first(); // satu jabatan umum, banyak pemegang
+                PemerintahDesa::create(['urutan' => 100 + $n, 'jabatan_id' => $j->id, 'nama' => "Kadus $n", 'jenis_kelamin' => 'L', 'status_pegawai' => 'Aktif']);
+            }
+            $baris = Sotk::barisKadus(Sotk::semua());
+            $nama = [];
+            foreach ($baris as $i => $b) {
+                $this->assertCount(count($b['kiri']), $b['kanan'], "n=$n");
+                $this->assertLessThanOrEqual(3, count($b['kiri']));
+                $this->assertTrue($b['tengah'] === null || $i === count($baris) - 1);
+                array_push($nama, ...array_map(fn ($s) => $s->nama, array_filter([...$b['kiri'], $b['tengah'], ...$b['kanan']])));
+            }
+            $this->assertSame(array_map(fn ($i) => "Kadus $i", range(1, $n)), $nama);
+        }
+    }
+
+    public function test_hp_dan_foto_bagan_tidak_ikut_ke_pemegang_baru(): void
+    {
+        Storage::fake('public');
+        $lama = PemerintahDesa::pemegang('KADES');
+        $kadus = PemerintahDesa::where('nama', 'Asep Sunarya')->first();
+        $this->put(route('sotk.update'), $this->payload([
+            'kades' => ['hp' => '081211112222', 'nama' => 'Diabaikan'], "kadus_p{$kadus->id}" => ['hp' => '081233334444'],
+        ]) + ['foto' => ['kades' => UploadedFile::fake()->image('k.jpg')]])->assertSessionHasNoErrors();
+        $s = Sotk::semua();
+        $this->assertSame(['H. Sudirman, S.Sos', '081211112222'], [$s['kades']->nama, $s['kades']->hp]);
+        $this->assertSame('081233334444', $s["kadus_p{$kadus->id}"]->hp);
+        $foto = $s['kades']->foto;
+        Storage::disk('public')->assertExists($foto);
+
+        $formLama = $this->payload();
+        $lama->update(['status_pegawai' => 'Nonaktif']);
+        $baru = PemerintahDesa::create(['urutan' => 50, 'jabatan_id' => $lama->jabatan_id, 'nama' => 'Kades Baru', 'jenis_kelamin' => 'P', 'status_pegawai' => 'Aktif']);
+        $k = Sotk::semua()['kades'];
+        $this->assertSame(['Kades Baru', null, null], [$k->nama, $k->hp, $k->foto]);
+
+        // Form yang dibuka sebelum pergantian tidak menempelkan HP lama ke pemegang baru
+        $this->put(route('sotk.update'), $formLama)->assertSessionHasNoErrors();
+        $this->assertNull(Sotk::semua()['kades']->hp);
+        Storage::disk('public')->assertExists($foto);
+
+        $this->put(route('sotk.update'), $this->payload(['kades' => ['hp' => '081255556666']]))->assertSessionHasNoErrors();
+        $this->assertSame([$baru->id, '081255556666'], [Sotk::semua()['kades']->pemerintah_desa_id, Sotk::semua()['kades']->hp]);
+        Storage::disk('public')->assertMissing($foto);
     }
 
     public function test_halaman_admin_tampil_dengan_form_dan_pratinjau(): void
     {
         $this->get(route('sotk.edit'))
             ->assertOk()
-            ->assertSee('name="slot[kades][nama]"', false)
-            ->assertSee('name="foto[kadus_r7]"', false)
+            ->assertDontSee('name="slot[kades][nama]"', false) // otomatis dari Perangkat Desa
+            ->assertSee('name="slot[bpd][nama]"', false)
+            ->assertSee('name="foto[kadus_p', false)
             ->assertSee('data-node-id="badge_kadus"', false)
             ->assertSee('id="connectorSvg"', false)
             ->assertSee(route('sotk.edit'), false); // menu sidebar
@@ -72,20 +147,18 @@ class SotkTest extends TestCase
         Storage::fake('public');
 
         $this->put(route('sotk.update'), $this->payload([
-            'kades' => ['nama' => 'Kornelius', 'hp' => '0852-2105-0953', 'pemerintah_desa_id' => null],
-            'kadus_r7' => ['jabatan' => 'Kepala Dusun Tobadak Baru', 'nama' => 'Irvandy L. Bonggalotong, S.T.', 'kosong' => '0'],
+            'bpd' => ['nama' => 'Kornelius', 'hp' => '0852-2105-0953', 'kosong' => '0'],
+            'staff_left_1' => ['jabatan' => 'Staf Pemerintahan', 'nama' => 'Irvandy L. Bonggalotong, S.T.', 'kosong' => '0'],
         ]) + ['foto' => ['bpd' => UploadedFile::fake()->image('bpd.jpg', 160, 200)]])
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('sotk.edit'))
             ->assertSessionHas('sukses');
 
-        $kades = Sotk::where('slot', 'kades')->first();
-        $this->assertSame('Kornelius', $kades->nama);
-        $this->assertSame('6285221050953', $kades->nomor_wa);
-        $this->assertNull($kades->pemerintah_desa_id);
-        $this->assertSame('Kepala Dusun Tobadak Baru', Sotk::where('slot', 'kadus_r7')->value('jabatan'));
-
         $bpd = Sotk::where('slot', 'bpd')->first();
+        $this->assertSame('Kornelius', $bpd->nama);
+        $this->assertSame('6285221050953', $bpd->nomor_wa);
+        $this->assertSame('Staf Pemerintahan', Sotk::where('slot', 'staff_left_1')->value('jabatan'));
+
         $this->assertNotNull($bpd->foto);
         Storage::disk('public')->assertExists($bpd->foto);
 
@@ -100,16 +173,16 @@ class SotkTest extends TestCase
     {
         $this->from(route('sotk.edit'))
             ->put(route('sotk.update'), $this->payload([
-                'sekdes' => ['nama' => '', 'kosong' => '0'],
+                'bpd' => ['nama' => '', 'kosong' => '0'],
                 'cleaning' => ['nama' => '', 'kosong' => '1'],
                 'kasi_left_1' => ['hp' => 'abc'],
             ]))
             ->assertRedirect(route('sotk.edit'))
-            ->assertSessionHasErrors(['slot.sekdes.nama', 'slot.kasi_left_1.hp'])
+            ->assertSessionHasErrors(['slot.bpd.nama', 'slot.kasi_left_1.hp'])
             ->assertSessionDoesntHaveErrors(['slot.cleaning.nama']);
 
         $this->from(route('sotk.edit'))->followingRedirects()
-            ->put(route('sotk.update'), $this->payload(['sekdes' => ['nama' => '', 'kosong' => '0']]))
+            ->put(route('sotk.update'), $this->payload(['bpd' => ['nama' => '', 'kosong' => '0']]))
             ->assertOk()->assertSee('id="sdServerErrors"', false)
             ->assertSee('wajib diisi, atau centang', false);
     }
@@ -132,7 +205,7 @@ class SotkTest extends TestCase
             ->assertSee('Struktur Organisasi Pemerintah Desa')
             ->assertSee('data-node-id="kades"', false)
             ->assertSee('H. SUDIRMAN, S.SOS')
-            ->assertSee('Pelaksana Kewilayahan (14 Kepala Dusun)')
+            ->assertSee('Pelaksana Kewilayahan (4 Kepala Dusun)')
             ->assertSee('(LOWONG)');
     }
 }

@@ -8,8 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Isi satu kotak (slot) pada bagan SOTK Pemerintah Desa.
- * Slot & posisinya tetap (SLOT); admin hanya mengubah isi tiap kotak.
+ * Isi satu kotak (slot) pada bagan SOTK Pemerintah Desa. Tiga jenis kotak:
+ *   - otomatis (OTOMATIS): jabatan, nama, NIPD & foto dibaca langsung dari modul Perangkat Desa;
+ *   - kepala dusun: juga otomatis, jumlahnya mengikuti jabatan kepala dusun yang ada (slotKadus);
+ *   - manual (BPD, staf, cleaning service): diisi di form SOTK, boleh ditautkan ke perangkat.
+ * Untuk kotak otomatis tabel `sotk` hanya menyimpan tambahan: No. HP & foto khusus bagan, milik
+ * perangkat pada pemerintah_desa_id (diabaikan begitu jabatannya dipegang orang lain).
  * Bagan publik: web/sotk → partial sotk/_bagan (garis digambar sotk-bagan.js).
  */
 class Sotk extends Model
@@ -29,13 +33,30 @@ class Sotk extends Model
         'kewilayahan' => 'Pelaksana Kewilayahan',
     ];
 
-    /** Kelompok bagian pada form admin: kunci => [judul, ikon, slot…]. */
+    /** Kelompok bagian pada form admin: kunci => [judul, ikon, slot…]. Slot kepala dusun menyusul dari slotKadus(). */
     public const KELOMPOK = [
         'pimpinan' => ['Pimpinan', 'bi-person-badge', ['kades', 'bpd', 'sekdes']],
         'teknis' => ['Kasi & Staf', 'bi-diagram-3', ['kasi_left_1', 'staff_left_1', 'kasi_left_2', 'staff_left_2', 'kasi_left_3', 'staff_left_3']],
         'sekretariat' => ['Kaur & Pendukung', 'bi-briefcase', ['kaur_right_1', 'kaur_right_2', 'kaur_right_3', 'cleaning']],
-        'kewilayahan' => ['Kepala Dusun', 'bi-geo-alt', ['kadus_l1', 'kadus_l2', 'kadus_l3', 'kadus_l4', 'kadus_l5', 'kadus_l6', 'kadus_l7', 'kadus_r1', 'kadus_r2', 'kadus_r3', 'kadus_r4', 'kadus_r5', 'kadus_r6', 'kadus_r7']],
+        'kewilayahan' => ['Kepala Dusun', 'bi-geo-alt', []],
     ];
+
+    /** slot => [kode jabatan, pola nama jabatan bila kodenya berbeda/kosong]. */
+    public const OTOMATIS = [
+        'kades' => ['KADES', '/^((pj|plt|penjabat)\.?\s+)?(kepala desa|kades)\b/i'],
+        'sekdes' => ['SEKDES', '/^((pj|plt|penjabat)\.?\s+)?(sekretaris desa|sekdes)\b/i'],
+        'kaur_right_1' => ['KAUR-UMUM', '/^(kaur|kepala urusan)\s+(umum|tata usaha|tu)\b/i'],
+        'kaur_right_2' => ['KAUR-KEU', '/^(kaur|kepala urusan)\s+keuangan\b/i'],
+        'kaur_right_3' => ['KAUR-REN', '/^(kaur|kepala urusan)\s+perencanaan\b/i'],
+        'kasi_left_1' => ['KASI-PEM', '/^(kasi|kepala seksi)\s+pemerintahan\b/i'],
+        'kasi_left_2' => ['KASI-KESRA', '/^(kasi|kepala seksi)\s+(kesejahteraan|kesra)\b/i'],
+        'kasi_left_3' => ['KASI-YAN', '/^(kasi|kepala seksi)\s+pelayanan\b/i'],
+    ];
+
+    /** Awalan slot kepala dusun: kadus_p{id perangkat}, atau kadus_j{id jabatan} bila lowong. */
+    public const KADUS = 'kadus_';
+
+    private const POLA_KADUS = '/^(kepala\s+(dusun|kewilayahan|lingkungan)|kadus)\b/i';
 
     /** slot => [jabatan bawaan, kunci KATEGORI]. Urutan = urutan tampil mode daftar. */
     public const SLOT = [
@@ -52,20 +73,6 @@ class Sotk extends Model
         'staff_left_2' => ['STAF KASI KESEJAHTERAAN', 'staf'],
         'staff_left_3' => ['STAF KASI PELAYANAN', 'staf'],
         'cleaning' => ['CLEANING SERVICE', 'staf'],
-        'kadus_l1' => ['KEPALA DUSUN I', 'kewilayahan'],
-        'kadus_l2' => ['KEPALA DUSUN II', 'kewilayahan'],
-        'kadus_l3' => ['KEPALA DUSUN III', 'kewilayahan'],
-        'kadus_l4' => ['KEPALA DUSUN IV', 'kewilayahan'],
-        'kadus_l5' => ['KEPALA DUSUN V', 'kewilayahan'],
-        'kadus_l6' => ['KEPALA DUSUN VI', 'kewilayahan'],
-        'kadus_l7' => ['KEPALA DUSUN VII', 'kewilayahan'],
-        'kadus_r1' => ['KEPALA DUSUN VIII', 'kewilayahan'],
-        'kadus_r2' => ['KEPALA DUSUN IX', 'kewilayahan'],
-        'kadus_r3' => ['KEPALA DUSUN X', 'kewilayahan'],
-        'kadus_r4' => ['KEPALA DUSUN XI', 'kewilayahan'],
-        'kadus_r5' => ['KEPALA DUSUN XII', 'kewilayahan'],
-        'kadus_r6' => ['KEPALA DUSUN XIII', 'kewilayahan'],
-        'kadus_r7' => ['KEPALA DUSUN XIV', 'kewilayahan'],
     ];
 
     public function perangkat(): BelongsTo
@@ -74,25 +81,95 @@ class Sotk extends Model
     }
 
     /**
-     * Semua slot (keyed by slot, urut SLOT). Slot yang belum ada di DB dibuat
-     * dengan jabatan bawaan, jadi bagan selalu utuh walau tabel masih kosong.
+     * Semua kotak bagan (keyed by slot): slot tetap urut SLOT, lalu kepala dusun. Hanya membaca;
+     * slot yang belum ada barisnya = model baru yang belum disimpan.
      *
      * @return Collection<string, self>
      */
     public static function semua(): Collection
     {
-        $ada = static::with('perangkat')->get()->keyBy('slot');
+        $baris = static::with('perangkat')->get();
+        $ada = $baris->keyBy('slot');
+        $aktif = PemerintahDesa::aktif()->urut(null, null)->get()->groupBy('jabatan_id');
+        // Jabatan nonaktif tetap ikut selama masih ada perangkat aktif yang memegangnya
+        $jabatan = Jabatan::query()->urut(null, null)->get()
+            ->filter(fn (Jabatan $j) => $j->isAktif() || $aktif->has($j->id))->values();
+        $hasil = new Collection;
 
-        foreach (self::SLOT as $slot => [$jabatan, $kat]) {
-            if (! $ada->has($slot)) {
-                $ada[$slot] = static::create([
-                    'slot' => $slot, 'jabatan' => $jabatan,
-                    'kategori' => self::KATEGORI[$kat], 'kosong' => true,
-                ]);
+        foreach (self::SLOT as $slot => [$bawaan, $kat]) {
+            $s = $ada->get($slot) ?? new static(['slot' => $slot, 'jabatan' => $bawaan, 'kategori' => self::KATEGORI[$kat], 'kosong' => true]);
+            if (isset(self::OTOMATIS[$slot])) {
+                [$kode, $pola] = self::OTOMATIS[$slot];
+                $cocok = $jabatan->filter(fn (Jabatan $j) => strcasecmp((string) $j->kode, $kode) === 0)
+                    ->concat($jabatan->filter(fn (Jabatan $j) => preg_match($pola, trim($j->nama))))->unique('id');
+                $j = $cocok->first(fn (Jabatan $j) => $aktif->has($j->id)) ?? $cocok->first();
+                $s->isiDariPerangkat($j ? $aktif->get($j->id)?->first() : null, $j?->nama ?? $bawaan);
+            } elseif ($s->pemerintah_desa_id) {
+                $s->perangkat?->isAktif()
+                    ? $s->fill(['nama' => $s->perangkat->nama_lengkap, 'nipd' => $s->perangkat->nipd])
+                    : $s->fill(['kosong' => true]);
+            }
+            $hasil[$slot] = $s;
+        }
+
+        // Satu kotak per kepala dusun aktif; jabatan kepala dusun tanpa pemegang tampil lowong
+        $tambahan = $baris->filter(fn (self $s) => $s->isKadus() && $s->pemerintah_desa_id)->keyBy('pemerintah_desa_id');
+        $kadus = $jabatan->filter(fn (Jabatan $j) => stripos((string) $j->kode, 'KADUS') === 0 || preg_match(self::POLA_KADUS, trim($j->nama)));
+        foreach ($kadus as $j) {
+            foreach ($aktif->get($j->id) ?? [null] as $p) {
+                $slot = self::KADUS.($p ? 'p'.$p->id : 'j'.$j->id);
+                $s = ($p ? $tambahan->get($p->id) : null) ?? new static;
+                $s->fill(['slot' => $slot, 'kategori' => self::KATEGORI['kewilayahan']]);
+                $hasil[$slot] = $s->isiDariPerangkat($p, $j->nama);
             }
         }
 
-        return new Collection(collect(self::SLOT)->keys()->mapWithKeys(fn ($s) => [$s => $ada[$s]])->all());
+        return $hasil;
+    }
+
+    /** Isi kotak otomatis dari pemegang jabatannya (null = lowong). Belum disimpan. */
+    private function isiDariPerangkat(?PemerintahDesa $p, string $jabatan): static
+    {
+        // No. HP & foto khusus bagan milik pemegang lama tidak ikut ke pemegang baru
+        if (! $p || (int) $this->pemerintah_desa_id !== $p->id) {
+            $this->fill(['hp' => null, 'foto' => null]);
+        }
+
+        return $this->fill([
+            'jabatan' => mb_strtoupper($jabatan), 'nama' => $p?->nama_lengkap, 'nipd' => $p?->nipd,
+            'kosong' => ! $p, 'pemerintah_desa_id' => $p?->id,
+        ])->setRelation('perangkat', $p);
+    }
+
+    public function isKadus(): bool
+    {
+        return str_starts_with((string) $this->slot, self::KADUS);
+    }
+
+    /** Isinya dari Perangkat Desa (tidak diketik di form SOTK)? */
+    public function isOtomatis(): bool
+    {
+        return isset(self::OTOMATIS[$this->slot]) || $this->isKadus();
+    }
+
+    /**
+     * Susunan kartu kepala dusun: baris berisi maks. 6 (3 kiri + 3 kanan). Kiri & kanan selalu sama
+     * banyak; sisa ganjil di baris terakhir diletakkan di tengah, tepat di garis poros.
+     *
+     * @return list<array{kiri: list<self>, tengah: ?self, kanan: list<self>}>
+     */
+    public static function barisKadus(iterable $slot): array
+    {
+        return collect($slot)->filter(fn (self $s) => $s->isKadus())->values()->chunk(6)->map(function ($b) {
+            $b = $b->values();
+            $sisi = intdiv($b->count(), 2);
+
+            return [
+                'kiri' => $b->take($sisi)->all(),
+                'tengah' => $b->count() % 2 ? $b[$sisi] : null,
+                'kanan' => $b->take(-$sisi ?: 0)->values()->all(),
+            ];
+        })->values()->all();
     }
 
     /** Lowong = ditandai kosong ATAU belum ada nama. */

@@ -8,10 +8,20 @@ use Illuminate\Validation\Validator;
 
 /**
  * Simpan seluruh bagan SOTK sekaligus. Input per slot:
- *   slot[<slot>][jabatan|nama|nipd|hp|kosong|pemerintah_desa_id|hapus_foto], foto[<slot>]
+ *   manual   : slot[<slot>][jabatan|nama|nipd|hp|kosong|pemerintah_desa_id|hapus_foto], foto[<slot>]
+ *   otomatis : slot[<slot>][hp|pemerintah_desa_id|hapus_foto], foto[<slot>] — sisanya dari Perangkat Desa
  */
 class SotkRequest extends FormRequest
 {
+    /** @var array<string, Sotk>|null */
+    private ?array $slot = null;
+
+    /** @return array<string, Sotk> */
+    private function slot(): array
+    {
+        return $this->slot ??= Sotk::semua()->all();
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -23,11 +33,13 @@ class SotkRequest extends FormRequest
             'slot' => ['required', 'array'],
             'foto' => ['nullable', 'array'],
         ];
-        foreach (array_keys(Sotk::SLOT) as $s) {
-            $r["slot.$s"] = ['required', 'array'];
-            $r["slot.$s.jabatan"] = ['required', 'string', 'max:100'];
-            $r["slot.$s.nama"] = ['nullable', 'string', 'max:150'];
-            $r["slot.$s.nipd"] = ['nullable', 'string', 'max:30'];
+        foreach ($this->slot() as $s => $row) {
+            $r["slot.$s"] = [$row->isOtomatis() ? 'nullable' : 'required', 'array'];
+            if (! $row->isOtomatis()) {
+                $r["slot.$s.jabatan"] = ['required', 'string', 'max:100'];
+                $r["slot.$s.nama"] = ['nullable', 'string', 'max:150'];
+                $r["slot.$s.nipd"] = ['nullable', 'string', 'max:30'];
+            }
             $r["slot.$s.hp"] = ['nullable', 'regex:/^\+?[0-9 ().-]{8,20}$/'];
             $r["slot.$s.kosong"] = ['nullable', 'boolean'];
             $r["slot.$s.hapus_foto"] = ['nullable', 'boolean'];
@@ -38,11 +50,14 @@ class SotkRequest extends FormRequest
         return $r;
     }
 
-    /** Slot yang tidak ditandai lowong wajib punya nama. */
+    /** Slot manual yang tidak ditandai lowong wajib punya nama. */
     public function after(): array
     {
         return [function (Validator $v) {
-            foreach (array_keys(Sotk::SLOT) as $s) {
+            foreach ($this->slot() as $s => $row) {
+                if ($row->isOtomatis()) {
+                    continue;
+                }
                 $isi = $this->input("slot.$s", []);
                 if (empty($isi['kosong']) && trim((string) ($isi['nama'] ?? '')) === '') {
                     $v->errors()->add("slot.$s.nama", 'Nama '.$this->labelSlot($s).' wajib diisi, atau centang "Lowong".');
@@ -54,7 +69,7 @@ class SotkRequest extends FormRequest
     public function attributes(): array
     {
         $a = [];
-        foreach (array_keys(Sotk::SLOT) as $s) {
+        foreach (array_keys($this->slot()) as $s) {
             $l = $this->labelSlot($s);
             $a["slot.$s.jabatan"] = "jabatan $l";
             $a["slot.$s.nama"] = "nama $l";
@@ -76,6 +91,6 @@ class SotkRequest extends FormRequest
     {
         $jab = trim((string) $this->input("slot.$s.jabatan", ''));
 
-        return mb_strtolower($jab !== '' ? $jab : Sotk::SLOT[$s][0]);
+        return mb_strtolower($jab !== '' ? $jab : $this->slot()[$s]->jabatan);
     }
 }

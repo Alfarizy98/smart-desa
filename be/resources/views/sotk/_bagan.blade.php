@@ -6,7 +6,8 @@
 --}}
 @php
   $k = fn (string $s) => view('sotk._kartu', ['s' => $slot[$s]])->render();
-  $jumlahKadus = collect($slot)->filter(fn ($s, $kunci) => str_starts_with($kunci, 'kadus_'))->count();
+  $barisKadus = \App\Models\Sotk::barisKadus($slot);
+  $jumlahKadus = collect($slot)->filter->isKadus()->count();
 @endphp
 <div class="sotk" id="sotk">
   <div class="sotk-alat" role="group" aria-label="Mode tampilan struktur organisasi">
@@ -54,22 +55,21 @@
           </div>
         </div>
 
-        {{-- Pemisah kewilayahan --}}
-        <div class="sotk-tengah">
-          <div class="sotk-badge" data-node-id="badge_kadus">Pelaksana Kewilayahan ({{ $jumlahKadus }} Kepala Dusun)</div>
-        </div>
-
-        {{-- 14 Kepala Dusun --}}
-        <div class="sotk-kadus">
-          <div class="sotk-grid3 sotk-grid3--kadus">
-            @foreach (range(1, 6) as $i){!! $k("kadus_l$i") !!}@endforeach
-            <div></div><div></div>{!! $k('kadus_l7') !!}
+        {{-- Kepala dusun: jumlah kartu mengikuti data, kiri & kanan seimbang (Sotk::barisKadus) --}}
+        @if ($jumlahKadus)
+          <div class="sotk-tengah">
+            <div class="sotk-badge" data-node-id="badge_kadus">Pelaksana Kewilayahan ({{ $jumlahKadus }} Kepala Dusun)</div>
           </div>
-          <div class="sotk-grid3 sotk-grid3--kadus">
-            @foreach (range(1, 6) as $i){!! $k("kadus_r$i") !!}@endforeach
-            {!! $k('kadus_r7') !!}<div></div><div></div>
+          <div class="sotk-kadus">
+            @foreach ($barisKadus as $b)
+              <div class="sotk-kadus__baris" data-kadus-baris>
+                <div class="sotk-kadus__sisi sotk-kadus__sisi--kiri">@foreach ($b['kiri'] as $s){!! $k($s->slot) !!}@endforeach</div>
+                @if ($b['tengah']){!! $k($b['tengah']->slot) !!}@endif
+                <div class="sotk-kadus__sisi">@foreach ($b['kanan'] as $s){!! $k($s->slot) !!}@endforeach</div>
+              </div>
+            @endforeach
           </div>
-        </div>
+        @endif
       </div>
     </div>
   </div>

@@ -7,7 +7,6 @@
 @endpush
 
 @php
-  $kelompokSotk = \App\Models\Sotk::KELOMPOK;
   $err = fn (string $f) => $errors->has($f) ? 'is-invalid' : '';
 @endphp
 
@@ -62,33 +61,57 @@
                 </nav>
                 <div>
                   <div class="form-hint mb-3"><i class="bi bi-info-circle"></i>
-                    Posisi kotak pada bagan sudah tetap; ubah <b>jabatan</b>, <b>nama</b>, NIPD, No. HP/WhatsApp, dan foto tiap kotak.
-                    Centang <b>Lowong</b> bila jabatan belum terisi. Pilih <b>Perangkat Desa</b> untuk mengisi nama &amp; NIPD otomatis dari modul
-                    <a href="{{ route('pemerintah-desa.index') }}">Pemerintah Desa</a> (fotonya dipakai bila kotak tidak punya foto sendiri).
+                    Kepala desa, sekretaris, kaur, kasi, dan kepala dusun diambil <b>otomatis</b> dari modul
+                    <a href="{{ route('pemerintah-desa.index') }}">Pemerintah Desa</a> (status Aktif). Jumlah kepala dusun pada bagan mengikuti data di sana;
+                    di sini Anda hanya bisa menambahkan No. HP/WhatsApp dan foto khusus bagan.
+                    Ketua BPD, staf, dan cleaning service diisi di sini, atau ditautkan ke perangkat desa.
                   </div>
 
                   @foreach ($kelompokSotk as $kunci => [$judul, $ikon, $daftarSlot])
                     <section class="card form-section mb-3" id="sec-{{ $kunci }}">
                       <div class="card-header"><span class="form-section__icon tint-{{ ['pimpinan' => 'amber', 'teknis' => 'blue', 'sekretariat' => 'green', 'kewilayahan' => 'purple'][$kunci] }}"><i class="bi {{ $ikon }}"></i></span><div class="form-section__meta"><strong>{{ $judul }}</strong><small>{{ count($daftarSlot) }} kotak bagan</small></div></div>
                       <div class="card-body"><div class="row g-3">
+                        @if (! $daftarSlot)
+                          <div class="col-12 text-muted-2 small">Belum ada jabatan kepala dusun. Tambahkan di <a href="{{ route('jabatan.index') }}">master Jabatan</a>, lalu isi pemegangnya di <a href="{{ route('pemerintah-desa.index') }}">Pemerintah Desa</a>.</div>
+                        @endif
                         @foreach ($daftarSlot as $kode)
                           @php
                             $s = $slot[$kode];
                             $o = fn (string $f, $d = null) => old("slot.$kode.$f", $d);
-                            $lowong = (bool) $o('kosong', $s->kosong);
+                            $otomatis = $s->isOtomatis();
+                            $lowong = $otomatis ? $s->isLowong() : (bool) $o('kosong', $s->kosong);
+                            $tertaut = ! $otomatis && $o('pemerintah_desa_id', $s->pemerintah_desa_id);
                             $idp = 'sl-'.$kode;
                           @endphp
                           <div class="col-md-6 col-xxl-4">
                             <div class="sotk-slot @if ($lowong) is-lowong @endif" data-slot-form="{{ $kode }}">
                               <div class="sotk-slot__kepala">
-                                <div class="text-truncate"><span class="sotk-slot__judul" data-judul>{{ $o('jabatan', $s->jabatan) }}</span> <span class="sotk-slot__kode">{{ $kode }}</span></div>
+                                <div class="text-truncate"><span class="sotk-slot__judul" data-judul>{{ $o('jabatan', $s->jabatan) }}</span></div>
+                                @if ($otomatis)
+                                  <span class="badge-soft {{ $lowong ? 'is-inactive' : 'is-active' }} flex-shrink-0">{{ $lowong ? 'Lowong' : 'Otomatis' }}</span>
+                                @else
                                 <div class="form-check form-switch m-0 flex-shrink-0">
                                   <input type="hidden" name="slot[{{ $kode }}][kosong]" value="0" />
                                   <input class="form-check-input js-lowong" type="checkbox" role="switch" id="{{ $idp }}-kosong" name="slot[{{ $kode }}][kosong]" value="1" @checked($lowong) />
                                   <label class="form-check-label small" for="{{ $idp }}-kosong">Lowong</label>
                                 </div>
+                                @endif
                               </div>
+                              @if ($otomatis && $lowong)
+                                <p class="small text-muted-2 mb-2">Belum ada perangkat aktif dengan jabatan ini. Bagan menampilkan (LOWONG).</p>
+                                <a class="btn btn-soft btn-sm" href="{{ route('pemerintah-desa.create') }}"><i class="bi bi-person-plus"></i> Tambah Perangkat</a>
+                              @else
                               <div class="sotk-slot__isi row g-2">
+                                @if ($otomatis)
+                                <div class="col-12">
+                                  <input type="hidden" name="slot[{{ $kode }}][pemerintah_desa_id]" value="{{ $s->pemerintah_desa_id }}" />
+                                  <input type="hidden" value="{{ $s->jabatan }}" data-f="jabatan" />
+                                  <input type="hidden" value="{{ $s->nama }}" data-f="nama" />
+                                  <input type="hidden" value="{{ $s->nipd }}" data-f="nipd" />
+                                  <div class="fw-semibold">{{ $s->nama }}</div>
+                                  <div class="small text-muted-2">NIPD {{ $s->nipd ?: '-' }} · <a href="{{ route('pemerintah-desa.edit', $s->pemerintah_desa_id) }}">Ubah di Pemerintah Desa</a></div>
+                                </div>
+                                @else
                                 <div class="col-12">
                                   <label class="form-label req" for="{{ $idp }}-jabatan">Jabatan</label>
                                   <input type="text" class="form-control form-control-sm {{ $err("slot.$kode.jabatan") }}" id="{{ $idp }}-jabatan" name="slot[{{ $kode }}][jabatan]" value="{{ $o('jabatan', $s->jabatan) }}" maxlength="100" required data-f="jabatan" />
@@ -106,15 +129,16 @@
                                 </div>
                                 <div class="col-12">
                                   <label class="form-label req" for="{{ $idp }}-nama">Nama Lengkap &amp; Gelar</label>
-                                  <input type="text" class="form-control form-control-sm {{ $err("slot.$kode.nama") }}" id="{{ $idp }}-nama" name="slot[{{ $kode }}][nama]" value="{{ $o('nama', $s->nama) }}" maxlength="150" placeholder="mis. Irvandy L. Bonggalotong, S.T." @required(! $lowong) data-f="nama" />
+                                  <input type="text" class="form-control form-control-sm {{ $err("slot.$kode.nama") }}" id="{{ $idp }}-nama" name="slot[{{ $kode }}][nama]" value="{{ $o('nama', $s->nama) }}" maxlength="150" placeholder="mis. Irvandy L. Bonggalotong, S.T." @required(! $lowong) @readonly($tertaut) data-f="nama" />
                                   <x-ferr for="slot.{{ $kode }}.nama" pesan="Nama wajib diisi, atau centang Lowong." />
                                 </div>
                                 <div class="col-6">
                                   <label class="form-label" for="{{ $idp }}-nipd">NIPD</label>
-                                  <input type="text" class="form-control form-control-sm mono {{ $err("slot.$kode.nipd") }}" id="{{ $idp }}-nipd" name="slot[{{ $kode }}][nipd]" value="{{ $o('nipd', $s->nipd) }}" maxlength="30" data-f="nipd" />
+                                  <input type="text" class="form-control form-control-sm mono {{ $err("slot.$kode.nipd") }}" id="{{ $idp }}-nipd" name="slot[{{ $kode }}][nipd]" value="{{ $o('nipd', $s->nipd) }}" maxlength="30" @readonly($tertaut) data-f="nipd" />
                                   <x-ferr for="slot.{{ $kode }}.nipd" />
                                 </div>
-                                <div class="col-6">
+                                @endif
+                                <div class="{{ $otomatis ? 'col-12' : 'col-6' }}">
                                   <label class="form-label" for="{{ $idp }}-hp">No. HP / WA</label>
                                   <input type="tel" class="form-control form-control-sm mono {{ $err("slot.$kode.hp") }}" id="{{ $idp }}-hp" name="slot[{{ $kode }}][hp]" value="{{ $o('hp', $s->hp) }}" maxlength="20" pattern="\+?[0-9 ().\-]{8,20}" placeholder="0852-xxxx-xxxx" data-f="hp" />
                                   <x-ferr for="slot.{{ $kode }}.hp" pesan="Nomor HP 8–20 digit angka." />
@@ -138,6 +162,7 @@
                                   </div>
                                 </div>
                               </div>
+                              @endif
                             </div>
                           </div>
                         @endforeach

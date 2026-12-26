@@ -46,8 +46,13 @@
 .sotk-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; justify-items: center; }
 .sotk-kolom { display: flex; flex-direction: column; gap: 1.75rem; }
 .sotk-sayap-kanan { display: flex; flex-direction: column; gap: 2rem; }
-.sotk-kadus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; margin-top: 2.5rem; }
-.sotk-grid3--kadus { column-gap: 1rem; row-gap: 2.75rem; }
+/* Kepala dusun: tiap sisi maks. 3 kartu merapat ke poros; kartu ganjil di tengah poros */
+.sotk-kadus { display: flex; flex-direction: column; gap: 2.75rem; margin-top: 2.5rem; }
+.sotk-kadus__baris { display: flex; justify-content: center; gap: 4rem; }
+.sotk-kadus__baris:has(> .org-card) { gap: 1rem; }
+.sotk-kadus__baris .org-card { flex: 0 1 240px; }
+.sotk-kadus__sisi { flex: 1 1 0; min-width: 0; display: flex; gap: 1rem; }
+.sotk-kadus__sisi--kiri { justify-content: flex-end; }
 
 .sotk-badge {
   background: var(--sotk-dongker); color: var(--sotk-emas);

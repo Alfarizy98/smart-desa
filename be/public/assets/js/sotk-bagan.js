@@ -19,13 +19,13 @@
     const asal = wadah.getBoundingClientRect();
     const ox = asal.left + wadah.clientLeft;
     const oy = asal.top + wadah.clientTop;
-    const box = (id) => {
-      const el = wadah.querySelector(`#treeContent [data-node-id="${id}"]`);
+    const kotak = (el) => {
       if (!el) return null;
       const r = el.getBoundingClientRect();
       const left = r.left - ox, top = r.top - oy;
       return { left, top, right: left + r.width, bottom: top + r.height, cx: left + r.width / 2, cy: top + r.height / 2 };
     };
+    const box = (id) => kotak(wadah.querySelector(`#treeContent [data-node-id="${id}"]`));
 
     svg.setAttribute("width", wadah.clientWidth);
     svg.setAttribute("height", wadah.clientHeight);
@@ -53,24 +53,22 @@
     const bpd = box("bpd");
     if (bpd) garis([[kades.left, kades.cy], [bpd.cx, kades.cy], [bpd.cx, bpd.top]], { putus: true });
 
-    // Kadus: baris & bus horizontal
-    const kl = [1, 2, 3, 4, 5, 6, 7].map((i) => box("kadus_l" + i));
-    const kr = [1, 2, 3, 4, 5, 6, 7].map((i) => box("kadus_r" + i));
+    // Kadus: jumlah baris & kartu mengikuti data; tiap baris punya satu bus horizontal di atasnya
     const badge = box("badge_kadus");
-    const baris = [kl.slice(0, 3).concat(kr.slice(0, 3)), kl.slice(3, 6).concat(kr.slice(3, 6)), [kl[6], kr[6]]]
-      .map((r) => r.filter(Boolean));
+    const baris = Array.from(wadah.querySelectorAll("#treeContent [data-kadus-baris]"))
+      .map((el) => Array.from(el.querySelectorAll("[data-node-id]")).map(kotak)).filter((r) => r.length);
     const atas = (r) => Math.min(...r.map((b) => b.top));
     const bawah = (r) => Math.max(...r.map((b) => b.bottom));
-    const bus = [];
-    if (badge && baris[0].length) bus[0] = (badge.bottom + atas(baris[0])) / 2;
-    if (baris[0].length && baris[1].length) bus[1] = (bawah(baris[0]) + atas(baris[1])) / 2;
-    if (baris[1].length && baris[2].length) bus[2] = (bawah(baris[1]) + atas(baris[2])) / 2;
+    const bus = badge ? baris.map((r, i) => ((i ? bawah(baris[i - 1]) : badge.bottom) + atas(r)) / 2) : [];
 
-    // 2. Poros vertikal utama: kades → badge (panah), badge → bus Kadus baris 3 (berhenti tepat)
+    // 2. Poros vertikal utama: kades → badge (panah), badge → bus Kadus baris terakhir (berhenti tepat)
     if (badge) {
       garis([[spineX, kades.bottom], [spineX, badge.top - 1]], { panah: true });
-      const ujung = bus[2] ?? bus[1] ?? bus[0];
-      if (ujung !== undefined) garis([[spineX, badge.bottom], [spineX, ujung]]);
+      if (bus.length) garis([[spineX, badge.bottom], [spineX, bus[bus.length - 1]]]);
+    } else {
+      // Tanpa kepala dusun: poros berhenti di cabang terbawah
+      const cabang = box("cleaning") || box("sekdes");
+      if (cabang) garis([[spineX, kades.bottom], [spineX, cabang.cy]]);
     }
 
     // 3. Sekretaris Desa

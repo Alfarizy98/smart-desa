@@ -2,6 +2,7 @@
    Smart Desa — Form SOTK (Info Desa → SOTK). Hanya UX:
    - saklar "Lowong" → nama tidak wajib + kartu diredupkan;
    - pilih Perangkat Desa → isi nama & NIPD (dan pratinjau foto);
+   - kotak otomatis (dari Perangkat Desa) tidak punya saklar Lowong; namanya hanya-baca;
    - pratinjau bagan ikut berubah saat mengetik (belum tersimpan);
    - tab Pratinjau tampil → garis bagan digambar ulang.
    Simpan + popup konfirmasi/error: form-ux.js (SD.formGuard).
@@ -20,16 +21,23 @@
         const el = slotEl.querySelector(`[data-f="${f}"]`);
         return el ? el.value.trim() : "";
       };
-      const lowong = slotEl.querySelector(".js-lowong").checked;
+      const saklar = slotEl.querySelector(".js-lowong"); // tidak ada pada kotak otomatis
+      const lowong = !!saklar && saklar.checked;
       const kosong = lowong || nilai("nama") === "";
       const jabatan = nilai("jabatan");
       const nama = kosong ? "(LOWONG)" : nilai("nama").toUpperCase();
       const foto = slotEl.querySelector(".sotk-slot__foto img");
 
       slotEl.classList.toggle("is-lowong", lowong);
-      const nm = slotEl.querySelector('[data-f="nama"]');
-      nm.required = !lowong;
-      if (lowong) nm.setCustomValidity("");
+      if (saklar) {
+        const nm = slotEl.querySelector('[data-f="nama"]');
+        nm.required = !lowong;
+        if (lowong) nm.setCustomValidity("");
+        // Ditautkan → nama & NIPD mengikuti Perangkat Desa
+        const tertaut = !!slotEl.querySelector(".js-perangkat").value;
+        nm.readOnly = tertaut;
+        slotEl.querySelector('[data-f="nipd"]').readOnly = tertaut;
+      }
       const judul = slotEl.querySelector("[data-judul]");
       if (judul) judul.textContent = jabatan || "(tanpa jabatan)";
 
