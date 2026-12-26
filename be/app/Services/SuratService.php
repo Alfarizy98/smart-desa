@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\PengirimPesan;
+use App\Models\Media;
 use App\Models\JenisSurat;
 use App\Models\Penduduk;
 use App\Models\PermohonanSurat;
@@ -146,11 +147,11 @@ class SuratService
     public function validasiPdf(Request $request): void
     {
         $request->validate(
-            ['file_pdf' => ['required', 'file', 'mimes:pdf', 'max:5120']],
+            ['file_pdf' => ['required', 'file', 'mimes:pdf', 'max:'.Media::MAKS_PDF_KB]],
             [
                 'file_pdf.required' => 'Pilih berkas PDF terlebih dahulu.',
                 'file_pdf.mimes' => 'Berkas harus berformat PDF.',
-                'file_pdf.max' => 'Ukuran berkas maksimal 5 MB.',
+                'file_pdf.max' => 'Ukuran berkas maksimal 2 MB.',
                 'file_pdf.uploaded' => 'Berkas gagal diunggah. Ukurannya mungkin melebihi batas server ('.ini_get('upload_max_filesize').').',
             ],
         );

@@ -41,7 +41,7 @@ class JdihRequest extends FormRequest
             'status_hukum' => ['required', Rule::in(array_keys(JdihDokumen::STATUS_HUKUM))],
             'status_publikasi' => ['required', Rule::in(JdihDokumen::STATUS_PUBLIKASI)],
 
-            'file_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+            'file_pdf' => ['nullable', 'file', 'mimes:pdf', 'max:'.Media::MAKS_PDF_KB],
             'file_media' => ['nullable', 'integer', Rule::exists('media', 'id'), function (string $attr, mixed $v, Closure $fail) {
                 if ($v && ! Media::find($v)?->isPdf()) {
                     $fail('Berkas dari Media & Library harus berupa PDF.');

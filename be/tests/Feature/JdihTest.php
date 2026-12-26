@@ -165,4 +165,12 @@ class JdihTest extends TestCase
         $this->get(route('web.jdih.detail', $draf->slug))->assertNotFound();
         $this->get(route('web.jdih.unduh', $draf->slug))->assertNotFound();
     }
+
+    public function test_pdf_jdih_maksimal_2_mb(): void
+    {
+        Storage::fake('public');
+        $pdf = fn (int $kb) => ['file_pdf' => UploadedFile::fake()->create('perdes.pdf', $kb, 'application/pdf')];
+        $this->post(route('jdih.store'), $this->inputValid($pdf(2049)))->assertSessionHasErrors('file_pdf');
+        $this->post(route('jdih.store'), $this->inputValid($pdf(2048)))->assertSessionHasNoErrors();
+    }
 }

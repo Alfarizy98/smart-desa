@@ -132,7 +132,7 @@ class ArsipSuratTest extends TestCase
         Storage::fake('public');
         $s = $this->surat(['isi_html' => null]);
 
-        $this->post(route('surat.pdf.unggah', $s), ['file_pdf' => UploadedFile::fake()->create('ttd.pdf', 100, 'application/pdf')])
+        $this->post(route('surat.pdf.unggah', $s), ['file_pdf' => UploadedFile::fake()->create('ttd.pdf', 2048, 'application/pdf')])
             ->assertRedirect()->assertSessionHas('sukses');
         $lama = $s->fresh()->file_pdf;
         Storage::disk('public')->assertExists($lama);
@@ -153,7 +153,7 @@ class ArsipSuratTest extends TestCase
             ->post(route('surat.pdf.unggah', $s), ['file_pdf' => UploadedFile::fake()->create('a.docx', 10)])
             ->assertSessionHasErrors('file_pdf');
         $this->from(route('surat.index'))
-            ->post(route('surat.pdf.unggah', $s), ['file_pdf' => UploadedFile::fake()->create('b.pdf', 11000, 'application/pdf')])
+            ->post(route('surat.pdf.unggah', $s), ['file_pdf' => UploadedFile::fake()->create('b.pdf', 2049, 'application/pdf')])
             ->assertSessionHasErrors('file_pdf');
         $this->assertNull($s->fresh()->file_pdf);
 

@@ -219,7 +219,7 @@
                       @endif
                     </div>
                     <input type="file" class="form-control {{ $err('file_pdf') }}" id="fmPdf" name="file_pdf" accept="application/pdf,.pdf" />
-                    <div class="form-hint mt-1"><i class="bi bi-info-circle"></i> Format PDF, ukuran maksimal 5 MB. Bisa dipilih langsung dari <strong>Media &amp; Library</strong> atau unggah berkas baru.</div>
+                    <div class="form-hint mt-1"><i class="bi bi-info-circle"></i> Format PDF, ukuran maksimal 2 MB. Bisa dipilih langsung dari <strong>Media &amp; Library</strong> atau unggah berkas baru.</div>
                     <x-ferr for="file_pdf" />
                     <x-ferr for="file_media" />
                   </div>

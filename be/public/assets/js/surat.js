@@ -45,8 +45,8 @@
     fileInput && fileInput.addEventListener("change", () => {
       const file = fileInput.files && fileInput.files[0];
       if (!file) return;
-      if (file.size > 5 * 1024 * 1024) {
-        popup("Berkas terlalu besar", "Ukuran berkas melebihi 5 MB.");
+      if (file.size > 2 * 1024 * 1024) {
+        popup("Berkas terlalu besar", "Ukuran berkas melebihi 2 MB.");
         fileInput.value = "";
         fileDisplay.value = "";
         return;

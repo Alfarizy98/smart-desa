@@ -38,6 +38,7 @@ class Media extends Model
 
     public const MAKS_KB = 4096;
 
+    /** Batas unggah PDF: Media Library, JDIH, dan surat bertanda tangan. */
     public const MAKS_PDF_KB = 2048;
 
     public function isPdf(): bool
