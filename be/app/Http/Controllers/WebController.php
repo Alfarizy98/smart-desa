@@ -8,6 +8,7 @@ use App\Models\HalamanStatis;
 use App\Models\JdihDokumen;
 use App\Models\Keluarga;
 use App\Models\PemerintahDesa;
+use App\Models\Pembangunan;
 use App\Models\Penduduk;
 use App\Models\PengaturanWeb;
 use App\Models\IdentitasDesa;
@@ -15,6 +16,7 @@ use App\Models\Media;
 use App\Models\Sotk;
 use App\Models\WebSection;
 use App\Models\Wilayah;
+use App\Support\PetaDesa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -105,12 +107,63 @@ class WebController extends Controller
         return null;
     }
 
-    /** Halaman peta besar: tujuan tombol "Buka peta" di beranda & footer. */
+    /**
+     * Peta desa (tujuan tombol "Buka peta" di beranda & footer): kantor desa, objek peta
+     * aktif (titik/area/garis per kategori), dan titik pembangunan terbit, dengan legenda.
+     */
     public function peta(): View
     {
         $s = WebSection::where('kunci', 'peta')->first() ?? new WebSection(['kunci' => 'peta']);
 
-        return view('web.peta', ['peta' => $this->dataPeta($s)['peta'], 'desa' => IdentitasDesa::ambil()]);
+        return view('web.peta', [
+            'peta' => $this->dataPeta($s)['peta'],
+            'petaDesa' => PetaDesa::data(publik: true),
+            'desa' => IdentitasDesa::ambil(),
+        ]);
+    }
+
+    /** Daftar kegiatan pembangunan terbit + ringkasan anggaran per tahun. */
+    public function pembangunan(Request $request): View
+    {
+        $tahun = (string) $request->query('tahun', '');
+        $status = (string) $request->query('status', '');
+        $q = trim((string) $request->query('q', ''));
+        $filter = [
+            'q' => mb_substr($q, 0, 100),
+            'tahun' => ctype_digit($tahun) ? $tahun : null,
+            'status' => array_key_exists($status, Pembangunan::STATUS) ? $status : null,
+        ];
+
+        $kegiatan = Pembangunan::terbit()->with('wilayah:id,nama')->filter($filter)->urut(null, null)
+            ->paginate(9)->withQueryString();
+        $ringkas = Pembangunan::terbit()->filter(['tahun' => $filter['tahun']]);
+
+        return view('web.pembangunan', [
+            'kegiatan' => $kegiatan,
+            'daftarTahun' => Pembangunan::terbit()->select('tahun_anggaran')->distinct()->orderByDesc('tahun_anggaran')->pluck('tahun_anggaran'),
+            'ringkas' => [
+                'jumlah' => (clone $ringkas)->count(),
+                'anggaran' => (int) (clone $ringkas)->sum('anggaran'),
+                'selesai' => (clone $ringkas)->where('progres', '>=', 100)->count(),
+                'berjalan' => (clone $ringkas)->whereBetween('progres', [1, 99])->count(),
+            ],
+            'q' => $q,
+            'tahunAktif' => $tahun,
+            'statusAktif' => $status,
+        ]);
+    }
+
+    /** Rincian satu kegiatan: data anggaran, linimasa dokumentasi progres, dan lokasi di peta. */
+    public function pembangunanDetail(string $slug): View
+    {
+        $kegiatan = Pembangunan::terbit()->with(['wilayah:id,nama', 'dokumentasi'])->where('slug', $slug)->firstOrFail();
+
+        return view('web.pembangunan-detail', [
+            'kegiatan' => $kegiatan,
+            'lain' => Pembangunan::terbit()->whereKeyNot($kegiatan->id)->where('tahun_anggaran', $kegiatan->tahun_anggaran)
+                ->orderByDesc('id')->limit(4)->get(),
+            'peta' => $kegiatan->punya_koordinat ? ['lat' => (float) $kegiatan->latitude, 'lng' => (float) $kegiatan->longitude, 'd' => WebSection::ZOOM['dekat']] : null,
+        ]);
     }
 
     private function dataPeta(WebSection $s): array

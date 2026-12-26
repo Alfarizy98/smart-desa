@@ -44,6 +44,8 @@ class PetaIzin
         'surat' => 'surat_arsip', 'persyaratan-surat' => 'surat_arsip',
         'identitas-desa' => 'wilayah', 'wilayah' => 'wilayah',
         'pemerintah-desa' => 'pemdes', 'jabatan' => 'pemdes', 'sotk' => 'pemdes',
+        'pembangunan' => 'pembangunan',
+        'peta' => 'peta', 'peta-kategori' => 'peta',
         'pengaduan' => 'pengaduan',
         'warga-akun' => 'warga_akun',
         'pesan-warga' => 'pesan_warga',
@@ -81,6 +83,9 @@ class PetaIzin
         'kartu-keluarga.anggota.destroy' => 'ubah',
         'pengaduan.tanggapan.store' => 'ubah',
         'surat.pdf.unggah' => 'ubah',
+        // mencatat/menghapus dokumentasi progres = memperbarui kegiatan pembangunan
+        'pembangunan.dokumentasi.store' => 'ubah',
+        'pembangunan.dokumentasi.destroy' => 'ubah',
         // membalas pesan warga = menulis pesan baru
         'pesan-warga.balas' => 'tambah',
         // foto KK = data pribadi satu keluarga: hanya petugas yang menanganinya

@@ -32,6 +32,9 @@ use App\Http\Controllers\KeluargaController;
 use App\Http\Controllers\KematianController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PemerintahDesaController;
+use App\Http\Controllers\PembangunanController;
+use App\Http\Controllers\PetaController;
+use App\Http\Controllers\PetaKategoriController;
 use App\Http\Controllers\MutasiController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PendudukController;
@@ -61,7 +64,9 @@ Route::name('web.')->controller(WebController::class)->group(function () {
     Route::get('halaman/{slug}', 'halaman')->where('slug', '[a-z0-9-]+')->name('halaman');
     Route::get('sotk', 'sotk')->name('sotk'); // bagan Struktur Organisasi Pemerintah Desa
     Route::get('umkm', 'umkm')->name('umkm'); // produk UMKM (isi: Section Beranda → Produk UMKM)
-    Route::get('peta', 'peta')->name('peta'); // peta besar lokasi kantor (koordinat: Identitas Desa)
+    Route::get('peta', 'peta')->name('peta'); // peta desa: kantor + objek peta + titik pembangunan
+    Route::get('pembangunan', 'pembangunan')->name('pembangunan');
+    Route::get('pembangunan/{slug}', 'pembangunanDetail')->where('slug', '[a-z0-9-]+')->name('pembangunan.detail');
     Route::get('jdih', 'jdih')->name('jdih');
     Route::get('jdih/{slug}', 'jdihDetail')->where('slug', '[a-z0-9-]+')->name('jdih.detail');
     Route::get('jdih/{slug}/unduh', 'jdihUnduh')->where('slug', '[a-z0-9-]+')->name('jdih.unduh');
@@ -326,6 +331,18 @@ Route::get('laporan/ekspor/{format}', [LaporanController::class, 'ekspor'])
 /* ------------------------------------------- JDIH: Produk Hukum Desa */
 Route::get('jdih/{jdih}/unduh', [JdihController::class, 'unduh'])->whereNumber('jdih')->name('jdih.unduh');
 Route::resource('jdih', JdihController::class)->parameters(['jdih' => 'jdih']);
+
+/* ------------------------------- Pembangunan: kegiatan + dokumentasi progres */
+Route::post('pembangunan/{pembangunan}/dokumentasi', [PembangunanController::class, 'simpanDokumentasi'])
+    ->name('pembangunan.dokumentasi.store');
+Route::delete('pembangunan/{pembangunan}/dokumentasi/{dokumentasi}', [PembangunanController::class, 'hapusDokumentasi'])
+    ->whereNumber('dokumentasi')->name('pembangunan.dokumentasi.destroy');
+Route::resource('pembangunan', PembangunanController::class)->parameters(['pembangunan' => 'pembangunan']);
+
+/* ----------------------------------- Peta Desa: objek titik/area/garis + kategori */
+Route::resource('peta-kategori', PetaKategoriController::class)->only(['index', 'store', 'update', 'destroy'])
+    ->parameters(['peta-kategori' => 'kategori']);
+Route::resource('peta', PetaController::class)->except(['show'])->parameters(['peta' => 'peta']);
 
 /* ------------------------- Pengaduan warga: lihat, tanggapi, ubah status, ekspor */
 Route::prefix('pengaduan')->name('pengaduan.')->controller(PengaduanController::class)->group(function () {

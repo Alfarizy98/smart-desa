@@ -14,15 +14,17 @@
       </div>
       <div class="modal-body">
         <div class="mp-toolbar">
-          <div class="d-flex flex-wrap gap-2 align-items-center">
-            <div class="search-inline position-relative" style="min-width:240px">
+          <div class="mp-toolbar__filter">
+            <div class="search-inline">
               <i class="bi bi-search" aria-hidden="true"></i>
               <input type="search" class="form-control" id="mpCari" placeholder="Cari gambar…" aria-label="Cari gambar" />
             </div>
-            <select class="form-select" id="mpFolder" aria-label="Folder" style="width:auto">
-              <option value="">Semua folder</option>
-              @foreach (\App\Models\Media::FOLDER as $f)<option>{{ $f }}</option>@endforeach
-            </select>
+            <div class="mp-toolbar__folder">
+              <select class="form-select" id="mpFolder" aria-label="Folder" data-search="false">
+                <option value="">Semua folder</option>
+                @foreach (\App\Models\Media::FOLDER as $f)<option>{{ $f }}</option>@endforeach
+              </select>
+            </div>
           </div>
           @if ($bisaUnggah)
             <label class="btn btn-soft btn-sm mb-0 d-inline-flex align-items-center gap-1" id="mpBerkasLabel" for="mpBerkas"><i class="bi bi-cloud-arrow-up"></i> Unggah Gambar Baru</label>

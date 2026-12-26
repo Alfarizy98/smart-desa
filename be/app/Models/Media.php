@@ -91,10 +91,13 @@ class Media extends Model
         Storage::disk('public')->delete($lama);
     }
 
-    /** Ganti path lama → baru di sampul & isi artikel, isi halaman statis, gambar hero. */
+    /** Ganti path lama → baru di sampul & isi artikel, isi halaman statis, gambar hero, foto pembangunan & peta. */
     public static function alihkanTautan(string $lama, string $baru): void
     {
         Artikel::where('gambar', $lama)->update(['gambar' => $baru]);
+        foreach ([Pembangunan::class, PembangunanDokumentasi::class, PetaObjek::class] as $kelas) {
+            $kelas::where('foto', $lama)->update(['foto' => $baru]);
+        }
         foreach ([Artikel::class, HalamanStatis::class] as $kelas) {
             $kelas::where('isi', 'like', '%'.$lama.'%')->get(['id', 'isi'])->each(
                 fn ($m) => $kelas::whereKey($m->id)->update(['isi' => str_replace($lama, $baru, $m->isi)])

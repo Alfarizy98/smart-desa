@@ -18,7 +18,7 @@
   <div class="mb-3" id="{{ $p }}TipeWrap">
     <label class="form-label req" for="{{ $p }}Tipe">Tautan</label>
     @php
-      $tipeOpsi = ['Halaman Statis', 'Kategori Artikel', 'UMKM', 'JDIH', 'SOTK', 'Pengaduan', 'Layanan Mandiri', 'Tautan Luar', 'Beranda'];
+      $tipeOpsi = ['Halaman Statis', 'Kategori Artikel', 'UMKM', 'JDIH', 'SOTK', 'Pembangunan', 'Peta Desa', 'Pengaduan', 'Layanan Mandiri', 'Tautan Luar', 'Beranda'];
       if (! $induk) {
           array_unshift($tipeOpsi, 'Tanpa Tautan');
       }

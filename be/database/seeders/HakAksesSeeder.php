@@ -17,7 +17,7 @@ class HakAksesSeeder extends Seeder
                 'deskripsi' => $row['deskripsi'] ?? null,
                 'status' => $row['status'],
                 'inti' => (bool) ($row['inti'] ?? false),
-                'izin' => ($row['inti'] ?? false) ? HakAkses::izinPenuh() : HakAkses::normalisasiIzin(HakAkses::denganIzinPesan($row['izin'] ?? [])),
+                'izin' => ($row['inti'] ?? false) ? HakAkses::izinPenuh() : HakAkses::normalisasiIzin(HakAkses::denganIzinPembangunanPeta(HakAkses::denganIzinPesan($row['izin'] ?? []))),
             ]);
         }
     }

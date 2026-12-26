@@ -40,6 +40,8 @@ class HakAkses extends Model
         'Info Desa' => [
             'wilayah' => 'Identitas & Wilayah',
             'pemdes' => 'Pemerintah Desa & Jabatan',
+            'pembangunan' => 'Pembangunan Desa',
+            'peta' => 'Peta Desa (Lokasi, Area & Garis)',
         ],
         'Aplikasi Web' => [
             'artikel' => 'Artikel, Kategori & Media & Library',
@@ -100,6 +102,21 @@ class HakAkses extends Model
         ]));
         if ($pesan) {
             $izin['pesan_warga'] = $pesan;
+        }
+
+        return $izin;
+    }
+
+    /**
+     * Izin awal modul Pembangunan & Peta Desa bagi peran yang belum punya: ikut izin
+     * Identitas & Wilayah (sama-sama data kewilayahan desa).
+     */
+    public static function denganIzinPembangunanPeta(array $izin): array
+    {
+        foreach (['pembangunan', 'peta'] as $modul) {
+            if (! isset($izin[$modul]) && ! empty($izin['wilayah'])) {
+                $izin[$modul] = array_values((array) $izin['wilayah']);
+            }
         }
 
         return $izin;

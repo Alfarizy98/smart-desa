@@ -191,6 +191,22 @@
             </a>
           </li>
           @endif
+          @if($bisa('pembangunan'))
+          <li class="sidebar__item">
+            <a href="{{ route('pembangunan.index') }}" class="sidebar__link @if(in_array($activeKey ?? '', ['pembangunan'], true)) active @endif" @if(in_array($activeKey ?? '', ['pembangunan'], true)) aria-current="page" @endif>
+              <i class="bi bi-cone-striped" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Pembangunan</span>
+            </a>
+          </li>
+          @endif
+          @if($bisa('peta'))
+          <li class="sidebar__item">
+            <a href="{{ route('peta.index') }}" class="sidebar__link @if(in_array($activeKey ?? '', ['peta', 'peta-kategori'], true)) active @endif" @if(in_array($activeKey ?? '', ['peta', 'peta-kategori'], true)) aria-current="page" @endif>
+              <i class="bi bi-map-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Peta Desa</span>
+            </a>
+          </li>
+          @endif
           @if($bisa('laporan'))
           <li class="sidebar__item">
             <a href="{{ route('laporan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'laporan') active @endif" @if(($activeKey ?? '') === 'laporan') aria-current="page" @endif>

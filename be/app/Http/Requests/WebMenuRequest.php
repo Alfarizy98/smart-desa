@@ -81,6 +81,8 @@ class WebMenuRequest extends FormRequest
             WebMenu::JDIH => '/jdih',
             WebMenu::SOTK => '/sotk',
             WebMenu::UMKM => '/umkm',
+            WebMenu::PEMBANGUNAN => '/pembangunan',
+            WebMenu::PETA => '/peta',
             WebMenu::PENGADUAN => '/pengaduan',
             WebMenu::MANDIRI => '/layanan-mandiri',
             WebMenu::LUAR => $d['url_luar'],
