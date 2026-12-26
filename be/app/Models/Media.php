@@ -95,6 +95,7 @@ class Media extends Model
     public static function alihkanTautan(string $lama, string $baru): void
     {
         Artikel::where('gambar', $lama)->update(['gambar' => $baru]);
+        Lembaga::where('logo', $lama)->update(['logo' => $baru]);
         foreach ([Pembangunan::class, PembangunanDokumentasi::class, PetaObjek::class] as $kelas) {
             $kelas::where('foto', $lama)->update(['foto' => $baru]);
         }

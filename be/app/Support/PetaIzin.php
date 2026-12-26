@@ -28,7 +28,7 @@ class PetaIzin
             'penduduk.lihat', 'surat_pengaturan.lihat', 'surat_cetak.tambah',
             'surat_permohonan.tambah', 'surat_permohonan.ubah',
             'kk.tambah', 'kk.ubah', 'mutasi.tambah', 'mutasi.ubah', 'peristiwa.tambah', 'peristiwa.ubah',
-            'pemdes.tambah', 'pemdes.ubah', 'wilayah.tambah', 'wilayah.ubah',
+            'pemdes.tambah', 'pemdes.ubah', 'wilayah.tambah', 'wilayah.ubah', 'lembaga.ubah',
         ],
     ];
 
@@ -44,6 +44,7 @@ class PetaIzin
         'surat' => 'surat_arsip', 'persyaratan-surat' => 'surat_arsip',
         'identitas-desa' => 'wilayah', 'wilayah' => 'wilayah',
         'pemerintah-desa' => 'pemdes', 'jabatan' => 'pemdes', 'sotk' => 'pemdes',
+        'lembaga' => 'lembaga',
         'pembangunan' => 'pembangunan',
         'peta' => 'peta', 'peta-kategori' => 'peta',
         'pengaduan' => 'pengaduan',
@@ -84,6 +85,10 @@ class PetaIzin
         'pengaduan.tanggapan.store' => 'ubah',
         'surat.pdf.unggah' => 'ubah',
         // mencatat/menghapus dokumentasi progres = memperbarui kegiatan pembangunan
+        // mengelola anggota = memperbarui lembaga
+        'lembaga.anggota.store' => 'ubah',
+        'lembaga.anggota.update' => 'ubah',
+        'lembaga.anggota.destroy' => 'ubah',
         'pembangunan.dokumentasi.store' => 'ubah',
         'pembangunan.dokumentasi.destroy' => 'ubah',
         // membalas pesan warga = menulis pesan baru

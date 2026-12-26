@@ -24,6 +24,7 @@ use App\Http\Controllers\IdentitasDesaController;
 use App\Http\Controllers\IndeksDesaController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\JdihController;
+use App\Http\Controllers\LembagaController;
 use App\Http\Controllers\JenisSuratController;
 use App\Http\Controllers\KategoriSuratController;
 use App\Http\Controllers\KodeIsianController;
@@ -248,6 +249,14 @@ Route::resource('pemerintah-desa', PemerintahDesaController::class)->except(['sh
 // Satu halaman form (semua slot bagan) + simpan; tampil publik di route('web.sotk').
 Route::get('sotk', [SotkController::class, 'edit'])->name('sotk.edit');
 Route::put('sotk', [SotkController::class, 'update'])->name('sotk.update');
+
+/* ------------------------------------- Info Desa: Lembaga desa + anggota */
+Route::prefix('lembaga/{lembaga}/anggota')->name('lembaga.anggota.')->controller(LembagaController::class)->group(function () {
+    Route::post('/', 'simpanAnggota')->name('store');
+    Route::put('{anggota}', 'ubahAnggota')->whereNumber('anggota')->name('update');
+    Route::delete('{anggota}', 'hapusAnggota')->whereNumber('anggota')->name('destroy');
+});
+Route::resource('lembaga', LembagaController::class)->parameters(['lembaga' => 'lembaga']);
 
 /* ---------------------------------------------------- Info Desa: Jabatan (master) */
 Route::get('jabatan/ekspor/{format}', [JabatanController::class, 'ekspor'])

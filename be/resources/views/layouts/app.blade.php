@@ -113,9 +113,9 @@
           </li>
           @endif
 
-          @if($bisa('wilayah') || $bisa('pemdes'))
+          @if($bisa('wilayah') || $bisa('pemdes') || $bisa('lembaga'))
           <li class="sidebar__item">
-            @php $infoAktif = in_array($activeKey ?? '', ['identitas-desa', 'wilayah', 'pemerintah-desa', 'jabatan', 'sotk'], true); @endphp
+            @php $infoAktif = in_array($activeKey ?? '', ['identitas-desa', 'wilayah', 'pemerintah-desa', 'jabatan', 'sotk', 'lembaga'], true); @endphp
             <a href="#infoMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="{{ $infoAktif ? 'true' : 'false' }}" aria-controls="infoMenu">
               <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
               <span class="sidebar__link-text">Info Desa</span>
@@ -127,6 +127,7 @@
               @if($bisa('pemdes'))<li class="sidebar__item"><a href="{{ route('pemerintah-desa.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'pemerintah-desa') active @endif" @if(($activeKey ?? '') === 'pemerintah-desa') aria-current="page" @endif><span class="sidebar__link-text">Pemerintah Desa</span></a></li>@endif
               @if($bisa('pemdes'))<li class="sidebar__item"><a href="{{ route('jabatan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'jabatan') active @endif" @if(($activeKey ?? '') === 'jabatan') aria-current="page" @endif><span class="sidebar__link-text">Jabatan</span></a></li>@endif
               @if($bisa('pemdes'))<li class="sidebar__item"><a href="{{ route('sotk.edit') }}" class="sidebar__link @if(($activeKey ?? '') === 'sotk') active @endif" @if(($activeKey ?? '') === 'sotk') aria-current="page" @endif><span class="sidebar__link-text">SOTK</span></a></li>@endif
+              @if($bisa('lembaga'))<li class="sidebar__item"><a href="{{ route('lembaga.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'lembaga') active @endif" @if(($activeKey ?? '') === 'lembaga') aria-current="page" @endif><span class="sidebar__link-text">Lembaga</span></a></li>@endif
             </ul>
           </li>
           @endif
