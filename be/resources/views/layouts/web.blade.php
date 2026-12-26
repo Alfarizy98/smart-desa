@@ -81,14 +81,14 @@
           <ul class="navbar-nav ws-menu">
             @foreach ($menuNav as $m)
               @php
-                $tab = $m->buka_tab_baru ? 'target=_blank rel=noopener' : '';
+                $tab = $m->di_tab_baru ? 'target=_blank rel=noopener' : '';
                 $rumah = $m->isTetap();
               @endphp
               @if ($m->anak->isNotEmpty())
                 @php $aktif = $aktifMenu($m) || $m->anak->contains(fn ($a) => $aktifMenu($a)); @endphp
                 <li class="nav-item dropdown">
                   <a class="nav-link {{ $aktif ? 'active' : '' }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"
-                     @if (! $rumah && $m->tipe_tautan !== WebMenu::TANPA) data-ke="{{ $m->href }}" @if ($m->buka_tab_baru) data-ke-tab="1" @endif @endif>{{ $m->judul }} <i class="bi bi-chevron-down ws-chev" aria-hidden="true"></i></a>
+                     @if (! $rumah && $m->tipe_tautan !== WebMenu::TANPA) data-ke="{{ $m->href }}" @if ($m->di_tab_baru) data-ke-tab="1" @endif @endif>{{ $m->judul }} <i class="bi bi-chevron-down ws-chev" aria-hidden="true"></i></a>
                   <ul class="dropdown-menu ws-kaca">
                     {{-- Menu induk tidak diulang di dropdown. Desktop: klik menu induk membuka halamannya (web.js).
                          HP (tanpa hover): tautan induk hanya muncul di dalam daftar agar halamannya tetap terjangkau. --}}
@@ -96,7 +96,7 @@
                       <li class="d-lg-none"><a class="dropdown-item {{ $aktifMenu($m) ? 'active' : '' }}" href="{{ $m->href }}" {!! $tab !!}>{{ $m->judul }}</a></li>
                     @endif
                     @foreach ($m->anak as $a)
-                      <li><a class="dropdown-item {{ $aktifMenu($a) ? 'active' : '' }}" href="{{ $a->href }}" {!! $a->buka_tab_baru ? 'target=_blank rel=noopener' : '' !!}>{{ $a->judul }}@if ($a->buka_tab_baru) <i class="bi bi-box-arrow-up-right small"></i>@endif</a></li>
+                      <li><a class="dropdown-item {{ $aktifMenu($a) ? 'active' : '' }}" href="{{ $a->href }}" {!! $a->di_tab_baru ? 'target=_blank rel=noopener' : '' !!}>{{ $a->judul }}@if ($a->di_tab_baru) <i class="bi bi-box-arrow-up-right small"></i>@endif</a></li>
                     @endforeach
                   </ul>
                 </li>

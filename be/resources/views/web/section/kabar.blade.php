@@ -1,7 +1,7 @@
 {{-- Berita & Pengumuman: slider sorotan + daftar bernomor (Terbaru / Pengumuman) --}}
 <section class="ws-section" id="sec-kabar">
   <div class="container">
-    @include('web.section._kepala', ['kpAksi' => '<a href="'.e(route('web.berita')).'" class="ws-btn ws-btn--outline">Lihat Semua Berita <i class="bi bi-arrow-right"></i></a>'])
+    @include('web.section._kepala', ['kpAksi' => '<a href="'.e(route('web.berita')).'" target="_blank" rel="noopener" class="ws-btn ws-btn--outline">Lihat Semua Berita <i class="bi bi-arrow-right"></i></a>'])
 
     @if ($d['sorotan']->isEmpty())
       <div class="ws-kosong"><i class="bi bi-newspaper"></i>Belum ada berita yang diterbitkan.</div>

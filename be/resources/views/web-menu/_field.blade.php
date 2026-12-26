@@ -69,7 +69,7 @@
         <option value="">— Belum ada kategori artikel —</option>
       @endforelse
     </select>
-    <div class="form-hint">Kelola isinya di <a href="{{ route('kategori-artikel.index') }}">Kategori Artikel</a>.</div>
+    <div class="form-hint">Kelola isinya di <a href="{{ route('kategori-artikel.index') }}">Kategori Artikel</a>. Di situs publik dibuka di tab baru.</div>
   </div>
 
   <div class="cond-group wm-cond mb-3" id="{{ $p }}GrpLuar">

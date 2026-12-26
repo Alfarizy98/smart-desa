@@ -115,7 +115,7 @@
                     <td><span class="badge-soft {{ WebMenu::BADGE[$m->tipe_tautan] ?? 'is-inactive' }}">{{ $m->tipe_tautan }}</span></td>
                     <td class="mono text-muted-2">
                       {{ $m->target }}
-                      @if ($m->buka_tab_baru)<i class="bi bi-box-arrow-up-right small" title="Dibuka di tab baru"></i>@endif
+                      @if ($m->di_tab_baru)<i class="bi bi-box-arrow-up-right small" title="Dibuka di tab baru"></i>@endif
                       @if ($rusak)<div class="small text-danger"><i class="bi bi-exclamation-triangle"></i> Tujuan tidak ditemukan</div>@endif
                     </td>
                     <td><span class="badge-soft {{ $m->isAktif() ? 'is-active' : 'is-inactive' }}">{{ $m->status }}</span></td>

@@ -87,6 +87,12 @@ class WebMenu extends Model
         };
     }
 
+    /** Dibuka di tab baru: tautan luar sesuai pilihan admin; daftar berita (kategori artikel) selalu. */
+    public function getDiTabBaruAttribute(): bool
+    {
+        return $this->buka_tab_baru || $this->tipe_tautan === self::KATEGORI;
+    }
+
     /** Daftar admin: menu utama lalu submenu tepat di bawah induknya. */
     public static function susunan(): Collection
     {

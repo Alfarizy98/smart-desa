@@ -46,6 +46,22 @@ class WebPublikTest extends TestCase
         }
     }
 
+    public function test_daftar_berita_dibuka_di_tab_baru(): void
+    {
+        $induk = WebMenu::create(['judul' => 'Informasi', 'tipe_tautan' => WebMenu::TANPA, 'target' => '#', 'urutan' => 8, 'status' => 'Aktif']);
+        WebMenu::create(['judul' => 'Kabar', 'tipe_tautan' => WebMenu::KATEGORI, 'target' => '/kategori/berita', 'induk_id' => $induk->id, 'urutan' => 1, 'status' => 'Aktif']);
+
+        $html = $this->get('/')->assertOk()
+            ->assertSee('class="dropdown-item " href="'.url('/kategori/berita').'" target=_blank rel=noopener', false)
+            ->assertDontSee('href="'.url('/halaman/kontak').'" target=_blank', false)->getContent();
+        preg_match_all('~<a [^>]*>Lihat Semua Berita~', $html, $tombol);
+        $this->assertNotEmpty($tombol[0]);
+        foreach ($tombol[0] as $t) {
+            $this->assertStringContainsString('href="'.route('web.berita').'"', $t);
+            $this->assertStringContainsString('target="_blank"', $t);
+        }
+    }
+
     public function test_admin_dan_tamu(): void
     {
         $this->get('/admin')->assertRedirect(route('login'));
