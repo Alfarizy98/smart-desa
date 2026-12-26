@@ -28,7 +28,7 @@
       <div class="ws-kosong"><i class="bi bi-journal-x"></i>Belum ada berita.</div>
     @else
       <div class="ws-berita-slide" id="wsBerita" tabindex="0" role="region" aria-roledescription="carousel"
-           aria-label="Berita desa, bergeser otomatis; arahkan kursor untuk berhenti" data-slide data-jeda="3000">
+           aria-label="Berita desa, bergeser otomatis; arahkan kursor untuk berhenti" data-slide data-jeda="5000">
         @foreach ($d['grid'] as $a)
           @php $terbaru = $d['terbaru']->contains($a->id); @endphp
           <div data-kategori="{{ $a->kategori_id }}" @if ($terbaru) data-terbaru @else hidden @endif>@include('web._kartu', ['a' => $a])</div>

@@ -57,18 +57,40 @@
     const jeda = Number(jalur.dataset.jeda) || 3000;
     const tombol = document.querySelectorAll(`[aria-controls="${jalur.id}"][data-slide-geser]`);
     const hemat = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const langkah = () => {
-      const kartu = Array.from(jalur.children).find((k) => !k.hidden);
-      return kartu ? kartu.getBoundingClientRect().width + parseFloat(getComputedStyle(jalur).columnGap || 0) : jalur.clientWidth;
+    /* Animasi sendiri (bukan scroll-behavior bawaan) supaya lajunya pelan-cepat-pelan dan sama di semua peramban */
+    let bingkai = 0;
+    let menuju = null; // tujuan animasi yang sedang berjalan
+    const hentikan = () => { cancelAnimationFrame(bingkai); menuju = null; jalur.style.scrollSnapType = ""; };
+    const gulirKe = (tujuan) => {
+      hentikan();
+      if (hemat) { jalur.scrollLeft = tujuan; return; }
+      const awal = jalur.scrollLeft;
+      const jarak = tujuan - awal;
+      const lama = Math.min(1500, 750 + Math.abs(jarak) * 0.5);
+      let t0 = null;
+      menuju = tujuan;
+      jalur.style.scrollSnapType = "none"; // snap menahan gerak per piksel
+      const maju = (t) => {
+        t0 ??= t;
+        const x = Math.min(1, (t - t0) / lama);
+        jalur.scrollLeft = awal + jarak * (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+        if (x < 1) bingkai = requestAnimationFrame(maju);
+        else hentikan();
+      };
+      bingkai = requestAnimationFrame(maju);
     };
     const geser = (arah) => {
       const ujung = jalur.scrollWidth - jalur.clientWidth;
       if (ujung <= 2) return;
-      let tujuan = jalur.scrollLeft + arah * langkah();
-      if (arah > 0 && jalur.scrollLeft >= ujung - 2) tujuan = 0;          // di ujung kanan → kembali ke awal
-      else if (arah < 0 && jalur.scrollLeft <= 2) tujuan = ujung;         // di awal → ke ujung
-      jalur.scrollTo({ left: Math.max(0, Math.min(tujuan, ujung)), behavior: hemat ? "auto" : "smooth" });
+      const kini = menuju ?? jalur.scrollLeft;
+      if (arah > 0 && kini >= ujung - 2) return gulirKe(0);       // di ujung kanan → kembali ke awal
+      if (arah < 0 && kini <= 2) return gulirKe(ujung);           // di awal → ke ujung
+      const kiri = jalur.getBoundingClientRect().left - jalur.scrollLeft;
+      const titik = Array.from(jalur.children).filter((k) => !k.hidden).map((k) => Math.min(ujung, k.getBoundingClientRect().left - kiri));
+      const tujuan = arah > 0 ? titik.find((x) => x > kini + 4) : titik.reverse().find((x) => x < kini - 4);
+      gulirKe(tujuan ?? (arah > 0 ? ujung : 0));
     };
+    ["wheel", "touchstart", "pointerdown"].forEach((ev) => jalur.addEventListener(ev, hentikan, { passive: true }));
     tombol.forEach((b) => b.addEventListener("click", () => geser(Number(b.dataset.slideGeser))));
 
     let berhenti = false;
@@ -79,7 +101,7 @@
     const nav = tombol[0] && tombol[0].closest("[data-slide-nav]");
     const cekNav = () => { if (nav) nav.hidden = jalur.scrollWidth - jalur.clientWidth <= 2; };
     window.addEventListener("resize", cekNav);
-    jalur.addEventListener("slide:isi", () => { jalur.scrollTo({ left: 0, behavior: "instant" }); cekNav(); if (!hemat) mulai(); });
+    jalur.addEventListener("slide:isi", () => { hentikan(); jalur.scrollLeft = 0; cekNav(); if (!hemat) mulai(); });
     cekNav();
 
     if (hemat) return;
