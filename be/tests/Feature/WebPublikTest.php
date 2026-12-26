@@ -74,6 +74,16 @@ class WebPublikTest extends TestCase
         $this->assertSame($d['terbaru']->pluck('id')->all(), $d['grid']->whereIn('id', $d['terbaru']->pluck('id'))->pluck('id')->values()->all());
     }
 
+    public function test_umkm_lewat_menu_navbar_bukan_beranda(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('id="sec-umkm"', false)
+            ->assertSeeInOrder(['href="'.url('/umkm').'"', 'target=_blank rel=noopener'], false);
+        $this->get('/umkm')->assertOk()->assertSee('Belum ada produk UMKM.');
+
+        \App\Models\WebSection::where('kunci', 'umkm')->first()->update(['opsi' => ['item' => [['nama' => 'Kopi Desa', 'harga' => 'Rp 35.000', 'wa' => '081234567890']]]]);
+        $this->get(route('web.umkm'))->assertOk()->assertSee('Kopi Desa')->assertSee('https://wa.me/6281234567890', false);
+    }
+
     public function test_admin_dan_tamu(): void
     {
         $this->get('/admin')->assertRedirect(route('login'));

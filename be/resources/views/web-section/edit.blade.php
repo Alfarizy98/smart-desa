@@ -20,7 +20,7 @@
           </div>
           <div class="d-flex gap-2">
             <a href="{{ route('section-beranda.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-left"></i> Kembali</a>
-            <a href="{{ route('web.beranda') }}#sec-{{ $k }}" target="_blank" rel="noopener" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-box-arrow-up-right"></i> Lihat di Web</a>
+            <a href="{{ $k === 'umkm' ? route('web.umkm') : route('web.beranda').'#sec-'.$k }}" target="_blank" rel="noopener" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-box-arrow-up-right"></i> Lihat di Web</a>
           </div>
         </div>
 
@@ -46,6 +46,7 @@
                       <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" id="fmAktif" name="aktif" value="1" @checked(old('aktif', $s->aktif)) />
                         <label class="form-check-label" for="fmAktif"><strong>Tampilkan section ini di beranda</strong></label>
+                        @if ($k === 'umkm')<div class="form-hint">Produk selalu tampil di halaman <a href="{{ route('web.umkm') }}" target="_blank" rel="noopener">/umkm</a> (menu navbar bertipe UMKM), walau pilihan ini dimatikan.</div>@endif
                       </div>
                     </div>
                     <div class="col-md-4">

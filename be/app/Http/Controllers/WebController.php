@@ -323,6 +323,14 @@ class WebController extends Controller
         return view('web.sotk', ['slot' => Sotk::semua()]);
     }
 
+    /** Halaman produk UMKM; tidak bergantung pada tampil/tidaknya section UMKM di beranda. */
+    public function umkm(): View
+    {
+        $s = WebSection::where('kunci', 'umkm')->first() ?? new WebSection(['kunci' => 'umkm']);
+
+        return view('web.umkm', ['s' => $s, 'item' => $s->o('item', []), 'desa' => IdentitasDesa::ambil()]);
+    }
+
     /** Daftar produk hukum JDIH publik (hanya status_publikasi = Terbit). */
     public function jdih(Request $request): View
     {

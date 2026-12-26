@@ -33,17 +33,20 @@ class WebSectionTest extends TestCase
         return collect($kunci)->mapWithKeys(fn ($k) => [$k => strpos($html, 'id="sec-'.$k.'"')])->all();
     }
 
-    public function test_bawaan_semua_delapan_section_aktif(): void
+    public function test_bawaan_semua_section_aktif_kecuali_umkm(): void
     {
         $semua = ['kabar', 'tentang', 'aparatur', 'artikel', 'galeri', 'peta', 'apbdes', 'umkm'];
         $this->assertSame($semua, $this->urutanSekarang());
-        $this->assertSame($semua, WebSection::tampil()->pluck('kunci')->all());
+        // UMKM punya halaman sendiri (/umkm) lewat menu navbar
+        $tampil = array_values(array_diff($semua, ['umkm']));
+        $this->assertSame($tampil, WebSection::tampil()->pluck('kunci')->all());
 
-        // Semua 8 section tetap dirender di beranda (pakai data dummy bila belum diisi)
+        // Section aktif tetap dirender di beranda (pakai data dummy bila belum diisi)
         $html = $this->get('/')->assertOk()->getContent();
-        foreach ($semua as $k) {
+        foreach ($tampil as $k) {
             $this->assertStringContainsString('id="sec-'.$k.'"', $html);
         }
+        $this->assertStringNotContainsString('id="sec-umkm"', $html);
 
         $this->get(route('section-beranda.index'))->assertOk()
             ->assertSee('Susunan Halaman Depan')->assertSee('Transparansi APBDes')->assertSee('Produk UMKM')

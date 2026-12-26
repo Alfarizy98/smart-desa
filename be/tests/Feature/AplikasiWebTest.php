@@ -51,7 +51,7 @@ class AplikasiWebTest extends TestCase
         $this->assertSame(['total' => 16, 'terbit' => 13, 'draf' => 3], array_intersect_key(Artikel::stats(), array_flip(['total', 'terbit', 'draf'])));
         $this->assertSame(4, ArtikelKategori::count());
         $this->assertSame(7, HalamanStatis::count());
-        $this->assertSame(11, WebMenu::count());
+        $this->assertSame(12, WebMenu::count());
         $this->assertSame('Profil Desa', WebMenu::where('judul', 'Sejarah Desa')->first()->induk->judul);
         $this->assertSame(1, PengaturanWeb::count());
     }

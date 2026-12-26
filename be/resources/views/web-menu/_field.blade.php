@@ -16,35 +16,21 @@
   </div>
 
   <div class="mb-3" id="{{ $p }}TipeWrap">
-    <label class="form-label req d-block mb-2">Tautan</label>
+    <label class="form-label req" for="{{ $p }}Tipe">Tautan</label>
     @php
-      $tipeOpsi = [
-          ['Halaman', 'Halaman Statis', 'bi-file-earmark-text'],
-          ['Kategori', 'Kategori Artikel', 'bi-tags'],
-          ['Jdih', 'JDIH', 'bi-bank2'],
-          ['Sotk', 'SOTK', 'bi-diagram-3'],
-          ['Pengaduan', 'Pengaduan', 'bi-megaphone'],
-          ['Mandiri', 'Layanan Mandiri', 'bi-person-badge'],
-          ['Luar', 'Tautan Luar', 'bi-box-arrow-up-right'],
-          ['Beranda', 'Beranda', 'bi-house-door'],
-      ];
+      $tipeOpsi = ['Halaman Statis', 'Kategori Artikel', 'UMKM', 'JDIH', 'SOTK', 'Pengaduan', 'Layanan Mandiri', 'Tautan Luar', 'Beranda'];
       if (! $induk) {
-          array_unshift($tipeOpsi, ['Tanpa', 'Tanpa Tautan', 'bi-hash']);
+          array_unshift($tipeOpsi, 'Tanpa Tautan');
       }
     @endphp
-    <div class="wm-tipe-grid" role="radiogroup" aria-label="Tipe tautan menu" id="{{ $p }}TipeGroup">
-      @foreach ($tipeOpsi as [$id, $tipe, $ikon])
-        <div class="wm-tipe-item">
-          <input type="radio" name="tipe_tautan" id="{{ $p }}Tipe{{ $id }}" value="{{ $tipe }}" @checked($tipe === ($induk ? 'Halaman Statis' : 'Tanpa Tautan')) />
-          <label for="{{ $p }}Tipe{{ $id }}">
-            <i class="bi {{ $ikon }}" aria-hidden="true"></i>
-            <span>{{ $tipe }}</span>
-          </label>
-        </div>
+    <select class="form-select" id="{{ $p }}Tipe" name="tipe_tautan" data-search="false" required>
+      @foreach ($tipeOpsi as $tipe)
+        <option value="{{ $tipe }}" @selected($loop->first)>{{ $tipe }}</option>
       @endforeach
-    </div>
+    </select>
+    <div class="form-hint mt-2 d-none" id="{{ $p }}HintUmkm"><i class="bi bi-info-circle me-1"></i>Membuka halaman <strong>/umkm</strong> di tab baru. Produknya diisi di <a href="{{ route('section-beranda.edit', 'umkm') }}">Section Beranda → Produk UMKM</a>.</div>
     @unless ($induk)
-      <div class="form-hint mt-2"><i class="bi bi-info-circle me-1"></i><strong>Tanpa Tautan</strong> (#) digunakan sebagai menu pembungkus dropdown; tetap tampil di navbar walau belum punya submenu.</div>
+      <div class="form-hint mt-2" id="{{ $p }}HintTanpa"><i class="bi bi-info-circle me-1"></i><strong>Tanpa Tautan</strong> (#) digunakan sebagai menu pembungkus dropdown; tetap tampil di navbar walau belum punya submenu.</div>
     @endunless
   </div>
 

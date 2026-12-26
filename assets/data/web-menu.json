@@ -108,5 +108,15 @@
     "urutan": 6,
     "buka_tab_baru": false,
     "status": "Aktif"
+  },
+  {
+    "id": 12,
+    "judul": "UMKM",
+    "tipe_tautan": "UMKM",
+    "target": "/umkm",
+    "induk_id": null,
+    "urutan": 8,
+    "buka_tab_baru": false,
+    "status": "Aktif"
   }
 ]

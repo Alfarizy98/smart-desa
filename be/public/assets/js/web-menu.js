@@ -34,16 +34,16 @@
   }
 
   function wire(p) {
-    const group = $(`#${p}TipeGroup`);
-    const radios = group ? $$('input[name="tipe_tautan"]', group) : [];
+    const tipe = $(`#${p}Tipe`);
     const groups = {
       "Halaman Statis": [$(`#${p}GrpHalaman`), $(`#${p}Halaman`)],
       "Kategori Artikel": [$(`#${p}GrpKategori`), $(`#${p}Kategori`)],
       "Tautan Luar": [$(`#${p}GrpLuar`), $(`#${p}Url`)],
     };
     function sync() {
-      const c = radios.find((r) => r.checked);
-      const v = c ? c.value : "";
+      const v = tipe ? tipe.value : "";
+      $(`#${p}HintUmkm`)?.classList.toggle("d-none", v !== "UMKM");
+      $(`#${p}HintTanpa`)?.classList.toggle("d-none", v !== "Tanpa Tautan");
       Object.entries(groups).forEach(([key, [grp, field]]) => {
         const aktif = key === v;
         if (grp) grp.classList.toggle("show", aktif);
@@ -53,15 +53,14 @@
         }
       });
     }
-    radios.forEach((r) => r.addEventListener("change", sync));
+    tipe && tipe.addEventListener("change", sync);
     sync();
     return sync;
   }
 
   function isi(p, d, sync) {
     $(`#${p}Judul`).value = d.judul || "";
-    const tipe = $$(`#${p}TipeGroup input`).find((r) => r.value === d.tipe_tautan);
-    if (tipe) tipe.checked = true;
+    if (d.tipe_tautan) setSelectValue($(`#${p}Tipe`), d.tipe_tautan);
     if (d.halaman_id) setSelectValue($(`#${p}Halaman`), d.halaman_id);
     if (d.kategori_id) setSelectValue($(`#${p}Kategori`), d.kategori_id);
     $(`#${p}Url`).value = d.url_luar || "";
