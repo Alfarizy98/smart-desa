@@ -62,6 +62,18 @@ class WebPublikTest extends TestCase
         }
     }
 
+    public function test_section_berita_slide_dengan_dropdown_kategori(): void
+    {
+        $res = $this->get('/')->assertOk()->assertSee('data-berita-kategori', false)
+            ->assertSee('data-url="'.route('web.kategori', 'pengumuman').'"', false);
+        $d = $res->viewData('data')['artikel'];
+        $this->assertCount(8, $d['terbaru']);
+        $this->assertSame($d['grid']->pluck('id')->unique()->count(), $d['grid']->count());
+        // Tiap kategori tayang punya kartu, termasuk yang tidak masuk 8 terbaru
+        $this->assertEqualsCanonicalizing(Artikel::tayang()->distinct()->pluck('kategori_id')->all(), $d['grid']->pluck('kategori_id')->unique()->values()->all());
+        $this->assertSame($d['terbaru']->pluck('id')->all(), $d['grid']->whereIn('id', $d['terbaru']->pluck('id'))->pluck('id')->values()->all());
+    }
+
     public function test_admin_dan_tamu(): void
     {
         $this->get('/admin')->assertRedirect(route('login'));

@@ -72,7 +72,7 @@ class WebSectionRequest extends FormRequest
 
         return $dasar + match ($this->kunci()) {
             'kabar' => ['jumlah' => ['required', 'integer', 'between:3,8']],
-            'artikel' => ['jumlah' => ['required', 'integer', Rule::in([3, 6, 9, 12])]],
+            'artikel' => ['jumlah' => ['required', 'integer', Rule::in([6, 8, 10, 12])]],
             'galeri' => [
                 'folder' => ['nullable', Rule::in(Media::FOLDER)],
                 'jumlah' => ['required', 'integer', Rule::in([4, 6, 8, 12])],

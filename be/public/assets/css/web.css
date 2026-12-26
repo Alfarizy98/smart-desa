@@ -528,6 +528,18 @@ body.ws { font-size: 16px; line-height: 1.6; color: #1f2933; }
 .ws-aparatur-nav__tombol { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid var(--ws-line); background: #fff; color: var(--ws-ink); font-size: 1rem; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
 .ws-aparatur-nav__tombol:hover { background: var(--ws-green); border-color: var(--ws-green); color: #fff; }
 @media (prefers-reduced-motion: reduce) { .ws-aparatur { scroll-behavior: auto; } .ws-aparatur__item, .ws-aparatur__item img, .ws-aparatur__foto::after { transition: none; } .ws-aparatur__item:hover { transform: none; } }
+.ws-aparatur-nav[hidden] { display: none; }
+
+/* Berita beranda: 4 kartu terlihat, bergeser otomatis (web.js) */
+.ws-berita-slide { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 1.25rem) / 4); gap: 1.25rem; overflow-x: auto; padding: .4rem .1rem 1rem; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.ws-berita-slide::-webkit-scrollbar { display: none; }
+.ws-berita-slide > * { scroll-snap-align: start; min-width: 0; }
+.ws-berita-slide:focus-visible { outline: 3px solid color-mix(in srgb, var(--ws-green) 40%, transparent); outline-offset: 4px; border-radius: var(--ws-radius); }
+@media (max-width: 1199.98px) { .ws-berita-slide { grid-auto-columns: calc((100% - 2 * 1.25rem) / 3); } }
+@media (max-width: 767.98px) { .ws-berita-slide { grid-auto-columns: calc((100% - 1.25rem) / 2); } }
+@media (max-width: 575.98px) { .ws-berita-slide { grid-auto-columns: 82%; gap: 1rem; } }
+.ws-berita-alat { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.ws-berita-alat .form-select { width: auto; min-width: 190px; }
 
 /* Hero: judul normal, pintasan datar */
 .ws-hero::after { background: rgba(0, 0, 0, .5); }

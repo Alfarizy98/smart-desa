@@ -47,18 +47,18 @@
   });
 })();
 
-/* Aparatur desa (section beranda): carousel bergeser otomatis */
+/* Carousel beranda (aparatur & berita): bergeser otomatis */
 (function () {
   "use strict";
-  /* Aparatur desa: geser otomatis satu kartu tiap data-jeda ms (bawaan 3 detik), kembali ke awal di ujung.
+  /* [data-slide]: geser otomatis satu kartu tiap data-jeda ms (bawaan 3 detik), kembali ke awal di ujung.
      Berhenti saat kursor/fokus ada di daftar atau tombol, saat disentuh, saat tab tidak terlihat,
      dan tidak berjalan bila pengguna memilih "kurangi animasi". */
-  document.querySelectorAll("[data-aparatur]").forEach((jalur) => {
+  document.querySelectorAll("[data-slide]").forEach((jalur) => {
     const jeda = Number(jalur.dataset.jeda) || 3000;
-    const tombol = document.querySelectorAll(`[aria-controls="${jalur.id}"][data-aparatur-geser]`);
+    const tombol = document.querySelectorAll(`[aria-controls="${jalur.id}"][data-slide-geser]`);
     const hemat = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const langkah = () => {
-      const kartu = jalur.querySelector(".ws-aparatur__item");
+      const kartu = Array.from(jalur.children).find((k) => !k.hidden);
       return kartu ? kartu.getBoundingClientRect().width + parseFloat(getComputedStyle(jalur).columnGap || 0) : jalur.clientWidth;
     };
     const geser = (arah) => {
@@ -69,12 +69,20 @@
       else if (arah < 0 && jalur.scrollLeft <= 2) tujuan = ujung;         // di awal → ke ujung
       jalur.scrollTo({ left: Math.max(0, Math.min(tujuan, ujung)), behavior: hemat ? "auto" : "smooth" });
     };
-    tombol.forEach((b) => b.addEventListener("click", () => geser(Number(b.dataset.aparaturGeser))));
+    tombol.forEach((b) => b.addEventListener("click", () => geser(Number(b.dataset.slideGeser))));
 
-    if (hemat) return;
     let berhenti = false;
     let pewaktu = null;
     const mulai = () => { clearInterval(pewaktu); pewaktu = setInterval(() => { if (!berhenti && !document.hidden) geser(1); }, jeda); };
+
+    // Semua kartu sudah terlihat → tombol panah disembunyikan
+    const nav = tombol[0] && tombol[0].closest("[data-slide-nav]");
+    const cekNav = () => { if (nav) nav.hidden = jalur.scrollWidth - jalur.clientWidth <= 2; };
+    window.addEventListener("resize", cekNav);
+    jalur.addEventListener("slide:isi", () => { jalur.scrollTo({ left: 0, behavior: "instant" }); cekNav(); if (!hemat) mulai(); });
+    cekNav();
+
+    if (hemat) return;
     const jedaDulu = () => { berhenti = true; };
     const lanjut = () => { berhenti = false; mulai(); };
     [jalur, ...tombol].forEach((el) => {
@@ -87,6 +95,23 @@
     jalur.addEventListener("touchend", () => setTimeout(lanjut, jeda), { passive: true });
     mulai();
   });
+})();
+/* Berita beranda: dropdown kategori menyaring kartu; tombol "Lihat Semua" ikut ke kategori terpilih */
+(function () {
+  "use strict";
+  const pilih = document.querySelector("[data-berita-kategori]");
+  const jalur = pilih && document.getElementById(pilih.getAttribute("aria-controls"));
+  if (!jalur) return;
+  const semua = document.querySelector("[data-berita-semua]");
+  const saring = () => {
+    Array.from(jalur.children).forEach((k) => {
+      k.hidden = pilih.value ? k.dataset.kategori !== pilih.value : !("terbaru" in k.dataset);
+    });
+    if (semua) semua.href = pilih.selectedOptions[0].dataset.url;
+    jalur.dispatchEvent(new Event("slide:isi"));
+  };
+  pilih.addEventListener("change", saring);
+  if (pilih.value) saring(); // pilihan dipulihkan peramban setelah muat ulang
 })();
 /* Navbar desktop: klik menu induk (punya halaman sendiri) → buka halamannya;
    dropdown sudah terbuka lewat hover. Di HP klik tetap membuka/menutup dropdown. */

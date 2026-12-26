@@ -83,14 +83,14 @@
                         <div class="col-md-4">
                           <label class="form-label req" for="fmJumlah">Jumlah Berita</label>
                           <select class="form-select {{ $err('jumlah') }}" id="fmJumlah" name="jumlah" required>
-                            @foreach ($k === 'kabar' ? range(3, 8) : [3, 6, 9, 12] as $n)
+                            @foreach ($k === 'kabar' ? range(3, 8) : [6, 8, 10, 12] as $n)
                               <option value="{{ $n }}" @selected((int) $o('jumlah') === $n)>{{ $n }} berita</option>
                             @endforeach
                           </select>
                           <x-ferr for="jumlah" />
                         </div>
                         <div class="col-md-8 d-flex align-items-end">
-                          <div class="sbe-info"><i class="bi bi-info-circle"></i> {{ $k === 'kabar' ? 'Jumlah item di daftar Terbaru dan Pengumuman. Slider memakai berita bertanda Utama (maks. 5).' : 'Jumlah kartu artikel terbaru yang ditampilkan dalam kisi.' }} Berita dikelola di <a href="{{ route('artikel.index') }}">Artikel</a>.</div>
+                          <div class="sbe-info"><i class="bi bi-info-circle"></i> {{ $k === 'kabar' ? 'Jumlah item di daftar Terbaru dan Pengumuman. Slider memakai berita bertanda Utama (maks. 5).' : 'Jumlah berita terbaru yang bergeser (4 terlihat sekaligus), berlaku juga untuk tiap kategori.' }} Berita dikelola di <a href="{{ route('artikel.index') }}">Artikel</a>.</div>
                         </div>
                       </div>
                       @break

@@ -88,7 +88,7 @@ class WebSectionTest extends TestCase
         $this->assertCount(3, $r->viewData('data')['kabar']['terbaru']);
 
         // Judul kosong → bawaan; jumlah di luar pilihan ditolak
-        $this->put(route('section-beranda.update', 'artikel'), ['aktif' => '1', 'jumlah' => 9])->assertSessionHas('sukses');
+        $this->put(route('section-beranda.update', 'artikel'), ['aktif' => '1', 'jumlah' => 10])->assertSessionHas('sukses');
         $this->get('/')->assertSee('Berita Desa');
         $this->put(route('section-beranda.update', 'artikel'), ['aktif' => '1', 'jumlah' => 7])->assertSessionHasErrors('jumlah');
         $this->put(route('section-beranda.update', 'kabar'), ['aktif' => '1', 'jumlah' => 20, 'judul' => str_repeat('x', 121)])->assertSessionHasErrors(['jumlah', 'judul']);

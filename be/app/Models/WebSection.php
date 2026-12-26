@@ -24,7 +24,7 @@ class WebSection extends Model
         'kabar' => ['Berita & Pengumuman', 'bi-newspaper', 'tint-green', 'Slider berita utama + daftar terbaru & pengumuman', 'Berita & Pengumuman', 'Kabar Desa', 'bi-newspaper'],
         'tentang' => ['Serba Serbi Desa', 'bi-stars', 'tint-amber', 'Sambutan, kategori berita, dan ringkasan statistik penduduk', null, 'Tentang Desa', 'bi-stars'],
         'aparatur' => ['Aparatur Desa', 'bi-people', 'tint-blue', 'Foto & jabatan perangkat desa yang aktif', 'Aparatur Desa', 'Pemerintahan', 'bi-people'],
-        'artikel' => ['Berita Desa (Grid)', 'bi-journal-text', 'tint-cyan', 'Kisi kartu artikel dengan tab kategori', 'Berita Desa', 'Artikel', 'bi-journal-text'],
+        'artikel' => ['Berita Desa (Slide)', 'bi-journal-text', 'tint-cyan', '4 kartu berita bergeser otomatis dengan pilihan kategori', 'Berita Desa', 'Artikel', 'bi-journal-text'],
         'galeri' => ['Galeri Kegiatan', 'bi-images', 'tint-purple', 'Foto dari Media Library, bisa diperbesar', 'Galeri Kegiatan', 'Dokumentasi', 'bi-camera'],
         'peta' => ['Peta & Wilayah', 'bi-geo-alt', 'tint-green', 'Peta lokasi desa + rekap dusun, RW, RT, KK, dan jiwa', 'Peta & Wilayah Desa', 'Wilayah', 'bi-geo-alt'],
         'apbdes' => ['Transparansi APBDes', 'bi-cash-coin', 'tint-amber', 'Anggaran & realisasi pendapatan dan belanja desa', 'Transparansi APBDes', 'Keuangan Desa', 'bi-cash-coin'],
@@ -34,7 +34,7 @@ class WebSection extends Model
     /** Opsi bawaan per jenis (digabung dengan yang tersimpan). */
     public const OPSI = [
         'kabar' => ['jumlah' => 5],
-        'artikel' => ['jumlah' => 6],
+        'artikel' => ['jumlah' => 8],
         'galeri' => ['folder' => '', 'jumlah' => 8],
         'peta' => ['zoom' => 'sedang', 'tampil_wilayah' => true],
         'apbdes' => ['tahun' => null, 'sumber' => null, 'pendapatan' => [], 'belanja' => []],

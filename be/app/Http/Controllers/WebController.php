@@ -79,7 +79,15 @@ class WebController extends Controller
 
                 return ['aparatur' => $aparatur->isNotEmpty() ? $aparatur : $this->dummyAparatur(), 'dummy' => $aparatur->isEmpty()];
             case 'artikel':
-                return ['grid' => $tayang()->limit((int) $s->o('jumlah'))->get()];
+                // Terbaru dari semua kategori + terbaru tiap kategori, agar dropdown kategori bisa menyaring di tempat
+                $n = (int) $s->o('jumlah');
+                $terbaru = $tayang()->limit($n)->get();
+                $grid = $kategori->where('tayang_count', '>', 0)
+                    ->flatMap(fn ($k) => $tayang()->where('kategori_id', $k->id)->limit($n)->get())
+                    ->concat($terbaru)->unique('id')
+                    ->sortBy([['tanggal_terbit', 'desc'], ['id', 'desc']])->values();
+
+                return ['grid' => $grid, 'terbaru' => $terbaru];
             case 'galeri':
                 $foto = Media::query()->where('mime', 'like', 'image/%')
                     ->when($s->o('folder'), fn ($q, $f) => $q->where('folder', $f))
