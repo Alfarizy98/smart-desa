@@ -27,7 +27,7 @@
       @endif
       <label for="wsCariJdih" class="visually-hidden">Cari produk hukum</label>
       <input type="search" class="form-control flex-grow-1" id="wsCariJdih" name="q" value="{{ $q }}" placeholder="Cari judul, nomor peraturan, subjek, atau abstrak…" maxlength="100" />
-      <select class="form-select" name="tahun" aria-label="Filter tahun" style="max-width: 140px;">
+      <select class="form-select" name="tahun" aria-label="Filter tahun" style="max-width: 160px;">
         <option value="">Semua Tahun</option>
         @foreach ($daftarTahun as $th)
           <option value="{{ $th }}" @selected($tahunAktif === (string) $th)>{{ $th }}</option>

@@ -100,6 +100,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ asset('assets/js/web-dropdown.js') }}?v={{ filemtime(public_path('assets/js/web-dropdown.js')) }}"></script>
   @stack('scripts')
 </body>
 </html>

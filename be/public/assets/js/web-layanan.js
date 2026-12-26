@@ -20,7 +20,7 @@
       tombol.disabled = false;
       tombol.innerHTML = teks;
     });
-    const salah = form.querySelector(".is-invalid");
+    const salah = form.querySelector(".is-invalid:not(.ws-dropdown)");
     if (salah) salah.focus();
   });
 
