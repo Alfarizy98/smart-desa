@@ -8,12 +8,19 @@
 @endphp
 <div class="ws-berita-alat">
   @if ($opsiKategori->isNotEmpty())
-    <select class="form-select" id="wsBeritaKategori" aria-label="Pilih kategori berita" aria-controls="wsBerita" data-berita-kategori>
-      <option value="" data-url="{{ route('web.berita') }}">Semua kategori</option>
-      @foreach ($opsiKategori as $k)
-        <option value="{{ $k->id }}" data-url="{{ route('web.kategori', $k->slug) }}">{{ $k->nama }}</option>
-      @endforeach
-    </select>
+    <div class="dropdown ws-dropdown" data-berita-kategori>
+      <button type="button" class="ws-dropdown__tombol" id="wsBeritaKategori" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="menu">
+        <span class="visually-hidden">Kategori berita:</span>
+        <span class="ws-dropdown__label" data-label>Semua kategori</span>
+        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end ws-dropdown__menu" role="menu" aria-labelledby="wsBeritaKategori">
+        <button type="button" class="dropdown-item" role="menuitemradio" aria-checked="true" data-nilai="" data-url="{{ route('web.berita') }}"><span>Semua kategori</span><i class="bi bi-check2" aria-hidden="true"></i></button>
+        @foreach ($opsiKategori as $k)
+          <button type="button" class="dropdown-item" role="menuitemradio" aria-checked="false" data-nilai="{{ $k->id }}" data-url="{{ route('web.kategori', $k->slug) }}"><span>{{ $k->nama }}</span><i class="bi bi-check2" aria-hidden="true"></i></button>
+        @endforeach
+      </div>
+    </div>
   @endif
   <div class="ws-aparatur-nav" data-slide-nav>
     <button type="button" class="ws-aparatur-nav__tombol" data-slide-geser="-1" aria-controls="wsBerita" aria-label="Berita sebelumnya"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>

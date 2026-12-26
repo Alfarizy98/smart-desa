@@ -122,18 +122,22 @@
 (function () {
   "use strict";
   const pilih = document.querySelector("[data-berita-kategori]");
-  const jalur = pilih && document.getElementById(pilih.getAttribute("aria-controls"));
+  const jalur = pilih && document.getElementById("wsBerita");
   if (!jalur) return;
   const semua = document.querySelector("[data-berita-semua]");
-  const saring = () => {
+  const opsi = Array.from(pilih.querySelectorAll("[data-nilai]"));
+  pilih.addEventListener("click", (e) => {
+    const o = e.target.closest("[data-nilai]");
+    if (!o) return;
+    opsi.forEach((x) => x.setAttribute("aria-checked", String(x === o)));
+    pilih.querySelector("[data-label]").textContent = o.textContent.trim();
+    const nilai = o.dataset.nilai;
     Array.from(jalur.children).forEach((k) => {
-      k.hidden = pilih.value ? k.dataset.kategori !== pilih.value : !("terbaru" in k.dataset);
+      k.hidden = nilai ? k.dataset.kategori !== nilai : !("terbaru" in k.dataset);
     });
-    if (semua) semua.href = pilih.selectedOptions[0].dataset.url;
+    if (semua) semua.href = o.dataset.url;
     jalur.dispatchEvent(new Event("slide:isi"));
-  };
-  pilih.addEventListener("change", saring);
-  if (pilih.value) saring(); // pilihan dipulihkan peramban setelah muat ulang
+  });
 })();
 /* Navbar desktop: klik menu induk (punya halaman sendiri) → buka halamannya;
    dropdown sudah terbuka lewat hover. Di HP klik tetap membuka/menutup dropdown. */
