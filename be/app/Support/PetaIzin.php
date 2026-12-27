@@ -28,7 +28,7 @@ class PetaIzin
             'penduduk.lihat', 'surat_pengaturan.lihat', 'surat_cetak.tambah',
             'surat_permohonan.tambah', 'surat_permohonan.ubah',
             'kk.tambah', 'kk.ubah', 'mutasi.tambah', 'mutasi.ubah', 'peristiwa.tambah', 'peristiwa.ubah',
-            'pemdes.tambah', 'pemdes.ubah', 'wilayah.tambah', 'wilayah.ubah', 'lembaga.ubah',
+            'pemdes.tambah', 'pemdes.ubah', 'wilayah.tambah', 'wilayah.ubah', 'lembaga.ubah', 'kesehatan.tambah', 'kesehatan.ubah',
         ],
     ];
 
@@ -45,6 +45,8 @@ class PetaIzin
         'identitas-desa' => 'wilayah', 'wilayah' => 'wilayah',
         'pemerintah-desa' => 'pemdes', 'jabatan' => 'pemdes', 'sotk' => 'pemdes',
         'lembaga' => 'lembaga',
+        'buku-administrasi' => 'buku_administrasi', 'inventaris' => 'buku_administrasi', 'tanah-desa' => 'buku_administrasi', 'agenda-surat' => 'buku_administrasi',
+        'kesehatan' => 'kesehatan',
         'pembangunan' => 'pembangunan',
         'peta' => 'peta', 'peta-kategori' => 'peta',
         'pengaduan' => 'pengaduan',
@@ -90,6 +92,8 @@ class PetaIzin
         'lembaga.anggota.update' => 'ubah',
         'lembaga.anggota.destroy' => 'ubah',
         'pembangunan.dokumentasi.store' => 'ubah',
+        // ekspor/cetak buku administrasi = melihat
+        'buku-administrasi.ekspor' => 'lihat',
         'pembangunan.dokumentasi.destroy' => 'ubah',
         // membalas pesan warga = menulis pesan baru
         'pesan-warga.balas' => 'tambah',

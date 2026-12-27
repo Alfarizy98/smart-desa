@@ -25,6 +25,14 @@ use App\Http\Controllers\IndeksDesaController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\JdihController;
 use App\Http\Controllers\LembagaController;
+use App\Http\Controllers\AgendaSuratController;
+use App\Http\Controllers\BukuAdministrasiController;
+use App\Http\Controllers\InventarisDesaController;
+use App\Http\Controllers\KesehatanBalitaController;
+use App\Http\Controllers\KesehatanController;
+use App\Http\Controllers\KesehatanKehamilanController;
+use App\Http\Controllers\KesehatanPengukuranController;
+use App\Http\Controllers\TanahDesaController;
 use App\Http\Controllers\JenisSuratController;
 use App\Http\Controllers\KategoriSuratController;
 use App\Http\Controllers\KodeIsianController;
@@ -257,6 +265,29 @@ Route::prefix('lembaga/{lembaga}/anggota')->name('lembaga.anggota.')->controller
     Route::delete('{anggota}', 'hapusAnggota')->whereNumber('anggota')->name('destroy');
 });
 Route::resource('lembaga', LembagaController::class)->parameters(['lembaga' => 'lembaga']);
+
+/* ------------------------------------- Buku Administrasi Desa (Permendagri 47/2016) */
+Route::get('buku-administrasi', [BukuAdministrasiController::class, 'index'])->name('buku-administrasi.index');
+Route::get('buku-administrasi/{buku}', [BukuAdministrasiController::class, 'show'])->name('buku-administrasi.show');
+Route::get('buku-administrasi/{buku}/ekspor/{format}', [BukuAdministrasiController::class, 'ekspor'])
+    ->whereIn('format', ['excel', 'pdf'])->name('buku-administrasi.ekspor');
+Route::resource('administrasi/inventaris', InventarisDesaController::class)->except('show')
+    ->parameters(['inventaris' => 'inventaris'])->names('inventaris');
+Route::resource('administrasi/tanah', TanahDesaController::class)->except('show')
+    ->parameters(['tanah' => 'tanah'])->names('tanah-desa');
+Route::resource('administrasi/agenda-surat', AgendaSuratController::class)->except('show')
+    ->parameters(['agenda-surat' => 'agenda'])->names('agenda-surat');
+
+/* ------------------------------------- Kesehatan: balita (stunting/gizi) & ibu hamil */
+Route::get('kesehatan', [KesehatanController::class, 'index'])->name('kesehatan.index');
+Route::get('kesehatan/balita', [KesehatanBalitaController::class, 'index'])->name('kesehatan.balita.index');
+Route::get('kesehatan/balita/ekspor', [KesehatanBalitaController::class, 'ekspor'])->name('kesehatan.balita.ekspor');
+Route::get('kesehatan/balita/{balita}', [KesehatanBalitaController::class, 'show'])->name('kesehatan.balita.show');
+Route::post('kesehatan/pengukuran', [KesehatanPengukuranController::class, 'store'])->name('kesehatan.pengukuran.store');
+Route::put('kesehatan/pengukuran/{pengukuran}', [KesehatanPengukuranController::class, 'update'])->name('kesehatan.pengukuran.update');
+Route::delete('kesehatan/pengukuran/{pengukuran}', [KesehatanPengukuranController::class, 'destroy'])->name('kesehatan.pengukuran.destroy');
+Route::resource('kesehatan/ibu-hamil', KesehatanKehamilanController::class)->except('show')
+    ->parameters(['ibu-hamil' => 'kehamilan'])->names('kesehatan.ibu-hamil');
 
 /* ---------------------------------------------------- Info Desa: Jabatan (master) */
 Route::get('jabatan/ekspor/{format}', [JabatanController::class, 'ekspor'])

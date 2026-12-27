@@ -1,0 +1,34 @@
+/* ==========================================================================
+   Smart Desa — kesehatan.css · Grafik pertumbuhan (SVG) & tren dasbor Kesehatan.
+   Memakai token warna design system (style.css).
+   ========================================================================== */
+.kg svg { width: 100%; height: auto; display: block; }
+.kg-grid { stroke: var(--sd-border); stroke-width: 1; }
+.kg-label { font-size: 10px; fill: var(--sd-text-muted); font-family: inherit; }
+.kg-pita { fill: var(--sd-primary-soft); opacity: .7; }
+.kg-sd0, .kg-sd2, .kg-sd3, .kg-anak { fill: none; stroke-width: 1.6; }
+.kg-sd0 { stroke: var(--sd-primary); }
+.kg-sd2 { stroke: #f59e0b; stroke-dasharray: 5 3; }
+.kg-sd3 { stroke: #e11d48; stroke-dasharray: 2 3; }
+.kg-sd0-teks { fill: var(--sd-primary); } .kg-sd2-teks { fill: #b45309; } .kg-sd3-teks { fill: #be123c; }
+.kg-anak { stroke: #2563eb; stroke-width: 2.2; }
+.kg-titik { fill: #2563eb; stroke: #fff; stroke-width: 1.5; }
+.kg-legenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .75rem; color: var(--sd-text-muted); margin-top: .35rem; }
+.kg-swatch { display: inline-block; width: 18px; height: 0; border-top: 2px solid; vertical-align: middle; margin-right: .25rem; }
+.kg-swatch.kg-sd0 { border-color: var(--sd-primary); } .kg-swatch.kg-sd2 { border-color: #f59e0b; border-top-style: dashed; }
+.kg-swatch.kg-sd3 { border-color: #e11d48; border-top-style: dotted; } .kg-swatch.kg-anak { border-color: #2563eb; border-top-width: 3px; }
+
+/* Tren bulanan prevalensi stunting */
+.ks-tren { width: 100%; display: grid; grid-template-columns: repeat(12, 1fr); gap: .4rem; align-items: end; height: 220px; }
+.ks-tren__kol { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: .25rem; min-width: 0; }
+.ks-tren__nilai { font-size: .68rem; font-weight: 600; color: var(--sd-heading); }
+.ks-tren__batang { width: 100%; max-width: 28px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #fb7185, #e11d48); min-height: 3px; }
+.ks-tren__batang.is-kosong { background: var(--sd-border); }
+.ks-tren__label { font-size: .64rem; color: var(--sd-text-muted); white-space: nowrap; }
+
+.ks-z { font-size: .72rem; color: var(--sd-text-muted); }
+.ks-status { display: flex; flex-direction: column; gap: .15rem; }
+.ks-ringkas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+.ks-ringkas > div { border: 1px solid var(--sd-border); border-radius: var(--sd-radius); padding: .75rem; background: var(--sd-surface); }
+.ks-ringkas small { display: block; color: var(--sd-text-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .03em; }
+@media (max-width: 576px) { .ks-ringkas { grid-template-columns: 1fr; } .ks-tren__label { font-size: .56rem; } }

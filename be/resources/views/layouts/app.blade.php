@@ -208,6 +208,37 @@
             </a>
           </li>
           @endif
+          @if($bisa('buku_administrasi'))
+          <li class="sidebar__item">
+            @php $bukuAktif = in_array($activeKey ?? '', ['buku-administrasi', 'inventaris', 'tanah-desa', 'agenda-surat'], true); @endphp
+            <a href="#bukuMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="{{ $bukuAktif ? 'true' : 'false' }}" aria-controls="bukuMenu">
+              <i class="bi bi-journals" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Buku Administrasi</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse @if($bukuAktif) show @endif" id="bukuMenu">
+              <li class="sidebar__item"><a href="{{ route('buku-administrasi.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'buku-administrasi') active @endif" @if(($activeKey ?? '') === 'buku-administrasi') aria-current="page" @endif><span class="sidebar__link-text">Semua Buku</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('inventaris.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'inventaris') active @endif" @if(($activeKey ?? '') === 'inventaris') aria-current="page" @endif><span class="sidebar__link-text">Inventaris Desa</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('tanah-desa.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'tanah-desa') active @endif" @if(($activeKey ?? '') === 'tanah-desa') aria-current="page" @endif><span class="sidebar__link-text">Tanah Desa</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('agenda-surat.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'agenda-surat') active @endif" @if(($activeKey ?? '') === 'agenda-surat') aria-current="page" @endif><span class="sidebar__link-text">Agenda Surat</span></a></li>
+            </ul>
+          </li>
+          @endif
+          @if($bisa('kesehatan'))
+          <li class="sidebar__item">
+            @php $sehatAktif = in_array($activeKey ?? '', ['kesehatan', 'kesehatan-balita', 'kesehatan-hamil'], true); @endphp
+            <a href="#kesehatanMenu" class="sidebar__link" data-bs-toggle="collapse" role="button" aria-expanded="{{ $sehatAktif ? 'true' : 'false' }}" aria-controls="kesehatanMenu">
+              <i class="bi bi-heart-pulse-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Kesehatan</span>
+              <i class="bi bi-chevron-down sidebar__caret" aria-hidden="true"></i>
+            </a>
+            <ul class="sidebar__submenu collapse @if($sehatAktif) show @endif" id="kesehatanMenu">
+              <li class="sidebar__item"><a href="{{ route('kesehatan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kesehatan') active @endif" @if(($activeKey ?? '') === 'kesehatan') aria-current="page" @endif><span class="sidebar__link-text">Dasbor Kesehatan</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('kesehatan.balita.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kesehatan-balita') active @endif" @if(($activeKey ?? '') === 'kesehatan-balita') aria-current="page" @endif><span class="sidebar__link-text">Pemantauan Balita</span></a></li>
+              <li class="sidebar__item"><a href="{{ route('kesehatan.ibu-hamil.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'kesehatan-hamil') active @endif" @if(($activeKey ?? '') === 'kesehatan-hamil') aria-current="page" @endif><span class="sidebar__link-text">Ibu Hamil</span></a></li>
+            </ul>
+          </li>
+          @endif
           @if($bisa('laporan'))
           <li class="sidebar__item">
             <a href="{{ route('laporan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'laporan') active @endif" @if(($activeKey ?? '') === 'laporan') aria-current="page" @endif>

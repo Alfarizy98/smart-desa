@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Warga & non-warga sama-sama di tabel ini, dibedakan `status_warga`.
@@ -117,6 +119,32 @@ class Penduduk extends Model
     public function ibu(): BelongsTo
     {
         return $this->belongsTo(self::class, 'ibu_id');
+    }
+
+    /** Riwayat penimbangan/pengukuran balita (modul Kesehatan). */
+    public function pengukuran(): HasMany
+    {
+        return $this->hasMany(KesehatanPengukuran::class)->orderByDesc('tanggal_ukur');
+    }
+
+    public function pengukuranTerakhir(): HasOne
+    {
+        return $this->hasOne(KesehatanPengukuran::class)->ofMany(['tanggal_ukur' => 'max', 'id' => 'max']);
+    }
+
+    public function kehamilan(): HasMany
+    {
+        return $this->hasMany(KesehatanKehamilan::class);
+    }
+
+    /** Balita: warga hidup berumur 0–60 bulan pada tanggal acuan. */
+    public function scopeBalita(Builder $q, ?\DateTimeInterface $acuan = null): Builder
+    {
+        $acuan = $acuan ? Carbon::instance($acuan) : today();
+
+        return $q->where('status_dasar', 'hidup')->whereNotNull('tanggal_lahir')
+            ->whereDate('tanggal_lahir', '>=', $acuan->copy()->subDays(\App\Support\Antropometri::UMUR_MAKS_HARI)->toDateString())
+            ->whereDate('tanggal_lahir', '<=', $acuan->toDateString());
     }
 
     /* ------------------------------------------------------------- accessor */

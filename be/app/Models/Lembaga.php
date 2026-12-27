@@ -66,6 +66,12 @@ class Lembaga extends Model
         return sprintf('LMB-%03d', $maks + 1);
     }
 
+    /** Posyandu aktif (dipakai modul Kesehatan). */
+    public function scopePosyandu(Builder $q): Builder
+    {
+        return $q->where('kategori', 'Posyandu')->where('status', 'Aktif')->orderBy('nama');
+    }
+
     public function scopeFilter(Builder $q, array $in): Builder
     {
         return $q

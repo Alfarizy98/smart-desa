@@ -56,6 +56,10 @@ class HakAkses extends Model
             'laporan' => 'Laporan & Rekap',
             'statistik' => 'Statistik (Indeks Desa)',
         ],
+        'Administrasi & Kesehatan' => [
+            'buku_administrasi' => 'Buku Administrasi Desa (Inventaris, Tanah & Agenda Surat)',
+            'kesehatan' => 'Kesehatan (Balita/Stunting & Ibu Hamil)',
+        ],
         'Sistem' => [
             'pengaturan' => 'Pengaturan Sistem',
             'pengguna' => 'Pengguna & Hak Akses',
@@ -128,6 +132,26 @@ class HakAkses extends Model
     {
         if (! isset($izin['lembaga']) && ! empty($izin['pemdes'])) {
             $izin['lembaga'] = array_values((array) $izin['pemdes']);
+        }
+
+        return $izin;
+    }
+
+    /**
+     * Peran lama: Buku Administrasi mewarisi izin Pemerintah Desa (sekretariat),
+     * atau minimal "lihat" bila punya izin Laporan; Kesehatan mewarisi izin Data Penduduk.
+     */
+    public static function denganIzinBukuKesehatan(array $izin): array
+    {
+        if (! isset($izin['buku_administrasi'])) {
+            if (! empty($izin['pemdes'])) {
+                $izin['buku_administrasi'] = array_values((array) $izin['pemdes']);
+            } elseif (! empty($izin['laporan'])) {
+                $izin['buku_administrasi'] = ['lihat'];
+            }
+        }
+        if (! isset($izin['kesehatan']) && ! empty($izin['penduduk'])) {
+            $izin['kesehatan'] = array_values((array) $izin['penduduk']);
         }
 
         return $izin;
