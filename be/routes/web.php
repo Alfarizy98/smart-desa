@@ -58,6 +58,8 @@ use App\Http\Controllers\SyaratSuratController;
 use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\TemaController;
 use App\Http\Controllers\TemaAsetController;
+use App\Http\Controllers\TteController;
+use App\Http\Controllers\VerifikasiSuratController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -92,6 +94,12 @@ Route::name('web.')->controller(WebLayananController::class)->group(function () 
         Route::post('pengaduan', 'kirimPengaduan')->name('pengaduan.kirim');
         Route::post('pengaduan/status', 'cekPengaduan')->name('pengaduan.cek');
     });
+});
+// Verifikasi keaslian surat ber-TTE (tujuan QR di surat)
+Route::prefix('verifikasi-surat')->name('web.verifikasi')->controller(VerifikasiSuratController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::get('{kode}', 'show')->where('kode', '[A-Za-z0-9-]{1,30}')->name('.show');
+    Route::post('{kode}/cocokkan', 'cocokkan')->where('kode', '[A-Za-z0-9-]{1,30}')->middleware('throttle:layanan-publik')->name('.cocokkan');
 });
 // Layanan Mandiri: akun warga (guard "warga", terpisah dari admin)
 Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriController::class)->group(function () {
@@ -363,6 +371,9 @@ Route::prefix('surat')->name('surat.')->controller(SuratController::class)->grou
     Route::post('{surat}/pdf', 'unggahPdf')->whereNumber('surat')->name('pdf.unggah');
     Route::delete('{surat}', 'destroy')->whereNumber('surat')->name('destroy');
 });
+// Tanda tangan elektronik surat (wajib PIN TTE pejabat) + cabut
+Route::post('surat/{surat}/tte', [TteController::class, 'tandatangani'])->whereNumber('surat')->middleware('throttle:10,1')->name('surat.tte');
+Route::post('surat/tte/{tteDokumen}/cabut', [TteController::class, 'cabut'])->whereNumber('tteDokumen')->name('surat.tte.cabut');
 
 /* ------------------------------------------- Layanan Surat: permohonan surat */
 Route::put('permohonan-surat/{permohonanSurat}/status', [PermohonanSuratController::class, 'status'])
@@ -378,6 +389,9 @@ Route::resource('permohonan-surat', PermohonanSuratController::class)
 /* -------------------- Layanan Surat: pengaturan umum (kop/footer) + persyaratan */
 Route::get('pengaturan-surat', [PengaturanSuratController::class, 'edit'])->name('pengaturan-surat.edit');
 Route::put('pengaturan-surat', [PengaturanSuratController::class, 'update'])->name('pengaturan-surat.update');
+// Pengaturan TTE per pejabat: PIN khusus TTE & pendaftaran NIK BSrE
+Route::put('pengaturan-surat/tte/{pemerintahDesa}/pin', [TteController::class, 'pin'])->whereNumber('pemerintahDesa')->middleware('throttle:10,1')->name('pengaturan-surat.tte.pin');
+Route::put('pengaturan-surat/tte/{pemerintahDesa}/bsre', [TteController::class, 'bsre'])->whereNumber('pemerintahDesa')->name('pengaturan-surat.tte.bsre');
 Route::resource('persyaratan-surat', SyaratSuratController::class)
     ->only(['index', 'store', 'update', 'destroy'])
     ->parameters(['persyaratan-surat' => 'syaratSurat']);

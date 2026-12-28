@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\KodeIsian;
+use App\Support\Tte\IsianTte;
 use Illuminate\Support\Collection;
 
 /**
@@ -52,6 +53,8 @@ class KodeIsianRegistry
             'kewarganegaraan_pemohon' => 'Kewarganegaraan',
             'alamat_pemohon' => 'Alamat lengkap (RT/RW/dusun)',
         ],
+        // diisi saat surat ditandatangani elektronik (App\Support\Tte\IsianTte), kosong bila belum ber-TTE
+        'Tanda Tangan Elektronik' => IsianTte::KODE,
     ];
 
     /** Semua kode sistem (datar). */
@@ -82,6 +85,20 @@ class KodeIsianRegistry
         }
 
         return $hasil;
+    }
+
+    /** kode => [nama jenis surat yang templatenya memakai kode itu]. */
+    public static function pemakaian(): array
+    {
+        $peta = [];
+        \App\Models\JenisSurat::whereNotNull('template_html')->get(['nama', 'template_html'])
+            ->each(function ($j) use (&$peta) {
+                foreach (self::kodeDalam($j->template_html) as $kode) {
+                    $peta[$kode][] = $j->nama;
+                }
+            });
+
+        return $peta;
     }
 
     /** Kode unik (huruf kecil) yang dipakai sebuah template, urut kemunculan. */

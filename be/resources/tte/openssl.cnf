@@ -1,0 +1,4 @@
+# Konfigurasi OpenSSL minimal untuk membuat kunci TTE (dipakai bila server tidak punya openssl.cnf)
+[ req ]
+distinguished_name = req_dn
+[ req_dn ]

@@ -8,7 +8,9 @@ use App\Models\JenisSurat;
 use App\Models\Penduduk;
 use App\Models\PermohonanSurat;
 use App\Models\Surat;
+use App\Models\TteDokumen;
 use App\Support\NomorSurat;
+use App\Support\Tte\IsianTte;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -136,7 +138,8 @@ class SuratService
         abort_unless($surat->isi_html, 404, 'Isi surat ini tidak tersimpan; unggah PDF-nya melalui Arsip Layanan.');
 
         // dompdf membaca gambar dari disk: URL storage → path lokal
-        $isi = str_replace(asset('storage').'/', storage_path('app/public').'/', (string) $surat->isi_html);
+        // kode isian TTE ([qr_tte] dkk.) kosong selama surat belum ditandatangani elektronik
+        $isi = IsianTte::isi(str_replace(asset('storage').'/', storage_path('app/public').'/', (string) $surat->isi_html));
         $pdf = Pdf::loadView('surat.pdf', ['surat' => $surat, 'isi' => $isi])->setPaper('a4');
         $res = $inline ? $pdf->stream($nama) : $pdf->download($nama);
         $res->headers->set('Cache-Control', 'private, no-store');
@@ -163,6 +166,9 @@ class SuratService
      */
     public function simpanPdfTtd(Surat $surat, Request $request): ?PermohonanSurat
     {
+        if (TteDokumen::where('surat_id', $surat->id)->sah()->exists()) {
+            throw ValidationException::withMessages(['file_pdf' => 'Surat ini sudah ditandatangani elektronik. Cabut TTE-nya dulu sebelum mengganti PDF.']);
+        }
         $lama = $surat->file_pdf;
         $baru = $request->file('file_pdf')->store('surat-pdf', 'public');
         try {

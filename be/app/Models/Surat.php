@@ -6,6 +6,7 @@ use App\Models\Scopes\WargaScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
 /**
@@ -55,6 +56,12 @@ class Surat extends Model
     public function penduduk(): BelongsTo
     {
         return $this->belongsTo(Penduduk::class)->withoutGlobalScope(WargaScope::class);
+    }
+
+    /** Catatan tanda tangan elektronik surat ini (yang sah: ->sah()). */
+    public function tteDokumen(): HasMany
+    {
+        return $this->hasMany(TteDokumen::class);
     }
 
     public function user(): BelongsTo

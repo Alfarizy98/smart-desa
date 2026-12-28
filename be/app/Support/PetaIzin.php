@@ -88,6 +88,8 @@ class PetaIzin
         'kartu-keluarga.anggota.destroy' => 'ubah',
         'pengaduan.tanggapan.store' => 'ubah',
         'surat.pdf.unggah' => 'ubah',
+        // TTE surat (bagian Arsip Layanan): menandatangani = ubah, cabut = hapus
+        'surat.tte' => 'ubah', 'surat.tte.cabut' => 'hapus',
         // mencatat/menghapus dokumentasi progres = memperbarui kegiatan pembangunan
         // mengelola anggota = memperbarui lembaga
         'lembaga.anggota.store' => 'ubah',

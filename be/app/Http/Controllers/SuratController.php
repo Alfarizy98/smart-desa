@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Exports\SuratExport;
 use App\Models\Surat;
+use App\Models\TteDokumen;
+use App\Models\TtePejabat;
+use App\Services\BsreClient;
+use App\Services\TteService;
 use App\Models\Wilayah;
 use App\Services\SuratService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -31,6 +35,7 @@ class SuratController extends Controller
 
         $surat = Surat::query()
             ->with(['jenisSurat:id,kode_klasifikasi', 'penduduk.wilayahRt.parent.parent', 'user:id,name'])
+            ->withExists(['tteDokumen as ber_tte' => fn ($q) => $q->sah()])
             ->filter($request->query())
             ->urut($request->query('sort'), $request->query('dir'))
             ->paginate($perPage)
@@ -47,11 +52,24 @@ class SuratController extends Controller
         ]);
     }
 
-    public function show(Surat $surat): View
+    public function show(Surat $surat, TteService $tte): View
     {
+        $pejabat = $tte->pejabatUntuk($surat);
+        $aktif = $tte->aktif($surat);
+        $riwayat = TteDokumen::where('surat_id', $surat->id)->where('status', TteDokumen::DICABUT)->latest('id')->get();
+        $jenis = $tte->jenisTersedia($pejabat);
+
         return view('surat.show', [
             'surat' => $surat->load('penduduk'),
             'activeKey' => 'surat',
+            'tte' => $aktif,
+            'riwayatTte' => $riwayat,
+            'kendalaTte' => $tte->kendala($surat, $pejabat),
+            'pejabatTte' => $pejabat,
+            'jenisTte' => $jenis,
+            // kartu TTE tampil bila fitur TTE dipakai (Web aktif / ada pejabat BSrE) atau surat pernah ber-TTE
+            'fiturTte' => $aktif || $riwayat->isNotEmpty() || TteService::webAktif()
+                || (BsreClient::terkonfigurasi() && TtePejabat::where('bsre_aktif', true)->exists()),
         ]);
     }
 
@@ -82,7 +100,12 @@ class SuratController extends Controller
         $label = $this->label($surat);
         $file = $surat->file_pdf;
 
-        $this->simpanAman(fn () => DB::transaction(fn () => $surat->delete()), 'arsip surat');
+        $this->simpanAman(fn () => DB::transaction(function () use ($surat) {
+            // catatan TTE tetap ada untuk verifikasi, tetapi tidak lagi sah
+            TteDokumen::where('surat_id', $surat->id)->sah()
+                ->update(['status' => TteDokumen::DICABUT, 'dicabut_pada' => now(), 'alasan_cabut' => 'Arsip surat dihapus']);
+            $surat->delete();
+        }), 'arsip surat');
         if ($file) {
             Storage::disk('public')->delete($file);
         }

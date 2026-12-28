@@ -129,7 +129,7 @@ class ModulSuratE2ETest extends TestCase
         $p = PS::where('status', PS::DIPERIKSA)->first();
 
         $halaman = [
-            route('jenis-surat.index'), route('jenis-surat.template', $jenis), route('kode-isian.index'),
+            route('jenis-surat.index'), route('jenis-surat.template', $jenis), route('pengaturan-surat.edit', ['tab' => 'kode-isian']),
             route('cetak-surat.index'), route('cetak-surat.form', $jenis),
             route('surat.index'), route('surat.show', $surat), route('surat.pdf', [$surat, 'inline' => 1]),
             route('surat.ekspor.excel'), route('surat.ekspor.pdf', ['stream' => 1]),
@@ -142,7 +142,7 @@ class ModulSuratE2ETest extends TestCase
 
         // Semua submenu Layanan Surat menunjuk route nyata (tidak ada href="#")
         $html = $this->get(route('surat.index'))->getContent();
-        foreach (['jenis-surat.index', 'kode-isian.index', 'cetak-surat.index', 'permohonan-surat.index',
+        foreach (['jenis-surat.index', 'cetak-surat.index', 'permohonan-surat.index',
             'surat.index', 'persyaratan-surat.index'] as $rute) {
             $this->assertStringContainsString('href="'.route($rute).'"', $html, $rute);
         }

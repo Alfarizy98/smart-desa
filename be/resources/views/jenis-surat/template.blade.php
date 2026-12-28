@@ -69,13 +69,13 @@
                 <div class="card-header"><h2 class="card-title"><i class="bi bi-braces text-success me-1"></i> Kode di Template</h2></div>
                 <div class="card-body">
                   <div id="kodeTerpakai" class="d-flex flex-wrap gap-1 small text-muted-2">Memuat…</div>
-                  <div class="form-hint mt-2"><span class="badge-soft is-pending">kuning</span> = kode belum terdaftar — tampil apa adanya saat cetak. Daftarkan di <a href="{{ route('kode-isian.index') }}">Kode Isian</a>.</div>
+                  <div class="form-hint mt-2"><span class="badge-soft is-pending">kuning</span> = kode belum terdaftar — tampil apa adanya saat cetak. Daftarkan di <a href="{{ route('pengaturan-surat.edit', ['tab' => 'kode-isian']) }}">Kode Isian</a>.</div>
                 </div>
               </div>
               <div class="card">
                 <div class="card-header">
                   <h2 class="card-title"><i class="bi bi-list-ul text-success me-1"></i> Daftar Kode Isian</h2>
-                  <a href="{{ route('kode-isian.index') }}" class="small text-decoration-none">Kelola</a>
+                  <a href="{{ route('pengaturan-surat.edit', ['tab' => 'kode-isian']) }}" class="small text-decoration-none">Kelola</a>
                 </div>
                 <div class="card-body p-2" id="kodeDaftar" style="max-height:520px; overflow:auto;">
                   {{-- diisi surat-template.js; klik kode = sisipkan ke editor --}}

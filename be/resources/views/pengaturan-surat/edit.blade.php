@@ -5,7 +5,9 @@
 @php
   $desa = \App\Models\IdentitasDesa::ambil();
   // Tab aktif: setelah simpan (?tab=) atau setelah error validasi (old bagian)
-  $tab = old('bagian', request('tab')) === 'footer' ? 'footer' : 'header';
+  // error validasi modal kode isian (_modal) → kembali ke tab Kode Isian
+  $t = old('_modal') ? 'kode-isian' : old('bagian', request('tab'));
+  $tab = in_array($t, ['footer', 'kode-isian', 'tte'], true) ? $t : 'header';
   $bagian = [
       'header' => ['Header', 'bi-layout-text-window', 'tinggi_header_cm', 'template_header', 'tplHeader', 'hTinggi',
           'Kop surat. Dipakai template lewat kode <code>[kop_surat]</code> — kode isian di dalamnya (mis. <code>[nama_desa]</code>) diisi otomatis saat surat dicetak.'],
@@ -19,7 +21,7 @@
             <div class="page-head">
                 <div>
                     <h1>Pengaturan Umum <span>Surat</span></h1>
-                    <p>Atur template header, footer, dan spesifikasi surat {{ $desa->sebutan_desa }} {{ $desa->nama_desa }}.</p>
+                    <p>Atur template header, footer, kode isian, tanda tangan elektronik, dan spesifikasi surat {{ $desa->sebutan_desa }} {{ $desa->nama_desa }}.</p>
                 </div>
                 <a href="{{ route('jenis-surat.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2">
                     <i class="bi bi-arrow-left"></i> Kembali ke Daftar Surat
@@ -46,6 +48,20 @@
                                 </button>
                             </li>
                         @endforeach
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link @if ($tab === 'kode-isian') active @endif" id="tab-kode-isian" data-bs-toggle="tab"
+                                    data-bs-target="#pane-kode-isian" type="button" role="tab" aria-controls="pane-kode-isian"
+                                    aria-selected="{{ $tab === 'kode-isian' ? 'true' : 'false' }}">
+                                <i class="bi bi-braces me-1"></i> Kode Isian
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link @if ($tab === 'tte') active @endif" id="tab-tte" data-bs-toggle="tab"
+                                    data-bs-target="#pane-tte" type="button" role="tab" aria-controls="pane-tte"
+                                    aria-selected="{{ $tab === 'tte' ? 'true' : 'false' }}">
+                                <i class="bi bi-qr-code me-1"></i> Tanda Tangan Elektronik
+                            </button>
+                        </li>
                     </ul>
                 </div>
                 <div class="tab-content">
@@ -85,11 +101,23 @@
                         </form>
                     </div>
                     @endforeach
+                    <div class="tab-pane fade @if ($tab === 'kode-isian') show active @endif" id="pane-kode-isian" role="tabpanel" aria-labelledby="tab-kode-isian">
+                        @include('pengaturan-surat._kode-isian')
+                    </div>
+                    <div class="tab-pane fade @if ($tab === 'tte') show active @endif" id="pane-tte" role="tabpanel" aria-labelledby="tab-tte">
+                        @include('pengaturan-surat._tte')
+                    </div>
                 </div>
             </div>
 @endsection
 
+@push('modals')
+  @include('pengaturan-surat._kode-isian-modal')
+  @include('pengaturan-surat._tte-modal')
+@endpush
+
 @push('scripts')
   <script src="https://cdn.jsdelivr.net/npm/tinymce@6.8.5/tinymce.min.js"></script>
+  <script src="{{ asset('assets/js/surat-kode-isian.js') }}?v={{ filemtime(public_path('assets/js/surat-kode-isian.js')) }}"></script>
   <script src="{{ asset('assets/js/surat-pengaturan-umum.js') }}?v={{ filemtime(public_path('assets/js/surat-pengaturan-umum.js')) }}"></script>
 @endpush

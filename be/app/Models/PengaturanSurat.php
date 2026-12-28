@@ -20,6 +20,7 @@ class PengaturanSurat extends Model
     protected $casts = [
         'tinggi_header_cm' => 'float',
         'tinggi_footer_cm' => 'float',
+        'tte_aktif' => 'boolean',
     ];
 
     private const CACHE_KEY = 'pengaturan_surat:atribut';
@@ -47,6 +48,7 @@ class PengaturanSurat extends Model
             'template_header' => self::templateStandar('header'),
             'tinggi_footer_cm' => 2,
             'template_footer' => self::templateStandar('footer'),
+            'tte_aktif' => false,
         ]);
     }
 

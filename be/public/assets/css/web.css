@@ -1171,3 +1171,25 @@ input[data-berkas-utama]:focus-visible ~ .ws-berkas__tombol label:first-child, i
 /* --- Animasi saat menggulir (web.js): menunggu masuk layar --- */
 .ws-tunggu { opacity: 0; }
 @media print { .ws-tunggu { opacity: 1; } }
+/* Verifikasi TTE surat (tujuan QR) */
+.ws-verif { border: 1px solid var(--ws-line); border-radius: var(--ws-radius); overflow: hidden; background: #fff; }
+.ws-verif__kepala { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.35rem; }
+.ws-verif__kepala i { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; font-size: 1.6rem; }
+.ws-verif__kepala strong { display: block; font-size: 1.2rem; line-height: 1.25; }
+.ws-verif__kepala span { display: block; font-size: .9rem; opacity: .85; }
+.ws-verif.is-sah .ws-verif__kepala { background: #ddf3e6; color: #0f5132; }
+.ws-verif.is-sah .ws-verif__kepala i { background: #0f5132; color: #fff; }
+.ws-verif.is-dicabut .ws-verif__kepala, .ws-verif.is-rusak .ws-verif__kepala { background: #fbe3e4; color: #842029; }
+.ws-verif.is-dicabut .ws-verif__kepala i, .ws-verif.is-rusak .ws-verif__kepala i { background: #842029; color: #fff; }
+.ws-verif.is-kosong .ws-verif__kepala { background: #fff3d6; color: #6b4a00; }
+.ws-verif.is-kosong .ws-verif__kepala i { background: #6b4a00; color: #fff; }
+.ws-verif__data { margin: 0; padding: .4rem 1.35rem 1rem; display: grid; grid-template-columns: minmax(130px, 34%) 1fr; }
+.ws-verif__data dt, .ws-verif__data dd { margin: 0; padding: .55rem 0; border-bottom: 1px solid var(--ws-line); }
+.ws-verif__data dt { color: var(--ws-muted); font-weight: 500; padding-right: 1rem; }
+.ws-verif__data dd { overflow-wrap: anywhere; }
+.ws-verif__data > :nth-last-child(-n+2) { border-bottom: 0; }
+.ws-verif__mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .85em; }
+.ws-verif__hasil { display: flex; gap: .75rem; align-items: flex-start; border-radius: var(--ws-radius); padding: .9rem 1.1rem; margin-bottom: 1rem; }
+.ws-verif__hasil.is-ok { background: #ddf3e6; color: #0f5132; }
+.ws-verif__hasil.is-beda { background: #fbe3e4; color: #842029; }
+@media (max-width: 575.98px) { .ws-verif__data { grid-template-columns: 1fr; } .ws-verif__data dt { border-bottom: 0; padding-bottom: 0; } }

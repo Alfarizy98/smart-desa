@@ -1,155 +1,9 @@
-@extends('layouts.app')
-
-@section('title', 'Kode Isian Surat — Smart Desa')
-
+{{-- Modal Tambah/Ubah/Hapus Kode Isian (tab Kode Isian di Pengaturan Umum Surat) --}}
 @php
   // Modal yang dibuka ulang setelah error validasi server (isian dipertahankan)
   $modalError = $errors->any() ? old('_modal') : null;
   $sumber = ['penduduk' => \App\Models\KodeIsian::SUMBER_PENDUDUK, 'desa' => \App\Models\KodeIsian::SUMBER_DESA];
-  $tipeBadge = ['penduduk' => 'is-active', 'desa' => 'is-inactive', 'manual' => 'is-pending'];
-  $jmlDipakai = fn (string $kode) => count($dipakai[$kode] ?? []);
-  $judulDipakai = fn (string $kode) => implode(', ', $dipakai[$kode] ?? []);
 @endphp
-
-@section('content')
-
-        <div class="page-head">
-          <div>
-            <h1>Kode <span>Isian</span></h1>
-            <p>Kode <span class="mono">[kode]</span> di template surat diganti data nyata saat surat dicetak. Tambahkan kode sendiri bila kode bawaan belum mencukupi.</p>
-          </div>
-          <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('jenis-surat.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-envelope-paper"></i> Jenis Surat</a>
-            <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button"
-                    data-bs-toggle="modal" data-bs-target="#addKodeModal">
-              <i class="bi bi-plus-lg"></i> Tambah Kode
-            </button>
-          </div>
-        </div>
-
-        @if (session('sukses'))
-          <div class="alert alert-success d-flex align-items-center gap-2" role="alert">
-            <i class="bi bi-check-circle-fill"></i> {{ session('sukses') }}
-          </div>
-        @endif
-
-        <!-- ===== MINI STATS ===== -->
-        <div class="row g-3 mb-4">
-          <div class="col-6 col-lg-4">
-            <div class="stat-chip">
-              <span class="stat-chip__icon tint-blue"><i class="bi bi-lock-fill"></i></span>
-              <div><div class="stat-chip__value">{{ $stats['sistem'] }}</div><div class="stat-chip__label">Kode Sistem</div></div>
-            </div>
-          </div>
-          <div class="col-6 col-lg-4">
-            <div class="stat-chip">
-              <span class="stat-chip__icon tint-green"><i class="bi bi-braces"></i></span>
-              <div><div class="stat-chip__value">{{ $stats['kustom'] }}</div><div class="stat-chip__label">Kode Kustom</div></div>
-            </div>
-          </div>
-          <div class="col-6 col-lg-4">
-            <div class="stat-chip">
-              <span class="stat-chip__icon tint-amber"><i class="bi bi-keyboard"></i></span>
-              <div><div class="stat-chip__value">{{ $stats['manual'] }}</div><div class="stat-chip__label">Isian Manual</div></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ===== KODE KUSTOM ===== -->
-        <div class="card mb-4">
-          <div class="card-header flex-column align-items-stretch">
-            <div class="table-toolbar">
-              <form class="d-flex flex-wrap gap-2 align-items-center flex-grow-1" method="get" action="{{ route('kode-isian.index') }}" role="search">
-                <div class="search-inline" style="min-width:240px">
-                  <i class="bi bi-search" aria-hidden="true"></i>
-                  <input type="search" class="form-control" name="q" value="{{ request('q') }}" placeholder="Cari kode atau keterangan…" aria-label="Cari kode isian" />
-                </div>
-                <select class="form-select" name="tipe" aria-label="Filter tipe" data-search="false" onchange="this.form.submit()" style="min-width:170px">
-                  <option value="">Semua tipe</option>
-                  @foreach ($tipe as $k => $label)
-                    <option value="{{ $k }}" @selected(request('tipe') === $k)>{{ $label }}</option>
-                  @endforeach
-                </select>
-              </form>
-              <span class="text-muted-2 small">{{ $kustom->count() }} kode kustom</span>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="table align-middle mb-0">
-              <thead>
-                <tr>
-                  <th scope="col">Aksi</th>
-                  <th scope="col">Kode</th>
-                  <th scope="col">Keterangan</th>
-                  <th scope="col">Tipe</th>
-                  <th scope="col">Sumber Data</th>
-                  <th scope="col">Dipakai</th>
-                </tr>
-              </thead>
-              <tbody>
-                @forelse ($kustom as $k)
-                  <tr data-kode="{{ $k->kode }}">
-                    <td class="text-nowrap">
-                      <div class="row-actions">
-                        <button class="btn btn-ghost" type="button" title="Ubah" aria-label="Ubah [{{ $k->kode }}]"
-                                data-bs-toggle="modal" data-bs-target="#editKodeModal"
-                                data-action="{{ route('kode-isian.update', $k) }}"
-                                data-kode-isian="{{ json_encode(['id' => $k->id, 'kode' => $k->kode, 'keterangan' => $k->keterangan, 'tipe' => $k->tipe, 'sumber_field' => $k->sumber_field, 'jenis_input' => $k->jenis_input, 'pilihan' => $k->pilihan, 'petunjuk' => $k->petunjuk]) }}"><i class="bi bi-pencil text-warning"></i></button>
-                        <button class="btn btn-ghost" type="button" title="Hapus" aria-label="Hapus [{{ $k->kode }}]"
-                                data-bs-toggle="modal" data-bs-target="#deleteKodeModal"
-                                data-action="{{ route('kode-isian.destroy', $k) }}" data-nama="[{{ $k->kode }}]"
-                                data-dipakai="{{ $jmlDipakai($k->kode) }}"><i class="bi bi-trash text-danger"></i></button>
-                      </div>
-                    </td>
-                    <td class="mono fw-semibold">[{{ $k->kode }}]</td>
-                    <td>{{ $k->keterangan }}</td>
-                    <td><span class="badge-soft {{ $tipeBadge[$k->tipe] ?? '' }}">{{ $k->tipe_label }}</span></td>
-                    <td class="text-muted-2 small">{{ $k->sumber_label ?? 'Diisi warga/operator · '.(\App\Models\KodeIsian::INPUT[$k->jenis_input] ?? 'Teks singkat') }}</td>
-                    <td class="small" @if ($jmlDipakai($k->kode)) title="{{ $judulDipakai($k->kode) }}" @endif>
-                      {{ $jmlDipakai($k->kode) ? $jmlDipakai($k->kode).' template' : '—' }}
-                    </td>
-                  </tr>
-                @empty
-                  <tr><td colspan="6">
-                    <div class="empty-state"><i class="bi bi-braces"></i><p>Belum ada kode isian kustom{{ request()->hasAny(['q', 'tipe']) ? ' yang cocok dengan filter' : '' }}.</p></div>
-                  </td></tr>
-                @endforelse
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- ===== KODE SISTEM (rujukan, hanya-baca) ===== -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title"><i class="bi bi-lock-fill text-success me-1"></i> Kode Bawaan Sistem</h2>
-            <span class="text-muted-2 small">Selalu tersedia, tidak dapat diubah</span>
-          </div>
-          <div class="table-wrap">
-            <table class="table align-middle mb-0">
-              <thead>
-                <tr><th scope="col">Kelompok</th><th scope="col">Kode</th><th scope="col">Keterangan</th><th scope="col">Dipakai</th></tr>
-              </thead>
-              <tbody>
-                @foreach ($sistem as $kelompok => $daftar)
-                  @foreach ($daftar as $kode => $ket)
-                    <tr>
-                      <td class="text-muted-2 small">{{ $loop->first ? $kelompok : '' }}</td>
-                      <td class="mono">[{{ $kode }}]</td>
-                      <td>{{ $ket }}</td>
-                      <td class="small" @if ($jmlDipakai($kode)) title="{{ $judulDipakai($kode) }}" @endif>
-                        {{ $jmlDipakai($kode) ? $jmlDipakai($kode).' template' : '—' }}
-                      </td>
-                    </tr>
-                  @endforeach
-                @endforeach
-              </tbody>
-            </table>
-          </div>
-        </div>
-@endsection
-
-@push('modals')
   @foreach (['add' => ['addKodeModal', 'ak', 'Tambah Kode Isian', 'bi-plus-square', 'Simpan Kode', route('kode-isian.store')],
              'edit' => ['editKodeModal', 'ek', 'Ubah Kode Isian', 'bi-pencil', 'Perbarui Kode', old('_id') ? route('kode-isian.update', old('_id')) : '#']] as $mode => [$mid, $p, $judul, $ikon, $tombol, $aksi])
     @php
@@ -193,7 +47,7 @@
                 <div class="segmented" role="radiogroup" aria-label="Tipe kode isian">
                   @foreach (['manual' => 'bi-keyboard', 'penduduk' => 'bi-person', 'desa' => 'bi-bank'] as $t => $ik)
                     <input type="radio" name="tipe" id="{{ $p }}Tipe{{ $t }}" value="{{ $t }}" class="js-tipe" @checked($tipeAktif === $t) />
-                    <label for="{{ $p }}Tipe{{ $t }}"><i class="bi {{ $ik }}"></i> {{ $tipe[$t] }}</label>
+                    <label for="{{ $p }}Tipe{{ $t }}"><i class="bi {{ $ik }}"></i> {{ $tipeKode[$t] }}</label>
                   @endforeach
                 </div>
                 <div class="form-hint js-tipe-hint" data-tipe="manual" @if($tipeAktif !== 'manual') hidden @endif>Diisi warga saat mengajukan surat, atau operator di form cetak (mis. nama usaha).</div>
@@ -259,8 +113,3 @@
       </div>
     </div>
   </div>
-@endpush
-
-@push('scripts')
-  <script src="{{ asset('assets/js/surat-kode-isian.js') }}"></script>
-@endpush

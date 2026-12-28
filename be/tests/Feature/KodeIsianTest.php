@@ -105,7 +105,7 @@ class KodeIsianTest extends TestCase
 
     public function test_halaman_list_dan_endpoint_daftar(): void
     {
-        $this->get(route('kode-isian.index'))
+        $this->get(route('pengaturan-surat.edit', ['tab' => 'kode-isian']))
             ->assertOk()->assertSee('[nama_usaha]')->assertSee('[nama_pemohon]')->assertSee('1 template');
 
         $this->getJson(route('kode-isian.daftar'))
@@ -116,7 +116,7 @@ class KodeIsianTest extends TestCase
     {
         $this->post(route('kode-isian.store'), [
             'kode' => '[Nama Toko]', 'keterangan' => 'Nama toko', 'tipe' => 'manual', 'sumber_desa' => 'website',
-        ])->assertRedirect(route('kode-isian.index'))->assertSessionHas('sukses');
+        ])->assertRedirect(route('pengaturan-surat.edit', ['tab' => 'kode-isian']))->assertSessionHas('sukses');
 
         $k = KodeIsian::where('kode', 'nama_toko')->firstOrFail();
         $this->assertNull($k->sumber_field); // manual → sumber diabaikan
@@ -130,7 +130,7 @@ class KodeIsianTest extends TestCase
             'pilihan' => " Darat \n\nSawah\nDarat", 'petunjuk' => 'Pilih letak'])->assertSessionHasNoErrors();
         $k = KodeIsian::where('kode', 'letak')->sole();
         $this->assertSame(['pilihan', "Darat\nSawah", 'Pilih letak'], [$k->jenis_input, $k->pilihan, $k->petunjuk]);
-        $this->get(route('kode-isian.index'))->assertSee('Diisi warga/operator · Pilihan');
+        $this->get(route('pengaturan-surat.edit', ['tab' => 'kode-isian']))->assertSee('Diisi warga/operator · Pilihan');
 
         // Bukan manual → bentuk diabaikan
         $this->post(route('kode-isian.store'), ['kode' => 'kades2', 'keterangan' => 'X', 'tipe' => 'desa', 'sumber_desa' => 'website', 'jenis_input' => 'pilihan', 'pilihan' => 'A']);
@@ -154,7 +154,7 @@ class KodeIsianTest extends TestCase
 
     public function test_error_validasi_popup_dan_modal_dibuka_ulang(): void
     {
-        $this->from(route('kode-isian.index'))
+        $this->from(route('pengaturan-surat.edit', ['tab' => 'kode-isian']))
             ->followingRedirects()
             ->post(route('kode-isian.store'), ['_modal' => 'add', 'kode' => '', 'keterangan' => '', 'tipe' => 'desa', 'sumber_desa' => 'website'])
             ->assertOk()
@@ -175,12 +175,24 @@ class KodeIsianTest extends TestCase
         $this->assertSame('nama_toko', $k->fresh()->kode);
     }
 
+    public function test_kode_isian_jadi_tab_di_pengaturan_umum_surat(): void
+    {
+        // URL lama dialihkan (filter ikut), menu terpisah di sidebar sudah tidak ada
+        $this->get(route('kode-isian.index', ['q' => 'usaha']))
+            ->assertRedirect(route('pengaturan-surat.edit', ['tab' => 'kode-isian', 'q' => 'usaha']));
+        $this->get(route('pengaturan-surat.edit', ['tab' => 'kode-isian', 'q' => 'usaha']))->assertOk()
+            ->assertSee('id="pane-kode-isian"', false)
+            ->assertSee('[nama_usaha]')
+            ->assertSee('id="addKodeModal"', false)
+            ->assertDontSee('href="'.route('kode-isian.index').'"', false);
+    }
+
     public function test_hapus_kode(): void
     {
         $k = KodeIsian::where('kode', 'jenis_usaha')->first();
 
         $this->delete(route('kode-isian.destroy', $k))
-            ->assertRedirect(route('kode-isian.index'))
+            ->assertRedirect(route('pengaturan-surat.edit', ['tab' => 'kode-isian']))
             ->assertSessionHas('sukses', fn ($p) => str_contains($p, '1 template'));
         $this->assertNull($k->fresh());
     }
@@ -189,9 +201,9 @@ class KodeIsianTest extends TestCase
     {
         KodeIsian::creating(fn () => throw new \RuntimeException('DB down'));
 
-        $this->from(route('kode-isian.index'))
+        $this->from(route('pengaturan-surat.edit', ['tab' => 'kode-isian']))
             ->post(route('kode-isian.store'), ['kode' => 'uji', 'keterangan' => 'Uji', 'tipe' => 'manual'])
-            ->assertRedirect(route('kode-isian.index'))
+            ->assertRedirect(route('pengaturan-surat.edit', ['tab' => 'kode-isian']))
             ->assertSessionHas('gagal');
     }
 

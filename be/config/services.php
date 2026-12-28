@@ -14,6 +14,14 @@ return [
     |
     */
 
+    // TTE tersertifikasi BSrE (BSSN) lewat layanan esign-client milik Pemda. Kosongkan bila belum bekerja sama.
+    'bsre' => [
+        'url' => env('BSRE_URL'),                 // mis. https://esign.kabupaten.go.id
+        'username' => env('BSRE_USERNAME'),
+        'password' => env('BSRE_PASSWORD'),
+        'timeout' => (int) env('BSRE_TIMEOUT', 60),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

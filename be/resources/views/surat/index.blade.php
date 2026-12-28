@@ -235,7 +235,8 @@
                   <td class="text-nowrap">{{ $s->user?->name ?? '—' }}</td>
                   <td>
                     <span class="badge-soft {{ \App\Models\Surat::BADGE_STATUS[$s->status] ?? 'is-inactive' }}">{{ $s->status }}</span>
-                    @if ($s->file_pdf)<i class="bi bi-patch-check-fill text-success ms-1" title="PDF bertanda tangan sudah diunggah"></i>@endif
+                    @if ($s->ber_tte)<i class="bi bi-qr-code text-success ms-1" title="Ditandatangani elektronik (TTE)"></i>
+                    @elseif ($s->file_pdf)<i class="bi bi-patch-check-fill text-success ms-1" title="PDF bertanda tangan sudah diunggah"></i>@endif
                   </td>
                 </tr>
                 @empty
