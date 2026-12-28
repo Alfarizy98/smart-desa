@@ -1,0 +1,38 @@
+/* Smart Desa — web-data.css · Halaman publik data desa: Keuangan (APBDes), Lembaga, Kesehatan. */
+.wd-tabel { font-size: .88rem; margin: 0; }
+.wd-tabel th { font-size: .74rem; text-transform: uppercase; letter-spacing: .03em; color: var(--ws-muted); font-weight: 700; white-space: nowrap; border-bottom-width: 1px; }
+.wd-tabel td { vertical-align: middle; }
+.wd-tabel .wd-angka { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wd-tabel tr.wd-sub td { background: var(--ws-bg); font-weight: 700; }
+.wd-persen { display: flex; align-items: center; gap: .5rem; min-width: 120px; }
+.wd-persen .ws-apb-bar { flex: 1; margin: 0; color: #e8590c; }
+.wd-persen small { min-width: 42px; text-align: right; color: var(--ws-muted); font-weight: 600; }
+.wd-info { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; color: var(--ws-muted); font-size: .85rem; }
+.wd-info i { color: var(--ws-green); }
+
+/* Lembaga */
+.wd-lembaga { display: flex; gap: 1rem; align-items: flex-start; height: 100%; padding: 1.25rem; background: #fff; border: 1px solid var(--ws-line); border-radius: var(--ws-radius); color: inherit; text-decoration: none; transition: .2s; }
+.wd-lembaga:hover { border-color: color-mix(in srgb, var(--ws-green) 40%, var(--ws-line)); color: inherit; }
+.wd-lembaga:hover h2 { text-decoration: underline; text-underline-offset: 3px; }
+.wd-logo { width: 64px; height: 64px; flex-shrink: 0; border-radius: 14px; background: var(--ws-green-soft); color: var(--ws-green); display: grid; place-items: center; font-size: 1.6rem; overflow: hidden; }
+.wd-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.wd-logo--besar { width: 110px; height: 110px; font-size: 2.6rem; border-radius: 20px; }
+.wd-lembaga h2 { font-size: 1rem; font-weight: 800; margin: 0 0 .2rem; }
+.wd-lembaga small { color: var(--ws-muted); }
+.wd-pengurus { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .75rem; }
+.wd-pengurus li { display: flex; align-items: center; gap: .75rem; padding: .75rem; border: 1px solid var(--ws-line); border-radius: 12px; background: #fff; }
+.wd-inisial { width: 42px; height: 42px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--ws-green-soft); color: var(--ws-green-dark); }
+.wd-pengurus strong { display: block; font-size: .9rem; line-height: 1.2; }
+.wd-pengurus span { font-size: .78rem; color: var(--ws-muted); }
+
+/* Kesehatan */
+.wd-angka-besar { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--ws-ink); }
+.wd-prevalensi { display: grid; gap: 1.1rem; }
+.wd-prevalensi .ws-apb-bar { height: 10px; margin: .4rem 0 .25rem; }
+.wd-tren { display: grid; grid-template-columns: repeat(12, 1fr); gap: .35rem; align-items: end; height: 200px; }
+.wd-tren__kol { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: .25rem; min-width: 0; }
+.wd-tren__nilai { font-size: .68rem; font-weight: 700; color: var(--ws-ink); }
+.wd-tren__batang { width: 100%; max-width: 26px; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #fb7185, #e11d48); min-height: 3px; }
+.wd-tren__batang.is-kosong { background: var(--ws-line); }
+.wd-tren__label { font-size: .62rem; color: var(--ws-muted); white-space: nowrap; }
+@media (max-width: 576px) { .wd-tren__label { font-size: .52rem; } .wd-tren__nilai { font-size: .56rem; } }

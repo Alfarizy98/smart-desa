@@ -239,6 +239,22 @@
             </ul>
           </li>
           @endif
+          @if($bisa('keuangan'))
+          <li class="sidebar__item">
+            <a href="{{ route('keuangan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'keuangan') active @endif" @if(($activeKey ?? '') === 'keuangan') aria-current="page" @endif>
+              <i class="bi bi-cash-coin" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Keuangan Desa</span>
+            </a>
+          </li>
+          @endif
+          @if($bisa('bantuan'))
+          <li class="sidebar__item">
+            <a href="{{ route('bantuan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'bantuan-sosial') active @endif" @if(($activeKey ?? '') === 'bantuan-sosial') aria-current="page" @endif>
+              <i class="bi bi-gift-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Bantuan Sosial</span>
+            </a>
+          </li>
+          @endif
           @if($bisa('laporan'))
           <li class="sidebar__item">
             <a href="{{ route('laporan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'laporan') active @endif" @if(($activeKey ?? '') === 'laporan') aria-current="page" @endif>
@@ -341,6 +357,21 @@
                     'pemerintah-desa' => ['Info Desa', 'Pemerintah Desa'],
                     'jabatan' => ['Info Desa', 'Jabatan'],
                     'sotk' => ['Info Desa', 'SOTK'],
+                    'lembaga' => ['Info Desa', 'Lembaga'],
+                    'pembangunan' => ['Pembangunan', 'Kegiatan'],
+                    'peta' => ['Peta Desa', 'Objek Peta'],
+                    'peta-kategori' => ['Peta Desa', 'Kategori Peta'],
+                    'jdih' => ['JDIH', 'Produk Hukum'],
+                    'laporan' => ['Laporan', 'Laporan & Rekap'],
+                    'buku-administrasi' => ['Administrasi', 'Buku'],
+                    'inventaris' => ['Administrasi', 'Inventaris'],
+                    'tanah-desa' => ['Administrasi', 'Tanah Desa'],
+                    'agenda-surat' => ['Administrasi', 'Agenda Surat'],
+                    'kesehatan' => ['Kesehatan', 'Dasbor'],
+                    'kesehatan-balita' => ['Kesehatan', 'Balita'],
+                    'kesehatan-hamil' => ['Kesehatan', 'Ibu Hamil'],
+                    'keuangan' => ['Keuangan', 'APBDes'],
+                    'bantuan-sosial' => ['Bansos', 'Program Bantuan'],
                     'jenis-surat' => ['Layanan Surat', 'Pengaturan Surat'],
                     'kode-isian' => ['Layanan Surat', 'Kode Isian'],
                     'cetak-surat' => ['Layanan Surat', 'Cetak Surat'],

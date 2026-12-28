@@ -60,6 +60,10 @@ class HakAkses extends Model
             'buku_administrasi' => 'Buku Administrasi Desa (Inventaris, Tanah & Agenda Surat)',
             'kesehatan' => 'Kesehatan (Balita/Stunting & Ibu Hamil)',
         ],
+        'Keuangan & Bantuan Sosial' => [
+            'keuangan' => 'Keuangan Desa (APBDes & Realisasi)',
+            'bantuan' => 'Program Bantuan Sosial & Penerima',
+        ],
         'Sistem' => [
             'pengaturan' => 'Pengaturan Sistem',
             'pengguna' => 'Pengguna & Hak Akses',
@@ -152,6 +156,26 @@ class HakAkses extends Model
         }
         if (! isset($izin['kesehatan']) && ! empty($izin['penduduk'])) {
             $izin['kesehatan'] = array_values((array) $izin['penduduk']);
+        }
+
+        return $izin;
+    }
+
+    /**
+     * Peran lama: Keuangan mewarisi izin Pemerintah Desa (sekretariat/kaur keuangan),
+     * atau minimal "lihat" bila punya izin Laporan; Bantuan Sosial mewarisi izin Data Penduduk.
+     */
+    public static function denganIzinKeuanganBantuan(array $izin): array
+    {
+        if (! isset($izin['keuangan'])) {
+            if (! empty($izin['pemdes'])) {
+                $izin['keuangan'] = array_values((array) $izin['pemdes']);
+            } elseif (! empty($izin['laporan'])) {
+                $izin['keuangan'] = ['lihat'];
+            }
+        }
+        if (! isset($izin['bantuan']) && ! empty($izin['penduduk'])) {
+            $izin['bantuan'] = array_values((array) $izin['penduduk']);
         }
 
         return $izin;

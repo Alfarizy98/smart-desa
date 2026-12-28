@@ -5,6 +5,9 @@ namespace App\Support;
 use App\Models\AgendaSurat;
 use App\Models\InventarisDesa;
 use App\Models\JdihDokumen;
+use App\Models\KeuanganAnggaran;
+use App\Models\KeuanganApbdes;
+use App\Models\KeuanganRealisasi;
 use App\Models\Kelahiran;
 use App\Models\Kematian;
 use App\Models\Keluarga;
@@ -32,6 +35,7 @@ final class BukuAdministrasi
         'umum' => ['Administrasi Umum', 'bi-journal-text', 'tint-green'],
         'penduduk' => ['Administrasi Penduduk', 'bi-people', 'tint-blue'],
         'pembangunan' => ['Administrasi Pembangunan', 'bi-cone-striped', 'tint-amber'],
+        'keuangan' => ['Administrasi Keuangan', 'bi-cash-coin', 'tint-purple'],
     ];
 
     /**
@@ -56,6 +60,8 @@ final class BukuAdministrasi
         'rencana-pembangunan' => ['Buku Rencana Kerja Pembangunan', 'pembangunan', 'tahun', 'Pembangunan Desa', 'pembangunan.index', 'pembangunan'],
         'kegiatan-pembangunan' => ['Buku Kegiatan Pembangunan', 'pembangunan', 'tahun', 'Pembangunan Desa', 'pembangunan.index', 'pembangunan'],
         'hasil-pembangunan' => ['Buku Inventaris Hasil-hasil Pembangunan', 'pembangunan', 'tahun', 'Pembangunan Desa (selesai 100%)', 'pembangunan.index', 'pembangunan'],
+        'apbdes' => ['Buku Anggaran Pendapatan dan Belanja Desa', 'keuangan', 'tahun', 'Keuangan Desa (APBDes & realisasi)', 'keuangan.index', 'keuangan'],
+        'kas-umum' => ['Buku Kas Umum', 'keuangan', 'bulan', 'Keuangan Desa (transaksi realisasi)', 'keuangan.index', 'keuangan'],
         'kader' => ['Buku Kader Pemberdayaan Masyarakat', 'pembangunan', null, 'Pengurus LPM, PKK, Karang Taruna & Posyandu', 'lembaga.index', 'lembaga'],
     ];
 
@@ -117,6 +123,8 @@ final class BukuAdministrasi
             'kegiatan-pembangunan' => self::kegiatanPembangunan($tahun),
             'hasil-pembangunan' => self::hasilPembangunan($tahun),
             'kader' => self::kader(),
+            'apbdes' => self::apbdes($tahun),
+            'kas-umum' => self::kasUmum($tahun, $bulan),
         };
 
         $hasil['angka'] ??= [];
@@ -599,5 +607,93 @@ final class BukuAdministrasi
             'baris' => self::bernomor($baris),
             'angka' => [2],
         ];
+    }
+
+    /* ------------------------------------------------------ administrasi keuangan */
+
+    /**
+     * Buku APBDes: rincian anggaran & realisasi per kelompok (belanja per bidang),
+     * dengan baris jumlah, surplus/defisit, pembiayaan netto, dan SiLPA.
+     */
+    private static function apbdes(int $tahun): array
+    {
+        $kolom = ['No', 'Kode Rekening', 'Uraian', 'Sumber Dana', 'Anggaran (Rp)', 'Realisasi (Rp)', 'Lebih/(Kurang) (Rp)', '%'];
+        $apbdes = KeuanganApbdes::where('tahun', $tahun)->first();
+        if (! $apbdes) {
+            return ['kolom' => $kolom, 'baris' => [], 'angka' => [4, 5, 6, 7]];
+        }
+
+        $rincian = $apbdes->rincian();
+        $ring = $apbdes->ringkasan($rincian);
+        $angka = fn (int $n) => number_format($n, 0, ',', '.');
+        $persen = fn (int $r, int $a) => str_replace('.', ',', (string) KeuanganApbdes::persen($r, $a));
+        $ringkas = fn (string $label, int $a, int $r) => ['', '', $label, '', $angka($a), $angka($r), $angka($r - $a), $persen($r, $a)];
+        $no = 0;
+        $baris = [];
+        $kode = ['pendapatan' => '4', 'belanja' => '5', 'pembiayaan_terima' => '6.1', 'pembiayaan_keluar' => '6.2'];
+
+        foreach (KeuanganAnggaran::KELOMPOK as $k => [$label]) {
+            $isi = $rincian->where('kelompok', $k);
+            $baris[] = ['', $kode[$k], mb_strtoupper($label), '', '', '', '', ''];
+            $grup = $k === 'belanja' ? $isi->groupBy('rekening')->sortKeys() : collect(['' => $isi]);
+            foreach ($grup as $bidang => $daftar) {
+                if ($bidang !== '') {
+                    $baris[] = ['', '5.'.$bidang, KeuanganAnggaran::REKENING['belanja'][$bidang] ?? $bidang, '',
+                        $angka((int) $daftar->sum('anggaran')), $angka((int) $daftar->sum(fn ($r) => $r->realisasi_total)),
+                        $angka((int) $daftar->sum(fn ($r) => $r->realisasi_total) - (int) $daftar->sum('anggaran')),
+                        $persen((int) $daftar->sum(fn ($r) => $r->realisasi_total), (int) $daftar->sum('anggaran'))];
+                }
+                foreach ($daftar as $r) {
+                    $baris[] = [++$no, $r->kode ?: $r->rekening, $r->uraian.($k === 'belanja' ? '' : ' ('.$r->nama_rekening.')'), $r->sumber_dana ?? '-',
+                        $angka($r->anggaran), $angka($r->realisasi_total), $angka($r->realisasi_total - $r->anggaran), $persen($r->realisasi_total, $r->anggaran)];
+                }
+            }
+            $baris[] = $ringkas('JUMLAH '.mb_strtoupper($label), $ring[$k]['anggaran'], $ring[$k]['realisasi']);
+            if ($k === 'belanja') {
+                $baris[] = $ringkas('SURPLUS / (DEFISIT)', $ring['surplus']['anggaran'], $ring['surplus']['realisasi']);
+            }
+        }
+        $baris[] = $ringkas('PEMBIAYAAN NETTO', $ring['netto']['anggaran'], $ring['netto']['realisasi']);
+        $baris[] = $ringkas('SISA LEBIH PEMBIAYAAN ANGGARAN (SiLPA)', $ring['silpa']['anggaran'], $ring['silpa']['realisasi']);
+
+        return ['kolom' => $kolom, 'baris' => $baris, 'angka' => [4, 5, 6, 7]];
+    }
+
+    /**
+     * Buku Kas Umum: seluruh transaksi kas APBDes tahun itu berurut tanggal dengan saldo berjalan.
+     * Filter bulan: diawali saldo dari transaksi bulan-bulan sebelumnya di tahun yang sama.
+     */
+    private static function kasUmum(int $tahun, int $bulan): array
+    {
+        $kolom = ['No', 'Tanggal', 'Kode Rekening', 'Uraian', 'No. Bukti', 'Penerimaan (Rp)', 'Pengeluaran (Rp)', 'Saldo (Rp)'];
+        $apbdes = KeuanganApbdes::where('tahun', $tahun)->first();
+        if (! $apbdes) {
+            return ['kolom' => $kolom, 'baris' => [], 'angka' => [5, 6, 7]];
+        }
+
+        $semua = KeuanganRealisasi::milik($apbdes)->with('anggaran')->orderBy('tanggal')->orderBy('id')->get();
+        $nilai = fn (KeuanganRealisasi $t) => $t->anggaran->isPengeluaran() ? -$t->jumlah : $t->jumlah;
+        $angka = fn (int $n) => number_format($n, 0, ',', '.');
+
+        $saldo = $bulan ? (int) $semua->filter(fn ($t) => (int) $t->tanggal->month < $bulan)->sum($nilai) : 0;
+        $periode = $bulan ? $semua->filter(fn ($t) => (int) $t->tanggal->month === $bulan) : $semua;
+
+        $baris = [];
+        if ($bulan) {
+            $baris[] = ['', Carbon::create($tahun, $bulan, 1)->format('d-m-Y'), '', 'Saldo awal bulan', '', '', '', $angka($saldo)];
+        }
+        $masuk = $keluar = 0;
+        foreach ($periode->values() as $i => $t) {
+            $keluarKah = $t->anggaran->isPengeluaran();
+            $saldo += $nilai($t);
+            $keluarKah ? $keluar += $t->jumlah : $masuk += $t->jumlah;
+            $baris[] = [$i + 1, self::tgl($t->tanggal), $t->anggaran->kode ?: $t->anggaran->rekening, $t->uraian, $t->nomor_bukti ?: '-',
+                $keluarKah ? '' : $angka($t->jumlah), $keluarKah ? $angka($t->jumlah) : '', $angka($saldo)];
+        }
+        if ($periode->isNotEmpty()) {
+            $baris[] = ['', '', '', 'JUMLAH', '', $angka($masuk), $angka($keluar), $angka($saldo)];
+        }
+
+        return ['kolom' => $kolom, 'baris' => $baris, 'angka' => [5, 6, 7]];
     }
 }

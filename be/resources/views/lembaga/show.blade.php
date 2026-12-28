@@ -21,6 +21,9 @@
           </div>
           <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('lembaga.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-left"></i> Kembali</a>
+            @if ($lembaga->status === 'Aktif')
+              <a href="{{ route('web.lembaga.detail', $lembaga) }}" target="_blank" rel="noopener" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-box-arrow-up-right"></i> Lihat di Web</a>
+            @endif
             @can('lembaga.ubah')
               <button type="button" class="btn btn-soft d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#anggotaModal"><i class="bi bi-person-plus"></i> Tambah Anggota</button>
               <a href="{{ route('lembaga.edit', $lembaga) }}" class="btn btn-primary d-inline-flex align-items-center gap-2"><i class="bi bi-pencil"></i> Ubah</a>

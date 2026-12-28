@@ -15,6 +15,7 @@
             <p>Pemantauan status gizi balita (stunting, wasting, underweight) menurut Standar Antropometri Anak Permenkes No. 2 Tahun 2020, dan sasaran ibu hamil.</p>
           </div>
           <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('web.kesehatan') }}" target="_blank" rel="noopener" class="btn btn-ghost d-inline-flex align-items-center gap-2" title="Data agregat tanpa identitas"><i class="bi bi-box-arrow-up-right"></i> Lihat di Web</a>
             <a href="{{ route('kesehatan.ibu-hamil.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-person-heart"></i> Ibu Hamil</a>
             <a href="{{ route('kesehatan.balita.index') }}" class="btn btn-primary d-inline-flex align-items-center gap-2"><i class="bi bi-rulers"></i> Pemantauan Balita</a>
           </div>

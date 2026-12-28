@@ -6,6 +6,8 @@ use App\Models\Artikel;
 use App\Models\ArtikelKategori;
 use App\Models\HalamanStatis;
 use App\Models\JdihDokumen;
+use App\Models\KeuanganApbdes;
+use App\Models\Lembaga;
 use App\Models\Keluarga;
 use App\Models\PemerintahDesa;
 use App\Models\Pembangunan;
@@ -17,6 +19,7 @@ use App\Models\Sotk;
 use App\Models\WebSection;
 use App\Models\Wilayah;
 use App\Support\PetaDesa;
+use App\Support\StatistikKesehatan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -166,6 +169,76 @@ class WebController extends Controller
         ]);
     }
 
+    /** Transparansi APBDes (hanya APBDes yang ditandai terbit): ringkasan, per bidang/sumber, dan rincian kegiatan. */
+    public function keuangan(Request $request): View
+    {
+        $daftarTahun = KeuanganApbdes::terbit()->orderByDesc('tahun')->pluck('tahun');
+        $tahun = (int) $request->query('tahun');
+        $apbdes = KeuanganApbdes::terbit()->where('tahun', $daftarTahun->contains($tahun) ? $tahun : $daftarTahun->first())->first();
+        $rincian = $apbdes?->rincian() ?? collect();
+
+        return view('web.keuangan', [
+            'apbdes' => $apbdes,
+            'daftarTahun' => $daftarTahun,
+            'ring' => $apbdes?->ringkasan($rincian),
+            'kel' => $apbdes?->kelompokPublik($rincian),
+            'kegiatan' => $rincian->where('kelompok', 'belanja')->sortBy([['rekening', 'asc'], ['kode', 'asc']])->values(),
+            'pembiayaan' => $rincian->whereIn('kelompok', ['pembiayaan_terima', 'pembiayaan_keluar'])->values(),
+            'desa' => IdentitasDesa::ambil(),
+        ]);
+    }
+
+    /** Daftar lembaga kemasyarakatan aktif + ketuanya. */
+    public function lembaga(Request $request): View
+    {
+        $kategori = (string) $request->query('kategori', '');
+        $semua = Lembaga::where('status', 'Aktif');
+
+        return view('web.lembaga', [
+            'lembaga' => (clone $semua)->when(in_array($kategori, Lembaga::KATEGORI, true), fn ($q) => $q->where('kategori', $kategori))
+                ->withCount('anggota')->with('ketua.penduduk:id,nama')->orderBy('nama')->get(),
+            'daftarKategori' => collect(Lembaga::KATEGORI)->intersect((clone $semua)->distinct()->pluck('kategori'))->values(),
+            'kategoriAktif' => $kategori,
+            'desa' => IdentitasDesa::ambil(),
+        ]);
+    }
+
+    /** Profil satu lembaga: data SK/kontak, pengurus (nama & jabatan), dan jumlah anggota. */
+    public function lembagaDetail(Lembaga $lembaga): View
+    {
+        abort_unless($lembaga->status === 'Aktif', 404);
+        $anggota = $lembaga->anggota()->with('penduduk:id,nama,jenis_kelamin,status_dasar')->get()
+            ->filter(fn ($a) => $a->penduduk?->status_dasar === 'hidup');
+
+        return view('web.lembaga-detail', [
+            'lembaga' => $lembaga,
+            'pengurus' => $anggota->where('jabatan', '!=', 'Anggota')->values(),
+            'jumlah' => [
+                'anggota' => $anggota->count(),
+                'l' => $anggota->filter(fn ($a) => $a->penduduk->jenis_kelamin === 'L')->count(),
+                'p' => $anggota->filter(fn ($a) => $a->penduduk->jenis_kelamin === 'P')->count(),
+            ],
+            'lain' => Lembaga::where('status', 'Aktif')->whereKeyNot($lembaga->id)->where('kategori', $lembaga->kategori)->orderBy('nama')->limit(4)->get(),
+        ]);
+    }
+
+    /**
+     * Data kesehatan desa — AGREGAT saja (tanpa nama/NIK): prevalensi stunting, wasting,
+     * underweight, tren, per dusun (dusun dengan sedikit balita disamarkan), ibu hamil, posyandu.
+     */
+    public function kesehatan(): View
+    {
+        $s = StatistikKesehatan::hitung();
+
+        return view('web.kesehatan', [
+            'stats' => $s['stats'],
+            'trenBulan' => $s['trenBulan'],
+            'perDusun' => $s['perDusun']->map(fn ($d) => $d + ['samar' => $d['terukur'] < StatistikKesehatan::MIN_SEL_PUBLIK]),
+            'posyandu' => Lembaga::posyandu()->get(['id', 'nama', 'alamat', 'telepon']),
+            'desa' => IdentitasDesa::ambil(),
+        ]);
+    }
+
     private function dataPeta(WebSection $s): array
     {
         $desa = IdentitasDesa::ambil();
@@ -202,6 +275,28 @@ class WebController extends Controller
 
     private function dataApbdes(WebSection $s): array
     {
+        // Utamakan APBDes terbit dari modul Keuangan Desa; isian manual section = cadangan
+        $apbdes = KeuanganApbdes::terbit()->whereHas('anggaran')->orderByDesc('tahun')->first();
+        if ($apbdes) {
+            $rincian = $apbdes->rincian();
+            $ring = $apbdes->ringkasan($rincian);
+            $kel = $apbdes->kelompokPublik($rincian);
+
+            return [
+                'dummy' => false,
+                'tahun' => $apbdes->tahun,
+                'sumber' => "APBDes {$apbdes->tahun} ({$apbdes->status})".($apbdes->nomor_perdes ? ", Perdes No. {$apbdes->nomor_perdes}" : ''),
+                'pendapatan' => $kel['pendapatan'],
+                'belanja' => $kel['belanja'],
+                'rekap' => [
+                    'pendapatan' => $ring['pendapatan'],
+                    'belanja' => $ring['belanja'],
+                    'selisih' => $ring['surplus']['anggaran'],
+                ],
+                'tautan' => route('web.keuangan', ['tahun' => $apbdes->tahun]),
+            ];
+        }
+
         $pendapatan = $s->o('pendapatan') ?: [];
         $belanja = $s->o('belanja') ?: [];
         $dummy = empty($pendapatan) && empty($belanja);

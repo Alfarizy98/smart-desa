@@ -159,6 +159,18 @@
                       @break
 
                     @case('apbdes')
+                      @php $apbTerbit = \App\Models\KeuanganApbdes::terbit()->whereHas('anggaran')->orderByDesc('tahun')->first(); @endphp
+                      <div class="alert {{ $apbTerbit ? 'alert-success' : 'alert-info' }} d-flex align-items-start gap-2 small" role="note">
+                        <i class="bi bi-info-circle-fill mt-1"></i>
+                        <div>
+                          @if ($apbTerbit)
+                            Section ini otomatis menampilkan <strong>APBDes {{ $apbTerbit->tahun }}</strong> dari modul Keuangan Desa (sudah ditandai terbit). Isian manual di bawah tidak dipakai selama ada APBDes terbit.
+                          @else
+                            Bila modul Keuangan Desa sudah berisi APBDes yang <strong>ditandai terbit</strong>, section ini otomatis memakai data tersebut. Isian manual di bawah hanya dipakai bila belum ada.
+                          @endif
+                          @can('keuangan.lihat') <a href="{{ route('keuangan.index') }}">Buka Keuangan Desa</a>@endcan
+                        </div>
+                      </div>
                       <div class="row g-3 mb-3">
                         <div class="col-md-3">
                           <label class="form-label" for="fmTahun">Tahun Anggaran</label>

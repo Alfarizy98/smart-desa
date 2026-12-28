@@ -69,8 +69,11 @@
         </div>
       @endforeach
     </div>
-    @if ($sumber)
-      <p class="ws-apb-sumber"><i class="bi bi-info-circle"></i> Sumber: {{ $sumber }}</p>
+    @if ($sumber || ! empty($d['tautan']))
+      <p class="ws-apb-sumber d-flex flex-wrap justify-content-between gap-2">
+        @if ($sumber)<span><i class="bi bi-info-circle"></i> Sumber: {{ $sumber }}</span>@endif
+        @if (! empty($d['tautan']))<a href="{{ $d['tautan'] }}" class="fw-semibold text-decoration-none">Lihat rincian lengkap <i class="bi bi-arrow-right"></i></a>@endif
+      </p>
     @endif
   </div>
 </section>

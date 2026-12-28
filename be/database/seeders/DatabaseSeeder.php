@@ -46,6 +46,8 @@ class DatabaseSeeder extends Seeder
             LembagaSeeder::class, // setelah penduduk
             BukuAdministrasiSeeder::class,
             KesehatanSeeder::class, // setelah penduduk & lembaga (posyandu)
+            KeuanganSeeder::class,
+            BantuanSeeder::class, // setelah penduduk & keluarga
             AplikasiWebSeeder::class, // setelah pengguna (penulis artikel)
         ]);
     }

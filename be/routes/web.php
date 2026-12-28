@@ -25,6 +25,8 @@ use App\Http\Controllers\IndeksDesaController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\JdihController;
 use App\Http\Controllers\LembagaController;
+use App\Http\Controllers\BantuanController;
+use App\Http\Controllers\KeuanganController;
 use App\Http\Controllers\AgendaSuratController;
 use App\Http\Controllers\BukuAdministrasiController;
 use App\Http\Controllers\InventarisDesaController;
@@ -76,6 +78,10 @@ Route::name('web.')->controller(WebController::class)->group(function () {
     Route::get('peta', 'peta')->name('peta'); // peta desa: kantor + objek peta + titik pembangunan
     Route::get('pembangunan', 'pembangunan')->name('pembangunan');
     Route::get('pembangunan/{slug}', 'pembangunanDetail')->where('slug', '[a-z0-9-]+')->name('pembangunan.detail');
+    Route::get('keuangan', 'keuangan')->name('keuangan');   // transparansi APBDes (yang terbit)
+    Route::get('lembaga', 'lembaga')->name('lembaga');
+    Route::get('lembaga/{lembaga}', 'lembagaDetail')->whereNumber('lembaga')->name('lembaga.detail');
+    Route::get('kesehatan', 'kesehatan')->name('kesehatan'); // data agregat stunting & posyandu
     Route::get('jdih', 'jdih')->name('jdih');
     Route::get('jdih/{slug}', 'jdihDetail')->where('slug', '[a-z0-9-]+')->name('jdih.detail');
     Route::get('jdih/{slug}/unduh', 'jdihUnduh')->where('slug', '[a-z0-9-]+')->name('jdih.unduh');
@@ -288,6 +294,29 @@ Route::put('kesehatan/pengukuran/{pengukuran}', [KesehatanPengukuranController::
 Route::delete('kesehatan/pengukuran/{pengukuran}', [KesehatanPengukuranController::class, 'destroy'])->name('kesehatan.pengukuran.destroy');
 Route::resource('kesehatan/ibu-hamil', KesehatanKehamilanController::class)->except('show')
     ->parameters(['ibu-hamil' => 'kehamilan'])->names('kesehatan.ibu-hamil');
+
+/* ------------------------------------- Keuangan Desa: APBDes, rincian anggaran & realisasi */
+Route::prefix('keuangan/{apbdes}')->whereNumber('apbdes')->controller(KeuanganController::class)->group(function () {
+    Route::post('anggaran', 'simpanAnggaran')->name('keuangan.anggaran.store');
+    Route::put('anggaran/{anggaran}', 'ubahAnggaran')->whereNumber('anggaran')->name('keuangan.anggaran.update');
+    Route::delete('anggaran/{anggaran}', 'hapusAnggaran')->whereNumber('anggaran')->name('keuangan.anggaran.destroy');
+    Route::get('realisasi', 'realisasi')->name('keuangan.realisasi.index');
+    Route::post('realisasi', 'simpanRealisasi')->name('keuangan.realisasi.store');
+    Route::put('realisasi/{realisasi}', 'ubahRealisasi')->whereNumber('realisasi')->name('keuangan.realisasi.update');
+    Route::delete('realisasi/{realisasi}', 'hapusRealisasi')->whereNumber('realisasi')->name('keuangan.realisasi.destroy');
+});
+Route::resource('keuangan', KeuanganController::class)->only(['index', 'store', 'show', 'update', 'destroy'])
+    ->parameters(['keuangan' => 'apbdes']);
+
+/* ------------------------------------- Bantuan Sosial: program & penerima */
+Route::get('bantuan-sosial/{program}/ekspor', [BantuanController::class, 'ekspor'])->whereNumber('program')->name('bantuan.ekspor');
+Route::prefix('bantuan-sosial/{program}/penerima')->whereNumber('program')->name('bantuan.penerima.')->controller(BantuanController::class)->group(function () {
+    Route::post('/', 'simpanPenerima')->name('store');
+    Route::put('{penerima}', 'ubahPenerima')->whereNumber('penerima')->name('update');
+    Route::delete('{penerima}', 'hapusPenerima')->whereNumber('penerima')->name('destroy');
+});
+// URI bantuan-sosial: /admin/bantuan sudah dipakai halaman Bantuan (info.bantuan)
+Route::resource('bantuan-sosial', BantuanController::class)->names('bantuan')->parameters(['bantuan-sosial' => 'program']);
 
 /* ---------------------------------------------------- Info Desa: Jabatan (master) */
 Route::get('jabatan/ekspor/{format}', [JabatanController::class, 'ekspor'])

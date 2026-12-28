@@ -58,6 +58,8 @@ class PendudukController extends Controller
             ->when(in_array($request->query('jenis_kelamin'), ['L', 'P'], true), fn ($x) => $x->where('jenis_kelamin', $request->query('jenis_kelamin')))
             ->when($request->boolean('hidup'), fn ($x) => $x->where('status_dasar', 'hidup'))
             ->when($request->boolean('balita'), fn ($x) => $x->balita())
+            // Bantuan Sosial bersasaran keluarga: hanya yang tercatat dalam KK
+            ->when($request->boolean('ada_kk'), fn ($x) => $x->whereNotNull('keluarga_id'))
             ->when($request->integer('exclude_kk'), fn ($x, $id) => $x->where(
                 fn ($w) => $w->whereNull('keluarga_id')->orWhere('keluarga_id', '!=', $id)))
             ->when($q, fn ($x) => $x->where(fn ($w) => $w

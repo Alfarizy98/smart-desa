@@ -17,9 +17,12 @@
             <h1>Lembaga <span>Desa</span></h1>
             <p>Lembaga kemasyarakatan dan kelompok warga (BPD, LPM, PKK, Karang Taruna, dll.) beserta pengurus dan anggotanya.</p>
           </div>
-          @can('lembaga.tambah')
-            <a href="{{ route('lembaga.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2"><i class="bi bi-plus-lg"></i> Tambah Lembaga</a>
-          @endcan
+          <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('web.lembaga') }}" target="_blank" rel="noopener" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-box-arrow-up-right"></i> Lihat di Web</a>
+            @can('lembaga.tambah')
+              <a href="{{ route('lembaga.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2"><i class="bi bi-plus-lg"></i> Tambah Lembaga</a>
+            @endcan
+          </div>
         </div>
 
         @if (session('sukses'))

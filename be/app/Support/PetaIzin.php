@@ -28,7 +28,7 @@ class PetaIzin
             'penduduk.lihat', 'surat_pengaturan.lihat', 'surat_cetak.tambah',
             'surat_permohonan.tambah', 'surat_permohonan.ubah',
             'kk.tambah', 'kk.ubah', 'mutasi.tambah', 'mutasi.ubah', 'peristiwa.tambah', 'peristiwa.ubah',
-            'pemdes.tambah', 'pemdes.ubah', 'wilayah.tambah', 'wilayah.ubah', 'lembaga.ubah', 'kesehatan.tambah', 'kesehatan.ubah',
+            'pemdes.tambah', 'pemdes.ubah', 'wilayah.tambah', 'wilayah.ubah', 'lembaga.ubah', 'kesehatan.tambah', 'kesehatan.ubah', 'bantuan.ubah',
         ],
     ];
 
@@ -47,6 +47,8 @@ class PetaIzin
         'lembaga' => 'lembaga',
         'buku-administrasi' => 'buku_administrasi', 'inventaris' => 'buku_administrasi', 'tanah-desa' => 'buku_administrasi', 'agenda-surat' => 'buku_administrasi',
         'kesehatan' => 'kesehatan',
+        'keuangan' => 'keuangan',
+        'bantuan' => 'bantuan',
         'pembangunan' => 'pembangunan',
         'peta' => 'peta', 'peta-kategori' => 'peta',
         'pengaduan' => 'pengaduan',
@@ -95,6 +97,11 @@ class PetaIzin
         // ekspor/cetak buku administrasi = melihat
         'buku-administrasi.ekspor' => 'lihat',
         'pembangunan.dokumentasi.destroy' => 'ubah',
+        // rincian anggaran & realisasi = mengubah isi APBDes; penerima = mengubah isi program
+        'keuangan.anggaran.store' => 'ubah', 'keuangan.anggaran.update' => 'ubah', 'keuangan.anggaran.destroy' => 'ubah',
+        'keuangan.realisasi.store' => 'ubah', 'keuangan.realisasi.update' => 'ubah', 'keuangan.realisasi.destroy' => 'ubah',
+        'bantuan.penerima.store' => 'ubah', 'bantuan.penerima.update' => 'ubah', 'bantuan.penerima.destroy' => 'ubah',
+        'bantuan.ekspor' => 'lihat',
         // membalas pesan warga = menulis pesan baru
         'pesan-warga.balas' => 'tambah',
         // foto KK = data pribadi satu keluarga: hanya petugas yang menanganinya

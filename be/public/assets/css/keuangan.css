@@ -1,0 +1,19 @@
+/* Smart Desa — keuangan.css · Keuangan Desa (APBDes) & Bantuan Sosial (admin). */
+.ku-bar { height: 8px; border-radius: 999px; background: #e9ecef; overflow: hidden; min-width: 70px; }
+.ku-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--sd-primary, #198754); }
+.ku-bar.is-keluar > span { background: #e8590c; }
+.ku-bar.is-lebih > span { background: #0d6efd; }
+.ku-persen { font-size: .74rem; color: var(--sd-text-muted); white-space: nowrap; }
+.ku-ringkas { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75rem; }
+.ku-ringkas__item { border: 1px solid var(--sd-border); border-radius: var(--sd-radius); padding: .85rem 1rem; background: var(--sd-surface); }
+.ku-ringkas__item small { display: block; color: var(--sd-text-muted); font-size: .74rem; }
+.ku-ringkas__item strong { display: block; font-size: 1.1rem; color: var(--sd-heading); margin: .15rem 0 .35rem; }
+.ku-ringkas__item .ku-sub { font-size: .74rem; color: var(--sd-text-muted); }
+.ku-ringkas__item.is-minus strong { color: #c92a2a; }
+.ku-subtotal td { background: var(--sd-surface-2, #f6f8f7); font-weight: 600; }
+.ku-total td { background: #eef6f1; font-weight: 700; }
+.ku-uraian { min-width: 220px; }
+.ku-kas-masuk { color: #2b8a3e; }
+.ku-kas-keluar { color: #c92a2a; }
+.bs-flag { display: inline-flex; align-items: flex-start; gap: .3rem; font-size: .72rem; line-height: 1.35; border-radius: 8px; white-space: normal; text-align: left; max-width: 280px; }
+.bs-flag i { margin-top: .1rem; }
