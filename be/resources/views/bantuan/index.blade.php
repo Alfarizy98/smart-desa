@@ -28,7 +28,7 @@
 
         <div class="row g-3 mb-4">
           @foreach ([
-            ['aktif', 'tint-green', 'bi-gift-fill', 'Program Aktif'],
+            ['aktif', 'tint-green', 'bi-box2-heart-fill', 'Program Aktif'],
             ['penerima', 'tint-blue', 'bi-people-fill', 'Penerima (program aktif)'],
             ['kk_ganda', 'tint-amber', 'bi-layers-fill', 'KK di >1 Program'],
             ['masalah', 'tint-rose', 'bi-exclamation-triangle-fill', 'Data Perlu Dicek'],
@@ -122,7 +122,7 @@
           </div>
 
           <div class="empty-state @if($program->isNotEmpty()) d-none @endif">
-            <i class="bi bi-gift"></i>
+            <i class="bi bi-box2-heart"></i>
             <p>Belum ada program bantuan{{ request()->hasAny(['q', 'sasaran', 'asal_dana', 'status']) ? ' yang cocok dengan filter' : '' }}.</p>
           </div>
 

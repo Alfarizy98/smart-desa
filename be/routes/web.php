@@ -27,14 +27,11 @@ use App\Http\Controllers\JdihController;
 use App\Http\Controllers\LembagaController;
 use App\Http\Controllers\BantuanController;
 use App\Http\Controllers\KeuanganController;
-use App\Http\Controllers\AgendaSuratController;
-use App\Http\Controllers\BukuAdministrasiController;
 use App\Http\Controllers\InventarisDesaController;
 use App\Http\Controllers\KesehatanBalitaController;
 use App\Http\Controllers\KesehatanController;
 use App\Http\Controllers\KesehatanKehamilanController;
 use App\Http\Controllers\KesehatanPengukuranController;
-use App\Http\Controllers\TanahDesaController;
 use App\Http\Controllers\JenisSuratController;
 use App\Http\Controllers\KategoriSuratController;
 use App\Http\Controllers\KodeIsianController;
@@ -273,16 +270,12 @@ Route::prefix('lembaga/{lembaga}/anggota')->name('lembaga.anggota.')->controller
 Route::resource('lembaga', LembagaController::class)->parameters(['lembaga' => 'lembaga']);
 
 /* ------------------------------------- Buku Administrasi Desa (Permendagri 47/2016) */
-Route::get('buku-administrasi', [BukuAdministrasiController::class, 'index'])->name('buku-administrasi.index');
-Route::get('buku-administrasi/{buku}', [BukuAdministrasiController::class, 'show'])->name('buku-administrasi.show');
-Route::get('buku-administrasi/{buku}/ekspor/{format}', [BukuAdministrasiController::class, 'ekspor'])
-    ->whereIn('format', ['excel', 'pdf'])->name('buku-administrasi.ekspor');
-Route::resource('administrasi/inventaris', InventarisDesaController::class)->except('show')
+// Buku Inventaris Desa (semua golongan aset termasuk Tanah Kas Desa) + rekap & kartu PDF
+Route::get('administrasi/inventaris/rekap', [InventarisDesaController::class, 'rekap'])->name('inventaris.rekap');
+Route::get('administrasi/inventaris/rekap/pdf', [InventarisDesaController::class, 'rekapPdf'])->name('inventaris.rekap.pdf');
+Route::get('administrasi/inventaris/{inventaris}/pdf', [InventarisDesaController::class, 'pdf'])->whereNumber('inventaris')->name('inventaris.pdf');
+Route::resource('administrasi/inventaris', InventarisDesaController::class)
     ->parameters(['inventaris' => 'inventaris'])->names('inventaris');
-Route::resource('administrasi/tanah', TanahDesaController::class)->except('show')
-    ->parameters(['tanah' => 'tanah'])->names('tanah-desa');
-Route::resource('administrasi/agenda-surat', AgendaSuratController::class)->except('show')
-    ->parameters(['agenda-surat' => 'agenda'])->names('agenda-surat');
 
 /* ------------------------------------- Kesehatan: balita (stunting/gizi) & ibu hamil */
 Route::get('kesehatan', [KesehatanController::class, 'index'])->name('kesehatan.index');

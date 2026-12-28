@@ -1,0 +1,30 @@
+/* Smart Desa — inventaris.css · Inventaris & Kekayaan Desa (admin). */
+
+/* Detail aset */
+.inv-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.inv-head__icon { width: 56px; height: 56px; border-radius: var(--sd-radius); display: grid; place-items: center; font-size: 1.6rem; flex: none; }
+.inv-head__meta h2 { font-size: 1.2rem; margin: 0 0 .2rem; color: var(--sd-heading); }
+.inv-head__meta p { margin: 0; color: var(--sd-text-muted); font-size: .85rem; }
+.inv-nilai { margin-left: auto; text-align: right; }
+.inv-nilai small { display: block; color: var(--sd-text-muted); font-size: .74rem; }
+.inv-nilai strong { font-size: 1.25rem; color: var(--sd-heading); }
+.inv-dl { display: grid; grid-template-columns: minmax(130px, 38%) 1fr; gap: .55rem 1rem; margin: 0; font-size: .88rem; }
+.inv-dl dt { color: var(--sd-text-muted); font-weight: 400; }
+.inv-dl dd { margin: 0; color: var(--sd-text); word-break: break-word; }
+.inv-flag { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; }
+.inv-flag.is-ada { color: #2b8a3e; }
+.inv-flag.is-tidak { color: var(--sd-text-muted); }
+.inv-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: .85rem; }
+.inv-timeline li { display: flex; gap: .75rem; font-size: .86rem; }
+.inv-timeline i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: .9rem; }
+.inv-timeline small { display: block; color: var(--sd-text-muted); }
+
+/* Rekap */
+.inv-rekap th, .inv-rekap td { white-space: nowrap; }
+.inv-rekap .inv-gol-cell { display: flex; align-items: center; gap: .6rem; white-space: normal; min-width: 200px; }
+.inv-rekap .inv-gol-cell span.ikon { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+.inv-rekap tfoot td { background: #eef6f1; font-weight: 700; }
+.inv-plus { color: #2b8a3e; }
+.inv-minus { color: #c92a2a; }
+.inv-bar { height: 8px; border-radius: 999px; background: #e9ecef; overflow: hidden; min-width: 80px; }
+.inv-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--sd-primary); }

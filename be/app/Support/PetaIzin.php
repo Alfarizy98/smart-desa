@@ -45,7 +45,7 @@ class PetaIzin
         'identitas-desa' => 'wilayah', 'wilayah' => 'wilayah',
         'pemerintah-desa' => 'pemdes', 'jabatan' => 'pemdes', 'sotk' => 'pemdes',
         'lembaga' => 'lembaga',
-        'buku-administrasi' => 'buku_administrasi', 'inventaris' => 'buku_administrasi', 'tanah-desa' => 'buku_administrasi', 'agenda-surat' => 'buku_administrasi',
+        'inventaris' => 'buku_administrasi',
         'kesehatan' => 'kesehatan',
         'keuangan' => 'keuangan',
         'bantuan' => 'bantuan',
@@ -94,8 +94,6 @@ class PetaIzin
         'lembaga.anggota.update' => 'ubah',
         'lembaga.anggota.destroy' => 'ubah',
         'pembangunan.dokumentasi.store' => 'ubah',
-        // ekspor/cetak buku administrasi = melihat
-        'buku-administrasi.ekspor' => 'lihat',
         'pembangunan.dokumentasi.destroy' => 'ubah',
         // rincian anggaran & realisasi = mengubah isi APBDes; penerima = mengubah isi program
         'keuangan.anggaran.store' => 'ubah', 'keuangan.anggaran.update' => 'ubah', 'keuangan.anggaran.destroy' => 'ubah',

@@ -26,7 +26,6 @@
           <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('keuangan.show', $apbdes) }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-left"></i> Rincian APBDes</a>
             @can('buku_administrasi.lihat')
-              <a href="{{ route('buku-administrasi.show', ['buku' => 'kas-umum', 'tahun' => $apbdes->tahun]) }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-printer"></i> Buku Kas Umum</a>
             @endcan
             @if ($bisaCatat)
               <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#catatModal"><i class="bi bi-plus-lg"></i> Catat Transaksi</button>

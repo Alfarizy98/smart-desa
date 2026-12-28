@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
             PembangunanSeeder::class, // setelah identitas desa & wilayah
             PetaSeeder::class,
             LembagaSeeder::class, // setelah penduduk
-            BukuAdministrasiSeeder::class,
+            InventarisDesaSeeder::class,
             KesehatanSeeder::class, // setelah penduduk & lembaga (posyandu)
             KeuanganSeeder::class,
             BantuanSeeder::class, // setelah penduduk & keluarga

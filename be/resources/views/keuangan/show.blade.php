@@ -43,7 +43,6 @@
             <a href="{{ route('keuangan.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-left"></i> Kembali</a>
             <a href="{{ route('keuangan.realisasi.index', $apbdes) }}" class="btn btn-soft d-inline-flex align-items-center gap-2"><i class="bi bi-receipt"></i> Realisasi <span class="badge text-bg-light">{{ $jumlahTransaksi }}</span></a>
             @can('buku_administrasi.lihat')
-              <a href="{{ route('buku-administrasi.show', ['buku' => 'apbdes', 'tahun' => $apbdes->tahun]) }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-printer"></i> Buku APBDes</a>
             @endcan
             @if ($apbdes->terbit)
               <a href="{{ route('web.keuangan', ['tahun' => $apbdes->tahun]) }}" target="_blank" rel="noopener" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-box-arrow-up-right"></i> Lihat di Web</a>

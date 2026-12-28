@@ -31,14 +31,14 @@
           <div class="form-layout">
             <nav class="form-nav" aria-label="Navigasi bagian form">
               <div class="form-nav__title">Bagian</div>
-              <a href="#sec-program" data-nav class="active"><i class="bi bi-gift"></i> Program</a>
+              <a href="#sec-program" data-nav class="active"><i class="bi bi-box2-heart"></i> Program</a>
               <a href="#sec-periode" data-nav><i class="bi bi-calendar-range"></i> Nilai &amp; Periode</a>
             </nav>
 
             <div>
               <section class="card form-section mb-3" id="sec-program">
                 <div class="card-header">
-                  <span class="form-section__icon tint-green"><i class="bi bi-gift"></i></span>
+                  <span class="form-section__icon tint-green"><i class="bi bi-box2-heart"></i></span>
                   <div class="form-section__meta"><strong>Program</strong><small>Nama, sasaran, asal dana, dan bentuk bantuan</small></div>
                 </div>
                 <div class="card-body">

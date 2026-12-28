@@ -2,13 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\AgendaSurat;
 use App\Models\InventarisDesa;
-use App\Models\TanahDesa;
 use Illuminate\Database\Seeder;
 
-/** Contoh isi buku administrasi yang tidak punya sumber modul lain: inventaris, tanah, agenda surat. */
-class BukuAdministrasiSeeder extends Seeder
+/** Contoh isi Buku Inventaris Desa: barang, bangunan, dan tanah kas desa. */
+class InventarisDesaSeeder extends Seeder
 {
     public function run(): void
     {
@@ -37,38 +35,18 @@ class BukuAdministrasiSeeder extends Seeder
             ]);
         }
 
-        if (! TanahDesa::exists()) {
+        if (! InventarisDesa::where('golongan', InventarisDesa::TANAH)->exists()) {
             foreach ([
-                [TanahDesa::KAS_DESA, 'Pemerintah Desa', 'Hak Pakai', '12.04.03.2001.00045', 12500, 'S-III', 'Asli Milik Desa', 'Sawah', true, true, 'Blok Sawah Lebak, Dusun Mawar'],
-                [TanahDesa::KAS_DESA, 'Pemerintah Desa', 'Hak Pakai', '12.04.03.2001.00046', 1850, null, 'Pembelian', 'Perkantoran', true, true, 'Kompleks Kantor Desa'],
-                [TanahDesa::KAS_DESA, 'Pemerintah Desa', 'Belum Bersertifikat', null, 4200, 'D-II', 'Hibah', 'Tegalan/Ladang', false, false, 'Dusun Kenanga'],
-                [TanahDesa::DI_DESA, 'Masjid Jami Nurul Huda (Wakaf)', 'Hak Milik', '12.04.03.2001.01120', 950, null, null, 'Fasilitas Umum', false, false, 'Dusun Melati'],
-                [TanahDesa::DI_DESA, 'Koperasi Tani Makmur', 'Hak Guna Bangunan', '12.04.03.2001.00502', 600, null, null, 'Perdagangan/Jasa', false, false, 'Jl. Poros Desa'],
-            ] as [$kat, $pemilik, $hak, $sert, $luas, $kelas, $asal, $guna, $patok, $papan, $lokasi]) {
-                TanahDesa::create([
-                    'kategori' => $kat, 'pemilik' => $pemilik, 'status_hak' => $hak, 'nomor_sertifikat' => $sert, 'luas' => $luas,
-                    'kelas' => $kelas, 'asal_perolehan' => $asal, 'tanggal_perolehan' => $asal ? now()->subYears(12)->startOfYear() : null,
-                    'penggunaan' => $guna, 'patok_batas' => $patok, 'papan_nama' => $papan, 'lokasi' => $lokasi,
-                ]);
-            }
-        }
-
-        if (! AgendaSurat::exists()) {
-            $data = [
-                ['Masuk', 40, '005/412/Kec', 'Camat', 'Undangan Rapat Koordinasi Musrenbang Kecamatan', 'Sekdes — hadir bersama Kasi Kesra'],
-                ['Masuk', 25, '440/118/PKM', 'Kepala Puskesmas', 'Jadwal Bulan Penimbangan Balita (Februari & Agustus)', 'Kasi Kesra — koordinasi posyandu'],
-                ['Masuk', 9, '140/77/DPMD', 'Kepala Dinas PMD Kabupaten', 'Permintaan Laporan Realisasi Dana Desa Tahap I', 'Kaur Keuangan — segera'],
-                ['Keluar', 33, '005/021/DS', 'Ketua RT/RW se-Desa', 'Undangan Musyawarah Dusun', null],
-                ['Keluar', 18, '440/030/DS', 'Kepala Puskesmas', 'Laporan Hasil Penimbangan Balita', null],
-                ['Keluar', 4, '140/041/DS', 'Camat', 'Laporan Bulanan Administrasi Kependudukan', null],
-            ];
-            foreach ($data as [$jenis, $hariLalu, $no, $pihak, $perihal, $disposisi]) {
-                $tgl = now()->subDays($hariLalu);
-                AgendaSurat::create([
-                    'jenis' => $jenis, 'tahun' => $tgl->year, 'nomor_agenda' => AgendaSurat::nomorBerikutnya($jenis, $tgl->year),
-                    'tanggal' => $tgl, 'nomor_surat' => $no, 'tanggal_surat' => $tgl->copy()->subDays($jenis === 'Masuk' ? 2 : 0),
-                    'pihak' => $pihak, 'perihal' => $perihal, 'disposisi' => $disposisi,
-                    'keterangan' => $jenis === 'Keluar' ? 'Diantar langsung, diterima staf TU' : null,
+                ['Tanah Kas Desa — Sawah Bengkok', 'Hak Pakai', '12.04.03.2001.00045', 12500, 'S-III', 'Asli Milik Desa', 0, 'Sawah', true, true, 'Blok Sawah Lebak, Dusun Mawar'],
+                ['Tanah Kantor Desa', 'Hak Pakai', '12.04.03.2001.00046', 1850, null, 'Dibeli Sendiri', 370000000, 'Perkantoran', true, true, 'Kompleks Kantor Desa'],
+                ['Tanah Kas Desa — Tegalan', 'Belum Bersertifikat', null, 4200, 'D-II', 'Sumbangan/Hibah', 84000000, 'Tegalan/Ladang', false, false, 'Dusun Kenanga'],
+            ] as [$nama, $hak, $sert, $luas, $kelas, $asal, $harga, $guna, $patok, $papan, $lokasi]) {
+                $tgl = now()->subYears(12)->startOfYear();
+                InventarisDesa::create([
+                    'kode_barang' => InventarisDesa::kodeBerikutnya($tgl->year), 'nama_barang' => $nama, 'golongan' => InventarisDesa::TANAH,
+                    'jumlah' => 1, 'satuan' => 'Bidang', 'tahun_perolehan' => $tgl->year, 'asal' => $asal, 'harga' => $harga, 'kondisi' => 'Baik',
+                    'lokasi' => $lokasi, 'luas' => $luas, 'status_hak' => $hak, 'nomor_sertifikat' => $sert, 'kelas' => $kelas,
+                    'penggunaan' => $guna, 'tanggal_perolehan' => $tgl, 'patok_batas' => $patok, 'papan_nama' => $papan,
                 ]);
             }
         }

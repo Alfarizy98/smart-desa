@@ -57,7 +57,7 @@ class HakAkses extends Model
             'statistik' => 'Statistik (Indeks Desa)',
         ],
         'Administrasi & Kesehatan' => [
-            'buku_administrasi' => 'Buku Administrasi Desa (Inventaris, Tanah & Agenda Surat)',
+            'buku_administrasi' => 'Buku Inventaris Desa (aset & tanah kas desa)',
             'kesehatan' => 'Kesehatan (Balita/Stunting & Ibu Hamil)',
         ],
         'Keuangan & Bantuan Sosial' => [

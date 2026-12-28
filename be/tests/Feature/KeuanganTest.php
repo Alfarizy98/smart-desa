@@ -134,22 +134,11 @@ class KeuanganTest extends TestCase
         $this->assertSame(0, KeuanganRealisasi::milik($baru)->count());
     }
 
-    public function test_buku_keuangan_dan_publikasi(): void
+    public function test_publikasi_apbdes(): void
     {
         $this->seed(KeuanganSeeder::class);
         $a = KeuanganApbdes::firstOrFail();
         $this->assertTrue(KeuanganRealisasi::milik($a)->exists());
-
-        $this->get(route('buku-administrasi.index'))->assertOk()->assertSee('Buku Kas Umum')->assertSee('Administrasi Keuangan');
-        $this->get(route('buku-administrasi.show', ['buku' => 'apbdes', 'tahun' => $a->tahun, 'per_page' => 100]))->assertOk()
-            ->assertSee('JUMLAH PENDAPATAN')->assertSee('SURPLUS / (DEFISIT)')->assertSee('Penyertaan Modal BUMDes');
-        $this->get(route('buku-administrasi.show', ['buku' => 'kas-umum', 'tahun' => $a->tahun, 'bulan' => 3]))->assertOk()->assertSee('Saldo awal bulan');
-        $this->get(route('buku-administrasi.ekspor', ['buku' => 'apbdes', 'format' => 'pdf', 'tahun' => $a->tahun]))->assertOk()->assertHeader('content-type', 'application/pdf');
-        $this->get(route('buku-administrasi.ekspor', ['buku' => 'kas-umum', 'format' => 'excel', 'tahun' => $a->tahun]))->assertOk();
-
-        // saldo akhir Buku Kas Umum = sisa kas realisasi
-        $data = \App\Support\BukuAdministrasi::data('kas-umum', $a->tahun);
-        $this->assertSame(number_format($a->ringkasan()['silpa']['realisasi'], 0, ',', '.'), end($data['baris'])[7]);
 
         // publik: hanya APBDes terbit; section beranda memakai data modul
         $this->get(route('web.keuangan'))->assertOk()->assertSee('Transparansi APBDes '.$a->tahun)->assertSee('Pembangunan Jalan Usaha Tani Dusun I');
