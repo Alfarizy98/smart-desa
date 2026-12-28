@@ -129,8 +129,12 @@ class WebMenu extends Model
     /** Navbar publik: semua menu utama aktif + submenu aktif (tetap tampil walau belum punya submenu). */
     public static function navbar(): Collection
     {
-        return static::whereNull('induk_id')->where('status', 'Aktif')
-            ->with(['anak' => fn ($q) => $q->where('status', 'Aktif')])
+        // Menu ke halaman yang dimatikan di Pengaturan Web ikut disembunyikan (hindari tautan 404)
+        $mati = PengaturanWeb::ambil()->tampil_kesehatan ? [] : [self::KESEHATAN];
+        $aktif = fn ($q) => $q->where('status', 'Aktif')->whereNotIn('tipe_tautan', $mati);
+
+        return static::whereNull('induk_id')->where($aktif)
+            ->with(['anak' => $aktif])
             ->orderBy('urutan')->orderBy('id')->get();
     }
 

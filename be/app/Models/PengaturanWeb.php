@@ -21,6 +21,7 @@ class PengaturanWeb extends Model
         'tampil_aparatur' => 'boolean',
         'tampil_statistik' => 'boolean',
         'tampil_peta' => 'boolean',
+        'tampil_kesehatan' => 'boolean',
     ];
 
     public const PER_HALAMAN = [6, 9, 12, 15];
@@ -37,6 +38,7 @@ class PengaturanWeb extends Model
         'tampil_aparatur' => true,
         'tampil_statistik' => true,
         'tampil_peta' => true,
+        'tampil_kesehatan' => true,
     ];
 
     protected static function booted(): void

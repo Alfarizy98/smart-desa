@@ -18,6 +18,7 @@ class PengaturanWebRequest extends FormRequest
         $this->merge([
             'tampil_statistik' => $this->boolean('tampil_statistik'),
             'tampil_peta' => $this->boolean('tampil_peta'),
+            'tampil_kesehatan' => $this->boolean('tampil_kesehatan'),
             'hapus_gambar_hero' => $this->boolean('hapus_gambar_hero'),
         ]);
     }
@@ -38,6 +39,7 @@ class PengaturanWebRequest extends FormRequest
             'artikel_per_halaman' => ['required', 'integer', Rule::in(PengaturanWeb::PER_HALAMAN)],
             'tampil_statistik' => ['boolean'],
             'tampil_peta' => ['boolean'],
+            'tampil_kesehatan' => ['boolean'],
             'facebook' => $url,
             'instagram' => $url,
             'youtube' => $url,

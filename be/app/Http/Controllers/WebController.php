@@ -228,6 +228,8 @@ class WebController extends Controller
      */
     public function kesehatan(): View
     {
+        abort_unless(PengaturanWeb::ambil()->tampil_kesehatan, 404);
+
         $s = StatistikKesehatan::hitung();
 
         return view('web.kesehatan', [

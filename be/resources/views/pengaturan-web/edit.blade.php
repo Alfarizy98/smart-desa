@@ -122,7 +122,7 @@
                     </div>
                     <div class="col-12">
                       <label class="form-label d-block">Bagian yang Ditampilkan</label>
-                      @foreach (['tampil_statistik' => 'Ringkasan statistik penduduk di section Serba Serbi Desa', 'tampil_peta' => 'Peta lokasi kantor desa di footer (dari koordinat Identitas Desa)'] as $f => $label)
+                      @foreach (['tampil_statistik' => 'Ringkasan statistik penduduk di section Serba Serbi Desa', 'tampil_peta' => 'Peta lokasi kantor desa di footer (dari koordinat Identitas Desa)', 'tampil_kesehatan' => 'Halaman Data Kesehatan (/kesehatan) — angka agregat stunting & posyandu, tanpa identitas'] as $f => $label)
                         <div class="form-check form-switch">
                           <input class="form-check-input" type="checkbox" role="switch" id="fm_{{ $f }}" name="{{ $f }}" value="1" @checked($cek($f)) />
                           <label class="form-check-label" for="fm_{{ $f }}">{{ $label }}</label>

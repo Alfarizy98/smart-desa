@@ -6,6 +6,7 @@ use App\Models\KesehatanPengukuran;
 use App\Models\Lembaga;
 use App\Models\LembagaAnggota;
 use App\Models\Penduduk;
+use App\Models\PengaturanWeb;
 use App\Models\WebMenu;
 use App\Services\KesehatanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -61,5 +62,18 @@ class WebDataDesaTest extends TestCase
             $this->assertDatabaseHas('web_menu', ['judul' => $tipe, 'target' => $target]);
         }
         $this->get(route('web.keuangan'))->assertOk();
+    }
+
+    public function test_halaman_kesehatan_bisa_dimatikan(): void
+    {
+        WebMenu::create(['judul' => 'Data Kesehatan', 'tipe_tautan' => WebMenu::KESEHATAN, 'target' => '/kesehatan', 'status' => 'Aktif', 'urutan' => 99]);
+        $this->get(route('web.beranda'))->assertOk()->assertSee('Data Kesehatan');
+
+        $web = PengaturanWeb::query()->first() ?? new PengaturanWeb(PengaturanWeb::STANDAR);
+        $web->fill(['tampil_kesehatan' => false])->save();
+
+        $this->get(route('web.kesehatan'))->assertNotFound();
+        $this->get(route('web.beranda'))->assertOk()->assertDontSee('Data Kesehatan');   // menu ikut tersembunyi
+        $this->get(route('kesehatan.index'))->assertOk()->assertSee('Tidak Tampil di Web');
     }
 }
