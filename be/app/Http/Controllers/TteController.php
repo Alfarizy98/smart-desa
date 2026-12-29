@@ -12,39 +12,39 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Tanda Tangan Elektronik surat: PIN TTE per pejabat & NIK BSrE (tab TTE di Pengaturan Umum Surat),
+ * Tanda Tangan Elektronik surat: passphrase TTE per pejabat & NIK BSrE (tab TTE di Pengaturan Umum Surat),
  * menandatangani surat dan mencabut TTE (halaman detail Arsip Layanan).
  */
 class TteController extends Controller
 {
-    /** Atur / ganti PIN TTE pejabat. Mengganti PIN wajib menyebut PIN lama. */
+    /** Atur / ganti passphrase TTE pejabat. Mengganti wajib menyebut yang lama. */
     public function pin(Request $request, PemerintahDesa $pemerintahDesa): RedirectResponse
     {
         $this->pastikanPenandatangan($pemerintahDesa);
         $atur = TtePejabat::untuk($pemerintahDesa);
         $baru = ! $atur->punyaPin();
         $request->validate([
-            'pin_lama' => [Rule::requiredIf($atur->punyaPin()), 'nullable', 'string'],
-            'pin' => ['required', 'digits:6', 'confirmed', 'not_in:000000,111111,123456,654321,121212'],
+            'passphrase_lama' => [Rule::requiredIf($atur->punyaPin()), 'nullable', 'string', 'max:64'],
+            'passphrase_tte' => ['required', 'string', 'regex:'.TtePejabat::POLA, 'confirmed', 'different:passphrase_lama'],
         ], [
-            'pin.digits' => 'PIN TTE harus 6 digit angka.',
-            'pin.confirmed' => 'Konfirmasi PIN tidak sama.',
-            'pin.not_in' => 'PIN terlalu mudah ditebak. Gunakan kombinasi lain.',
-            'pin_lama.required' => 'Masukkan PIN lama untuk mengganti PIN.',
-        ], ['pin' => 'PIN baru', 'pin_lama' => 'PIN lama']);
+            'passphrase_tte.regex' => 'Passphrase harus '.TtePejabat::SYARAT,
+            'passphrase_tte.confirmed' => 'Konfirmasi passphrase tidak sama.',
+            'passphrase_tte.different' => 'Passphrase baru harus berbeda dari yang lama.',
+            'passphrase_lama.required' => 'Masukkan passphrase lama untuk menggantinya.',
+        ], ['passphrase_tte' => 'passphrase baru', 'passphrase_lama' => 'passphrase lama']);
 
         if ($atur->punyaPin()) {
             if ($atur->terkunci()) {
-                return back()->with('gagal', 'PIN TTE pejabat ini sedang terkunci. Coba lagi '.$atur->terkunci_sampai->diffForHumans().'.');
+                return back()->with('gagal', 'Passphrase TTE pejabat ini sedang terkunci. Coba lagi '.$atur->terkunci_sampai->diffForHumans().'.');
             }
-            if (! $atur->cocokPin((string) $request->input('pin_lama'))) {
-                return back()->withErrors(['pin_lama' => 'PIN lama salah.'])->withInput($request->only('bagian', '_pin_untuk'));
+            if (! $atur->cocokPin((string) $request->input('passphrase_lama'))) {
+                return back()->withErrors(['passphrase_lama' => 'Passphrase lama salah.'])->withInput($request->only('bagian', '_pin_untuk'));
             }
         }
-        $this->simpanAman(fn () => $atur->aturPin($request->input('pin')), 'PIN TTE');
+        $this->simpanAman(fn () => $atur->aturPin($request->input('passphrase_tte')), 'passphrase TTE');
 
         return redirect()->route('pengaturan-surat.edit', ['tab' => 'tte'])
-            ->with('sukses', "PIN TTE {$pemerintahDesa->nama_lengkap} berhasil ".($baru ? 'dibuat' : 'diganti').'.');
+            ->with('sukses', "Passphrase TTE {$pemerintahDesa->nama_lengkap} berhasil ".($baru ? 'dibuat' : 'diganti').'.');
     }
 
     /** Daftarkan / nonaktifkan TTE BSrE pejabat (NIK sesuai sertifikat elektronik BSrE). */
@@ -70,12 +70,12 @@ class TteController extends Controller
     {
         $data = $request->validate([
             'jenis' => ['required', Rule::in(array_keys(TteDokumen::JENIS))],
-            'pin' => ['required', 'digits:6'],
+            'passphrase_tte' => ['required', 'string', 'max:64'],
             'passphrase' => ['exclude_unless:jenis,'.TteDokumen::BSRE, 'required', 'string', 'max:255'],
-        ], ['pin.digits' => 'PIN TTE harus 6 digit angka.', 'passphrase.required' => 'Passphrase sertifikat BSrE wajib diisi.'],
-            ['pin' => 'PIN TTE', 'jenis' => 'jenis TTE']);
+        ], ['passphrase_tte.required' => 'Masukkan passphrase TTE.', 'passphrase.required' => 'Passphrase sertifikat BSrE wajib diisi.'],
+            ['passphrase_tte' => 'passphrase TTE', 'jenis' => 'jenis TTE']);
 
-        $dok = $this->simpanAman(fn () => $tte->tandatangani($surat, $data['jenis'], $data['pin'], $data['passphrase'] ?? null, $request->user()?->id), 'tanda tangan elektronik');
+        $dok = $this->simpanAman(fn () => $tte->tandatangani($surat, $data['jenis'], $data['passphrase_tte'], $data['passphrase'] ?? null, $request->user()?->id), 'tanda tangan elektronik');
 
         return redirect()->route('surat.show', $surat)
             ->with('sukses', "Surat {$surat->no_surat} ditandatangani secara elektronik ({$dok->kode}). PDF bertanda tangan + QR verifikasi siap diunduh.");
@@ -90,7 +90,7 @@ class TteController extends Controller
         return back()->with('sukses', "TTE {$tteDokumen->kode} dicabut. Halaman verifikasi kini menampilkan status DICABUT.");
     }
 
-    /** PIN & BSrE hanya untuk penanda tangan surat: Kepala Desa dan Sekretaris Desa. */
+    /** Passphrase & BSrE hanya untuk penanda tangan surat: Kepala Desa dan Sekretaris Desa. */
     private function pastikanPenandatangan(PemerintahDesa $p): void
     {
         abort_unless(TteService::penandatangan()->contains('id', $p->id), 404);

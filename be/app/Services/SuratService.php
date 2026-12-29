@@ -122,14 +122,14 @@ class SuratService
      */
     public function pdfTersedia(Surat $surat): bool
     {
-        return ($surat->file_pdf && Storage::disk('public')->exists($surat->file_pdf)) || filled($surat->isi_html);
+        return ($surat->file_pdf && Storage::disk(Surat::DISK)->exists($surat->file_pdf)) || filled($surat->isi_html);
     }
 
     public function kirimPdf(Surat $surat, string $nama, bool $inline): Response
     {
         $kepala = ['Cache-Control' => 'private, no-store'];
-        if ($surat->file_pdf && Storage::disk('public')->exists($surat->file_pdf)) {
-            $path = Storage::disk('public')->path($surat->file_pdf);
+        if ($surat->file_pdf && Storage::disk(Surat::DISK)->exists($surat->file_pdf)) {
+            $path = Storage::disk(Surat::DISK)->path($surat->file_pdf);
 
             return $inline
                 ? response()->file($path, $kepala + ['Content-Type' => 'application/pdf', 'Content-Disposition' => "inline; filename=\"{$nama}\""])
@@ -170,7 +170,7 @@ class SuratService
             throw ValidationException::withMessages(['file_pdf' => 'Surat ini sudah ditandatangani elektronik. Cabut TTE-nya dulu sebelum mengganti PDF.']);
         }
         $lama = $surat->file_pdf;
-        $baru = $request->file('file_pdf')->store('surat-pdf', 'public');
+        $baru = $request->file('file_pdf')->store('surat-pdf', Surat::DISK);
         try {
             $maju = false;
             $permohonan = DB::transaction(function () use ($surat, $baru, &$maju) {
@@ -184,11 +184,11 @@ class SuratService
                 return $p?->setRelation('surat', $surat);
             });
         } catch (Throwable $e) {
-            Storage::disk('public')->delete($baru);
+            Storage::disk(Surat::DISK)->delete($baru);
             throw $e;
         }
         if ($lama) {
-            Storage::disk('public')->delete($lama);
+            Storage::disk(Surat::DISK)->delete($lama);
         }
         if ($maju) {
             $this->beritahuTerbit($permohonan);

@@ -59,7 +59,7 @@
                             <button class="nav-link @if ($tab === 'tte') active @endif" id="tab-tte" data-bs-toggle="tab"
                                     data-bs-target="#pane-tte" type="button" role="tab" aria-controls="pane-tte"
                                     aria-selected="{{ $tab === 'tte' ? 'true' : 'false' }}">
-                                <i class="bi bi-qr-code me-1"></i> Tanda Tangan Elektronik
+                                <i class="bi bi-qr-code me-1"></i> Pengaturan TTE
                             </button>
                         </li>
                     </ul>

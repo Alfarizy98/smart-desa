@@ -35,6 +35,7 @@ class TteTest extends TestCase
         parent::setUp();
         Storage::fake('local');
         Storage::fake('public');
+        Storage::fake(Surat::DISK);
         $this->seed([ReferensiSeeder::class, IdentitasDesaSeeder::class, JenisSuratSeeder::class]);
 
         $jab = Jabatan::create(['urutan' => 1, 'nama' => 'Kepala Desa', 'kode' => PemerintahDesa::KODE_KADES, 'status' => 'Aktif']);
@@ -58,7 +59,7 @@ class TteTest extends TestCase
         $p->forceFill(['tte_aktif' => $aktif])->save();
     }
 
-    private function aturPin(string $pin = '482915'): TtePejabat
+    private function aturPin(string $pin = 'Rahasia#482915'): TtePejabat
     {
         $a = TtePejabat::untuk($this->kades);
         $a->aturPin($pin);
@@ -68,40 +69,60 @@ class TteTest extends TestCase
 
     private function tandatangani(array $data = []): \Illuminate\Testing\TestResponse
     {
-        return $this->post(route('surat.tte', $this->surat), $data + ['jenis' => 'web', 'pin' => '482915']);
+        return $this->post(route('surat.tte', $this->surat), $data + ['jenis' => 'web', 'passphrase_tte' => 'Rahasia#482915']);
     }
 
     public function test_atur_dan_ganti_pin_pejabat(): void
     {
         $this->get(route('pengaturan-surat.edit', ['tab' => 'tte']))->assertOk()->assertSee('Aktifkan TTE Web Desa')->assertSee('H. Sudirman, S.Sos')->assertSee('Belum diatur');
 
-        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['pin' => '123', 'pin_confirmation' => '123'])->assertSessionHasErrors('pin');
-        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['pin' => '123456', 'pin_confirmation' => '123456'])->assertSessionHasErrors('pin');
-        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['pin' => '482915', 'pin_confirmation' => '482915'])->assertSessionHas('sukses');
+        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['passphrase_tte' => '123', 'passphrase_tte_confirmation' => '123'])->assertSessionHasErrors('passphrase_tte');
+        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['passphrase_tte' => '123456', 'passphrase_tte_confirmation' => '123456'])->assertSessionHasErrors('passphrase_tte');
+        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['passphrase_tte' => 'Rahasia#482915', 'passphrase_tte_confirmation' => 'Rahasia#482915'])->assertSessionHas('sukses');
 
         $a = TtePejabat::untuk($this->kades);
         $this->assertTrue($a->punyaPin());
-        $this->assertNotSame('482915', $a->pin_hash);   // tersimpan sebagai hash
+        $this->assertNotSame('Rahasia#482915', $a->pin_hash);   // tersimpan sebagai hash
 
         // ganti PIN wajib PIN lama yang benar
-        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['pin' => '730264', 'pin_confirmation' => '730264'])->assertSessionHasErrors('pin_lama');
-        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['pin_lama' => '000001', 'pin' => '730264', 'pin_confirmation' => '730264'])->assertSessionHasErrors('pin_lama');
-        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['pin_lama' => '482915', 'pin' => '730264', 'pin_confirmation' => '730264'])->assertSessionHas('sukses');
-        $this->assertTrue($a->fresh()->cocokPin('730264'));
+        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['passphrase_tte' => 'Rahasia#730264', 'passphrase_tte_confirmation' => 'Rahasia#730264'])->assertSessionHasErrors('passphrase_lama');
+        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['passphrase_lama' => '000001', 'passphrase_tte' => 'Rahasia#730264', 'passphrase_tte_confirmation' => 'Rahasia#730264'])->assertSessionHasErrors('passphrase_lama');
+        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['passphrase_lama' => 'Rahasia#482915', 'passphrase_tte' => 'Rahasia#730264', 'passphrase_tte_confirmation' => 'Rahasia#730264'])->assertSessionHas('sukses');
+        $this->assertTrue($a->fresh()->cocokPin('Rahasia#730264'));
     }
 
     public function test_pin_dan_passphrase_tidak_tersimpan_di_session(): void
     {
-        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['pin' => '123', 'pin_confirmation' => '123', 'bagian' => 'tte'])
-            ->assertSessionHasErrors('pin');
+        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['passphrase_tte' => '123', 'passphrase_tte_confirmation' => '123', 'bagian' => 'tte'])
+            ->assertSessionHasErrors('passphrase_tte');
         $this->assertSame('tte', session()->getOldInput('bagian'));
-        $this->assertNull(session()->getOldInput('pin'));
-        $this->assertNull(session()->getOldInput('pin_confirmation'));
+        $this->assertNull(session()->getOldInput('passphrase_tte'));
+        $this->assertNull(session()->getOldInput('passphrase_tte_confirmation'));
 
-        $this->post(route('surat.tte', $this->surat), ['jenis' => 'ngawur', 'pin' => '482915', 'passphrase' => 'rahasia-bsre'])
+        $this->post(route('surat.tte', $this->surat), ['jenis' => 'ngawur', 'passphrase_tte' => 'Rahasia#482915', 'passphrase' => 'rahasia-bsre'])
             ->assertSessionHasErrors('jenis');
-        $this->assertNull(session()->getOldInput('pin'));
+        $this->assertNull(session()->getOldInput('passphrase_tte'));
         $this->assertNull(session()->getOldInput('passphrase'));
+    }
+
+    public function test_passphrase_harus_kombinasi_huruf_angka_karakter(): void
+    {
+        foreach (['482915', 'semuahuruf!', 'TanpaKarakter1', 'tanpabesar#1', 'Ab#1'] as $lemah) {
+            $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['passphrase_tte' => $lemah, 'passphrase_tte_confirmation' => $lemah])
+                ->assertSessionHasErrors('passphrase_tte');
+        }
+        $this->assertFalse(TtePejabat::untuk($this->kades)->punyaPin());
+    }
+
+    public function test_pin_lama_tidak_bisa_menandatangani_sebelum_diganti(): void
+    {
+        $this->aturPin('482913')->forceFill(['wajib_ganti' => true])->save();
+        $this->tandatangani(['passphrase_tte' => '482913'])->assertSessionHasErrors('passphrase_tte');
+        $this->assertSame(0, TteDokumen::count());
+
+        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['passphrase_lama' => '482913', 'passphrase_tte' => 'Baru#2026ok', 'passphrase_tte_confirmation' => 'Baru#2026ok'])
+            ->assertSessionHas('sukses');
+        $this->tandatangani(['passphrase_tte' => 'Baru#2026ok'])->assertSessionHas('sukses');
     }
 
     public function test_penanda_tangan_hanya_kades_dan_sekdes(): void
@@ -113,8 +134,8 @@ class TteTest extends TestCase
 
         $this->get(route('pengaturan-surat.edit', ['tab' => 'tte']))->assertOk()
             ->assertSee('H. Sudirman, S.Sos')->assertSee('Ujang Sekdes')->assertDontSee('Siti Kaur');
-        $this->put(route('pengaturan-surat.tte.pin', $sekdes), ['pin' => '482915', 'pin_confirmation' => '482915', 'bagian' => 'tte'])->assertSessionHas('sukses');
-        $this->put(route('pengaturan-surat.tte.pin', $kaur), ['pin' => '482915', 'pin_confirmation' => '482915'])->assertNotFound();
+        $this->put(route('pengaturan-surat.tte.pin', $sekdes), ['passphrase_tte' => 'Rahasia#482915', 'passphrase_tte_confirmation' => 'Rahasia#482915', 'bagian' => 'tte'])->assertSessionHas('sukses');
+        $this->put(route('pengaturan-surat.tte.pin', $kaur), ['passphrase_tte' => 'Rahasia#482915', 'passphrase_tte_confirmation' => 'Rahasia#482915'])->assertNotFound();
         $this->put(route('pengaturan-surat.tte.bsre', $kaur), ['bsre_aktif' => '0'])->assertNotFound();
 
         // surat yang penanda tangannya bukan Kades/Sekdes tidak bisa di-TTE meski orangnya ada di Pemerintah Desa
@@ -127,8 +148,8 @@ class TteTest extends TestCase
 
     public function test_surat_tanpa_pin_belum_bisa_ditandatangani(): void
     {
-        $this->get(route('surat.show', $this->surat))->assertOk()->assertSee('belum memiliki PIN TTE');
-        $this->tandatangani()->assertSessionHasErrors('pin');
+        $this->get(route('surat.show', $this->surat))->assertOk()->assertSee('belum memiliki passphrase TTE');
+        $this->tandatangani()->assertSessionHasErrors('passphrase_tte');
         $this->assertSame(0, TteDokumen::count());
     }
 
@@ -146,7 +167,7 @@ class TteTest extends TestCase
 
         $surat = $this->surat->fresh();
         $this->assertSame($tte->file_pdf, $surat->file_pdf);
-        $pdf = Storage::disk('public')->get($surat->file_pdf);
+        $pdf = Storage::disk(Surat::DISK)->get($surat->file_pdf);
         $this->assertStringStartsWith('%PDF', $pdf);
         $this->assertSame(hash('sha256', $pdf), $tte->hash_dokumen);
 
@@ -155,7 +176,7 @@ class TteTest extends TestCase
         $this->get(route('surat.show', $this->surat))->assertSee($tte->kode)->assertSee('PDF ber-TTE');
 
         // sudah ber-TTE: tidak bisa ditandatangani dua kali, PDF tidak bisa diganti unggahan
-        $this->tandatangani()->assertSessionHasErrors('pin');
+        $this->tandatangani()->assertSessionHasErrors('passphrase_tte');
         $this->post(route('surat.pdf.unggah', $this->surat), ['file_pdf' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')])
             ->assertSessionHasErrors('file_pdf');
     }
@@ -163,14 +184,14 @@ class TteTest extends TestCase
     public function test_pin_salah_dihitung_dan_dikunci(): void
     {
         $this->aturPin();
-        $this->tandatangani(['pin' => '111222'])->assertSessionHasErrors(['pin' => 'PIN salah. Sisa percobaan: 4.']);
+        $this->tandatangani(['passphrase_tte' => '111222'])->assertSessionHasErrors(['passphrase_tte' => 'Passphrase salah. Sisa percobaan: 4.']);
         foreach (range(1, 4) as $_) {
-            $this->tandatangani(['pin' => '111222']);
+            $this->tandatangani(['passphrase_tte' => '111222']);
         }
         $a = TtePejabat::untuk($this->kades);
         $this->assertTrue($a->terkunci());
         // PIN benar pun ditolak selama terkunci
-        $this->tandatangani()->assertSessionHasErrors('pin');
+        $this->tandatangani()->assertSessionHasErrors('passphrase_tte');
         $this->assertSame(0, TteDokumen::count());
 
         $this->travel(TtePejabat::MENIT_KUNCI + 1)->minutes();
@@ -208,7 +229,7 @@ class TteTest extends TestCase
             ->assertDontSee('3203010101900002')      // NIK tidak pernah tampil
             ->assertSee($tte->hash_dokumen);
 
-        $asli = Storage::disk('public')->get($tte->file_pdf);
+        $asli = Storage::disk(Surat::DISK)->get($tte->file_pdf);
         $this->post(route('web.verifikasi.cocokkan', $tte->kode), ['berkas' => UploadedFile::fake()->createWithContent('surat.pdf', $asli)])
             ->assertRedirect($tte->url_verifikasi)->assertSessionHas('hasil_cocok', true);
         $this->post(route('web.verifikasi.cocokkan', $tte->kode), ['berkas' => UploadedFile::fake()->createWithContent('surat.pdf', $asli.' ')])
@@ -292,7 +313,7 @@ class TteTest extends TestCase
             ->assertSessionHasErrors(['passphrase' => 'BSrE menolak penandatanganan: Passphrase anda salah.']);
         $this->assertSame(0, TteDokumen::count());
         $this->assertNull($this->surat->fresh()->file_pdf);
-        $this->assertSame([], Storage::disk('public')->allFiles('surat-pdf'));
+        $this->assertSame([], Storage::disk(Surat::DISK)->allFiles('surat-pdf'));
     }
 
     public function test_izin_tte_mengikuti_arsip_dan_pengaturan_surat(): void
@@ -302,7 +323,7 @@ class TteTest extends TestCase
         $this->actingAs($this->buatPengguna($lihat));
         $this->get(route('surat.show', $this->surat))->assertOk()->assertDontSee('data-bs-target="#tteModal"', false);
         $this->tandatangani()->assertForbidden();
-        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['pin' => '730264', 'pin_confirmation' => '730264'])->assertForbidden();
+        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['passphrase_tte' => 'Rahasia#730264', 'passphrase_tte_confirmation' => 'Rahasia#730264'])->assertForbidden();
 
         $operator = $this->buatPeran('Operator Arsip', ['surat_arsip' => ['lihat', 'ubah']]);
         $this->actingAs($this->buatPengguna($operator));
@@ -321,7 +342,7 @@ class TteTest extends TestCase
         $this->assertFalse(PengaturanSurat::ambil()->tte_aktif);
 
         $this->get(route('surat.show', $this->surat))->assertOk()->assertDontSee('Tanda Tangan Elektronik');
-        $this->tandatangani()->assertSessionHasErrors('pin');
+        $this->tandatangani()->assertSessionHasErrors('passphrase_tte');
         $this->assertSame(0, TteDokumen::count());
 
         $this->put(route('pengaturan-surat.update'), ['bagian' => 'tte', 'tte_aktif' => '1']);

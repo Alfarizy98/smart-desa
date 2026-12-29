@@ -1,4 +1,4 @@
-{{-- Tab Tanda Tangan Elektronik di Pengaturan Umum Surat --}}
+{{-- Tab Pengaturan TTE di Pengaturan Umum Surat --}}
 @php
   $maskNik = fn (?string $n) => $n ? substr($n, 0, 6).'••••••'.substr($n, -4) : '';
 @endphp
@@ -11,7 +11,7 @@
       <div class="form-check form-switch m-0">
         <input class="form-check-input" type="checkbox" role="switch" id="tteAktif" name="tte_aktif" value="1" @checked($pengaturan->tte_aktif) onchange="this.form.submit()" />
         <label class="form-check-label fw-semibold" for="tteAktif">Aktifkan TTE Web Desa</label>
-        <div class="form-hint mt-1">Surat dapat ditandatangani elektronik dari halaman Arsip Layanan: QR verifikasi + tanda tangan digital desa, wajib PIN TTE pejabat. Surat yang sudah ber-TTE tetap bisa diverifikasi meski fitur dinonaktifkan.</div>
+        <div class="form-hint mt-1">Surat dapat ditandatangani elektronik dari halaman Arsip Layanan: QR verifikasi + tanda tangan digital desa, wajib passphrase TTE pejabat. Surat yang sudah ber-TTE tetap bisa diverifikasi meski fitur dinonaktifkan.</div>
       </div>
       <span class="badge-soft {{ $pengaturan->tte_aktif ? 'is-active' : 'is-inactive' }}">{{ $pengaturan->tte_aktif ? 'Aktif' : 'Nonaktif' }}</span>
     </div>
@@ -22,10 +22,10 @@
     <h3 class="h6 fw-semibold m-0"><i class="bi bi-person-badge text-success me-1"></i> Pejabat Penanda Tangan</h3>
     <span class="small text-muted-2">{{ $jumlahTte }} surat ber-TTE sah · <a href="{{ route('web.verifikasi') }}" target="_blank" rel="noopener">Halaman verifikasi publik <i class="bi bi-box-arrow-up-right"></i></a></span>
   </div>
-  <p class="small text-muted-2">Penanda tangan TTE adalah <strong>Kepala Desa</strong> dan <strong>Sekretaris Desa</strong> yang sedang menjabat (sesuai data Pemerintah Desa). PIN TTE (6 digit) dimasukkan setiap kali menandatangani, untuk TTE Web Desa maupun BSrE. Pejabat yang memiliki sertifikat elektronik BSrE-BSSN dapat didaftarkan NIK-nya agar bisa memakai TTE tersertifikasi BSrE.</p>
+  <p class="small text-muted-2">Penanda tangan TTE adalah <strong>Kepala Desa</strong> dan <strong>Sekretaris Desa</strong> yang sedang menjabat (sesuai data Pemerintah Desa). Passphrase TTE dimasukkan setiap kali menandatangani, untuk TTE Web Desa maupun BSrE. Pejabat yang memiliki sertifikat elektronik BSrE-BSSN dapat didaftarkan NIK-nya agar bisa memakai TTE tersertifikasi BSrE.</p>
   <div class="table-wrap border rounded">
     <table class="table align-middle mb-0">
-      <thead><tr><th scope="col">Pejabat</th><th scope="col">PIN TTE</th><th scope="col">TTE BSrE</th><th scope="col" class="text-end">Aksi</th></tr></thead>
+      <thead><tr><th scope="col">Pejabat</th><th scope="col">Passphrase TTE</th><th scope="col">TTE BSrE</th><th scope="col" class="text-end">Aksi</th></tr></thead>
       <tbody>
         @forelse ($pejabat as $p)
           @php $a = $aturTte[$p->id] ?? null; @endphp
@@ -34,6 +34,8 @@
             <td>
               @if ($a?->terkunci())
                 <span class="badge-soft is-inactive"><i class="bi bi-lock-fill"></i> Terkunci</span><small class="d-block text-muted-2">s.d. {{ $a->terkunci_sampai->format('H:i') }}</small>
+              @elseif ($a?->wajib_ganti)
+                <span class="badge-soft is-pending">Wajib diganti</span><small class="d-block text-muted-2">masih PIN lama</small>
               @elseif ($a?->punyaPin())
                 <span class="badge-soft is-active"><i class="bi bi-check2"></i> Aktif</span><small class="d-block text-muted-2">diubah {{ $a->pin_diubah_pada?->translatedFormat('d M Y') }}</small>
               @else
@@ -50,7 +52,7 @@
             <td class="text-end text-nowrap">
               @can('surat_pengaturan.ubah')
                 <button type="button" class="btn btn-sm btn-soft" data-bs-toggle="modal" data-bs-target="#pinModal"
-                        data-action="{{ route('pengaturan-surat.tte.pin', $p) }}" data-nama="{{ $p->nama_lengkap }}" data-punya="{{ $a?->punyaPin() ? 1 : 0 }}"><i class="bi bi-key"></i> {{ $a?->punyaPin() ? 'Ganti PIN' : 'Atur PIN' }}</button>
+                        data-action="{{ route('pengaturan-surat.tte.pin', $p) }}" data-nama="{{ $p->nama_lengkap }}" data-punya="{{ $a?->punyaPin() ? 1 : 0 }}"><i class="bi bi-key"></i> {{ $a?->punyaPin() ? 'Ganti Passphrase' : 'Atur Passphrase' }}</button>
                 <button type="button" class="btn btn-sm btn-ghost" data-bs-toggle="modal" data-bs-target="#bsreModal"
                         data-action="{{ route('pengaturan-surat.tte.bsre', $p) }}" data-nama="{{ $p->nama_lengkap }}" data-nik="{{ $a?->bsre_nik ?? $p->nik }}" data-aktif="{{ $a?->bsre_aktif ? 1 : 0 }}"><i class="bi bi-patch-check"></i> BSrE</button>
               @endcan

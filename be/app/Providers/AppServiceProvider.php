@@ -33,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         // Form publik tanpa login: rem spam & tebak-tebakan. Batas per jam dibuat longgar
         // karena satu alamat IP bisa dipakai banyak warga (Wi-Fi balai desa, operator seluler).
         RateLimiter::for('layanan-publik', function (Request $request) {
-            $penuh = fn () => back()->withInput($request->except(['_token', 'lampiran', 'password', 'password_confirmation', 'pin', 'pin_lama', 'pin_confirmation', 'otp']))
+            $penuh = fn () => back()->withInput($request->except(['_token', 'lampiran', 'password', 'password_confirmation', 'pin', 'pin_lama', 'pin_confirmation', 'passphrase', 'passphrase_tte', 'passphrase_tte_confirmation', 'passphrase_lama', 'otp']))
                 ->with('gagal', 'Terlalu banyak percobaan. Tunggu beberapa menit, lalu coba lagi.');
 
             return [

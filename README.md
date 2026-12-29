@@ -230,8 +230,9 @@ Surat yang diterbitkan petugas langsung masuk arsip dan permohonannya menjadi *S
 menunggu tanda tangan. Warga mengunduh PDF yang dibuat dari isi surat; PDF unggahan (mis. bertanda
 tangan) opsional dan menggantikannya (`PermohonanSurat::bisaDiunduh`, `SuratService::kirimPdf`).
 Setelah diunduh, permohonan menjadi *Sudah Diambil*. Estimasi dan biaya diisi di Pengaturan Surat.
-Surat juga bisa ditandatangani secara elektronik (TTE Web Desa atau BSrE, dengan PIN per pejabat)
-dari halaman detail Arsip Layanan, dan keasliannya dicek publik di `/verifikasi-surat`.
+Surat juga bisa ditandatangani secara elektronik (TTE Web Desa atau BSrE, dengan passphrase per pejabat)
+dari halaman detail Arsip Layanan. PDF surat disimpan privat (`storage/app/private/surat-pdf`) dan hanya
+bisa dibuka pengguna yang berizin atau warga pemiliknya. Keasliannya dicek publik di `/verifikasi-surat`.
 
 ### Sisi petugas
 

@@ -101,7 +101,7 @@
                     @can('surat_pengaturan.ubah')<a href="{{ route('pengaturan-surat.edit', ['tab' => 'tte']) }}" class="btn btn-sm btn-soft"><i class="bi bi-gear"></i> Pengaturan TTE</a>@endcan
                   @endif
                 @else
-                  <p class="small text-muted-2 mb-3">Bubuhkan QR verifikasi ke PDF surat dan tandatangani atas nama <strong>{{ $pejabatTte->nama_lengkap }}</strong> dengan PIN TTE-nya{{ in_array('bsre', $jenisTte, true) ? (in_array('web', $jenisTte, true) ? ', atau dengan sertifikat BSrE' : ' dan sertifikat BSrE') : '' }}.</p>
+                  <p class="small text-muted-2 mb-3">Bubuhkan QR verifikasi ke PDF surat dan tandatangani atas nama <strong>{{ $pejabatTte->nama_lengkap }}</strong> dengan passphrase TTE-nya{{ in_array('bsre', $jenisTte, true) ? (in_array('web', $jenisTte, true) ? ', atau dengan sertifikat BSrE' : ' dan sertifikat BSrE') : '' }}.</p>
                   @can('surat_arsip.ubah')
                     <button type="button" class="btn btn-primary w-100 d-inline-flex align-items-center justify-content-center gap-2" data-bs-toggle="modal" data-bs-target="#tteModal"><i class="bi bi-pen"></i> Tanda Tangani Elektronik</button>
                   @endcan
@@ -143,19 +143,19 @@
               @if (in_array('web', $jenisTte, true))
                 <label class="border rounded p-2 d-flex gap-2 align-items-start">
                   <input class="form-check-input mt-1" type="radio" name="jenis" value="web" @checked($jenisLama === 'web') data-tte-jenis />
-                  <span><strong>TTE Web Desa</strong><small class="d-block text-muted-2">QR verifikasi + tanda tangan digital desa. Cukup PIN TTE.</small></span>
+                  <span><strong>TTE Web Desa</strong><small class="d-block text-muted-2">QR verifikasi + tanda tangan digital desa. Cukup passphrase TTE.</small></span>
                 </label>
               @endif
               @if (in_array('bsre', $jenisTte, true))
                 <label class="border rounded p-2 d-flex gap-2 align-items-start">
                   <input class="form-check-input mt-1" type="radio" name="jenis" value="bsre" @checked($jenisLama === 'bsre') data-tte-jenis />
-                  <span><strong>TTE Tersertifikasi BSrE</strong><small class="d-block text-muted-2">Sertifikat elektronik BSSN; perlu PIN TTE + passphrase BSrE.</small></span>
+                  <span><strong>TTE Tersertifikasi BSrE</strong><small class="d-block text-muted-2">Sertifikat elektronik BSSN; perlu passphrase TTE + passphrase BSrE.</small></span>
                 </label>
               @endif
             </div>
-            <label class="form-label req" for="ttePin">PIN TTE {{ $pejabatTte->nama_lengkap }}</label>
-            <input type="password" class="form-control mono @error('pin') is-invalid @enderror" id="ttePin" name="pin" inputmode="numeric" maxlength="6" autocomplete="off" required />
-            <x-ferr for="pin" />
+            <label class="form-label req" for="ttePin">Passphrase TTE {{ $pejabatTte->nama_lengkap }}</label>
+            <input type="password" class="form-control @error('passphrase_tte') is-invalid @enderror" id="ttePin" name="passphrase_tte" maxlength="64" autocomplete="off" required />
+            <x-ferr for="passphrase_tte" />
             <div class="mt-3" data-tte-passphrase @if($jenisLama !== 'bsre') hidden @endif>
               <label class="form-label req" for="ttePass">Passphrase sertifikat BSrE</label>
               <input type="password" class="form-control @error('passphrase') is-invalid @enderror" id="ttePass" name="passphrase" autocomplete="off" />
@@ -182,7 +182,7 @@
       m.querySelectorAll("[data-tte-jenis]").forEach(function (r) {
         r.addEventListener("change", function () { blok.hidden = m.querySelector("[data-tte-jenis]:checked").value !== "bsre"; });
       });
-      @if ($errors->hasAny(['pin', 'passphrase', 'jenis']))
+      @if ($errors->hasAny(['passphrase_tte', 'passphrase', 'jenis']))
         bootstrap.Modal.getOrCreateInstance(m).show();
       @endif
     });

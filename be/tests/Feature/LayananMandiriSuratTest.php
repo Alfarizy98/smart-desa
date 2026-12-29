@@ -341,8 +341,8 @@ class LayananMandiriSuratTest extends TestCase
             ->assertDontSee('Surat Orang Lain');
         // Arsip: surat terbit ber-PDF tanda tangan atas nama pemilik akun (juga yang dibuat di kantor)
         // atau yang diajukan akun ini untuk anggota KK. Surat anggota KK dari kantor / orang lain / tanpa PDF tidak.
-        Storage::fake('public');
-        Storage::disk('public')->put('surat-pdf/a.pdf', '%PDF-1.4 a');
+        Storage::fake('local');
+        Storage::disk('local')->put('surat-pdf/a.pdf', '%PDF-1.4 a');
         $arsip = fn (string $nama, ?int $pid, array $x = []) => Surat::create($x + ['nama_surat' => $nama, 'penduduk_id' => $pid, 'nama_pemohon' => 'X',
             'tanggal' => '2026-10-06', 'isi_html' => '<p>x</p>', 'status' => 'Selesai', 'file_pdf' => 'surat-pdf/a.pdf']);
         $isiSaja = $arsip('Surat Belum Ditandatangani', $this->warga->id, ['file_pdf' => null]);   // PDF dibuat dari isi surat
@@ -374,7 +374,7 @@ class LayananMandiriSuratTest extends TestCase
 
     public function test_unggah_surat_bertanda_tangan_lalu_warga_mengunduh(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $super = $this->buatPengguna(\App\Models\HakAkses::create(['nama' => 'Super Admin', 'status' => 'Aktif', 'inti' => true, 'izin' => []]));
         $surat = Surat::create(['nama_surat' => 'Keterangan Usaha', 'no_surat' => '470/1/2026', 'penduduk_id' => $this->warga->id, 'nama_pemohon' => 'Siti Aminah', 'tanggal' => now(), 'isi_html' => '<p>x</p>', 'status' => 'Selesai']);
         $p = PermohonanSurat::create(['warga_akun_id' => $this->akun->id, 'penduduk_id' => $this->warga->id, 'sumber' => 'Online', 'surat_id' => $surat->id, 'nama_surat' => 'Keterangan Usaha',

@@ -24,7 +24,7 @@ use Throwable;
  * Penandatanganan elektronik surat:
  *  - TTE Web Desa: PDF surat + QR verifikasi, hash SHA-256 berkas, catatan ditandatangani kunci ECDSA desa.
  *  - TTE BSrE: PDF yang sama dikirim ke esign-client BSrE (sertifikat pejabat, NIK + passphrase).
- * Keduanya wajib PIN TTE milik pejabat penanda tangan.
+ * Keduanya wajib passphrase TTE milik pejabat penanda tangan.
  */
 class TteService
 {
@@ -83,20 +83,21 @@ class TteService
             $this->aktif($surat) !== null => 'Surat ini sudah ditandatangani elektronik. Cabut TTE-nya dulu bila perlu ditandatangani ulang.',
             ! $surat->isi_html => 'Isi surat tidak tersimpan (hanya PDF unggahan), sehingga QR TTE tidak dapat dibubuhkan.',
             ! $pejabat => "Penanda tangan \"{$surat->penandatangan}\" bukan Kepala Desa/Sekretaris Desa yang sedang menjabat, sehingga surat ini tidak dapat di-TTE.",
-            $this->jenisTersedia($pejabat) === [] => "TTE Web Desa nonaktif dan {$pejabat->nama_lengkap} belum terdaftar TTE BSrE. Atur di Pengaturan Umum Surat → Tanda Tangan Elektronik.",
-            ! TtePejabat::untuk($pejabat)->punyaPin() => "{$pejabat->nama_lengkap} belum memiliki PIN TTE. Atur di Pengaturan Umum Surat → Tanda Tangan Elektronik.",
+            $this->jenisTersedia($pejabat) === [] => "TTE Web Desa nonaktif dan {$pejabat->nama_lengkap} belum terdaftar TTE BSrE. Atur di Pengaturan Umum Surat → Pengaturan TTE.",
+            ! TtePejabat::untuk($pejabat)->punyaPin() => "{$pejabat->nama_lengkap} belum memiliki passphrase TTE. Atur di Pengaturan Umum Surat → Pengaturan TTE.",
+            TtePejabat::untuk($pejabat)->wajib_ganti => "{$pejabat->nama_lengkap} masih memakai PIN lama. Ganti dengan passphrase di Pengaturan Umum Surat → Pengaturan TTE.",
             default => null,
         };
     }
 
     /**
-     * @throws ValidationException pesan untuk field pin/passphrase/jenis
+     * @throws ValidationException pesan untuk field passphrase_tte/passphrase/jenis
      */
-    public function tandatangani(Surat $surat, string $jenis, string $pin, ?string $passphrase, ?int $userId): TteDokumen
+    public function tandatangani(Surat $surat, string $jenis, string $passphraseTte, ?string $passphrase, ?int $userId): TteDokumen
     {
         $pejabat = $this->pejabatUntuk($surat);
         if ($kendala = $this->kendala($surat, $pejabat)) {
-            throw ValidationException::withMessages(['pin' => $kendala]);
+            throw ValidationException::withMessages(['passphrase_tte' => $kendala]);
         }
         $atur = TtePejabat::untuk($pejabat);
         if (! in_array($jenis, $this->jenisTersedia($pejabat), true)) {
@@ -105,13 +106,13 @@ class TteService
                 : "{$pejabat->nama_lengkap} belum terdaftar sebagai pengguna TTE BSrE, atau layanan BSrE belum dikonfigurasi."]);
         }
         if ($atur->terkunci()) {
-            throw ValidationException::withMessages(['pin' => 'PIN TTE terkunci karena salah berulang kali. Coba lagi '.$atur->terkunci_sampai->diffForHumans().'.']);
+            throw ValidationException::withMessages(['passphrase_tte' => 'Passphrase TTE terkunci karena salah berulang kali. Coba lagi '.$atur->terkunci_sampai->diffForHumans().'.']);
         }
-        if (! $atur->cocokPin($pin)) {
+        if (! $atur->cocokPin($passphraseTte)) {
             $pesan = $atur->terkunci()
-                ? 'PIN salah. PIN TTE dikunci '.TtePejabat::MENIT_KUNCI.' menit.'
-                : 'PIN salah. Sisa percobaan: '.$atur->sisaPercobaan().'.';
-            throw ValidationException::withMessages(['pin' => $pesan]);
+                ? 'Passphrase salah. Passphrase TTE dikunci '.TtePejabat::MENIT_KUNCI.' menit.'
+                : 'Passphrase salah. Sisa percobaan: '.$atur->sisaPercobaan().'.';
+            throw ValidationException::withMessages(['passphrase_tte' => $pesan]);
         }
 
         $tte = new TteDokumen([
@@ -140,7 +141,7 @@ class TteService
         }
 
         $berkas = 'surat-pdf/'.Str::random(40).'.pdf';
-        Storage::disk('public')->put($berkas, $pdf);
+        Storage::disk(Surat::DISK)->put($berkas, $pdf);
         $tte->file_pdf = $berkas;
         $lama = $surat->file_pdf;
 
@@ -150,7 +151,7 @@ class TteService
                 // Dua permintaan bersamaan sama-sama lolos kendala() → periksa ulang di bawah kunci
                 Surat::whereKey($surat->id)->lockForUpdate()->first();
                 if ($this->aktif($surat)) {
-                    throw ValidationException::withMessages(['pin' => 'Surat ini baru saja ditandatangani dari permintaan lain.']);
+                    throw ValidationException::withMessages(['passphrase_tte' => 'Surat ini baru saja ditandatangani dari permintaan lain.']);
                 }
                 $tte->save();
                 $surat->update(['file_pdf' => $berkas]);
@@ -163,11 +164,11 @@ class TteService
                 return $p?->setRelation('surat', $surat);
             });
         } catch (Throwable $e) {
-            Storage::disk('public')->delete($berkas);
+            Storage::disk(Surat::DISK)->delete($berkas);
             throw $e;
         }
         if ($lama && $lama !== $berkas && ! TteDokumen::where('file_pdf', $lama)->exists()) {
-            Storage::disk('public')->delete($lama);
+            Storage::disk(Surat::DISK)->delete($lama);
         }
         if ($maju) {
             $this->surat->beritahuTerbit($permohonan);

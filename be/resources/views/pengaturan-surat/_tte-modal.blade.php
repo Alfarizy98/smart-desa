@@ -1,4 +1,4 @@
-{{-- Modal PIN TTE & BSrE per pejabat (tab Tanda Tangan Elektronik di Pengaturan Umum Surat) --}}
+{{-- Modal passphrase TTE & BSrE per pejabat (tab Pengaturan TTE di Pengaturan Umum Surat) --}}
 <div class="modal fade" id="pinModal" tabindex="-1" aria-labelledby="pinModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <form class="modal-content" method="post" action="#" novalidate data-pin-form>
@@ -6,31 +6,32 @@
       <input type="hidden" name="bagian" value="tte" />
       <input type="hidden" name="_pin_untuk" value="" data-f="untuk" />
       <div class="modal-header">
-        <h5 class="modal-title" id="pinModalLabel"><i class="bi bi-key text-warning me-1"></i> PIN TTE <span data-f="nama"></span></h5>
+        <h5 class="modal-title" id="pinModalLabel"><i class="bi bi-key text-warning me-1"></i> Passphrase TTE <span data-f="nama"></span></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
       </div>
       <div class="modal-body">
-        <p class="small text-muted-2">PIN 6 digit ini dimasukkan setiap kali pejabat menandatangani surat. Salah {{ \App\Models\TtePejabat::MAKS_GAGAL }}× berturut-turut → terkunci {{ \App\Models\TtePejabat::MENIT_KUNCI }} menit. Jangan berikan PIN kepada operator.</p>
+        <p class="small text-muted-2">Passphrase ini dimasukkan setiap kali pejabat menandatangani surat. Salah {{ \App\Models\TtePejabat::MAKS_GAGAL }}× berturut-turut → terkunci {{ \App\Models\TtePejabat::MENIT_KUNCI }} menit. Jangan berikan passphrase kepada operator.</p>
         <div class="mb-3" data-f="blok-lama">
-          <label class="form-label req" for="pinLama">PIN lama</label>
-          <input type="password" class="form-control mono @error('pin_lama') is-invalid @enderror" id="pinLama" name="pin_lama" inputmode="numeric" maxlength="6" autocomplete="off" />
-          <x-ferr for="pin_lama" />
+          <label class="form-label req" for="pinLama">Passphrase lama</label>
+          <input type="password" class="form-control @error('passphrase_lama') is-invalid @enderror" id="pinLama" name="passphrase_lama" maxlength="64" autocomplete="off" />
+          <x-ferr for="passphrase_lama" />
         </div>
         <div class="row g-3">
           <div class="col-sm-6">
-            <label class="form-label req" for="pinBaru">PIN baru</label>
-            <input type="password" class="form-control mono @error('pin') is-invalid @enderror" id="pinBaru" name="pin" inputmode="numeric" maxlength="6" autocomplete="new-password" required />
-            <x-ferr for="pin" />
+            <label class="form-label req" for="pinBaru">Passphrase baru</label>
+            <input type="password" class="form-control @error('passphrase_tte') is-invalid @enderror" id="pinBaru" name="passphrase_tte" minlength="8" maxlength="64" autocomplete="new-password" required />
+            <x-ferr for="passphrase_tte" />
           </div>
           <div class="col-sm-6">
-            <label class="form-label req" for="pinUlang">Ulangi PIN baru</label>
-            <input type="password" class="form-control mono" id="pinUlang" name="pin_confirmation" inputmode="numeric" maxlength="6" autocomplete="new-password" required />
+            <label class="form-label req" for="pinUlang">Ulangi passphrase baru</label>
+            <input type="password" class="form-control" id="pinUlang" name="passphrase_tte_confirmation" maxlength="64" autocomplete="new-password" required />
           </div>
         </div>
+        <div class="form-hint mt-2">{{ \App\Models\TtePejabat::SYARAT }}</div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
-        <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-2"><i class="bi bi-check2"></i> Simpan PIN</button>
+        <button type="submit" class="btn btn-primary d-inline-flex align-items-center gap-2"><i class="bi bi-check2"></i> Simpan Passphrase</button>
       </div>
     </form>
   </div>
@@ -88,8 +89,8 @@
         f.querySelector("#bsreNik").value = t.dataset.nik || "";
         f.querySelector("#bsreAktif").checked = t.dataset.aktif === "1";
       });
-      // validasi PIN gagal → buka lagi modal pejabat yang sama
-      @if ($errors->hasAny(['pin', 'pin_lama']) && old('_pin_untuk'))
+      // validasi passphrase gagal → buka lagi modal pejabat yang sama
+      @if ($errors->hasAny(['passphrase_tte', 'passphrase_lama']) && old('_pin_untuk'))
         var btn = document.querySelector('[data-bs-target="#pinModal"][data-action="{{ old('_pin_untuk') }}"]');
         if (btn) btn.click();
       @endif

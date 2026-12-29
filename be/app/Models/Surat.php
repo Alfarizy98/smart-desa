@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Models\Scopes\WargaScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
@@ -16,6 +18,20 @@ use Illuminate\Support\Collection;
  */
 class Surat extends Model
 {
+    /** PDF surat memuat data pribadi: disk privat, hanya disajikan lewat controller berizin. */
+    public const DISK = 'local';
+
+    public static function pindahkanPdfKeDiskPrivat(): void
+    {
+        $publik = Storage::disk('public');
+        foreach ($publik->files('surat-pdf') as $berkas) {
+            if (! Storage::disk(self::DISK)->writeStream($berkas, $publik->readStream($berkas))) {
+                throw new RuntimeException("Gagal memindahkan {$berkas} ke disk privat.");
+            }
+            $publik->delete($berkas);
+        }
+    }
+
     protected $table = 'surat';
 
     protected $guarded = ['id'];

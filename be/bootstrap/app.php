@@ -13,13 +13,15 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [\App\Http\Middleware\HeaderKeamanan::class]);
+        // spasi di awal/akhir passphrase adalah bagian dari passphrase
+        $middleware->trimStrings(except: ['passphrase', 'passphrase_tte', 'passphrase_tte_confirmation', 'passphrase_lama']);
         $middleware->alias(['izin' => \App\Http\Middleware\CekIzin::class, 'warga' => \App\Http\Middleware\WargaMasuk::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('beranda'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // PIN & passphrase TTE tidak boleh ikut tersimpan di session saat validasi gagal
-        $exceptions->dontFlash(['pin', 'pin_lama', 'pin_confirmation', 'passphrase']);
+        $exceptions->dontFlash(['pin', 'pin_lama', 'pin_confirmation', 'passphrase', 'passphrase_tte', 'passphrase_tte_confirmation', 'passphrase_lama']);
         $exceptions->shouldRenderJsonWhen(
             // api/* selalu JSON; endpoint Media Library hanya bila diminta (fetch modal pemilih)
             fn (Request $request) => $request->is('api/*')

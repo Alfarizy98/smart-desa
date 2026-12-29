@@ -45,7 +45,7 @@ class PengaturanSuratController extends Controller
                 'manual' => KodeIsian::where('tipe', KodeIsian::MANUAL)->count(),
             ],
             'tipeKode' => KodeIsian::TIPE,
-            // tab Tanda Tangan Elektronik
+            // tab Pengaturan TTE
             'pejabat' => $pejabat = TteService::penandatangan(),
             'aturTte' => TtePejabat::whereIn('pemerintah_desa_id', $pejabat->pluck('id'))->get()->keyBy('pemerintah_desa_id'),
             'jumlahTte' => TteDokumen::sah()->count(),

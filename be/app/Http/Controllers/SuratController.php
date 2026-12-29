@@ -107,7 +107,7 @@ class SuratController extends Controller
             $surat->delete();
         }), 'arsip surat');
         if ($file) {
-            Storage::disk('public')->delete($file);
+            Storage::disk(Surat::DISK)->delete($file);
         }
 
         return back()

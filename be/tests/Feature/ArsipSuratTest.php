@@ -129,24 +129,24 @@ class ArsipSuratTest extends TestCase
 
     public function test_unggah_pdf_menggantikan_file_lama_dan_dipakai_untuk_unduh(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $s = $this->surat(['isi_html' => null]);
 
         $this->post(route('surat.pdf.unggah', $s), ['file_pdf' => UploadedFile::fake()->create('ttd.pdf', 2048, 'application/pdf')])
             ->assertRedirect()->assertSessionHas('sukses');
         $lama = $s->fresh()->file_pdf;
-        Storage::disk('public')->assertExists($lama);
+        Storage::disk('local')->assertExists($lama);
 
         $this->post(route('surat.pdf.unggah', $s), ['file_pdf' => UploadedFile::fake()->create('ttd2.pdf', 100, 'application/pdf')]);
-        Storage::disk('public')->assertMissing($lama);
-        Storage::disk('public')->assertExists($s->fresh()->file_pdf);
+        Storage::disk('local')->assertMissing($lama);
+        Storage::disk('local')->assertExists($s->fresh()->file_pdf);
 
         $this->get(route('surat.pdf', $s))->assertOk();                // file unggahan, walau isi_html kosong
     }
 
     public function test_unggah_pdf_menolak_bukan_pdf_dan_terlalu_besar(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $s = $this->surat();
 
         $this->from(route('surat.index'))
