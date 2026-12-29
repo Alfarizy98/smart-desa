@@ -7,10 +7,12 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 /**
  * Akun dummy dari assets/data/pengguna.json. JSON tidak memuat kata sandi →
- * semua akun dummy memakai KATA_SANDI_DUMMY (khusus pengembangan lokal).
+ * semua akun dummy memakai KATA_SANDI_DUMMY (khusus pengembangan lokal). Di produksi
+ * sandinya diacak dan ditampilkan sekali di terminal.
  */
 class PenggunaSeeder extends Seeder
 {
@@ -20,9 +22,11 @@ class PenggunaSeeder extends Seeder
     {
         $data = json_decode(file_get_contents(database_path('seeders/data/pengguna.json')), true);
         $idPeran = HakAkses::pluck('id', 'nama');
-        $sandi = Hash::make(self::KATA_SANDI_DUMMY);
+        $polos = app()->isProduction() ? Str::password(16, symbols: false) : self::KATA_SANDI_DUMMY;
+        $sandi = Hash::make($polos);
+        $baru = [];
 
-        DB::transaction(function () use ($data, $idPeran, $sandi) {
+        DB::transaction(function () use ($data, $idPeran, $sandi, &$baru) {
             // Akun dev lama (sebelum modul ini) = Andi Baso → dijadikan akun andi.baso agar
             // arsip surat yang menunjuk ke akun itu tetap tertaut.
             if (! User::where('username', 'andi.baso')->exists()) {
@@ -40,9 +44,15 @@ class PenggunaSeeder extends Seeder
                 ]);
                 if (! $user->exists) {
                     $user->password = $sandi; // jangan menimpa sandi yang sudah diganti pemiliknya
+                    $baru[] = $user->username;
                 }
                 $user->save();
             }
         });
+
+        if (app()->isProduction() && $baru) {
+            $this->command?->warn('Kata sandi akun baru ('.implode(', ', $baru).'): '.$polos);
+            $this->command?->warn('Catat sekarang, lalu ganti sandi dan hapus akun yang tidak dipakai.');
+        }
     }
 }

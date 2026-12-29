@@ -90,6 +90,20 @@ class TteTest extends TestCase
         $this->assertTrue($a->fresh()->cocokPin('730264'));
     }
 
+    public function test_pin_dan_passphrase_tidak_tersimpan_di_session(): void
+    {
+        $this->put(route('pengaturan-surat.tte.pin', $this->kades), ['pin' => '123', 'pin_confirmation' => '123', 'bagian' => 'tte'])
+            ->assertSessionHasErrors('pin');
+        $this->assertSame('tte', session()->getOldInput('bagian'));
+        $this->assertNull(session()->getOldInput('pin'));
+        $this->assertNull(session()->getOldInput('pin_confirmation'));
+
+        $this->post(route('surat.tte', $this->surat), ['jenis' => 'ngawur', 'pin' => '482915', 'passphrase' => 'rahasia-bsre'])
+            ->assertSessionHasErrors('jenis');
+        $this->assertNull(session()->getOldInput('pin'));
+        $this->assertNull(session()->getOldInput('passphrase'));
+    }
+
     public function test_penanda_tangan_hanya_kades_dan_sekdes(): void
     {
         $sekJab = Jabatan::create(['urutan' => 2, 'nama' => 'Sekretaris Desa', 'kode' => PemerintahDesa::KODE_SEKDES, 'status' => 'Aktif']);

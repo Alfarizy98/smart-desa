@@ -177,7 +177,7 @@ class DashboardController extends Controller
             'isi' => trim(($l->penduduk?->nama ? $l->penduduk->nama.' — ' : '').$l->keterangan, ' —'),
         ]);
 
-        $baru = ($penduduk ? Penduduk::latest('id')->limit(6)->get() : collect())->map(fn ($p) => [
+        $baru = ($penduduk ? Penduduk::with('wilayahRt.parent.parent')->latest('id')->limit(6)->get() : collect())->map(fn ($p) => [
             'waktu' => $p->created_at,
             'ikon' => 'bi-person-plus',
             'warna' => 'var(--sd-primary)',

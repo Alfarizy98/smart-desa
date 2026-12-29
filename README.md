@@ -49,7 +49,11 @@ tampil dalam Bahasa Indonesia.
 
 Situs publik desa ada di `http://localhost:8000/` (tanpa login); panel admin di `/admin/...`.
 Masuk di `http://localhost:8000/masuk` dengan akun seeder, mis. **`andi.baso`** (Super Admin)
-— semua akun dummy memakai kata sandi `admin123`. Ganti sebelum dipakai sungguhan.
+— semua akun dummy memakai kata sandi `admin123`. Bila `APP_ENV=production`, seeder mengacak
+sandinya dan menampilkannya sekali di terminal.
+
+`.env.example` memakai `APP_DEBUG=false`. Saat mengembangkan di komputer sendiri boleh diubah ke
+`true` agar rincian error tampil; di server produksi harus tetap `false`.
 
 Reset data dummy kapan saja: `php artisan migrate:fresh --seed`.
 Setelah menarik perubahan baru, jalankan `php artisan migrate` untuk tabel/kolom tambahan.
@@ -77,7 +81,7 @@ Vite **tidak wajib** untuk pengembangan Blade saat ini.
 |---|---|
 | Foto KK (pendaftaran warga) | 5 MB, JPG/PNG |
 | Dokumen warga | 5 MB, JPG/PNG/PDF, maks. 30 berkas per akun |
-| PDF di Media & Library, JDIH, dan arsip surat | 5 MB |
+| PDF di Media & Library, JDIH, dan arsip surat | 2 MB |
 | Paket tema (`.zip`) | 5 MB |
 | Gambar di Media & Library | 4 MB per gambar, maks. 20 sekali unggah |
 | Gambar hero beranda | 4 MB |
@@ -89,7 +93,7 @@ jalankan ulang server:
 
 ```ini
 upload_max_filesize = 5M
-; Media & Library mengirim semua berkas dalam satu permintaan (hingga 20 × 5 MB).
+; Media & Library mengirim semua berkas dalam satu permintaan (hingga 20 × 4 MB).
 ; Cukup 8M bila unggahan selalu satu per satu.
 post_max_size = 105M
 max_file_uploads = 20
@@ -134,7 +138,7 @@ npx serve .        # atau: php -S localhost:3000
 | Pembangunan | — | ✅ (`/admin/pembangunan`, menu tersendiri): kegiatan (bidang, tahun anggaran, sumber dana, anggaran, volume, pelaksana, jadwal, dusun, titik peta, foto) + **dokumentasi progres** (tanggal, persentase, foto). Progres & status (Belum Dimulai/Berjalan/Selesai) = dokumentasi bertanggal terbaru (`PembangunanService`). Publik: `/pembangunan` (ringkasan anggaran, filter tahun/status) dan `/pembangunan/{slug}` (linimasa progres + peta), hanya yang Terbit |
 | Peta Desa | — | ✅ (`/admin/peta`, `/admin/peta-kategori`): objek **titik / area / garis** per kategori (warna + ikon), digambar langsung di peta (klik, geser simpul, urungkan, citra satelit Esri sebagai bantuan). Geometri disimpan sebagai GeoJSON dan divalidasi ulang di server. Publik: `/peta` menampilkan kantor desa, objek aktif, dan titik pembangunan dengan legenda yang bisa dinyalakan/dimatikan (`App\Support\PetaDesa`, `assets/js/peta-desa.js`) |
 | Lembaga Desa | — | ✅ (`/admin/lembaga`, submenu **Info Desa**): profil lembaga (kode, kategori BPD/LPM/PKK/Karang Taruna/Posyandu/dll., SK pembentukan, kontak, logo dari Media Library), pengurus & anggota diambil dari data penduduk (hanya warga hidup, sekali per lembaga, satu Ketua), izin modul `lembaga` (peran lama mewarisi dari `pemdes`) |
-| Buku Administrasi Desa | — | ✅ (`/admin/buku-administrasi`, menu **Buku Administrasi**): 19 buku Permendagri 47/2016 (umum, penduduk, pembangunan) disusun otomatis dari data JDIH, pemerintah desa, penduduk, mutasi/peristiwa, pembangunan & lembaga; filter tahun/bulan; cetak PDF resmi (tanda tangan Kades/Sekdes) & ekspor Excel. Data baru: Inventaris Desa, Tanah Desa (kas desa & di desa), Agenda Surat masuk/keluar (nomor agenda otomatis per tahun). Buku Keuangan menunggu modul APBDes |
+| Buku Inventaris Desa | — | ✅ (`/admin/administrasi/inventaris`, menu **Buku Inventaris Desa**): aset desa per golongan, termasuk tanah kas desa; rekap, rekap PDF, dan kartu PDF per aset. Izin modul `buku_administrasi` |
 | Kesehatan | — | ✅ (`/admin/kesehatan`, menu **Kesehatan**): pemantauan balita dari data penduduk (0–60 bulan) — z-skor BB/U, PB-TB/U, BB/PB-TB & status gizi (stunting/wasting/underweight) sesuai Permenkes 2/2020 memakai tabel resmi WHO, koreksi cara ukur ±0,7 cm, grafik pertumbuhan SVG, dasbor prevalensi + tren 12 bulan + rekap per dusun, ekspor Excel; ibu hamil (HPL otomatis, faktor risiko otomatis: usia, KEK, TB < 145 cm, anak ke-4+), sinkron kolom `hamil` penduduk; posyandu = Lembaga kategori Posyandu |
 | Laporan | — | ✅ (`/admin/laporan`): rekap + ekspor Excel/PDF |
 | Statistik (Indeks Desa) | ✅ list + form | ✅ (`/admin/statistik`) |
@@ -226,7 +230,8 @@ Surat yang diterbitkan petugas langsung masuk arsip dan permohonannya menjadi *S
 menunggu tanda tangan. Warga mengunduh PDF yang dibuat dari isi surat; PDF unggahan (mis. bertanda
 tangan) opsional dan menggantikannya (`PermohonanSurat::bisaDiunduh`, `SuratService::kirimPdf`).
 Setelah diunduh, permohonan menjadi *Sudah Diambil*. Estimasi dan biaya diisi di Pengaturan Surat.
-Tanda tangan elektronik (TTE) direncanakan menyusul.
+Surat juga bisa ditandatangani secara elektronik (TTE Web Desa atau BSrE, dengan PIN per pejabat)
+dari halaman detail Arsip Layanan, dan keasliannya dicek publik di `/verifikasi-surat`.
 
 ### Sisi petugas
 

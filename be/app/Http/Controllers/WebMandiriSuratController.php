@@ -117,7 +117,7 @@ class WebMandiriSuratController extends Controller
         if ($sudah = $this->sudahDiajukan($jenis)) {
             return $sudah;
         }
-        $calon = $this->akun()->calonPemohon();
+        $calon = $this->akun()->calonPemohon()->load('wilayahRt.parent.parent');
 
         return view('web.mandiri.isi', [
             'jenis' => $jenis,

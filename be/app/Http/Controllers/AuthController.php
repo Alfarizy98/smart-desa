@@ -14,7 +14,7 @@ use Illuminate\View\View;
 
 /**
  * Masuk/keluar. Masuk dengan username (atau email) + kata sandi.
- * Dibatasi 5 percobaan gagal per menit per username+IP. Akun/peran Nonaktif
+ * Dibatasi 5 percobaan gagal per menit per username+IP, dan 20 per IP. Akun/peran Nonaktif
  * baru diberi tahu SETELAH kata sandinya terbukti benar (tidak membocorkan akun).
  */
 class AuthController extends Controller
@@ -43,8 +43,14 @@ class AuthController extends Controller
         $detikKunci = max(60, (int) ($sistem->durasi_kunci_menit ?: 1) * 60);
 
         $kunci = $data['username'].'|'.$request->ip();
-        if (RateLimiter::tooManyAttempts($kunci, $maksPercobaan)) {
-            $detik = RateLimiter::availableIn($kunci);
+        // Batas kedua per IP: menahan percobaan yang berganti-ganti nama pengguna. Dibuat lebih longgar
+        // karena komputer di kantor desa bisa berbagi satu alamat IP.
+        $kunciIp = 'masuk-ip|'.$request->ip();
+        $maksPerIp = max(20, $maksPercobaan * 4);
+        $penuh = RateLimiter::tooManyAttempts($kunci, $maksPercobaan) ? $kunci
+            : (RateLimiter::tooManyAttempts($kunciIp, $maksPerIp) ? $kunciIp : null);
+        if ($penuh) {
+            $detik = RateLimiter::availableIn($penuh);
             throw ValidationException::withMessages([
                 'username' => "Terlalu banyak percobaan masuk. Coba lagi dalam {$detik} detik.",
             ]);
@@ -53,6 +59,7 @@ class AuthController extends Controller
         $kolom = str_contains($data['username'], '@') ? 'email' : 'username';
         if (! Auth::validate([$kolom => $data['username'], 'password' => $data['password']])) {
             RateLimiter::hit($kunci, $detikKunci);
+            RateLimiter::hit($kunciIp, $detikKunci);
             throw ValidationException::withMessages(['username' => 'Nama pengguna atau kata sandi salah.']);
         }
 
