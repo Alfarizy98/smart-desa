@@ -147,6 +147,11 @@ class TteService
         try {
             $maju = false;
             $permohonan = DB::transaction(function () use ($tte, $surat, $berkas, &$maju) {
+                // Dua permintaan bersamaan sama-sama lolos kendala() → periksa ulang di bawah kunci
+                Surat::whereKey($surat->id)->lockForUpdate()->first();
+                if ($this->aktif($surat)) {
+                    throw ValidationException::withMessages(['pin' => 'Surat ini baru saja ditandatangani dari permintaan lain.']);
+                }
                 $tte->save();
                 $surat->update(['file_pdf' => $berkas]);
                 $p = PermohonanSurat::where('surat_id', $surat->id)->lockForUpdate()->first();

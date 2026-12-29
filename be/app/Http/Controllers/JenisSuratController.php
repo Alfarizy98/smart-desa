@@ -7,6 +7,7 @@ use App\Models\IdentitasDesa;
 use App\Models\JenisSurat;
 use App\Models\KategoriSurat;
 use App\Models\Penduduk;
+use App\Support\HtmlBersih;
 use App\Support\KodeIsianRegistry;
 use App\Support\SuratMerge;
 use Illuminate\Http\JsonResponse;
@@ -91,7 +92,8 @@ class JenisSuratController extends Controller
             ['template_html.required' => 'Isi template surat masih kosong.'],
         );
 
-        // HTML dari TinyMCE disimpan apa adanya (admin-only; di-merge saat cetak)
+        // Tata letak dari TinyMCE dipertahankan; skrip dibuang karena template tampil di sesi admin lain
+        $data['template_html'] = HtmlBersih::suratAman($data['template_html']);
         $this->simpanAman(fn () => $jenisSurat->update($data), 'template surat');
 
         return redirect()->route('jenis-surat.template', $jenisSurat)
@@ -114,10 +116,10 @@ class JenisSuratController extends Controller
             : null;
 
         return response()->json([
-            'html' => (new SuratMerge)->gabung($data['template_html'] ?? $jenisSurat->template_html, array_filter([
+            'html' => HtmlBersih::suratAman((new SuratMerge)->gabung($data['template_html'] ?? $jenisSurat->template_html, array_filter([
                 'jenis' => $jenisSurat,
                 'penduduk' => $pemohon,
-            ])),
+            ]))),
         ]);
     }
 

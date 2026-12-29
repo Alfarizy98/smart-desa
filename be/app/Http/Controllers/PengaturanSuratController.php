@@ -77,6 +77,10 @@ class PengaturanSuratController extends Controller
             "template_{$bagian}" => "template {$bagian}",
         ]);
 
+        if (isset($data["template_{$bagian}"])) {
+            $data["template_{$bagian}"] = \App\Support\HtmlBersih::suratAman($data["template_{$bagian}"]);
+        }
+
         $this->simpanAman(function () use ($data) {
             $p = PengaturanSurat::query()->first() ?? PengaturanSurat::standar();
             $p->fill($data)->save();

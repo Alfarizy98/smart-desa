@@ -82,7 +82,7 @@ class SuratService
                 'jabatan_penandatangan' => $draf['penandatangan']['jabatan'] ?? null,
                 'status' => 'Selesai',
                 'isian_manual' => ($draf['manual'] ?? []) ?: null,
-                'isi_html' => $isiHtml,
+                'isi_html' => \App\Support\HtmlBersih::suratAman($isiHtml),
                 'user_id' => auth()->id(),
             ]);
 

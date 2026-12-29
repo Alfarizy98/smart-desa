@@ -33,7 +33,7 @@
           <div class="col-xl-8 order-2 order-xl-1">
             {{-- isi_html = hasil merge (nilai sudah di-escape) + suntingan admin di TinyMCE --}}
             @if ($surat->isi_html)
-              <article class="letter-sheet mx-auto">{!! \App\Support\Tte\IsianTte::isi($surat->isi_html, $tte) !!}</article>
+              <article class="letter-sheet mx-auto">{!! \App\Support\Tte\IsianTte::isi(\App\Support\HtmlBersih::suratAman($surat->isi_html), $tte) !!}</article>
             @elseif ($surat->file_pdf)
               <iframe src="{{ route('surat.pdf', [$surat, 'inline' => 1]) }}" title="PDF surat" style="width:100%;height:80vh;border:0;"></iframe>
             @else

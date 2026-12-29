@@ -85,6 +85,71 @@ final class HtmlBersih
         return trim($hasil);
     }
 
+    /** Dibuang dari HTML surat: semua yang bisa menjalankan skrip atau memuat halaman lain. */
+    private const BUANG_DARI_SURAT = [
+        'script', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'form', 'input', 'button',
+        'textarea', 'select', 'noscript', 'noembed', 'noframes', 'xmp', 'plaintext', 'svg', 'math',
+        'template', 'link', 'meta', 'base', 'title', 'audio', 'video', 'marquee',
+    ];
+
+    /**
+     * Untuk template & isi surat. Tata letak surat (tabel, style, class) dibiarkan utuh;
+     * hanya skrip, atribut on*, URL berbahaya, komentar, dan elemen aktif yang dibuang.
+     */
+    public static function suratAman(?string $html): string
+    {
+        $html = trim((string) $html);
+        if ($html === '') {
+            return '';
+        }
+
+        $doc = new DOMDocument('1.0', 'UTF-8');
+        $sebelumnya = libxml_use_internal_errors(true);
+        $doc->loadHTML('<?xml encoding="UTF-8"?><div>'.$html.'</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET);
+        libxml_clear_errors();
+        libxml_use_internal_errors($sebelumnya);
+
+        $akar = $doc->getElementsByTagName('div')->item(0);
+        if (! $akar) {
+            return '';
+        }
+        self::buangAktif($akar);
+
+        $hasil = '';
+        foreach ($akar->childNodes as $anak) {
+            $hasil .= $doc->saveHTML($anak);
+        }
+
+        return trim($hasil);
+    }
+
+    private static function buangAktif(DOMNode $induk): void
+    {
+        foreach (iterator_to_array($induk->childNodes) as $anak) {
+            if ($anak instanceof DOMComment || $anak instanceof DOMProcessingInstruction
+                || ($anak instanceof DOMElement && in_array(strtolower($anak->tagName), self::BUANG_DARI_SURAT, true))) {
+                $induk->removeChild($anak);
+
+                continue;
+            }
+            if (! $anak instanceof DOMElement) {
+                continue;
+            }
+            foreach (iterator_to_array($anak->attributes) as $atribut) {
+                $nama = strtolower($atribut->nodeName);
+                $buang = str_starts_with($nama, 'on')
+                    || in_array($nama, ['srcdoc', 'action', 'formaction'], true)
+                    || (in_array($nama, ['href', 'xlink:href'], true) && ! self::urlAman($atribut->value))
+                    || (in_array($nama, ['src', 'background', 'poster'], true) && ! self::urlAman($atribut->value, true))
+                    || ($nama === 'style' && preg_match('/expression\s*\(|javascript:/i', $atribut->value));
+                if ($buang) {
+                    $anak->removeAttributeNode($atribut);
+                }
+            }
+            self::buangAktif($anak);
+        }
+    }
+
     /** Teks polos (untuk ringkasan otomatis / cek "isi kosong"). */
     public static function teks(?string $html): string
     {
