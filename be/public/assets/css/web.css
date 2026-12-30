@@ -1311,3 +1311,14 @@ article.ws-artikel > .ws-isi, .col-lg-8 > .ws-isi { padding: 1.5rem 1.75rem; }
 .ws-lembar__sela { margin: .5rem .75rem; border-top: 1px solid var(--ws-line); }
 .ws .ws-lembar:focus-visible { outline: 0; }
 @media print { .ws-bawah { display: none !important; } }
+
+/* Tombol bergaya dashboard CMS (style.css: btn-primary, btn-soft, btn-ghost); warna mengikuti tema. */
+.ws .btn-soft, .ws .btn-ghost, .ws .btn-utama { display: inline-flex; align-items: center; gap: .35rem; border-radius: 10px; font-weight: 500; padding: .4rem .85rem; transition: background-color .15s ease, color .15s ease, transform .15s ease; }
+.ws .btn-soft .bi, .ws .btn-ghost .bi, .ws .btn-utama .bi { margin: 0 !important; }
+.ws .btn-soft { background: color-mix(in srgb, var(--ws-green) 10%, #fff); color: var(--ws-green); border: 1px solid transparent; }
+.ws .btn-soft:hover, .ws .btn-soft:focus-visible { background: color-mix(in srgb, var(--ws-green) 18%, #fff); color: var(--ws-green-dark); }
+.ws .btn-ghost { background: transparent; color: var(--ws-muted); border: 1px solid var(--ws-line); }
+.ws .btn-ghost:hover, .ws .btn-ghost:focus-visible { background: var(--ws-bg); color: var(--ws-ink); }
+.ws .btn-utama { background: var(--ws-green); color: #fff; border: 1px solid var(--ws-green); box-shadow: 0 6px 16px color-mix(in srgb, var(--ws-green) 25%, transparent); }
+.ws .btn-utama:hover, .ws .btn-utama:focus-visible { background: var(--ws-green-dark); border-color: var(--ws-green-dark); color: #fff; transform: translateY(-1px); }
+.ws .btn-soft:focus-visible, .ws .btn-ghost:focus-visible, .ws .btn-utama:focus-visible { outline: 3px solid color-mix(in srgb, var(--ws-green) 40%, transparent); outline-offset: 2px; }

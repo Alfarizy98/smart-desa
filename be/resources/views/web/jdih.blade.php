@@ -89,14 +89,14 @@
               @endif
 
               <div class="d-flex flex-wrap align-items-center gap-2">
-                <a href="{{ route('web.jdih.detail', $d->slug) }}" class="btn btn-outline-success btn-sm">
+                <a href="{{ route('web.jdih.detail', $d->slug) }}" class="btn btn-soft btn-sm">
                   <i class="bi bi-file-earmark-text me-1"></i> Lihat Metadata
                 </a>
                 @if ($d->file_pdf)
-                  <a href="{{ route('web.jdih.unduh', ['slug' => $d->slug, 'stream' => 1]) }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">
+                  <a href="{{ route('web.jdih.unduh', ['slug' => $d->slug, 'stream' => 1]) }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
                     <i class="bi bi-eye me-1"></i> Pratinjau PDF
                   </a>
-                  <a href="{{ route('web.jdih.unduh', $d->slug) }}" class="btn btn-success btn-sm">
+                  <a href="{{ route('web.jdih.unduh', $d->slug) }}" class="btn btn-utama btn-sm">
                     <i class="bi bi-download me-1"></i> Unduh PDF
                   </a>
                 @endif

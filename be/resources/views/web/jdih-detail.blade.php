@@ -74,10 +74,10 @@
                 </div>
               </div>
               <div class="d-flex flex-wrap gap-2">
-                <a href="{{ route('web.jdih.unduh', ['slug' => $dokumen->slug, 'stream' => 1]) }}" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm">
+                <a href="{{ route('web.jdih.unduh', ['slug' => $dokumen->slug, 'stream' => 1]) }}" target="_blank" rel="noopener" class="btn btn-soft btn-sm">
                   <i class="bi bi-eye me-1"></i> Pratinjau PDF
                 </a>
-                <a href="{{ route('web.jdih.unduh', $dokumen->slug) }}" class="btn btn-success btn-sm">
+                <a href="{{ route('web.jdih.unduh', $dokumen->slug) }}" class="btn btn-utama btn-sm">
                   <i class="bi bi-download me-1"></i> Unduh PDF
                 </a>
               </div>
@@ -86,7 +86,7 @@
         @endif
 
         <div class="mt-4">
-          <a href="{{ route('web.jdih') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar JDIH</a>
+          <a href="{{ route('web.jdih') }}" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar JDIH</a>
         </div>
       </div>
 
