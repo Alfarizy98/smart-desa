@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PerpustakaanRequest;
 use App\Models\Media;
 use App\Models\PerpustakaanBuku;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -88,20 +90,38 @@ class PerpustakaanController extends Controller
         return response()->file(Storage::disk('public')->path($perpustakaan->file_pdf), ['Content-Type' => 'application/pdf']);
     }
 
-    /** Kolom berkas: unggah baru (masuk Media & Library) · pilih dari Media & Library · tetap. */
+    /** Unggah dari komputer lewat jendela pilihan: berkas masuk Media & Library, lalu dipilih di formulir. */
+    public function unggahMedia(Request $request): JsonResponse
+    {
+        $request->validate([
+            'berkas' => ['required', 'array', 'max:1'],
+            'berkas.*' => ['file', 'mimes:'.implode(',', Media::MIME_SEMUA), function (string $a, mixed $file, \Closure $fail) {
+                $maks = $file->getMimeType() === 'application/pdf' ? PerpustakaanBuku::maksUnggahKb() : Media::MAKS_KB;
+                if ($file->getSize() / 1024 > $maks) {
+                    $fail('Ukuran berkas melebihi '.(int) ($maks / 1024).' MB.');
+                }
+            }],
+            'folder' => ['required', Rule::in(Media::FOLDER)],
+        ], [
+            'berkas.*.mimes' => 'Berkas harus PDF atau gambar (JPG, PNG, WEBP, GIF).',
+            'berkas.*.uploaded' => 'Berkas gagal diunggah. Ukuran maksimal di server ini '.(int) (PerpustakaanBuku::maksUnggahKb() / 1024).' MB.',
+        ]);
+
+        $baru = $this->simpanAman(fn () => DB::transaction(fn () => collect($request->file('berkas'))
+            ->map(fn ($f) => Media::simpanUnggahan($f, $request->input('folder'), $request->user()?->id))), 'media');
+
+        return response()->json(['data' => $baru->map->untukPemilih()->values()], 201);
+    }
+
+    /** Kolom berkas diambil dari Media & Library; yang tidak dipilih ulang tetap. */
     private function berkas(PerpustakaanRequest $request, ?PerpustakaanBuku $lama): array
     {
         $data = [];
-        $pdf = match (true) {
-            $request->hasFile('file_pdf') => Media::simpanUnggahan($request->file('file_pdf'), 'PDF', $request->user()?->id, $request->input('judul')),
-            $request->filled('file_media') => Media::findOrFail($request->integer('file_media')),
-            default => null,
-        };
-        if ($pdf) {
-            $data += ['file_pdf' => $pdf->path, 'file_nama_asli' => $pdf->nama_file ?: "{$pdf->judul}.pdf", 'file_ukuran' => $pdf->ukuran];
+        if ($request->filled('file_media')) {
+            $pdf = Media::findOrFail($request->integer('file_media'));
+            $data = ['file_pdf' => $pdf->path, 'file_nama_asli' => $pdf->nama_file ?: "{$pdf->judul}.pdf", 'file_ukuran' => $pdf->ukuran];
         }
         $data['sampul'] = match (true) {
-            $request->hasFile('sampul') => Media::simpanUnggahan($request->file('sampul'), 'Gambar', $request->user()?->id, 'Sampul '.$request->input('judul'))->path,
             $request->filled('sampul_media') => Media::findOrFail($request->integer('sampul_media'))->path,
             $request->boolean('hapus_sampul') => null,
             default => $lama?->sampul,

@@ -424,6 +424,9 @@ Route::get('jdih/{jdih}/unduh', [JdihController::class, 'unduh'])->whereNumber('
 Route::resource('jdih', JdihController::class)->parameters(['jdih' => 'jdih']);
 
 /* ------------------------------------- Perpustakaan Digital: koleksi buku PDF */
+// jendela Media & Library milik modul ini (izin Perpustakaan, batas PDF buku)
+Route::get('perpustakaan/media', [MediaController::class, 'pilih'])->name('perpustakaan.media');
+Route::post('perpustakaan/media', [PerpustakaanController::class, 'unggahMedia'])->name('perpustakaan.media.unggah');
 Route::get('perpustakaan/{perpustakaan}/berkas', [PerpustakaanController::class, 'berkasPdf'])->whereNumber('perpustakaan')->name('perpustakaan.berkas');
 Route::resource('perpustakaan', PerpustakaanController::class)->except(['show'])->parameters(['perpustakaan' => 'perpustakaan']);
 

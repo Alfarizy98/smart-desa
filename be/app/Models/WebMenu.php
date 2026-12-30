@@ -108,10 +108,10 @@ class WebMenu extends Model
         };
     }
 
-    /** Dibuka di tab baru: tautan luar sesuai pilihan admin; daftar berita (kategori artikel) & UMKM selalu. */
+    /** Dibuka di tab baru: tautan luar sesuai pilihan admin; daftar berita (kategori artikel), UMKM & Perpustakaan selalu. */
     public function getDiTabBaruAttribute(): bool
     {
-        return $this->buka_tab_baru || in_array($this->tipe_tautan, [self::KATEGORI, self::UMKM], true);
+        return $this->buka_tab_baru || in_array($this->tipe_tautan, [self::KATEGORI, self::UMKM, self::PERPUSTAKAAN], true);
     }
 
     /** Daftar admin: menu utama lalu submenu tepat di bawah induknya. */

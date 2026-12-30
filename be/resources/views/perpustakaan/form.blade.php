@@ -9,8 +9,18 @@
   $val = fn (string $f, $d = '') => old($f, $buku->getAttribute($f) ?? $d);
   $err = fn (string $f) => $errors->has($f) ? 'is-invalid' : '';
   $maksKb = Buku::maksUnggahKb();
-  $maksMb = number_format($maksKb / 1024, 0, ',', '.');
-@endphp
+  $maksMb = (int) floor($maksKb / 1024);
+  // pilihan sebelumnya dipertahankan bila validasi gagal
+  $pdfPilihan = old('file_media') ? \App\Models\Media::find(old('file_media')) : null;
+  $sampulPilihan = old('sampul_media') ? \App\Models\Media::find(old('sampul_media')) : null;
+  $namaPdf = $pdfPilihan?->nama_file ?: ($edit ? $buku->file_nama_asli : null);
+  $ukuranPdf = $pdfPilihan ? (new Buku(['file_ukuran' => $pdfPilihan->ukuran]))->ukuran_label : ($edit ? $buku->ukuran_label : null);
+  $kosong = 'data:image/svg+xml,'.rawurlencode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 120"><rect width="90" height="120" fill="#eef2ee"/><path d="M27 70l12-14 8 9 6-6 12 11z" fill="#c5d0c8"/><circle cx="34" cy="46" r="5" fill="#c5d0c8"/></svg>');
+  $sampulUrl = $sampulPilihan ? \Illuminate\Support\Facades\Storage::disk('public')->url($sampulPilihan->path) : $buku->sampul_url;@endphp
+
+@push('styles')
+  <link href="{{ asset('assets/css/perpustakaan.css') }}?v={{ filemtime(public_path('assets/css/perpustakaan.css')) }}" rel="stylesheet" />
+@endpush
 
 @section('content')
         <div class="page-head">
@@ -25,7 +35,7 @@
           <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
         @endif
 
-        <form id="dataForm" method="post" enctype="multipart/form-data" novalidate
+        <form id="dataForm" method="post" novalidate
               data-mode="{{ $edit ? 'edit' : 'create' }}" data-entity="Buku" data-title-html="Buku"
               action="{{ $edit ? route('perpustakaan.update', $buku) : route('perpustakaan.store') }}">
           @csrf
@@ -43,37 +53,28 @@
               <section class="card form-section mb-3" id="sec-berkas">
                 <div class="card-header">
                   <span class="form-section__icon tint-rose"><i class="bi bi-file-earmark-pdf"></i></span>
-                  <div class="form-section__meta"><strong>Berkas PDF</strong><small>Pilih dari Media &amp; Library atau unggah berkas baru</small></div>
+                  <div class="form-section__meta"><strong>Berkas PDF</strong><small>Diambil dari Media &amp; Library</small></div>
                 </div>
                 <div class="card-body">
-                  @if ($edit)
-                    <div class="alert alert-light border d-flex flex-wrap align-items-center justify-content-between gap-2">
-                      <span class="small"><i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i> <strong>{{ $buku->file_nama_asli }}</strong> · {{ $buku->ukuran_label }}</span>
-                      <a href="{{ route('perpustakaan.berkas', $buku) }}" target="_blank" rel="noopener" class="btn btn-soft btn-sm"><i class="bi bi-eye"></i> Lihat PDF</a>
-                    </div>
-                  @endif
                   <input type="hidden" id="ppFileMedia" name="file_media" value="{{ old('file_media') }}" />
-                  @can('artikel.lihat')
-                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                      <button type="button" class="btn btn-soft btn-sm d-inline-flex align-items-center gap-2" id="ppPilihPdf"
-                              data-pilih-media data-jenis="pdf" data-folder="PDF" data-input="#ppFileMedia">
-                        <i class="bi bi-file-earmark-pdf text-danger"></i> Pilih PDF dari Media &amp; Library
-                      </button>
-                      <span class="text-muted-2 small">atau unggah langsung:</span>
+                  <div class="pp-pilih @error('file_media') is-invalid @enderror">
+                    <i class="bi bi-file-earmark-pdf-fill pp-pilih__ikon @if(! $namaPdf) is-kosong @endif" id="ppIkon" aria-hidden="true"></i>
+                    <div class="pp-pilih__teks" aria-live="polite">
+                      <strong id="ppNama">{{ $namaPdf ?? 'Belum ada berkas dipilih' }}</strong>
+                      <small id="ppUkuran">{{ $namaPdf ? $ukuranPdf : 'Pilih PDF yang sudah ada, atau unggah dari komputer lewat tombol di samping.' }}</small>
                     </div>
-                  @endcan
-                  <label class="visually-hidden" for="ppPdf">Unggah PDF</label>
-                  <input type="file" class="form-control {{ $err('file_pdf') }}" id="ppPdf" name="file_pdf" accept="application/pdf,.pdf" data-maks-kb="{{ $maksKb }}" />
-                  <div class="form-hint mt-1"><i class="bi bi-info-circle"></i> PDF maksimal {{ $maksMb }} MB per unggahan. Berkas otomatis tercatat di Media &amp; Library.{{ $edit ? ' Kosongkan bila berkas tidak diganti.' : '' }}</div>
-                  <div class="text-danger small mt-1" id="ppBesar" role="alert" hidden></div>
-                  <x-ferr for="file_pdf" />
-                  <x-ferr for="file_media" />
-                  <div id="ppTerpilih" hidden>
-                    <div class="alert alert-success d-flex align-items-center justify-content-between gap-2 mt-2 mb-0">
-                      <span class="small"><i class="bi bi-check-circle-fill"></i> Dipilih dari Media &amp; Library: <strong id="ppTerpilihNama">-</strong></span>
-                      <button type="button" class="btn btn-ghost btn-sm" id="ppBatal"><i class="bi bi-x-lg"></i> Batal</button>
+                    <div class="d-flex gap-2">
+                      @if ($edit)
+                        <a href="{{ route('perpustakaan.berkas', $buku) }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm"><i class="bi bi-eye"></i> Lihat PDF</a>
+                      @endif
+                      <button type="button" class="btn btn-soft btn-sm d-inline-flex align-items-center gap-2" id="ppPilihPdf"
+                              data-pilih-media data-satu data-jenis="pdf" data-folder="PDF" data-input="#ppFileMedia">
+                        <i class="bi bi-collection"></i> Pilih dari Media &amp; Library
+                      </button>
                     </div>
                   </div>
+                  <x-ferr for="file_media" />
+                  <div class="form-hint mt-2"><i class="bi bi-info-circle"></i> Belum ada di library? Tekan <strong>Unggah PDF dari Komputer</strong> di jendela pilihan (maks. {{ $maksMb }} MB). Berkasnya tersimpan di Media &amp; Library.</div>
                 </div>
               </section>
 
@@ -142,7 +143,24 @@
                   <div class="form-section__meta"><strong>Sampul</strong><small>Opsional. Tanpa gambar, sampul dibuat dari judul</small></div>
                 </div>
                 <div class="card-body">
-                  @include('pembangunan._foto', ['foto' => $buku->sampul_url, 'punya' => (bool) $buku->sampul, 'id' => 'fm', 'field' => 'sampul'])
+                  <input type="hidden" id="ppSampulMedia" name="sampul_media" value="{{ old('sampul_media') }}" />
+                  <div class="d-flex flex-wrap align-items-start gap-3">
+                    <span class="pp-sampul pp-sampul--form"><img id="ppSampulPratinjau" alt="Pratinjau sampul" src="{{ $sampulUrl ?: $kosong }}" /></span>
+                    <div>
+                      <button type="button" class="btn btn-soft btn-sm" id="ppPilihSampul"
+                              data-pilih-media data-satu data-folder="Gambar" data-input="#ppSampulMedia" data-preview="#ppSampulPratinjau">
+                        <i class="bi bi-collection"></i> Pilih dari Media &amp; Library
+                      </button>
+                      @if ($buku->sampul)
+                        <div class="form-check mt-2">
+                          <input class="form-check-input" type="checkbox" id="ppHapusSampul" name="hapus_sampul" value="1" @checked(old('hapus_sampul')) />
+                          <label class="form-check-label small text-danger" for="ppHapusSampul">Hapus sampul</label>
+                        </div>
+                      @endif
+                      <div class="form-hint mt-2">Belum ada di library? Unggah dari komputer di jendela pilihan (gambar maks. {{ (int) (min(\App\Models\Media::MAKS_KB, $maksKb) / 1024) }} MB).</div>
+                      <x-ferr for="sampul_media" />
+                    </div>
+                  </div>
                 </div>
               </section>
 
@@ -159,16 +177,17 @@
 @endsection
 
 @push('modals')
-  @can('artikel.lihat')
-    @include('media._pemilih')
-  @endcan
+  @include('media._pemilih', [
+    'urlPilih' => route('perpustakaan.media'),
+    'urlUnggah' => route('perpustakaan.media.unggah'),
+    'bisaUnggah' => auth()->user()?->can('perpustakaan.tambah'),
+    'maksPdfKb' => $maksKb,
+    'maksGambarKb' => min(\App\Models\Media::MAKS_KB, $maksKb),
+  ])
 @endpush
 
 @push('scripts')
   <script src="{{ asset('assets/js/form-ux.js') }}"></script>
-  @can('artikel.lihat')
-    <script src="{{ asset('assets/js/media-pemilih.js') }}"></script>
-  @endcan
-  <script src="{{ asset('assets/js/pembangunan-form.js') }}?v={{ filemtime(public_path('assets/js/pembangunan-form.js')) }}"></script>
+  <script src="{{ asset('assets/js/media-pemilih.js') }}?v={{ filemtime(public_path('assets/js/media-pemilih.js')) }}"></script>
   <script src="{{ asset('assets/js/perpustakaan-form.js') }}?v={{ filemtime(public_path('assets/js/perpustakaan-form.js')) }}"></script>
 @endpush

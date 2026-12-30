@@ -1,30 +1,14 @@
-/* Formulir buku: pilih PDF dari Media & Library vs unggah, dan cegah berkas melebihi batas server. */
+/* Formulir buku: tampilkan berkas & sampul yang dipilih dari Media & Library. */
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const berkas = $("ppPdf"), media = $("ppFileMedia"), kotak = $("ppTerpilih"), besar = $("ppBesar");
-  if (!berkas) return;
-
-  const batalPilihan = () => { media.value = ""; kotak.hidden = true; };
 
   $("ppPilihPdf")?.addEventListener("media:dipilih", (e) => {
-    berkas.value = "";
-    besar.hidden = true;
-    $("ppTerpilihNama").textContent = `${e.detail.judul} (${e.detail.ukuran})`;
-    kotak.hidden = false;
+    $("ppNama").textContent = e.detail.nama_file || e.detail.judul;
+    $("ppUkuran").textContent = e.detail.ukuran;
+    $("ppIkon").classList.remove("is-kosong");
   });
-  $("ppBatal")?.addEventListener("click", batalPilihan);
 
-  berkas.addEventListener("change", () => {
-    const f = berkas.files[0];
-    besar.hidden = true;
-    if (!f) return;
-    batalPilihan();
-    const maks = Number(berkas.dataset.maksKb);
-    if (f.size > maks * 1024) {
-      besar.textContent = `Berkas ${(f.size / 1048576).toFixed(1)} MB melebihi batas ${Math.floor(maks / 1024)} MB.`;
-      besar.hidden = false;
-      berkas.value = "";
-    }
-  });
+  // memilih sampul baru membatalkan centang "Hapus sampul"
+  $("ppPilihSampul")?.addEventListener("media:dipilih", () => { const c = $("ppHapusSampul"); if (c) c.checked = false; });
 })();

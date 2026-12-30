@@ -22,27 +22,23 @@
   </section>
 
   <div class="container ws-tarik pb-5">
-    <form class="ws-cari-bar pp-cari mb-3" action="{{ route('web.perpustakaan') }}" method="get" role="search">
-      @if ($kategoriAktif !== '')<input type="hidden" name="kategori" value="{{ $kategoriAktif }}" />@endif
+    <form class="ws-cari-bar pp-cari mb-4" action="{{ route('web.perpustakaan') }}" method="get" role="search">
       <label for="ppCari" class="visually-hidden">Cari buku</label>
       <input type="search" class="form-control" id="ppCari" name="q" value="{{ $q }}" placeholder="Cari judul, penulis, atau penerbit…" maxlength="100" />
-      <select class="form-select" name="urut" aria-label="Urutkan" data-native>
+      <select class="form-select pp-cari__kategori" name="kategori" aria-label="Kategori buku" data-native data-kirim>
+        <option value="">Semua kategori ({{ $jumlah->sum() }})</option>
+        @foreach (Buku::KATEGORI as $k)
+          @if ($jumlah->has($k) || $kategoriAktif === $k)
+            <option value="{{ $k }}" @selected($kategoriAktif === $k)>{{ $k }} ({{ $jumlah[$k] ?? 0 }})</option>
+          @endif
+        @endforeach
+      </select>
+      <select class="form-select" name="urut" aria-label="Urutkan" data-native data-kirim>
         <option value="terbaru" @selected($urut === 'terbaru')>Terbaru</option>
         <option value="populer" @selected($urut === 'populer')>Paling dibaca</option>
       </select>
       <button type="submit" class="ws-btn ws-btn--primary"><i class="bi bi-search"></i> Cari</button>
     </form>
-
-    @if ($jumlah->isNotEmpty())
-      <div class="ws-chips mb-4">
-        <a href="{{ route('web.perpustakaan', array_filter(['q' => $q])) }}" @class(['active' => $kategoriAktif === ''])>Semua</a>
-        @foreach (Buku::KATEGORI as $k)
-          @if ($jumlah->has($k))
-            <a href="{{ route('web.perpustakaan', array_filter(['kategori' => $k, 'q' => $q])) }}" @class(['active' => $kategoriAktif === $k])>{{ $k }} ({{ $jumlah[$k] }})</a>
-          @endif
-        @endforeach
-      </div>
-    @endif
 
     @if ($buku->isEmpty())
       <div class="ws-kosong"><i class="bi bi-book"></i>{{ $q !== '' || $kategoriAktif !== '' ? 'Tidak ada buku yang cocok dengan pencarian.' : 'Belum ada buku di perpustakaan.' }}</div>
@@ -65,3 +61,10 @@
     @endif
   </div>
 @endsection
+
+@push('scripts')
+  <script>
+    // memilih kategori/urutan langsung menampilkan hasilnya; tombol Cari tetap bekerja tanpa JavaScript
+    document.querySelectorAll('.pp-cari [data-kirim]').forEach((s) => s.addEventListener('change', () => s.form.requestSubmit()));
+  </script>
+@endpush

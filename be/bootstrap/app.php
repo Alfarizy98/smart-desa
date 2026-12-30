@@ -25,6 +25,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             // api/* selalu JSON; endpoint Media Library hanya bila diminta (fetch modal pemilih)
             fn (Request $request) => $request->is('api/*')
-                || ($request->is('admin/media', 'admin/media/*') && $request->expectsJson()),
+                || ($request->is('admin/media', 'admin/media/*', 'admin/perpustakaan/media') && $request->expectsJson()),
         );
     })->create();

@@ -29,6 +29,7 @@
       @endforeach
     </select>
     <div class="form-hint mt-2 d-none" id="{{ $p }}HintUmkm"><i class="bi bi-info-circle me-1"></i>Membuka halaman <strong>/umkm</strong> di tab baru. Produknya diisi di <a href="{{ route('section-beranda.edit', 'umkm') }}">Section Beranda → Produk UMKM</a>.</div>
+    <div class="form-hint mt-2 d-none" id="{{ $p }}HintPerpustakaan"><i class="bi bi-info-circle me-1"></i>Membuka halaman <strong>/perpustakaan</strong> di tab baru. Bukunya diisi di menu Perpustakaan.</div>
     @unless ($induk)
       <div class="form-hint mt-2" id="{{ $p }}HintTanpa"><i class="bi bi-info-circle me-1"></i><strong>Tanpa Tautan</strong> (#) digunakan sebagai menu pembungkus dropdown; tetap tampil di navbar walau belum punya submenu.</div>
     @endunless

@@ -51,14 +51,33 @@
       j.data.forEach((it) => $("#mpGrid").append(kartu(it)));
       st.textContent = j.total === 0 ? (jenisAktif === "pdf" ? "Belum ada berkas PDF. Unggah PDF baru atau ubah pencarian." : "Belum ada gambar. Unggah gambar baru atau ubah pencarian.") : "";
       st.hidden = j.total !== 0;
+      // Belum ada di library → tawarkan unggah dari komputer di tempat yang sama
+      if (j.total === 0 && $("#mpBerkas")) tombolUnggah(st);
       $("#mpLagi").hidden = !j.berikutnya;
     } catch (e) {
       st.textContent = "Gagal memuat media. Coba lagi.";
     }
   }
 
+  function tombolUnggah(wadah) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn btn-primary btn-sm d-block mx-auto mt-2";
+    b.innerHTML = '<i class="bi bi-cloud-arrow-up"></i> Unggah dari Komputer';
+    b.addEventListener("click", () => $("#mpBerkas").click());
+    const k = document.createElement("small");
+    k.className = "d-block text-muted-2 mt-1"; k.textContent = "Berkas yang diunggah tersimpan di Media & Library.";
+    wadah.append(b, k);
+  }
+
   async function unggah(files) {
     if (!files.length) return;
+    const maksKb = Number(jenisAktif === "pdf" ? modal.dataset.maksPdfKb : modal.dataset.maksGambarKb);
+    if (maksKb && Array.from(files).some((f) => f.size > maksKb * 1024)) {
+      const pesan = `Ukuran berkas melebihi ${Math.floor(maksKb / 1024)} MB.`;
+      window.SD?.alert ? window.SD.alert({ title: "Berkas terlalu besar", message: pesan }) : alert(pesan);
+      $("#mpBerkas").value = "";
+      return;
+    }
     const fd = new FormData();
     Array.from(files).forEach((f) => fd.append("berkas[]", f));
     fd.append("folder", $("#mpFolder").value || modal.dataset.folderAwal || (jenisAktif === "pdf" ? "PDF" : "Gambar"));
@@ -125,8 +144,9 @@
     $("#mpTerpilih").textContent = isPdf ? "Belum ada berkas PDF dipilih." : "Belum ada gambar dipilih.";
     const inp = $("#mpBerkas");
     const lbl = $("#mpBerkasLabel");
+    if (inp) inp.multiple = !opt.satu;
     if (inp) inp.accept = isPdf ? "application/pdf,.pdf" : "image/jpeg,image/png,image/webp,image/gif";
-    if (lbl) lbl.innerHTML = isPdf ? '<i class="bi bi-cloud-arrow-up"></i> Unggah PDF Baru' : '<i class="bi bi-cloud-arrow-up"></i> Unggah Gambar Baru';
+    if (lbl) lbl.innerHTML = isPdf ? '<i class="bi bi-cloud-arrow-up"></i> Unggah PDF dari Komputer' : '<i class="bi bi-cloud-arrow-up"></i> Unggah Gambar dari Komputer';
     $("#mpFolder").value = opt.folder || "";
     modal.dataset.folderAwal = opt.folder || (isPdf ? "PDF" : "Gambar");
     muat(true);
@@ -140,7 +160,7 @@
     const t = e.target.closest("[data-pilih-media]");
     if (!t) return;
     e.preventDefault();
-    const item = await pilihMedia({ folder: t.dataset.folder, jenis: t.dataset.jenis });
+    const item = await pilihMedia({ folder: t.dataset.folder, jenis: t.dataset.jenis, satu: "satu" in t.dataset });
     if (!item) return;
     const inp = t.dataset.input && document.querySelector(t.dataset.input);
     if (inp) inp.value = item.id;

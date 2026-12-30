@@ -37,57 +37,76 @@ class PerpustakaanTest extends TestCase
         ], $ubah);
     }
 
+    /** Unggah dari komputer lewat jendela pilihan → id media. */
+    private function unggah(UploadedFile $file, string $folder = 'PDF'): int
+    {
+        return $this->postJson(route('perpustakaan.media.unggah'), ['berkas' => [$file], 'folder' => $folder])
+            ->assertCreated()->json('data.0.id');
+    }
+
     private function buatBuku(array $ubah = []): PerpustakaanBuku
     {
-        $this->post(route('perpustakaan.store'), $this->input($ubah + ['file_pdf' => $this->pdf()]))->assertSessionHasNoErrors();
+        $ubah += ['file_media' => $this->unggah($this->pdf())];
+        $this->post(route('perpustakaan.store'), $this->input($ubah))->assertSessionHasNoErrors();
 
         return PerpustakaanBuku::latest('id')->firstOrFail();
     }
 
-    public function test_tambah_buku_dengan_unggahan_masuk_media_library(): void
+    public function test_unggah_dari_komputer_tersimpan_di_library_lalu_dipakai_buku(): void
     {
         $this->get(route('perpustakaan.index'))->assertOk()->assertSee('Perpustakaan <span>Digital</span>', false);
-        $this->get(route('perpustakaan.create'))->assertOk()->assertSee('Pilih PDF dari Media');
+        $this->get(route('perpustakaan.create'))->assertOk()->assertSee('Pilih dari Media')
+            ->assertSee(route('perpustakaan.media.unggah'), false)->assertDontSee('type="file" class="form-control', false);
 
-        $buku = $this->buatBuku(['file_pdf' => $this->pdf('padi.pdf', 3000), 'sampul' => UploadedFile::fake()->image('sampul.jpg')]);
+        // 3 MB: di atas batas unggah Media & Library biasa (2 MB), di bawah batas buku
+        $pdf = $this->unggah($this->pdf('padi.pdf', 3000));
+        $sampul = $this->unggah(UploadedFile::fake()->image('sampul.jpg'), 'Gambar');
+        $this->getJson(route('perpustakaan.media', ['jenis' => 'pdf']))->assertOk()->assertJsonPath('total', 1);
+
+        $buku = $this->buatBuku(['file_media' => $pdf, 'sampul_media' => $sampul]);
 
         $this->assertSame('budidaya-padi-organik', $buku->slug);
         $this->assertSame('padi.pdf', $buku->file_nama_asli);
+        $this->assertSame(Media::find($pdf)->path, $buku->file_pdf);
+        $this->assertSame(Media::find($sampul)->path, $buku->sampul);
         Storage::disk('public')->assertExists($buku->file_pdf);
-        Storage::disk('public')->assertExists($buku->sampul);
-        $this->assertTrue(Media::where('path', $buku->file_pdf)->first()->isPdf());
-        $this->assertNotEmpty(Media::where('path', $buku->file_pdf)->first()->pemakaian());
+        $this->assertNotEmpty(Media::find($pdf)->pemakaian());
 
         $this->get(route('perpustakaan.index'))->assertSee('Budidaya Padi Organik');
+        $this->get(route('perpustakaan.edit', $buku))->assertOk()->assertSee('padi.pdf');
         $this->get(route('perpustakaan.berkas', $buku))->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->assertSame('budidaya-padi-organik-2', $this->buatBuku()->slug);
     }
 
-    public function test_pilih_pdf_dari_library_dan_validasi_berkas(): void
+    public function test_validasi_berkas_dari_library(): void
     {
-        $gambar = Media::simpanUnggahan(UploadedFile::fake()->image('foto.jpg'), 'Gambar');
-        $pdf = Media::simpanUnggahan($this->pdf('dari-pustaka.pdf'), 'PDF');
+        $gambar = $this->unggah(UploadedFile::fake()->image('foto.jpg'), 'Gambar');
+        $pdf = $this->unggah($this->pdf('dari-pustaka.pdf'));
 
-        $this->post(route('perpustakaan.store'), $this->input())->assertSessionHasErrors('file_pdf');
-        $this->post(route('perpustakaan.store'), $this->input(['file_media' => $gambar->id]))->assertSessionHasErrors('file_media');
-        $this->post(route('perpustakaan.store'), $this->input(['file_pdf' => UploadedFile::fake()->image('x.jpg')]))->assertSessionHasErrors('file_pdf');
+        $this->post(route('perpustakaan.store'), $this->input())->assertSessionHasErrors('file_media');
+        $this->post(route('perpustakaan.store'), $this->input(['file_media' => $gambar]))->assertSessionHasErrors('file_media');
+        $this->post(route('perpustakaan.store'), $this->input(['file_media' => $pdf, 'sampul_media' => $pdf]))->assertSessionHasErrors('sampul_media');
         $this->assertSame(0, PerpustakaanBuku::count());
 
-        $this->post(route('perpustakaan.store'), $this->input(['file_media' => $pdf->id]))->assertSessionHasNoErrors();
-        $buku = PerpustakaanBuku::firstOrFail();
-        $this->assertSame($pdf->path, $buku->file_pdf);
+        $this->postJson(route('perpustakaan.media.unggah'), ['berkas' => [UploadedFile::fake()->create('a.docx', 10)], 'folder' => 'PDF'])->assertStatus(422);
+        $this->postJson(route('perpustakaan.media.unggah'), ['berkas' => [$this->pdf('besar.pdf', PerpustakaanBuku::maksUnggahKb() + 100)], 'folder' => 'PDF'])->assertStatus(422);
+        $this->assertSame(2, Media::count());
 
-        // Ubah tanpa berkas baru: PDF lama dipertahankan
-        $this->put(route('perpustakaan.update', $buku), $this->input(['judul' => 'Padi Organik Edisi 2']))->assertSessionHasNoErrors();
+        $buku = $this->buatBuku(['file_media' => $pdf, 'sampul_media' => $gambar]);
+        $path = $buku->file_pdf;
+
+        // Ubah tanpa memilih ulang: PDF lama dipertahankan, sampul bisa dilepas
+        $this->put(route('perpustakaan.update', $buku), $this->input(['judul' => 'Padi Organik Edisi 2', 'hapus_sampul' => '1']))->assertSessionHasNoErrors();
         $buku->refresh();
-        $this->assertSame($pdf->path, $buku->file_pdf);
+        $this->assertSame($path, $buku->file_pdf);
+        $this->assertNull($buku->sampul);
         $this->assertSame('padi-organik-edisi-2', $buku->slug);
 
         // Hapus buku tidak menghapus berkas di library
         $this->delete(route('perpustakaan.destroy', $buku))->assertRedirect(route('perpustakaan.index'));
         $this->assertModelMissing($buku);
-        $this->assertModelExists($pdf);
-        Storage::disk('public')->assertExists($pdf->path);
+        $this->assertModelExists(Media::find($pdf));
+        Storage::disk('public')->assertExists($path);
     }
 
     public function test_web_publik_katalog_baca_unduh_dan_draf_tersembunyi(): void
@@ -118,7 +137,11 @@ class PerpustakaanTest extends TestCase
     {
         $this->post(route('menu-web.store'), ['judul' => 'Perpustakaan', 'tipe_tautan' => WebMenu::PERPUSTAKAAN, 'status' => 'Aktif'])
             ->assertSessionHasNoErrors();
-        $this->assertSame('/perpustakaan', WebMenu::where('judul', 'Perpustakaan')->value('target'));
+        $menu = WebMenu::where('judul', 'Perpustakaan')->firstOrFail();
+        $this->assertSame('/perpustakaan', $menu->target);
+        $this->assertTrue($menu->di_tab_baru);
+        $this->assertSame(url('/perpustakaan'), $menu->href);
+        $this->get(route('web.beranda'))->assertSee('href="'.url('/perpustakaan').'" target=_blank', false);
 
         $tanpa = $this->buatPeran('Tanpa Pustaka', ['penduduk' => ['lihat']]);
         $this->actingAs($this->buatPengguna($tanpa, ['username' => 'op1']));
@@ -127,6 +150,9 @@ class PerpustakaanTest extends TestCase
         $lihat = $this->buatPeran('Pustaka Lihat', ['perpustakaan' => ['lihat']]);
         $this->actingAs($this->buatPengguna($lihat, ['username' => 'op2']));
         $this->get(route('perpustakaan.index'))->assertOk()->assertDontSee('Tambah Buku');
-        $this->post(route('perpustakaan.store'), $this->input(['file_pdf' => $this->pdf()]))->assertForbidden();
+        $this->post(route('perpustakaan.store'), $this->input())->assertForbidden();
+        // jendela library: lihat daftar boleh, unggah butuh izin tambah — tanpa perlu izin Artikel
+        $this->getJson(route('perpustakaan.media'))->assertOk();
+        $this->postJson(route('perpustakaan.media.unggah'), ['berkas' => [$this->pdf()], 'folder' => 'PDF'])->assertForbidden();
     }
 }

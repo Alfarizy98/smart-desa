@@ -3,9 +3,11 @@
   JS: assets/js/media-pemilih.js → SD.pilihMedia({ folder }) → Promise<item|null>,
   atau tombol [data-pilih-media] data-input="#idHidden" data-preview="#img".
 --}}
-@php $bisaUnggah = auth()->user()?->can('artikel.tambah'); @endphp
+{{-- Bawaan memakai izin Artikel; modul lain bisa memberi $urlPilih, $urlUnggah, $bisaUnggah, $maksPdfKb, $maksGambarKb. --}}
+@php $bisaUnggah ??= auth()->user()?->can('artikel.tambah'); @endphp
 <div class="modal fade" id="mediaPemilih" tabindex="-1" aria-labelledby="mediaPemilihLabel" aria-hidden="true"
-     data-url="{{ route('media.pilih') }}" data-unggah="{{ $bisaUnggah ? route('media.store') : '' }}" data-csrf="{{ csrf_token() }}">
+     data-url="{{ $urlPilih ?? route('media.pilih') }}" data-unggah="{{ $bisaUnggah ? ($urlUnggah ?? route('media.store')) : '' }}"
+     data-maks-pdf-kb="{{ $maksPdfKb ?? '' }}" data-maks-gambar-kb="{{ $maksGambarKb ?? '' }}" data-csrf="{{ csrf_token() }}">
   <div class="modal-dialog modal-dialog-centered modal-xl">
     <div class="modal-content">
       <div class="modal-header">
@@ -38,7 +40,9 @@
       <div class="modal-footer justify-content-between">
         <span class="small text-muted-2" id="mpTerpilih">Belum ada gambar dipilih.</span>
         <div class="d-flex gap-2">
-          <a class="btn btn-ghost" href="{{ route('media.index') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Kelola Media</a>
+          @can('artikel.lihat')
+            <a class="btn btn-ghost" href="{{ route('media.index') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Kelola Media</a>
+          @endcan
           <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Batal</button>
           <button type="button" class="btn btn-primary" id="mpPakai" disabled><i class="bi bi-check2-circle"></i> Gunakan Gambar</button>
         </div>

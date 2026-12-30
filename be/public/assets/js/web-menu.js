@@ -43,6 +43,7 @@
     function sync() {
       const v = tipe ? tipe.value : "";
       $(`#${p}HintUmkm`)?.classList.toggle("d-none", v !== "UMKM");
+      $(`#${p}HintPerpustakaan`)?.classList.toggle("d-none", v !== "Perpustakaan");
       $(`#${p}HintTanpa`)?.classList.toggle("d-none", v !== "Tanpa Tautan");
       Object.entries(groups).forEach(([key, [grp, field]]) => {
         const aktif = key === v;
