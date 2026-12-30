@@ -56,14 +56,15 @@ class Sotk extends Model
         'kasi_left_3' => ['KASI-YAN', '/^(kasi|kepala seksi)\s+pelayanan\b/i'],
     ];
 
-    /** slot staf Kasi => [kode jabatan, pola nama]. Pemegang ke-2 dst. memakai slot "<slot>_p<id perangkat>". */
+    /** slot staf (Kasi & cleaning service) => [kode jabatan, pola nama]. Pemegang ke-2 dst. memakai slot "<slot>_p<id perangkat>". */
     public const STAF = [
         'staff_left_1' => ['STF-PEM', '/^staff?\s+((kasi|seksi|kepala seksi)\s+)?pemerintahan\b/i'],
         'staff_left_2' => ['STF-KESRA', '/^staff?\s+((kasi|seksi|kepala seksi)\s+)?(kesejahteraan|kesra)\b/i'],
         'staff_left_3' => ['STF-YAN', '/^staff?\s+((kasi|seksi|kepala seksi)\s+)?pelayanan\b/i'],
+        'cleaning' => ['CLEANING', '/^(cleaning service|petugas kebersihan)\b/i'],
     ];
 
-    /** Kotak staf Kasi yang sedang diisi dari Perangkat Desa (bukan kolom database). */
+    /** Kotak staf yang sedang diisi dari Perangkat Desa (bukan kolom database). */
     public bool $dariJabatan = false;
 
     /** Awalan slot kepala dusun: kadus_p{id perangkat}, atau kadus_j{id jabatan} bila lowong. */
@@ -205,7 +206,7 @@ class Sotk extends Model
     /** Kotak staf pendukung (staf Kasi & cleaning service). */
     public function isStaf(): bool
     {
-        return str_starts_with((string) $this->slot, 'staff_') || $this->slot === 'cleaning';
+        return str_starts_with((string) $this->slot, 'staff_') || str_starts_with((string) $this->slot, 'cleaning');
     }
 
     /** Staf yang lowong tidak digambar di bagan; kotak struktural lowong tetap tampil. */

@@ -51,7 +51,7 @@
           </div>
           <div class="sotk-sayap-kanan">
             <div class="sotk-grid3">{!! $k('kaur_right_1') !!}{!! $k('kaur_right_2') !!}{!! $k('kaur_right_3') !!}</div>
-            <div class="sotk-grid3">{!! $k('cleaning') !!}<div></div><div></div></div>
+            <div class="sotk-grid3"><div class="sotk-kolom">@foreach (collect($slot)->keys()->filter(fn ($s) => str_starts_with($s, 'cleaning')) as $cs){!! $k($cs) !!}@endforeach</div><div></div><div></div></div>
           </div>
         </div>
 

@@ -223,5 +223,20 @@
     "bagan_warna": "#FFFFFF",
     "jml_pegawai": 0,
     "status": "Aktif"
+  },
+  {
+    "id": 16,
+    "urutan": 16,
+    "nama": "Cleaning Service",
+    "kode": "CLEANING",
+    "jabatan_atasan": "Sekretaris Desa",
+    "jabatan_atasan_id": 2,
+    "tupoksi": "Menjaga kebersihan dan kerapian kantor desa.",
+    "bagan_tingkat": 3,
+    "bagan_offset": "0%",
+    "bagan_layout": "Tidak Ada Layout",
+    "bagan_warna": "#FFFFFF",
+    "jml_pegawai": 0,
+    "status": "Aktif"
   }
 ]

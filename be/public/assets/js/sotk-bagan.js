@@ -106,6 +106,14 @@
     // 6. Cleaning Service
     const cleaning = box("cleaning");
     if (cleaning) garis([[spineX, cleaning.cy], [cleaning.left - 1, cleaning.cy]], { panah: true });
+    // Petugas kedua dst. berantai di bawahnya
+    let atasCs = cleaning;
+    wadah.querySelectorAll('#treeContent [data-node-id^="cleaning_p"]').forEach((el) => {
+      const cs = kotak(el);
+      if (!atasCs || !cs) return;
+      garis([[atasCs.cx, atasCs.bottom], [cs.cx, cs.top - 1]], { panah: true });
+      atasCs = cs;
+    });
 
     // 7. Pelaksana kewilayahan: tiap bus + panah ke tiap kartu barisnya
     baris.forEach((r, i) => {
