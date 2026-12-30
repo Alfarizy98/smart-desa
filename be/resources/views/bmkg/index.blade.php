@@ -203,7 +203,10 @@
           </div>
         </div>
 
-        @include('bmkg._form')
+        {{-- modal wajib di stack 'modals' (luar konten), kalau tidak tertimpa lapisan gelapnya sendiri --}}
+        @push('modals')
+          @include('bmkg._form')
+        @endpush
 
         <script type="application/json" id="bmData">{!! json_encode([
             'desa' => $lokasi['lat'] === null ? null : ['lat' => $lokasi['lat'], 'lng' => $lokasi['lng'], 'nama' => 'Desa '.$lokasi['desa']],

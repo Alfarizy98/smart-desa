@@ -128,6 +128,16 @@ class BmkgTest extends TestCase
         $this->get(route('bmkg.index'))->assertOk()->assertSee('BMKG sedang tidak bisa dihubungi');
     }
 
+    /** Modal di dalam konten tertimpa lapisan gelapnya sendiri sehingga tidak bisa diklik. */
+    public function test_modal_berada_di_luar_konten_halaman(): void
+    {
+        $html = $this->get(route('bmkg.index'))->assertOk()->getContent();
+        foreach (['aturModal', 'siarModal'] as $id) {
+            $this->assertSame(1, substr_count($html, "id=\"{$id}\""));
+            $this->assertGreaterThan(strpos($html, '</main>'), strpos($html, "id=\"{$id}\""));
+        }
+    }
+
     public function test_pengaturan_dan_izin(): void
     {
         $this->palsukanBmkg();
