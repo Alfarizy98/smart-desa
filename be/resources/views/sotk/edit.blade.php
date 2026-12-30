@@ -64,7 +64,9 @@
                     Kepala desa, sekretaris, kaur, kasi, dan kepala dusun diambil <b>otomatis</b> dari modul
                     <a href="{{ route('pemerintah-desa.index') }}">Pemerintah Desa</a> (status Aktif). Jumlah kepala dusun pada bagan mengikuti data di sana;
                     di sini Anda hanya bisa menambahkan No. HP/WhatsApp dan foto khusus bagan.
-                    Ketua BPD, staf, dan cleaning service diisi di sini, atau ditautkan ke perangkat desa.
+                    <b>Staf Kasi</b> juga otomatis bila di Pemerintah Desa ada perangkat berjabatan Staf Kasi (boleh lebih dari satu).
+                    Ketua BPD, cleaning service, dan staf yang belum punya perangkat diisi di sini.
+                    Staf yang <b>lowong tidak ditampilkan</b> di bagan.
                   </div>
 
                   @foreach ($kelompokSotk as $kunci => [$judul, $ikon, $daftarSlot])

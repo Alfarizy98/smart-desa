@@ -45,6 +45,38 @@
             </div>
           </div>
         </form>
+        @if ($stafSotk->isNotEmpty())
+          <div class="card mb-3" id="stafSotk">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Staf di bagan SOTK yang belum terdaftar</h2>
+                <small class="text-muted-2">Namanya baru diketik di SOTK. Lengkapi NIK &amp; datanya agar masuk daftar perangkat desa.</small>
+              </div>
+              <span class="badge-soft is-pending flex-shrink-0">{{ $stafSotk->count() }} orang</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table align-middle mb-0">
+                <thead><tr><th scope="col">Nama</th><th scope="col">Jabatan</th><th scope="col" class="text-end">Aksi</th></tr></thead>
+                <tbody>
+                  @foreach ($stafSotk as $s)
+                    <tr>
+                      <td class="fw-semibold">{{ $s['nama'] }}</td>
+                      <td>{{ $s['jabatan'] }}</td>
+                      <td class="text-end">
+                        @can('pemdes.tambah')
+                          <a class="btn btn-soft btn-sm" href="{{ route('pemerintah-desa.create', ['nama' => $s['nama'], 'jabatan_id' => $s['jabatan_id']]) }}"><i class="bi bi-person-plus"></i> Lengkapi Data</a>
+                        @else
+                          <span class="small text-muted-2">Perlu izin Tambah</span>
+                        @endcan
+                      </td>
+                    </tr>
+                  @endforeach
+                </tbody>
+              </table>
+            </div>
+          </div>
+        @endif
+
         <div class="card">
           <div class="card-header flex-column align-items-stretch">
             <div class="table-toolbar">

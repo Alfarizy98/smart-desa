@@ -178,5 +178,50 @@
     "bagan_warna": "#FFFFFF",
     "jml_pegawai": 1,
     "status": "Aktif"
+  },
+  {
+    "id": 13,
+    "urutan": 13,
+    "nama": "Staf Kasi Pemerintahan",
+    "kode": "STF-PEM",
+    "jabatan_atasan": "Kasi Pemerintahan",
+    "jabatan_atasan_id": 6,
+    "tupoksi": "Membantu Kasi Pemerintahan dalam pelaksanaan tugas seksinya.",
+    "bagan_tingkat": 3,
+    "bagan_offset": "0%",
+    "bagan_layout": "Tidak Ada Layout",
+    "bagan_warna": "#FFFFFF",
+    "jml_pegawai": 0,
+    "status": "Aktif"
+  },
+  {
+    "id": 14,
+    "urutan": 14,
+    "nama": "Staf Kasi Kesejahteraan",
+    "kode": "STF-KESRA",
+    "jabatan_atasan": "Kasi Kesejahteraan",
+    "jabatan_atasan_id": 7,
+    "tupoksi": "Membantu Kasi Kesejahteraan dalam pelaksanaan tugas seksinya.",
+    "bagan_tingkat": 3,
+    "bagan_offset": "0%",
+    "bagan_layout": "Tidak Ada Layout",
+    "bagan_warna": "#FFFFFF",
+    "jml_pegawai": 0,
+    "status": "Aktif"
+  },
+  {
+    "id": 15,
+    "urutan": 15,
+    "nama": "Staf Kasi Pelayanan",
+    "kode": "STF-YAN",
+    "jabatan_atasan": "Kasi Pelayanan",
+    "jabatan_atasan_id": 8,
+    "tupoksi": "Membantu Kasi Pelayanan dalam pelaksanaan tugas seksinya.",
+    "bagan_tingkat": 3,
+    "bagan_offset": "0%",
+    "bagan_layout": "Tidak Ada Layout",
+    "bagan_warna": "#FFFFFF",
+    "jml_pegawai": 0,
+    "status": "Aktif"
   }
 ]

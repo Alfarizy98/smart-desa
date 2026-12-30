@@ -2,6 +2,7 @@
 @php $kades = $s->slot === 'kades'; @endphp
 <button type="button" class="org-card {{ $kades ? 'org-card--kades' : '' }} {{ $s->isLowong() ? 'is-lowong' : '' }}"
         @if ($node ?? true) data-node-id="{{ $s->slot }}" @endif
+        @if ($s->isStaf()) data-sembunyi-lowong @endif @if ($s->isTersembunyi()) hidden @endif
         data-slot="{{ $s->slot }}" data-detail='@json($s->dataDetail())'
         aria-label="Lihat detail {{ mb_strtolower($s->jabatan) }}: {{ $s->nama_tampil }}">
   <img class="org-card__foto" src="{{ $s->foto_url }}" alt="" loading="lazy" />

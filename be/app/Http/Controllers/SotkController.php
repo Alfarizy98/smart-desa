@@ -21,6 +21,9 @@ class SotkController extends Controller
     {
         $slot = Sotk::semua();
         $kelompok = Sotk::KELOMPOK;
+        // Staf tambahan (lebih dari satu per Kasi) tampil tepat di bawah staf pertamanya
+        $kelompok['teknis'][2] = collect($kelompok['teknis'][2])
+            ->flatMap(fn (string $k) => $slot->keys()->filter(fn (string $s) => $s === $k || str_starts_with($s, $k.'_p')))->all();
         $kelompok['kewilayahan'][2] = $slot->filter->isKadus()->keys()->all();
 
         return view('sotk.edit', [
@@ -72,6 +75,9 @@ class SotkController extends Controller
                     $hapusNanti[] = $row->foto;
                     $row->foto = null;
                 }
+
+                // Bila pemegang jabatan staf kelak tidak ada, kotaknya lowong (bukan memakai nama tersimpan ini)
+                if ($row->dariJabatan) { $row->kosong = true; }
 
                 $row->save();
             }

@@ -20,7 +20,7 @@
     const ox = asal.left + wadah.clientLeft;
     const oy = asal.top + wadah.clientTop;
     const kotak = (el) => {
-      if (!el) return null;
+      if (!el || el.hidden) return null; // staf lowong disembunyikan → tanpa garis
       const r = el.getBoundingClientRect();
       const left = r.left - ox, top = r.top - oy;
       return { left, top, right: left + r.width, bottom: top + r.height, cx: left + r.width / 2, cy: top + r.height / 2 };
@@ -92,9 +92,15 @@
     // Tanpa Sekdes, Kaur kembali bercabang dari poros
     if (sekdes) cabangkan(kaur, sekdes.cx, sekdes.bottom);
     else cabangkan(kaur, spineX);
+    // Staf berantai di bawah Kasi-nya (bisa lebih dari satu)
     kasi.forEach((k, i) => {
-      const staf = box("staff_left_" + (i + 1));
-      if (k && staf) garis([[k.cx, k.bottom], [staf.cx, staf.top - 1]], { panah: true });
+      let atas = k;
+      wadah.querySelectorAll(`#treeContent [data-node-id^="staff_left_${i + 1}"]`).forEach((el) => {
+        const staf = kotak(el);
+        if (!atas || !staf) return;
+        garis([[atas.cx, atas.bottom], [staf.cx, staf.top - 1]], { panah: true });
+        atas = staf;
+      });
     });
 
     // 6. Cleaning Service

@@ -11,7 +11,10 @@ use Illuminate\Support\Facades\Storage;
  * Isi satu kotak (slot) pada bagan SOTK Pemerintah Desa. Tiga jenis kotak:
  *   - otomatis (OTOMATIS): jabatan, nama, NIPD & foto dibaca langsung dari modul Perangkat Desa;
  *   - kepala dusun: juga otomatis, jumlahnya mengikuti jabatan kepala dusun yang ada (slotKadus);
- *   - manual (BPD, staf, cleaning service): diisi di form SOTK, boleh ditautkan ke perangkat.
+ *   - staf Kasi: otomatis bila ada perangkat berjabatan "Staf Kasi …" (boleh lebih dari satu);
+ *     selain itu manual;
+ *   - manual (BPD, cleaning service): diisi di form SOTK, boleh ditautkan ke perangkat.
+ * Kotak staf pendukung yang lowong tidak ditampilkan di bagan.
  * Untuk kotak otomatis tabel `sotk` hanya menyimpan tambahan: No. HP & foto khusus bagan, milik
  * perangkat pada pemerintah_desa_id (diabaikan begitu jabatannya dipegang orang lain).
  * Bagan publik: web/sotk → partial sotk/_bagan (garis digambar sotk-bagan.js).
@@ -53,6 +56,16 @@ class Sotk extends Model
         'kasi_left_3' => ['KASI-YAN', '/^(kasi|kepala seksi)\s+pelayanan\b/i'],
     ];
 
+    /** slot staf Kasi => [kode jabatan, pola nama]. Pemegang ke-2 dst. memakai slot "<slot>_p<id perangkat>". */
+    public const STAF = [
+        'staff_left_1' => ['STF-PEM', '/^staff?\s+((kasi|seksi|kepala seksi)\s+)?pemerintahan\b/i'],
+        'staff_left_2' => ['STF-KESRA', '/^staff?\s+((kasi|seksi|kepala seksi)\s+)?(kesejahteraan|kesra)\b/i'],
+        'staff_left_3' => ['STF-YAN', '/^staff?\s+((kasi|seksi|kepala seksi)\s+)?pelayanan\b/i'],
+    ];
+
+    /** Kotak staf Kasi yang sedang diisi dari Perangkat Desa (bukan kolom database). */
+    public bool $dariJabatan = false;
+
     /** Awalan slot kepala dusun: kadus_p{id perangkat}, atau kadus_j{id jabatan} bila lowong. */
     public const KADUS = 'kadus_';
 
@@ -75,6 +88,27 @@ class Sotk extends Model
         'cleaning' => ['CLEANING SERVICE', 'staf'],
     ];
 
+    /**
+     * Staf Kasi yang baru diketik di form SOTK dan belum terdaftar sebagai perangkat desa
+     * (ditampilkan di Info Desa → Pemerintah Desa agar bisa dilengkapi).
+     *
+     * @return \Illuminate\Support\Collection<int, array{nama: string, jabatan: string, jabatan_id: ?int}>
+     */
+    public static function stafBelumTerdaftar(): \Illuminate\Support\Collection
+    {
+        $terdaftar = PemerintahDesa::pluck('nama')->map(fn ($n) => mb_strtolower(trim($n)))->flip();
+        $jabatan = Jabatan::whereIn('kode', array_column(self::STAF, 0))->get()->keyBy('kode');
+
+        return static::whereIn('slot', array_keys(self::STAF))->whereNull('pemerintah_desa_id')->where('kosong', false)
+            ->orderBy('slot')->get()
+            ->filter(fn (self $s) => trim((string) $s->nama) !== '' && ! $terdaftar->has(mb_strtolower(trim($s->nama))))
+            ->map(fn (self $s) => [
+                'nama' => trim($s->nama),
+                'jabatan' => $jabatan->get(self::STAF[$s->slot][0])?->nama ?? $s->jabatan,
+                'jabatan_id' => $jabatan->get(self::STAF[$s->slot][0])?->id,
+            ])->values();
+    }
+
     public function perangkat(): BelongsTo
     {
         return $this->belongsTo(PemerintahDesa::class, 'pemerintah_desa_id');
@@ -95,15 +129,31 @@ class Sotk extends Model
         $jabatan = Jabatan::query()->urut(null, null)->get()
             ->filter(fn (Jabatan $j) => $j->isAktif() || $aktif->has($j->id))->values();
         $hasil = new Collection;
+        $milikPerangkat = $baris->filter(fn (self $s) => $s->pemerintah_desa_id)->keyBy('slot');
+        $cocokkan = fn (string $kode, string $pola) => $jabatan->filter(fn (Jabatan $j) => strcasecmp((string) $j->kode, $kode) === 0)
+            ->concat($jabatan->filter(fn (Jabatan $j) => preg_match($pola, trim($j->nama))))->unique('id')->values();
 
         foreach (self::SLOT as $slot => [$bawaan, $kat]) {
             $s = $ada->get($slot) ?? new static(['slot' => $slot, 'jabatan' => $bawaan, 'kategori' => self::KATEGORI[$kat], 'kosong' => true]);
             if (isset(self::OTOMATIS[$slot])) {
                 [$kode, $pola] = self::OTOMATIS[$slot];
-                $cocok = $jabatan->filter(fn (Jabatan $j) => strcasecmp((string) $j->kode, $kode) === 0)
-                    ->concat($jabatan->filter(fn (Jabatan $j) => preg_match($pola, trim($j->nama))))->unique('id');
+                $cocok = $cocokkan($kode, $pola);
                 $j = $cocok->first(fn (Jabatan $j) => $aktif->has($j->id)) ?? $cocok->first();
                 $s->isiDariPerangkat($j ? $aktif->get($j->id)?->first() : null, $j?->nama ?? $bawaan);
+            } elseif (isset(self::STAF[$slot]) && ($staf = $cocokkan(...self::STAF[$slot])
+                ->flatMap(fn (Jabatan $j) => ($aktif->get($j->id) ?? collect())->map(fn ($p) => [$p, $j->nama])))->isNotEmpty()) {
+                foreach ($staf as $i => [$p, $namaJabatan]) {
+                    $kotak = $s;
+                    if ($i > 0) {
+                        $kunci = $slot.'_p'.$p->id;
+                        $kotak = $milikPerangkat->get($kunci) ?? new static;
+                        $kotak->fill(['slot' => $kunci, 'kategori' => self::KATEGORI[$kat]]);
+                    }
+                    $kotak->dariJabatan = true;
+                    $hasil[$kotak->slot] = $kotak->isiDariPerangkat($p, $namaJabatan);
+                }
+
+                continue;
             } elseif ($s->pemerintah_desa_id) {
                 $s->perangkat?->isAktif()
                     ? $s->fill(['nama' => $s->perangkat->nama_lengkap, 'nipd' => $s->perangkat->nipd])
@@ -149,7 +199,19 @@ class Sotk extends Model
     /** Isinya dari Perangkat Desa (tidak diketik di form SOTK)? */
     public function isOtomatis(): bool
     {
-        return isset(self::OTOMATIS[$this->slot]) || $this->isKadus();
+        return isset(self::OTOMATIS[$this->slot]) || $this->isKadus() || $this->dariJabatan;
+    }
+
+    /** Kotak staf pendukung (staf Kasi & cleaning service). */
+    public function isStaf(): bool
+    {
+        return str_starts_with((string) $this->slot, 'staff_') || $this->slot === 'cleaning';
+    }
+
+    /** Staf yang lowong tidak digambar di bagan; kotak struktural lowong tetap tampil. */
+    public function isTersembunyi(): bool
+    {
+        return $this->isStaf() && $this->isLowong();
     }
 
     /**

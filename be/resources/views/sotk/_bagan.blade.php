@@ -46,7 +46,7 @@
         <div class="sotk-t3">
           <div class="sotk-grid3">
             @foreach ([1, 2, 3] as $i)
-              <div class="sotk-kolom">{!! $k("kasi_left_$i") !!}{!! $k("staff_left_$i") !!}</div>
+              <div class="sotk-kolom">{!! $k("kasi_left_$i") !!}@foreach (collect($slot)->keys()->filter(fn ($s) => str_starts_with($s, "staff_left_$i")) as $staf){!! $k($staf) !!}@endforeach</div>
             @endforeach
           </div>
           <div class="sotk-sayap-kanan">
@@ -77,8 +77,9 @@
   {{-- ============ MODE DAFTAR (grid per kategori) ============ --}}
   <div class="sotk-daftar" data-sotk-view="daftar" hidden>
     @foreach (collect($slot)->groupBy('kategori') as $kategori => $isi)
-      <section class="sotk-daftar__grup">
-        <h3 class="sotk-daftar__judul">{{ $kategori }} <span>{{ $isi->count() }}</span></h3>
+      @php $jumlah = $isi->reject->isTersembunyi()->count(); @endphp
+      <section class="sotk-daftar__grup" @if (! $jumlah) hidden @endif>
+        <h3 class="sotk-daftar__judul">{{ $kategori }} <span>{{ $jumlah }}</span></h3>
         <div class="sotk-daftar__grid">
           @foreach ($isi as $s)@include('sotk._kartu', ['s' => $s, 'node' => false])@endforeach
         </div>

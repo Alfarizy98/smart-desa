@@ -41,14 +41,14 @@ class JabatanTest extends TestCase
 
     public function test_seeder_sesuai_json_dan_hierarki(): void
     {
-        $this->assertSame(12, Jabatan::count());
+        $this->assertSame(15, Jabatan::count());
         $this->assertNull($this->j('Kepala Desa')->jabatan_atasan_id);
         $this->assertSame('Sekretaris Desa', $this->j('Kaur Keuangan')->atasan->nama);
-        $this->assertSame(['total' => 12, 'aktif' => 12, 'terisi' => 0, 'lowong' => 12], Jabatan::stats());
+        $this->assertSame(['total' => 15, 'aktif' => 15, 'terisi' => 0, 'lowong' => 15], Jabatan::stats());
 
         // Turunan Sekdes = 3 Kaur; turunan Kades = semua selain dirinya
         $this->assertCount(3, $this->j('Sekretaris Desa')->idTurunan());
-        $this->assertCount(11, $this->j('Kepala Desa')->idTurunan());
+        $this->assertCount(14, $this->j('Kepala Desa')->idTurunan());
     }
 
     public function test_list_pencarian_dan_urut(): void
@@ -82,7 +82,7 @@ class JabatanTest extends TestCase
         $this->assertSame('25%', $j->bagan_offset);
         $this->assertSame('#37B877', $j->bagan_warna);
         $this->assertSame(3, $j->bagan_tingkat);
-        $this->assertSame(13, $j->urutan); // urutan kosong → paling akhir
+        $this->assertSame(16, $j->urutan); // urutan kosong → paling akhir
         $this->assertSame('Sekretaris Desa', $j->atasan->nama);
     }
 
@@ -99,7 +99,7 @@ class JabatanTest extends TestCase
         $this->post(route('jabatan.store'), $this->dataValid(['bagan_offset' => 'kiri']))->assertSessionHasErrors('bagan_offset');
         $this->post(route('jabatan.store'), $this->dataValid(['bagan_tingkat' => '0']))->assertSessionHasErrors('bagan_tingkat');
 
-        $this->assertSame(12, Jabatan::count());
+        $this->assertSame(15, Jabatan::count());
     }
 
     public function test_error_validasi_tampil_di_form_dan_popup_server(): void
@@ -135,7 +135,7 @@ class JabatanTest extends TestCase
 
         $sekdes->refresh();
         $this->assertSame(['Nonaktif', 2, '#37B877'], [$sekdes->status, $sekdes->urutan, $sekdes->bagan_warna]);
-        $this->assertSame(11, Jabatan::stats()['aktif']);
+        $this->assertSame(14, Jabatan::stats()['aktif']);
     }
 
     public function test_hapus_ditolak_bila_masih_atasan_atau_dipakai_perangkat(): void
@@ -168,7 +168,7 @@ class JabatanTest extends TestCase
 
         $this->put(route('jabatan.urutan', $this->j('Kepala Desa')), ['arah' => 'naik']); // sudah teratas
         $this->assertSame(['Kepala Desa', 'Kaur Keuangan', 'Sekretaris Desa'], $urut());
-        $this->assertSame(range(1, 12), Jabatan::orderBy('urutan')->pluck('urutan')->all());
+        $this->assertSame(range(1, 15), Jabatan::orderBy('urutan')->pluck('urutan')->all());
 
         $this->put(route('jabatan.urutan', $this->j('Kaur Keuangan')), ['arah' => 'atas'])->assertSessionHasErrors('arah');
     }
@@ -179,8 +179,8 @@ class JabatanTest extends TestCase
         $sekdes = $this->j('Sekretaris Desa');
         $bagan = Jabatan::dataBagan();
 
-        $this->assertCount(12, $bagan['nodes']);
-        $this->assertCount(11, $bagan['links']);
+        $this->assertCount(15, $bagan['nodes']);
+        $this->assertCount(14, $bagan['links']);
         $this->assertContains(['j'.$kades->id, 'j'.$sekdes->id], $bagan['links']);
         // warna putih default diganti warna tema (teks putih tetap terbaca)
         $node = collect($bagan['nodes'])->firstWhere('id', 'j'.$sekdes->id);
@@ -189,7 +189,7 @@ class JabatanTest extends TestCase
 
         // Mode ubah: node diri dikeluarkan, tapi link ke bawahannya tetap ada
         $ubah = Jabatan::dataBagan($sekdes->id);
-        $this->assertCount(11, $ubah['nodes']);
+        $this->assertCount(14, $ubah['nodes']);
         $this->assertSame('j'.$sekdes->id, $ubah['self']);
         $this->assertContains(['j'.$sekdes->id, 'j'.$this->j('Kaur Keuangan')->id], $ubah['links']);
     }
@@ -203,7 +203,7 @@ class JabatanTest extends TestCase
             ->assertRedirect(route('jabatan.create'))
             ->assertSessionHas('gagal');
 
-        $this->assertSame(12, Jabatan::count());
+        $this->assertSame(15, Jabatan::count());
     }
 
     public function test_ekspor_dan_menu(): void

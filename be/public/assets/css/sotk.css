@@ -45,6 +45,7 @@
 .sotk-t2__sekdes { display: flex; justify-content: center; padding-left: 2rem; }
 .sotk-t3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; align-items: start; margin-bottom: 3rem; }
 .sotk-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; justify-items: center; }
+.sotk .org-card[hidden], .sotk-daftar__grup[hidden] { display: none; }
 .sotk-kolom { display: flex; flex-direction: column; gap: 1.75rem; }
 .sotk-sayap-kanan { display: flex; flex-direction: column; gap: 2rem; }
 /* Kepala dusun: tiap sisi maks. 3 kartu merapat ke poros; kartu ganjil di tengah poros */

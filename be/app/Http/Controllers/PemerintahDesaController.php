@@ -9,6 +9,7 @@ use App\Models\Jabatan;
 use App\Models\PemerintahDesa;
 use App\Models\Penduduk;
 use App\Models\Referensi;
+use App\Models\Sotk;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,6 +40,7 @@ class PemerintahDesaController extends Controller
         return view('pemerintah-desa.index', [
             'perangkat' => $perangkat,
             'stats' => PemerintahDesa::stats(),
+            'stafSotk' => Sotk::stafBelumTerdaftar(),
             'opsiJabatan' => Jabatan::query()->urut(null, null)->pluck('nama'),
             'opsiPendidikan' => Referensi::opsi(['pendidikan'])['pendidikan'] ?? [],
             'idPertama' => $urut->first(),
@@ -48,9 +50,14 @@ class PemerintahDesaController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return $this->formView(new PemerintahDesa(['status_pegawai' => 'Aktif']));
+        // Nama & jabatan bisa terisi awal dari daftar "Staf dari SOTK" di halaman indeks
+        return $this->formView(new PemerintahDesa([
+            'status_pegawai' => 'Aktif',
+            'nama' => mb_substr((string) $request->query('nama'), 0, 150) ?: null,
+            'jabatan_id' => (int) $request->query('jabatan_id') ?: null,
+        ]));
     }
 
     public function edit(PemerintahDesa $pemerintahDesa): View

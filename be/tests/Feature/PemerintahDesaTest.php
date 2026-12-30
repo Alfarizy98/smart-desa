@@ -80,7 +80,7 @@ class PemerintahDesaTest extends TestCase
         $this->assertSame(['total' => 12, 'aktif' => 11, 'l' => 9, 'p' => 3], PemerintahDesa::stats());
 
         // Modul Jabatan kini membaca jumlah pegawai aktif yang nyata
-        $this->assertSame(['total' => 12, 'aktif' => 12, 'terisi' => 11, 'lowong' => 1], Jabatan::stats());
+        $this->assertSame(['total' => 15, 'aktif' => 15, 'terisi' => 11, 'lowong' => 4], Jabatan::stats());
     }
 
     public function test_list_filter_dan_pencarian(): void

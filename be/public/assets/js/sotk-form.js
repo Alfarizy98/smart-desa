@@ -43,6 +43,7 @@
 
       document.querySelectorAll(`#sotk .org-card[data-slot="${kode}"]`).forEach((kartu) => {
         kartu.classList.toggle("is-lowong", kosong);
+        if (kartu.hasAttribute("data-sembunyi-lowong")) kartu.hidden = kosong; // staf lowong tidak tampil
         kartu.querySelector('[data-f="jabatan"]').textContent = jabatan;
         kartu.querySelector('[data-f="nama"]').textContent = nama;
         const nipd = kartu.querySelector('[data-f="nipd"]');

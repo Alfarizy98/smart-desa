@@ -208,4 +208,42 @@ class SotkTest extends TestCase
             ->assertSee('Pelaksana Kewilayahan (4 Kepala Dusun)')
             ->assertSee('(LOWONG)');
     }
+
+    public function test_staf_kasi_dari_perangkat_desa_dan_yang_lowong_disembunyikan(): void
+    {
+        // Belum ada pemegang & belum diketik → staf lowong tersembunyi; kotak struktural lowong tetap tampil
+        $s = Sotk::semua();
+        $this->assertTrue($s['staff_left_1']->isTersembunyi());
+        $this->assertFalse($s['kasi_left_2']->isTersembunyi());
+
+        $j = Jabatan::where('kode', 'STF-PEM')->firstOrFail();
+        foreach (['Staf Satu', 'Staf Dua'] as $i => $nama) {
+            PemerintahDesa::create(['urutan' => 90 + $i, 'jabatan_id' => $j->id, 'nama' => $nama, 'jenis_kelamin' => 'L', 'status_pegawai' => 'Aktif']);
+        }
+        $dua = 'staff_left_1_p'.PemerintahDesa::where('nama', 'Staf Dua')->value('id');
+
+        $s = Sotk::semua();
+        $this->assertSame('Staf Satu', $s['staff_left_1']->nama);
+        $this->assertSame('Staf Dua', $s[$dua]->nama);
+        $this->assertTrue($s['staff_left_1']->isOtomatis());
+        $this->get(route('web.sotk'))->assertSee('STAF SATU')->assertSee('STAF DUA');
+
+        // Pemegang nonaktif → kartunya tersembunyi
+        PemerintahDesa::where('jabatan_id', $j->id)->update(['status_pegawai' => 'Nonaktif']);
+        $this->assertTrue(Sotk::semua()['staff_left_1']->isTersembunyi());
+        $this->get(route('web.sotk'))->assertDontSee('STAF SATU')->assertDontSee('STAF DUA');
+    }
+
+    public function test_staf_ketikan_sotk_tampil_di_pemerintah_desa_sampai_terdaftar(): void
+    {
+        Sotk::where('slot', 'staff_left_1')->update(['nama' => 'Yohanis Uji', 'kosong' => false]);
+        $j = Jabatan::where('kode', 'STF-PEM')->firstOrFail();
+        $tautan = route('pemerintah-desa.create', ['nama' => 'Yohanis Uji', 'jabatan_id' => $j->id]);
+
+        $this->get(route('pemerintah-desa.index'))->assertOk()->assertSee('Yohanis Uji')->assertSee($tautan);
+        $this->get($tautan)->assertOk()->assertSee('value="Yohanis Uji"', false);
+
+        PemerintahDesa::create(['urutan' => 90, 'jabatan_id' => $j->id, 'nama' => 'YOHANIS UJI', 'jenis_kelamin' => 'L', 'status_pegawai' => 'Aktif']);
+        $this->assertCount(0, Sotk::stafBelumTerdaftar()->where('nama', 'Yohanis Uji'));
+    }
 }
