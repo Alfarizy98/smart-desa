@@ -33,6 +33,8 @@ class WebMenu extends Model
 
     public const SOTK = 'SOTK';
 
+    public const PERPUSTAKAAN = 'Perpustakaan';
+
     public const UMKM = 'UMKM';
 
     public const PEMBANGUNAN = 'Pembangunan';
@@ -52,7 +54,7 @@ class WebMenu extends Model
     /** Menu utama tanpa tujuan (href "#") — hanya wadah dropdown submenu. */
     public const TANPA = 'Tanpa Tautan';
 
-    public const TIPE = [self::BERANDA, self::HALAMAN, self::KATEGORI, self::JDIH, self::SOTK, self::UMKM, self::PEMBANGUNAN, self::PETA, self::KEUANGAN, self::LEMBAGA, self::KESEHATAN, self::PENGADUAN, self::MANDIRI, self::LUAR, self::TANPA];
+    public const TIPE = [self::BERANDA, self::HALAMAN, self::KATEGORI, self::JDIH, self::PERPUSTAKAAN, self::SOTK, self::UMKM, self::PEMBANGUNAN, self::PETA, self::KEUANGAN, self::LEMBAGA, self::KESEHATAN, self::PENGADUAN, self::MANDIRI, self::LUAR, self::TANPA];
 
     /** tipe => kelas badge (selaras FE). */
     public const BADGE = [
@@ -60,6 +62,7 @@ class WebMenu extends Model
         self::HALAMAN => 'is-moved',
         self::KATEGORI => 'is-pending',
         self::JDIH => 'is-info',
+        self::PERPUSTAKAAN => 'is-moved',
         self::SOTK => 'is-active',
         self::UMKM => 'is-pending',
         self::PEMBANGUNAN => 'is-pending',

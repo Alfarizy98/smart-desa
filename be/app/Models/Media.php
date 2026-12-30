@@ -104,6 +104,8 @@ class Media extends Model
                 fn ($m) => $kelas::whereKey($m->id)->update(['isi' => str_replace($lama, $baru, $m->isi)])
             );
         }
+        PerpustakaanBuku::where('file_pdf', $lama)->update(['file_pdf' => $baru]);
+        PerpustakaanBuku::where('sampul', $lama)->update(['sampul' => $baru]);
         $web = PengaturanWeb::query()->where('gambar_hero', $lama)->first();
         $web?->update(['gambar_hero' => $baru]);
         WebSection::alihkanGambarUmkm($lama, $baru);
@@ -174,6 +176,11 @@ class Media extends Model
         foreach (WebSection::produkUmkm() as $p) {
             if (($p['gambar'] ?? null) === $this->path) {
                 $hasil[] = "Produk UMKM \"{$p['nama']}\"";
+            }
+        }
+        if (Schema::hasTable('perpustakaan_buku')) {
+            foreach (PerpustakaanBuku::where('file_pdf', $this->path)->orWhere('sampul', $this->path)->pluck('judul') as $j) {
+                $hasil[] = "Buku perpustakaan \"{$j}\"";
             }
         }
         if (Schema::hasTable('jdih_dokumen')) {

@@ -191,6 +191,14 @@
             </a>
           </li>
           @endif
+          @if($bisa('perpustakaan'))
+          <li class="sidebar__item">
+            <a href="{{ route('perpustakaan.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'perpustakaan') active @endif" @if(($activeKey ?? '') === 'perpustakaan') aria-current="page" @endif>
+              <i class="bi bi-book-half" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Perpustakaan</span>
+            </a>
+          </li>
+          @endif
           @if($bisa('jdih'))
           <li class="sidebar__item">
             <a href="{{ route('jdih.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'jdih') active @endif" @if(($activeKey ?? '') === 'jdih') aria-current="page" @endif>
@@ -361,6 +369,7 @@
                     'peta' => ['Peta Desa', 'Objek Peta'],
                     'peta-kategori' => ['Peta Desa', 'Kategori Peta'],
                     'jdih' => ['JDIH', 'Produk Hukum'],
+                    'perpustakaan' => ['Perpustakaan', 'Koleksi Buku'],
                     'laporan' => ['Laporan', 'Laporan & Rekap'],
                     'inventaris' => ['Buku Inventaris', 'Aset Desa'],
                     'kesehatan' => ['Kesehatan', 'Dasbor'],

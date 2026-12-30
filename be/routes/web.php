@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AkunController;
+use App\Http\Controllers\PerpustakaanController;
+use App\Http\Controllers\WebPerpustakaanController;
 use App\Http\Controllers\BmkgController;
 use App\Http\Controllers\WebMandiriCuacaController;
 use App\Http\Controllers\ArtikelController;
@@ -98,6 +100,14 @@ Route::name('web.')->controller(WebLayananController::class)->group(function () 
     });
 });
 // Verifikasi keaslian surat ber-TTE (tujuan QR di surat)
+// Perpustakaan Digital (publik)
+Route::prefix('perpustakaan')->name('web.perpustakaan')->controller(WebPerpustakaanController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::get('{slug}', 'show')->where('slug', '[a-z0-9-]+')->name('.detail');
+    Route::get('{slug}/baca', 'baca')->where('slug', '[a-z0-9-]+')->name('.baca');
+    Route::get('{slug}/berkas', 'berkas')->where('slug', '[a-z0-9-]+')->name('.berkas');
+});
+
 Route::prefix('verifikasi-surat')->name('web.verifikasi')->controller(VerifikasiSuratController::class)->group(function () {
     Route::get('/', 'index');
     Route::get('{kode}', 'show')->where('kode', '[A-Za-z0-9-]{1,30}')->name('.show');
@@ -412,6 +422,10 @@ Route::get('laporan/ekspor/{format}', [LaporanController::class, 'ekspor'])
 /* ------------------------------------------- JDIH: Produk Hukum Desa */
 Route::get('jdih/{jdih}/unduh', [JdihController::class, 'unduh'])->whereNumber('jdih')->name('jdih.unduh');
 Route::resource('jdih', JdihController::class)->parameters(['jdih' => 'jdih']);
+
+/* ------------------------------------- Perpustakaan Digital: koleksi buku PDF */
+Route::get('perpustakaan/{perpustakaan}/berkas', [PerpustakaanController::class, 'berkasPdf'])->whereNumber('perpustakaan')->name('perpustakaan.berkas');
+Route::resource('perpustakaan', PerpustakaanController::class)->except(['show'])->parameters(['perpustakaan' => 'perpustakaan']);
 
 /* ------------------------------- Pembangunan: kegiatan + dokumentasi progres */
 Route::post('pembangunan/{pembangunan}/dokumentasi', [PembangunanController::class, 'simpanDokumentasi'])

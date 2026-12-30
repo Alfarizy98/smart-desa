@@ -82,6 +82,7 @@
         <p class="ws-sisi__judul ws-sisi__judul--lain" aria-hidden="true">Lainnya</p>
         <ul class="ws-sisi__menu ws-sisi__menu--lain">
           @if ($aktif)<li><a href="{{ route('web.pengaduan') }}"><i class="bi bi-megaphone" aria-hidden="true"></i>Pengaduan</a></li>@endif
+          <li><a href="{{ route('web.perpustakaan') }}"><i class="bi bi-book" aria-hidden="true"></i>Perpustakaan</a></li>
           <li><a href="{{ route('web.beranda') }}"><i class="bi bi-globe2" aria-hidden="true"></i>Situs Desa</a></li>
         </ul>
       </nav>

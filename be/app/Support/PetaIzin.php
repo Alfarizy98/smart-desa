@@ -55,6 +55,7 @@ class PetaIzin
         'warga-akun' => 'warga_akun',
         'pesan-warga' => 'pesan_warga',
         'bmkg' => 'bmkg',
+        'perpustakaan' => 'perpustakaan',
         'jdih' => 'jdih',
         'laporan' => 'laporan',
         'statistik' => 'statistik',

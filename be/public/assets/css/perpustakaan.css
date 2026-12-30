@@ -1,0 +1,52 @@
+/* Perpustakaan Digital (admin & web publik). Warna web mengikuti variabel tema. */
+.pp-sampul { display: block; aspect-ratio: 3 / 4; width: 100%; border-radius: 10px; overflow: hidden; background: #eef2f6; box-shadow: 0 6px 16px rgba(15, 23, 42, .12); }
+.pp-sampul img { width: 100%; height: 100%; object-fit: cover; }
+.pp-sampul__teks { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .6rem; height: 100%; padding: .75rem; text-align: center; color: #fff; font-weight: 700; font-size: .85rem; line-height: 1.3; background: linear-gradient(150deg, var(--ws-green, #198754), var(--ws-green-dark, #146c47)); }
+.pp-sampul__teks .bi { font-size: 1.6rem; opacity: .85; }
+.pp-sampul--kecil { width: 40px; flex-shrink: 0; border-radius: 5px; box-shadow: none; }
+.pp-sampul--kecil .pp-sampul__teks span { display: none; }
+.pp-sampul--kecil .pp-sampul__teks .bi { font-size: 1rem; }
+
+.pp-rak { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1.25rem; }
+.pp-buku { display: flex; flex-direction: column; gap: .2rem; height: 100%; text-decoration: none; color: inherit; transition: transform .15s ease; }
+.pp-buku:hover { transform: translateY(-3px); }
+.pp-buku:focus-visible { outline: 3px solid var(--ws-green, #198754); outline-offset: 4px; border-radius: 10px; }
+.pp-buku .pp-sampul { margin-bottom: .5rem; }
+.pp-buku__kategori { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ws-green, #198754); }
+.pp-buku strong { font-size: .92rem; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pp-buku small { color: var(--ws-muted, #64748b); }
+
+.pp-cari .form-control { flex: 1; min-width: 0; }
+.pp-cari .form-select { width: 180px; flex-shrink: 0; }
+
+.pp-rinci { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 2rem; }
+.pp-data { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.25rem; font-size: .9rem; margin: 1rem 0 0; }
+.pp-data dt { color: var(--ws-muted, #64748b); font-weight: 500; }
+.pp-data dd { margin: 0; }
+
+.pp-baca { background: #fff; border: 1px solid var(--ws-line, #e2e8f0); border-radius: 14px; overflow: hidden; }
+.pp-baca:fullscreen { display: flex; flex-direction: column; border-radius: 0; }
+.pp-baca__atas { display: flex; align-items: center; gap: .75rem; padding: .6rem .75rem; border-bottom: 1px solid var(--ws-line, #e2e8f0); }
+.pp-baca__atas h1 { flex: 1; min-width: 0; margin: 0; font-size: .95rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-baca__alat { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .35rem; padding: .45rem; border-bottom: 1px solid var(--ws-line, #e2e8f0); }
+.pp-baca__alat button { border: 1px solid var(--ws-line, #e2e8f0); background: #fff; border-radius: 8px; width: 38px; height: 34px; cursor: pointer; }
+.pp-baca__alat button:hover { border-color: var(--ws-green, #198754); color: var(--ws-green, #198754); }
+.pp-baca__hal { font-size: .85rem; display: inline-flex; align-items: center; gap: .35rem; }
+.pp-baca__hal input { width: 62px; border: 1px solid var(--ws-line, #e2e8f0); border-radius: 8px; padding: .2rem .4rem; text-align: center; }
+.pp-baca__pemisah { width: 1px; height: 22px; background: var(--ws-line, #e2e8f0); margin: 0 .35rem; }
+/* kanvas di tengah; saat diperbesar tetap bisa digeser dari tepi kiri */
+.pp-baca__panggung { height: 75vh; overflow: auto; background: #525a63; text-align: center; padding: 8px; }
+.pp-baca:fullscreen .pp-baca__panggung { flex: 1; height: auto; }
+.pp-baca__panggung canvas { background: #fff; box-shadow: 0 4px 18px rgba(0, 0, 0, .35); vertical-align: top; }
+.pp-baca__status { color: #fff; padding: 2rem 1rem; }
+.pp-baca__status a { color: #fff; text-decoration: underline; }
+
+@media (max-width: 576px) {
+  .pp-rak { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .pp-rinci { grid-template-columns: 1fr; }
+  .pp-rinci > div:first-child { width: 170px; margin: 0 auto; }
+  .pp-baca__panggung { height: 68vh; }
+  .pp-cari { flex-wrap: wrap; }
+  .pp-cari .form-control { flex-basis: 100%; }
+  .pp-cari .form-select { flex: 1; width: auto; }
+}

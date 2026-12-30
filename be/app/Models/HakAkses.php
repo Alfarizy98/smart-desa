@@ -46,6 +46,7 @@ class HakAkses extends Model
         ],
         'Aplikasi Web' => [
             'artikel' => 'Artikel, Kategori & Media & Library',
+            'perpustakaan' => 'Perpustakaan Digital',
             'web_menu' => 'Halaman, Menu & Pengaturan Web',
         ],
         'Layanan & Statistik' => [
@@ -127,6 +128,16 @@ class HakAkses extends Model
             if (! isset($izin[$modul]) && ! empty($izin['wilayah'])) {
                 $izin[$modul] = array_values((array) $izin['wilayah']);
             }
+        }
+
+        return $izin;
+    }
+
+    /** Izin awal modul Perpustakaan: ikut izin Artikel (sama-sama konten yang diterbitkan). */
+    public static function denganIzinPerpustakaan(array $izin): array
+    {
+        if (! isset($izin['perpustakaan']) && ! empty($izin['artikel'])) {
+            $izin['perpustakaan'] = array_values((array) $izin['artikel']);
         }
 
         return $izin;
