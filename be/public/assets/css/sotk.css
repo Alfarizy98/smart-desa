@@ -42,7 +42,7 @@
 .sotk-t1 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; margin-bottom: 4rem; }
 .sotk-t1__bpd { display: flex; justify-content: flex-end; padding-right: 2.5rem; transform: translateY(4rem); }
 .sotk-t2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; margin-bottom: 3.5rem; }
-.sotk-t2__sekdes { display: flex; justify-content: flex-start; padding-left: 3.5rem; }
+.sotk-t2__sekdes { display: flex; justify-content: center; padding-left: 2rem; }
 .sotk-t3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; align-items: start; margin-bottom: 3rem; }
 .sotk-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; justify-items: center; }
 .sotk-kolom { display: flex; flex-direction: column; gap: 1.75rem; }

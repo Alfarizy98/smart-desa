@@ -75,16 +75,23 @@
     const sekdes = box("sekdes");
     if (sekdes) garis([[spineX, sekdes.cy], [sekdes.left - 1, sekdes.cy]], { panah: true });
 
-    // 4. Bus Kasi & Kaur + 5. Kasi → Staf
+    // 4. Bus Kasi (dari poros Kades) & bus Kaur (di bawah Sekdes) + 5. Kasi → Staf
     const kasi = [1, 2, 3].map((i) => box("kasi_left_" + i));
     const kaur = [1, 2, 3].map((i) => box("kaur_right_" + i));
-    const t3 = kasi.concat(kaur).filter(Boolean);
-    if (t3.length) {
-      const busY3 = Math.min(...t3.map((b) => b.top)) - 22;
-      const xs = t3.map((b) => b.cx);
-      garis([[Math.min(...xs, spineX), busY3], [Math.max(...xs, spineX), busY3]]);
-      t3.forEach((b) => turunKe(b.cx, busY3, b));
-    }
+    // Satu bus horizontal di atas sekelompok kartu, tersambung ke x induknya
+    const cabangkan = (kartu, indukX, dariY) => {
+      const ada = kartu.filter(Boolean);
+      if (!ada.length) return;
+      const y = Math.min(...ada.map((b) => b.top)) - 22;
+      const xs = ada.map((b) => b.cx).concat(indukX);
+      if (dariY !== undefined) garis([[indukX, dariY], [indukX, y]]);
+      garis([[Math.min(...xs), y], [Math.max(...xs), y]]);
+      ada.forEach((b) => turunKe(b.cx, y, b));
+    };
+    cabangkan(kasi, spineX);
+    // Tanpa Sekdes, Kaur kembali bercabang dari poros
+    if (sekdes) cabangkan(kaur, sekdes.cx, sekdes.bottom);
+    else cabangkan(kaur, spineX);
     kasi.forEach((k, i) => {
       const staf = box("staff_left_" + (i + 1));
       if (k && staf) garis([[k.cx, k.bottom], [staf.cx, staf.top - 1]], { panah: true });
