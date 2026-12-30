@@ -8,5 +8,6 @@
   "fitur": ["Palet biru laut", "Font Plus Jakarta Sans", "Sudut lembut"],
   "warna": { "utama": "#0b6bcb", "utama_2": "#38bdf8", "gelap": "#0b2545", "aksen": "#f59e0b", "latar": "#f3f8fc" },
   "font": { "isi": "Plus Jakarta Sans", "judul": "Plus Jakarta Sans" },
-  "radius": 14
+  "radius": 14,
+  "pratinjau": { "navbar": "terang" }
 }

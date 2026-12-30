@@ -74,9 +74,6 @@
           <img src="{{ $logoDesa }}" alt="Logo {{ $namaDesa }}" width="36" height="36" />
           <span><strong>{{ $namaDesa }}</strong></span>
         </a>
-        <button class="navbar-toggler me-3" type="button" data-bs-toggle="collapse" data-bs-target="#wsMenu" aria-controls="wsMenu" aria-expanded="false" aria-label="Buka menu">
-          <span class="navbar-toggler-icon"></span>
-        </button>
         <div class="collapse navbar-collapse justify-content-center" id="wsMenu">
           <ul class="navbar-nav ws-menu">
             @foreach ($menuNav as $m)
@@ -188,6 +185,8 @@
       </div>
     </div>
   </footer>
+
+  @include('web._nav-bawah')
 
   <button type="button" class="ws-naik" id="wsNaik" aria-label="Kembali ke atas"><i class="bi bi-arrow-up"></i></button>
 
