@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AkunController;
+use App\Http\Controllers\BmkgController;
+use App\Http\Controllers\WebMandiriCuacaController;
 use App\Http\Controllers\ArtikelController;
 use App\Http\Controllers\ArtikelKategoriController;
 use App\Http\Controllers\HalamanStatisController;
@@ -142,6 +144,8 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
         Route::delete('dokumen/{dokumen}', 'hapus')->whereNumber('dokumen')->name('.hapus');
         Route::post('pengajuan/{permohonan}/lampiran', 'lampirkan')->whereNumber('permohonan')->middleware('throttle:layanan-publik')->name('.lampirkan');
     });
+    // Cuaca & peringatan dini (untuk semua akun yang bisa masuk: menyangkut keselamatan)
+    Route::get('cuaca', [WebMandiriCuacaController::class, 'index'])->middleware('warga')->name('.cuaca');
     // Pesan dua arah warga ↔ petugas kantor desa
     Route::controller(WebMandiriPesanController::class)->middleware('warga:aktif')->prefix('pesan')->name('.pesan')->group(function () {
         Route::get('/', 'index');
@@ -440,6 +444,16 @@ Route::put('warga-akun/pengajuan-data/{pengajuanData}', [WargaAkunController::cl
 Route::delete('warga-akun/pengajuan-data/{pengajuanData}', [WargaAkunController::class, 'hapusPengajuan'])->name('warga-akun.pengajuan.hapus');
 
 /* -------------------------------- Layanan Mandiri: pesan warga ↔ petugas (petugas membalas) */
+Route::prefix('cuaca-bmkg')->name('bmkg.')->controller(BmkgController::class)->group(function () {
+    Route::get('/', 'index')->name('index');
+    Route::post('segarkan', 'segarkan')->name('segarkan');
+    Route::put('pengaturan', 'simpanPengaturan')->name('pengaturan.update');
+    Route::post('siaran', 'simpanSiaran')->name('siaran.store');
+    Route::put('siaran/{peringatan}', 'ubahSiaran')->whereNumber('peringatan')->name('siaran.update');
+    Route::delete('siaran/{peringatan}', 'hapusSiaran')->whereNumber('peringatan')->name('siaran.destroy');
+});
+
+/* ------------------------------------- Cuaca & peringatan dini BMKG (di atas) · pesan warga */
 Route::prefix('pesan-warga')->name('pesan-warga.')->controller(PesanWargaController::class)->group(function () {
     Route::get('/', 'index')->name('index');
     Route::get('{pesan}', 'show')->whereNumber('pesan')->name('show');

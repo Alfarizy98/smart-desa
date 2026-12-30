@@ -54,6 +54,7 @@ class PetaIzin
         'pengaduan' => 'pengaduan',
         'warga-akun' => 'warga_akun',
         'pesan-warga' => 'pesan_warga',
+        'bmkg' => 'bmkg',
         'jdih' => 'jdih',
         'laporan' => 'laporan',
         'statistik' => 'statistik',
@@ -104,6 +105,8 @@ class PetaIzin
         'bantuan.ekspor' => 'lihat',
         // membalas pesan warga = menulis pesan baru
         'pesan-warga.balas' => 'tambah',
+        // ambil ulang data BMKG tidak mengubah apa pun yang disiarkan
+        'bmkg.segarkan' => 'lihat',
         // foto KK = data pribadi satu keluarga: hanya petugas yang menanganinya
         'warga-akun.pengajuan.foto' => 'ubah',
     ];

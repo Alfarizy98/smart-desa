@@ -52,6 +52,7 @@ class HakAkses extends Model
             'pengaduan' => 'Pengaduan Warga',
             'warga_akun' => 'Akun Layanan Mandiri (kode OTP warga)',
             'pesan_warga' => 'Pesan Warga (balas pesan Layanan Mandiri)',
+            'bmkg' => 'Cuaca & Peringatan Dini BMKG',
             'jdih' => 'JDIH (Produk Hukum)',
             'laporan' => 'Laporan & Rekap',
             'statistik' => 'Statistik (Indeks Desa)',
@@ -126,6 +127,17 @@ class HakAkses extends Model
             if (! isset($izin[$modul]) && ! empty($izin['wilayah'])) {
                 $izin[$modul] = array_values((array) $izin['wilayah']);
             }
+        }
+
+        return $izin;
+    }
+
+    /** Izin awal modul BMKG: yang boleh membalas pesan warga boleh menyiarkan; yang hanya melihat, melihat. */
+    public static function denganIzinBmkg(array $izin): array
+    {
+        $pesan = (array) ($izin['pesan_warga'] ?? []);
+        if (! isset($izin['bmkg']) && $pesan) {
+            $izin['bmkg'] = in_array('tambah', $pesan, true) ? array_keys(self::AKSI) : ['lihat'];
         }
 
         return $izin;

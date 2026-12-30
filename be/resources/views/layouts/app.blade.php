@@ -183,6 +183,14 @@
             </a>
           </li>
           @endif
+          @if($bisa('bmkg'))
+          <li class="sidebar__item">
+            <a href="{{ route('bmkg.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'bmkg') active @endif" @if(($activeKey ?? '') === 'bmkg') aria-current="page" @endif>
+              <i class="bi bi-cloud-lightning-rain-fill" aria-hidden="true"></i>
+              <span class="sidebar__link-text">Cuaca & Peringatan</span>
+            </a>
+          </li>
+          @endif
           @if($bisa('jdih'))
           <li class="sidebar__item">
             <a href="{{ route('jdih.index') }}" class="sidebar__link @if(($activeKey ?? '') === 'jdih') active @endif" @if(($activeKey ?? '') === 'jdih') aria-current="page" @endif>
@@ -369,6 +377,7 @@
                     'pengaduan' => ['Layanan Mandiri', 'Pengaduan Warga'],
                     'warga-akun' => ['Layanan Mandiri', 'Akun Warga'],
                     'pesan-warga' => ['Layanan Mandiri', 'Pesan Warga'],
+                    'bmkg' => ['Layanan Mandiri', 'Cuaca & Peringatan Dini'],
                     'pengguna' => ['Sistem', 'Pengguna'],
                     'tema' => ['Pengaturan', 'Tema Web'],
                     'pengaturan' => ['Pengaturan', 'Pengaturan Umum'],

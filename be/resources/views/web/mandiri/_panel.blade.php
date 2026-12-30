@@ -15,9 +15,11 @@
   $inisial = mb_strtoupper(mb_substr($kata[0], 0, 1).mb_substr($kata[1] ?? '', 0, 1));
   // Balasan petugas yang belum dibuka warga → lencana di menu Pesan
   $pesanBaru = $aktif ? \App\Models\Pesan::where('warga_akun_id', $akun->id)->where('dari', \App\Models\Pesan::PETUGAS)->whereNull('dibaca_at')->count() : 0;
+  $siaga = \App\Models\PeringatanWarga::berlakuUrut();
   // [route, ikon, label, pola route yang ikut menandai menu ini aktif, lencana]
   $menu = array_values(array_filter([
       ['web.mandiri.beranda', 'bi-house-door', 'Beranda', ['web.mandiri.beranda']],
+      ['web.mandiri.cuaca', 'bi-cloud-lightning-rain', 'Cuaca', ['web.mandiri.cuaca'], $siaga->count()],
       $aktif ? ['web.mandiri.surat.saya', 'bi-file-earmark-text', 'Surat', ['web.mandiri.surat', 'web.mandiri.surat.*']] : ['web.mandiri.surat', 'bi-file-earmark-text', 'Jenis Surat', ['web.mandiri.surat', 'web.mandiri.surat.*']],
       $aktif ? ['web.mandiri.dokumen', 'bi-folder2-open', 'Dokumen', ['web.mandiri.dokumen', 'web.mandiri.dokumen.tambah']] : null,
       $aktif ? ['web.mandiri.biodata', 'bi-person-vcard', 'Biodata', ['web.mandiri.biodata', 'web.mandiri.koreksi']] : null,
@@ -43,6 +45,7 @@
   @if ($cssTema)
     <link href="{{ route('web.tema.css', $temaWeb->tema->slug) }}?v={{ $temaWeb->tema->versi }}.{{ filemtime($cssTema) }}" rel="stylesheet" />
   @endif
+  <link href="{{ asset('assets/css/bmkg.css') }}?v={{ filemtime(public_path('assets/css/bmkg.css')) }}" rel="stylesheet" />
   <style>:root { {!! $temaWeb->variabelCss() !!} }</style>
 </head>
 <body class="ws ws-panel-body tema-{{ $temaWeb->tema->slug }}">
@@ -73,7 +76,7 @@
           @foreach ($menu as $m)
             @php [$rute, $ikon, $label, $pola] = $m; $lencana = $m[4] ?? 0; @endphp
             @php $kini = request()->routeIs(...$pola); @endphp
-            <li><a @class(['is-kini' => $kini]) href="{{ route($rute) }}" @if ($kini) aria-current="page" @endif><i class="bi {{ $ikon }}" aria-hidden="true"></i>{{ $label }}@if ($lencana)<span class="ws-sisi__lencana" title="{{ $lencana }} pesan baru">{{ $lencana > 99 ? '99+' : $lencana }}<span class="visually-hidden"> pesan baru</span></span>@endif</a></li>
+            <li><a @class(['is-kini' => $kini]) href="{{ route($rute) }}" @if ($kini) aria-current="page" @endif><i class="bi {{ $ikon }}" aria-hidden="true"></i>{{ $label }}@if ($lencana)<span class="ws-sisi__lencana" title="{{ $lencana }} baru">{{ $lencana > 99 ? '99+' : $lencana }}<span class="visually-hidden"> baru</span></span>@endif</a></li>
           @endforeach
         </ul>
         <p class="ws-sisi__judul ws-sisi__judul--lain" aria-hidden="true">Lainnya</p>
@@ -93,6 +96,9 @@
     <main class="ws-panel__isi" id="konten">
       @if ($aktif && session('mandiri.perlu_pin') && ! request()->routeIs('web.mandiri.pengaturan'))
         <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="status"><i class="bi bi-shield-exclamation" aria-hidden="true"></i> Login kini memakai PIN 6 digit angka. Ganti kata sandi lama Anda menjadi PIN. <a class="alert-link" href="{{ route('web.mandiri.pengaturan') }}">Ganti PIN sekarang</a></div>
+      @endif
+      @if ($siaga->isNotEmpty() && ! request()->routeIs('web.mandiri.cuaca'))
+        @include('web.mandiri._peringatan-pita', ['p' => $siaga->first(), 'lainnya' => $siaga->count() - 1])
       @endif
       @yield('content')
       <footer class="ws-panel__kaki">© {{ now()->year }} Pemerintah {{ $namaDesa }}</footer>

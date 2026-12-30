@@ -1,0 +1,83 @@
+/* Modul Cuaca & Peringatan Dini BMKG (admin & Layanan Mandiri). */
+.bm-tk--awas { --bm-warna: #dc2626; }
+.bm-tk--siaga { --bm-warna: #ea580c; }
+.bm-tk--waspada { --bm-warna: #b45309; }
+.bm-tk--info { --bm-warna: #2563eb; }
+
+.bm-peta { position: relative; height: 440px; border-radius: 12px; overflow: hidden; background: #eef2f6; }
+.bm-peta__muat { position: absolute; inset: 0; display: grid; place-items: center; color: #64748b; font-size: .85rem; padding: 1rem; text-align: center; }
+.bm-peta.is-pilih canvas { cursor: crosshair; }
+.bm-popup strong { display: block; font-size: .85rem; margin-bottom: .35rem; }
+.bm-popup button { border: 0; border-radius: 6px; background: #198754; color: #fff; font-size: .75rem; font-weight: 600; padding: .3rem .6rem; }
+.bm-penanda { width: 18px; height: 18px; border-radius: 50%; background: #198754; border: 3px solid #fff; box-shadow: 0 0 0 2px #198754; }
+
+.bm-legenda { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: .6rem 0 0; font-size: .75rem; color: #64748b; }
+.bm-titik { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--bm-warna); }
+.bm-titik--desa { background: #198754; }
+
+.bm-lapis, .bm-hari { display: flex; flex-wrap: wrap; gap: .35rem; }
+.bm-lapis__tombol, .bm-hari__tombol, .bm-tombol { border: 1px solid #cbd5e1; background: #fff; color: #475569; border-radius: 999px; font-size: .75rem; font-weight: 600; padding: .3rem .75rem; cursor: pointer; }
+.bm-lapis__tombol.is-aktif, .bm-hari__tombol.is-aktif { background: #198754; border-color: #198754; color: #fff; }
+.bm-hari__tombol small { font-weight: 400; opacity: .85; }
+
+.bm-kini { display: flex; align-items: center; gap: 1rem; }
+.bm-kini > .bi { font-size: 2.6rem; color: #198754; }
+.bm-kini strong { font-size: 1.7rem; display: block; line-height: 1.1; }
+.bm-kini span { display: block; font-weight: 600; }
+.bm-kini small { color: #64748b; font-size: .72rem; }
+
+.bm-status { list-style: none; margin: 0; padding: 0; }
+.bm-status li { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; border-bottom: 1px solid #eef2f6; }
+.bm-status li:last-child { border-bottom: 0; }
+.bm-status li > .bi { font-size: 1.15rem; color: #198754; }
+.bm-status__nama { flex: 1; min-width: 0; font-size: .82rem; font-weight: 600; }
+.bm-status__nama small { display: block; font-weight: 400; color: #64748b; font-size: .72rem; }
+
+.bm-item { display: flex; flex-wrap: wrap; gap: .85rem; border: 1px solid #e2e8f0; border-left: 4px solid var(--bm-warna); border-radius: 10px; padding: .9rem 1rem; margin-bottom: .75rem; background: #fff; }
+.bm-item__ikon { font-size: 1.5rem; color: var(--bm-warna); }
+.bm-item__isi { flex: 1 1 260px; min-width: 0; }
+.bm-item h2, .bm-item h3 { font-size: .95rem; font-weight: 700; margin: 0 0 .25rem; }
+.bm-item__tanda { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 0 0 .4rem; }
+.bm-item__tanda small { color: #64748b; }
+.bm-item__teks { font-size: .85rem; white-space: pre-line; margin: 0 0 .4rem; }
+.bm-item__rinci { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .75rem; color: #64748b; margin: 0; }
+.bm-item__aksi { display: flex; flex-direction: column; align-items: flex-end; gap: .4rem; }
+.bm-item__anjuran-judul { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin: .5rem 0 .25rem; }
+.bm-item__anjuran { font-size: .85rem; padding-left: 1.1rem; margin-bottom: .5rem; }
+.bm-lencana { display: inline-block; background: var(--bm-warna, #198754); color: #fff; border-radius: 4px; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .15rem .45rem; }
+.bm-lencana--dekat { --bm-warna: #0f766e; }
+.bm-kosong { color: #64748b; font-size: .85rem; padding: .75rem 0; margin: 0; }
+
+.bm-jam { display: flex; gap: .6rem; overflow-x: auto; list-style: none; padding: .75rem 0 .5rem; margin: 0; }
+.bm-jam[hidden] { display: none; }
+.bm-jam__kartu { flex: 0 0 112px; display: flex; flex-direction: column; align-items: center; gap: .15rem; text-align: center; border: 1px solid #e2e8f0; border-radius: 10px; padding: .6rem .4rem; background: #fff; }
+.bm-jam__kartu.is-waspada { border-color: #f59e0b; background: #fffbeb; }
+.bm-jam__kartu .bi { color: #198754; }
+.bm-jam__kartu > .bi { font-size: 1.6rem; }
+.bm-jam__kartu strong { font-size: 1.1rem; }
+.bm-jam__kartu span { font-size: .75rem; line-height: 1.2; }
+.bm-jam__waktu { font-weight: 700; }
+.bm-jam__kartu small { font-size: .65rem; color: #64748b; }
+
+.bm-perairan { max-height: 220px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; padding: .5rem .75rem; }
+.bm-perairan label { display: block; font-size: .83rem; padding: .15rem 0; }
+.bm-perairan label[hidden] { display: none; }
+.bm-perairan small { color: #64748b; }
+
+/* Layanan Mandiri */
+.bm-pita { display: flex; align-items: center; gap: .75rem; background: var(--bm-warna); color: #fff !important; border-radius: 10px; padding: .7rem 1rem; margin-bottom: 1rem; text-decoration: none; }
+.bm-pita > span { flex: 1; min-width: 0; line-height: 1.3; }
+.bm-pita strong, .bm-pita small { display: block; }
+.bm-pita > .bi:first-child { font-size: 1.5rem; }
+.bm-kepala h1 { font-size: 1.35rem; font-weight: 700; margin: 0; }
+.bm-kepala p { color: #64748b; font-size: .85rem; margin: .15rem 0 1rem; }
+.bm-blok { margin-top: 1.5rem; }
+.bm-blok > h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: .6rem; }
+.bm-aman { display: flex; align-items: center; gap: .85rem; background: #e8f5ee; border-radius: 10px; padding: .9rem 1rem; }
+.bm-aman .bi { font-size: 1.6rem; color: #198754; }
+.bm-aman strong, .bm-aman small { display: block; }
+
+@media (max-width: 576px) {
+  .bm-peta { height: 320px; }
+  .bm-item__aksi { flex-direction: row; flex-wrap: wrap; align-items: center; width: 100%; }
+}
