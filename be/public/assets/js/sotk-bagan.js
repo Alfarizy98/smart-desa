@@ -129,6 +129,8 @@
     const salin = $("sotkDetailSalin");
     salin.dataset.hp = d.hp || "";
     salin.querySelector("span").textContent = "Salin No. HP";
+    // Pembungkus kartu beranimasi (stacking context) membuat modal tertimpa backdrop → pindah ke body
+    if (modalEl.parentElement !== document.body) document.body.appendChild(modalEl);
     window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
   }
 

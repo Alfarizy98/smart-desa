@@ -3,7 +3,8 @@
    Padanan utilitas Tailwind pada spesifikasi layout ditulis sebagai CSS biasa
    (proyek tidak memakai Tailwind). Garis penghubung: sotk-bagan.js (SVG overlay).
    ========================================================================== */
-.sotk {
+.sotk,
+.sotk-modal {  /* modal dipindah ke <body> oleh sotk-bagan.js, jadi perlu variabelnya sendiri */
   --sotk-dongker: #0f2d4a;
   --sotk-navy: #1e3a5f;
   --sotk-emas: #fbbf24;
