@@ -1,0 +1,19 @@
+/* Bagan struktur organisasi lembaga (Info Desa → Lembaga). Kartu & kanvas dari sotk.css. */
+.bagan-lembaga.sotk-kanvas { min-width: 1160px; max-width: 1200px; }
+.bagan-lembaga .sotk-isi { display: flex; flex-direction: column; align-items: stretch; gap: 3rem; }
+.bl-puncak { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; }
+.bl-puncak__mitra { display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+.bl-puncak__mitra small { font-size: .7rem; color: #64748b; }
+.bl-tengah { display: flex; flex-direction: column; align-items: center; gap: 1.75rem; }
+.bl-samping, .bl-baris { display: flex; gap: 4rem; }
+.bl-samping__sisi { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
+.bl-samping__sisi--kiri { justify-content: flex-end; }
+.bl-samping .bl-samping__sisi { flex-direction: column; align-items: flex-start; }
+.bl-samping .bl-samping__sisi--kiri { align-items: flex-end; }
+.bl-bidang { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+.bl-bidang__kolom { display: flex; flex-direction: column; align-items: center; gap: 1.75rem; }
+.bl-bidang .sotk-badge { white-space: normal; text-align: center; max-width: 340px; font-size: .7rem; }
+
+@media print {
+  .bagan-lembaga.sotk-kanvas { min-width: 0; border: 0; padding: 0; zoom: .65; }
+}

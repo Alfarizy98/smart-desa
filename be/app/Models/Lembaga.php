@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -50,6 +51,61 @@ class Lembaga extends Model
     public function ketua(): HasOne
     {
         return $this->hasOne(LembagaAnggota::class)->where('jabatan', 'Ketua');
+    }
+
+    /** Bidang BPD (Permendagri 110/2016 Pasal 27): kunci => [judul, pola di jabatan anggota]. */
+    public const BIDANG_BPD = [
+        'pemerintahan' => ['Bidang Penyelenggaraan Pemerintahan Desa & Pembinaan Kemasyarakatan', '/pemerintahan|kemasyarakatan/i'],
+        'pembangunan' => ['Bidang Pembangunan Desa & Pemberdayaan Masyarakat', '/pembangunan|pemberdayaan/i'],
+    ];
+
+    /** Isian jabatan yang dikenali bagan BPD (saran di form anggota). */
+    public const JABATAN_BIDANG_BPD = [
+        'Ketua Bidang Pemerintahan', 'Anggota Bidang Pemerintahan',
+        'Ketua Bidang Pembangunan', 'Anggota Bidang Pembangunan',
+    ];
+
+    public function isBpd(): bool
+    {
+        // seeder/data lama menyimpan "BPD", formulir menyimpan nama lengkapnya
+        return (bool) preg_match('/\bBPD\b|Badan Permusyawaratan/i', (string) $this->kategori);
+    }
+
+    /**
+     * Pengelompokan anggota untuk bagan struktur organisasi.
+     * BPD: anggota masuk bidang bila jabatan (atau keterangan) menyebut "Bidang …".
+     *
+     * @return array{ketua:?LembagaAnggota,wakil:Collection,pengurus:Collection,bidang:array,anggota:Collection}
+     */
+    public function susunanBagan(): array
+    {
+        $sisa = $this->anggota->values();
+        $ambil = function (callable $cocok) use (&$sisa) {
+            [$ya, $tidak] = $sisa->partition($cocok);
+            $sisa = $tidak->values();
+
+            return $ya->values();
+        };
+
+        $ketua = $ambil(fn ($a) => $a->jabatan === 'Ketua')->first();
+        $wakil = $ambil(fn ($a) => $a->jabatan === 'Wakil Ketua');
+
+        $bidang = [];
+        if ($this->isBpd()) {
+            foreach (self::BIDANG_BPD as $kunci => [$judul, $pola]) {
+                $isi = $ambil(function ($a) use ($pola) {
+                    $teks = stripos($a->jabatan, 'bidang') !== false ? $a->jabatan : (string) $a->keterangan;
+
+                    return stripos($teks, 'bidang') !== false && preg_match($pola, $teks);
+                });
+                [$pimpinan, $lain] = $isi->partition(fn ($a) => preg_match('/^(ketua|koordinator)/i', $a->jabatan));
+                $bidang[$kunci] = ['judul' => $judul, 'ketua' => $pimpinan->first(), 'anggota' => $pimpinan->skip(1)->concat($lain)->values()];
+            }
+        }
+
+        $pengurus = $ambil(fn ($a) => $a->jabatan !== 'Anggota');
+
+        return ['ketua' => $ketua, 'wakil' => $wakil, 'pengurus' => $pengurus, 'bidang' => $bidang, 'anggota' => $sisa];
     }
 
     public function getLogoUrlAttribute(): ?string

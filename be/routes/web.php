@@ -275,6 +275,7 @@ Route::prefix('lembaga/{lembaga}/anggota')->name('lembaga.anggota.')->controller
     Route::put('{anggota}', 'ubahAnggota')->whereNumber('anggota')->name('update');
     Route::delete('{anggota}', 'hapusAnggota')->whereNumber('anggota')->name('destroy');
 });
+Route::get('lembaga/{lembaga}/struktur', [LembagaController::class, 'struktur'])->name('lembaga.struktur');
 Route::resource('lembaga', LembagaController::class)->parameters(['lembaga' => 'lembaga']);
 
 /* ------------------------------------- Buku Administrasi Desa (Permendagri 47/2016) */

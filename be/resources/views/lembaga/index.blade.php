@@ -109,6 +109,7 @@
                     <td class="text-nowrap">
                       <div class="row-actions">
                         <a href="{{ route('lembaga.show', $l) }}" class="btn btn-ghost" title="Rincian & anggota" aria-label="Lihat {{ $l->nama }}"><i class="bi bi-eye text-primary"></i></a>
+                        <a href="{{ route('lembaga.struktur', $l) }}" class="btn btn-ghost" title="Struktur organisasi" aria-label="Struktur organisasi {{ $l->nama }}"><i class="bi bi-diagram-3 text-success"></i></a>
                         @can('lembaga.ubah')
                           <a href="{{ route('lembaga.edit', $l) }}" class="btn btn-ghost" title="Ubah" aria-label="Ubah {{ $l->nama }}"><i class="bi bi-pencil text-warning"></i></a>
                         @endcan

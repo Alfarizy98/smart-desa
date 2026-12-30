@@ -175,6 +175,31 @@ class LembagaTest extends TestCase
         $this->assertSame(['lihat'], HakAkses::denganIzinLembaga(['pemdes' => ['lihat', 'ubah'], 'lembaga' => ['lihat']])['lembaga']);
     }
 
+    public function test_bagan_struktur_bpd(): void
+    {
+        $l = $this->lembaga(['kode' => 'lmb-020', 'nama' => 'BPD Sukamaju', 'kategori' => 'Badan Permusyawaratan Desa (BPD)']);
+        foreach (['Ketua', 'Sekretaris', 'Ketua Bidang Pembangunan', 'Anggota Bidang Pembangunan', 'Anggota Bidang Pemerintahan', 'Anggota'] as $i => $jabatan) {
+            $l->anggota()->create(['penduduk_id' => $this->warga("Warga {$i}", '760401010190001'.$i)->id, 'jabatan' => $jabatan]);
+        }
+
+        $this->assertTrue((new Lembaga(['kategori' => 'BPD']))->isBpd());   // kategori versi seeder
+        $s = $l->fresh()->susunanBagan();
+        $this->assertSame('Ketua', $s['ketua']->jabatan);
+        $this->assertSame('Ketua Bidang Pembangunan', $s['bidang']['pembangunan']['ketua']->jabatan);
+        $this->assertCount(1, $s['bidang']['pembangunan']['anggota']);
+        $this->assertNull($s['bidang']['pemerintahan']['ketua']);
+        $this->assertCount(1, $s['bidang']['pemerintahan']['anggota']);
+        $this->assertCount(1, $s['anggota']);
+
+        $this->get(route('lembaga.index'))->assertOk()->assertSee(route('lembaga.struktur', $l));
+        $this->get(route('lembaga.struktur', $l))->assertOk()
+            ->assertSee('Ketua BPD')->assertSee('Wakil Ketua')->assertSee('Kepala Desa')
+            ->assertSee('Bidang Pembangunan Desa &amp; Pemberdayaan Masyarakat', false)->assertSee('Warga 5');
+
+        $lain = $this->lembaga(['kode' => 'lmb-021', 'nama' => 'Karang Taruna Muda']);
+        $this->get(route('lembaga.struktur', $lain))->assertOk()->assertDontSee('Kepala Desa')->assertDontSee('Wakil Ketua');
+    }
+
     public function test_seeder_mengambil_anggota_dari_warga_hidup(): void
     {
         $this->warga('Andi Baso', '7604010101900001');

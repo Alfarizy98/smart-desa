@@ -7,6 +7,7 @@ use App\Http\Requests\LembagaRequest;
 use App\Models\Lembaga;
 use App\Models\LembagaAnggota;
 use App\Models\Media;
+use App\Models\Sotk;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -65,6 +66,19 @@ class LembagaController extends Controller
 
         return view('lembaga.show', [
             'lembaga' => $lembaga,
+            'activeKey' => 'lembaga',
+        ]);
+    }
+
+    /** Bagan struktur organisasi (gaya SOTK). */
+    public function struktur(Lembaga $lembaga): View
+    {
+        $lembaga->load(['anggota.penduduk:id,nama']);
+
+        return view('lembaga.struktur', [
+            'lembaga' => $lembaga,
+            'susunan' => $lembaga->susunanBagan(),
+            'kades' => $lembaga->isBpd() ? Sotk::semua()['kades'] : null,
             'activeKey' => 'lembaga',
         ]);
     }

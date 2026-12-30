@@ -163,6 +163,7 @@
   @can('lembaga.ubah')
     <datalist id="daftarJabatan">
       @foreach (Lembaga::JABATAN as $j)<option value="{{ $j }}"></option>@endforeach
+      @foreach ($lembaga->isBpd() ? Lembaga::JABATAN_BIDANG_BPD : [] as $j)<option value="{{ $j }}"></option>@endforeach
     </datalist>
 
     {{-- Tambah anggota --}}
