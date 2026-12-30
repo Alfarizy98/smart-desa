@@ -25,7 +25,9 @@
     <form class="ws-cari-bar pp-cari mb-4" action="{{ route('web.perpustakaan') }}" method="get" role="search">
       <label for="ppCari" class="visually-hidden">Cari buku</label>
       <input type="search" class="form-control" id="ppCari" name="q" value="{{ $q }}" placeholder="Cari judul, penulis, atau penerbit…" maxlength="100" />
-      <select class="form-select pp-cari__kategori" name="kategori" aria-label="Kategori buku" data-native data-kirim>
+      {{-- tampilan dropdown dari web-dropdown.js (design system web publik) --}}
+      <div class="pp-cari__kategori">
+      <select class="form-select" name="kategori" aria-label="Kategori buku" data-kirim>
         <option value="">Semua kategori ({{ $jumlah->sum() }})</option>
         @foreach (Buku::KATEGORI as $k)
           @if ($jumlah->has($k) || $kategoriAktif === $k)
@@ -33,10 +35,13 @@
           @endif
         @endforeach
       </select>
-      <select class="form-select" name="urut" aria-label="Urutkan" data-native data-kirim>
+      </div>
+      <div class="pp-cari__urut">
+      <select class="form-select" name="urut" aria-label="Urutkan" data-kirim>
         <option value="terbaru" @selected($urut === 'terbaru')>Terbaru</option>
         <option value="populer" @selected($urut === 'populer')>Paling dibaca</option>
       </select>
+      </div>
       <button type="submit" class="ws-btn ws-btn--primary"><i class="bi bi-search"></i> Cari</button>
     </form>
 
