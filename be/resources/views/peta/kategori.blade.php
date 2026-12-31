@@ -115,7 +115,7 @@
 
 @push('scripts')
   <script src="{{ asset('assets/js/form-ux.js') }}"></script>
-  <script>
+  <script @nonce>
     document.addEventListener("DOMContentLoaded", function () {
       var m = document.getElementById("katModal");
       var f = document.getElementById("dataForm");

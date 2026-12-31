@@ -16,7 +16,7 @@
       ['Kewarganegaraan', $isi($p->kewarganegaraan)],
       ['Berlaku Hingga', 'SEUMUR HIDUP'],
   ];
-  $foto = $p->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists($p->foto) ? asset('storage/'.$p->foto) : null;
+  $foto = \App\Support\BerkasPrivat::ada($p->foto) ? route('web.mandiri.foto') : null;
 @endphp
 <div class="ws-ektp-wadah">
   <article class="ws-ektp" aria-label="Kartu Data Warga {{ $p->nama }}">

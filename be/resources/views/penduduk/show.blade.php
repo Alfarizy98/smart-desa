@@ -7,7 +7,7 @@
   $p = $penduduk;
   // Pasfoto e-KTP: foto unggahan atau SVG inisial (meniru FE)
   $pasfoto = $p->foto
-      ? asset('storage/'.$p->foto)
+      ? route('penduduk.foto', $p)
       : "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='320'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23198754'/><stop offset='1' stop-color='%2334b877'/></linearGradient></defs><rect width='240' height='320' fill='url(%23g)'/><text x='50%' y='54%' font-family='Arial' font-size='84' fill='white' text-anchor='middle' dominant-baseline='middle'>{$p->inisial}</text></svg>";
 @endphp
 

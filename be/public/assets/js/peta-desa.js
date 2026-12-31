@@ -7,7 +7,7 @@
    Titik = penanda HTML berikon; area = isian + garis tepi; garis = jalur. Teks data hanya
    dipasang sebagai textContent. Gagal memuat → iframe OpenStreetMap (data-cadangan).
    ========================================================================== */
-import { muat, TEKS, tungguMuat, elPenanda, batas } from "./peta-dasar.js";
+import { muat, TEKS, tungguMuat, elPenanda, batas } from "./peta-dasar.js?v=2";
 
 function isiPopup(p) {
   const kotak = document.createElement("div");

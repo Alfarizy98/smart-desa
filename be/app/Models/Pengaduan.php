@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use App\Models\Scopes\WargaScope;
+use App\Support\BerkasPrivat;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Facades\Storage;
 
 /** Pengaduan warga (layanan mandiri) — ditanggapi & diubah statusnya oleh admin. */
 class Pengaduan extends Model
@@ -80,11 +80,10 @@ class Pengaduan extends Model
         return strtoupper(mb_substr($kata[0] ?? '', 0, 1).mb_substr($kata[1] ?? ($kata[0] ?? ''), count($kata) > 1 ? 0 : 1, 1));
     }
 
-    /** URL lampiran bila berkasnya benar-benar ada di disk public. */
-    public function getLampiranUrlAttribute(): ?string
+    /** Berkas lampiran (disk privat) benar-benar ada? Dibuka lewat route pengaduan.lampiran / web.pengaduan.foto. */
+    public function adaLampiran(): bool
     {
-        return $this->lampiran && Storage::disk('public')->exists($this->lampiran)
-            ? Storage::disk('public')->url($this->lampiran) : null;
+        return BerkasPrivat::ada($this->lampiran);
     }
 
     public function getLampiranNamaAttribute(): ?string

@@ -30,7 +30,7 @@ class KesehatanSeeder extends Seeder
             $sex = $anak->jenis_kelamin === 'P' ? 2 : 1;
 
             for ($m = 7; $m >= 0; $m--) {
-                $tgl = now()->subMonths($m)->startOfMonth()->addDays(9);
+                $tgl = now()->startOfMonth()->subMonths($m)->addDays(9);
                 $hari = (int) $anak->tanggal_lahir->diffInDays($tgl);
                 if ($hari < 0 || $hari > Antropometri::UMUR_MAKS_HARI || $tgl->isFuture()) {
                     continue;

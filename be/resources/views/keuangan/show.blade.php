@@ -285,7 +285,7 @@
     @include('keuangan._script-apbdes')
     @include('keuangan._script-rincian')
     @if ($form === 'rincian' || $form === 'ubah-rincian' || $form === 'apbdes')
-      <script>
+      <script @nonce>
         document.addEventListener("DOMContentLoaded", function () {
           bootstrap.Modal.getOrCreateInstance(document.getElementById("{{ ['rincian' => 'rincianModal', 'ubah-rincian' => 'ubahRincianModal', 'apbdes' => 'ubahModal'][$form] }}")).show();
         });

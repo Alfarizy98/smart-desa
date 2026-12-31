@@ -93,6 +93,7 @@ Route::name('web.')->controller(WebController::class)->group(function () {
 Route::name('web.')->controller(WebLayananController::class)->group(function () {
     Route::get('pengaduan', 'pengaduan')->name('pengaduan');
     Route::get('pengaduan/status', 'statusPengaduan')->name('pengaduan.status');
+    Route::get('pengaduan/status/foto', 'fotoPengaduan')->name('pengaduan.foto');
     Route::post('pengaduan/tutup', 'tutupStatus')->name('pengaduan.tutup');
     Route::middleware('throttle:layanan-publik')->group(function () {
         Route::post('pengaduan', 'kirimPengaduan')->name('pengaduan.kirim');
@@ -139,6 +140,7 @@ Route::prefix('layanan-mandiri')->name('web.mandiri')->controller(WebMandiriCont
     Route::middleware('warga:aktif')->group(function () {
         Route::get('surat-saya', 'surat')->name('.surat.saya');
         Route::get('biodata', 'biodata')->name('.biodata');
+        Route::get('biodata/foto', 'foto')->name('.foto');
         Route::get('biodata/kartu-keluarga.pdf', 'kkPdf')->name('.kk.pdf');
         Route::get('koreksi', 'koreksi')->name('.koreksi');
         Route::post('koreksi', 'kirimKoreksi')->middleware('throttle:layanan-publik')->name('.koreksi.kirim');
@@ -226,6 +228,8 @@ Route::get('penduduk/ekspor/pdf', [PendudukController::class, 'eksporPdf'])
 Route::get('penduduk/cari', [PendudukController::class, 'cari'])
     ->name('penduduk.cari'); // autocomplete Tom Select
 
+Route::get('penduduk/{penduduk}/foto', [PendudukController::class, 'foto'])
+    ->whereNumber('penduduk')->name('penduduk.foto'); // pasfoto (disk privat)
 Route::resource('penduduk', PendudukController::class)
     ->parameters(['penduduk' => 'penduduk']);
 
@@ -447,6 +451,7 @@ Route::prefix('pengaduan')->name('pengaduan.')->controller(PengaduanController::
     Route::get('/', 'index')->name('index');
     Route::get('ekspor/{format}', 'ekspor')->whereIn('format', ['excel', 'pdf'])->name('ekspor');
     Route::get('{pengaduan}', 'show')->whereNumber('pengaduan')->name('show');
+    Route::get('{pengaduan}/lampiran', 'lampiran')->whereNumber('pengaduan')->name('lampiran');
     Route::delete('{pengaduan}', 'destroy')->whereNumber('pengaduan')->name('destroy');
     Route::post('{pengaduan}/tanggapan', 'tanggapan')->whereNumber('pengaduan')->name('tanggapan.store');
     Route::put('{pengaduan}/status', 'status')->whereNumber('pengaduan')->name('status');

@@ -117,7 +117,7 @@
 @endpush
 
 @push('scripts')
-  <script src="https://cdn.jsdelivr.net/npm/tinymce@6.8.5/tinymce.min.js"></script>
+  <script src="{{ asset('assets/vendor/tinymce-6.8.5/tinymce.min.js') }}"></script>
   <script src="{{ asset('assets/js/surat-kode-isian.js') }}?v={{ filemtime(public_path('assets/js/surat-kode-isian.js')) }}"></script>
   <script src="{{ asset('assets/js/surat-pengaturan-umum.js') }}?v={{ filemtime(public_path('assets/js/surat-pengaturan-umum.js')) }}"></script>
 @endpush

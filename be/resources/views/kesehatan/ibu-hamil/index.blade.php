@@ -46,16 +46,16 @@
                 <input type="search" class="form-control" name="q" value="{{ request('q') }}" placeholder="Cari nama atau NIK ibu…" aria-label="Cari ibu hamil" />
               </div>
               <div class="d-flex flex-wrap gap-2">
-                <select class="form-select" name="status" aria-label="Status" onchange="this.form.submit()" data-native style="width:auto; padding-right: 2.5rem">
+                <select class="form-select" name="status" aria-label="Status" data-kirim-otomatis data-native style="width:auto; padding-right: 2.5rem">
                   <option value="">Semua status</option>
                   @foreach (KesehatanKehamilan::STATUS as $s)<option @selected(request('status') === $s)>{{ $s }}</option>@endforeach
                 </select>
-                <select class="form-select" name="risiko" aria-label="Risiko" onchange="this.form.submit()" data-native style="width:auto; padding-right: 2.5rem">
+                <select class="form-select" name="risiko" aria-label="Risiko" data-kirim-otomatis data-native style="width:auto; padding-right: 2.5rem">
                   <option value="">Semua risiko</option>
                   <option value="1" @selected(request('risiko') === '1')>Risiko tinggi</option>
                 </select>
                 @if ($posyandu->isNotEmpty())
-                  <select class="form-select" name="posyandu" aria-label="Posyandu" onchange="this.form.submit()" data-native style="width:auto; padding-right: 2.5rem">
+                  <select class="form-select" name="posyandu" aria-label="Posyandu" data-kirim-otomatis data-native style="width:auto; padding-right: 2.5rem">
                     <option value="">Semua posyandu</option>
                     @foreach ($posyandu as $py)<option value="{{ $py->id }}" @selected((int) request('posyandu') === $py->id)>{{ $py->nama }}</option>@endforeach
                   </select>
@@ -128,7 +128,7 @@
             <form class="per-page" method="get" action="{{ route('kesehatan.ibu-hamil.index') }}">
               @foreach (request()->except(['per_page', 'page']) as $k => $nilai)<input type="hidden" name="{{ $k }}" value="{{ $nilai }}" />@endforeach
               <span>Tampilkan</span>
-              <select class="form-select" name="per_page" aria-label="Data per halaman" onchange="this.form.submit()" data-native>
+              <select class="form-select" name="per_page" aria-label="Data per halaman" data-kirim-otomatis data-native>
                 @foreach ([15, 25, 50] as $pp)<option @selected($kehamilan->perPage() === $pp)>{{ $pp }}</option>@endforeach
               </select>
               <span class="d-none d-sm-inline">dari {{ $kehamilan->firstItem() ?? 0 }}–{{ $kehamilan->lastItem() ?? 0 }} · {{ $kehamilan->total() }} data</span>

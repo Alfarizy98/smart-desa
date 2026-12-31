@@ -162,17 +162,20 @@ class PengaduanTest extends TestCase
 
     public function test_hapus_menghapus_tanggapan_dan_berkas_lampiran(): void
     {
-        Storage::fake('public');
+        Storage::fake('local');
         $p = $this->tiket('PGD-2026-001');
-        Storage::disk('public')->put($p->lampiran, UploadedFile::fake()->image('x.jpg')->getContent());
-        $this->assertNotNull($p->lampiran_url);
+        $this->assertFalse($p->adaLampiran());
+        $this->get(route('pengaduan.lampiran', $p))->assertNotFound();
+        Storage::disk('local')->put($p->lampiran, UploadedFile::fake()->image('x.jpg')->getContent());
+        $this->get(route('pengaduan.show', $p))->assertOk()->assertSee(route('pengaduan.lampiran', $p), false);
+        $this->get(route('pengaduan.lampiran', $p))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
 
         $this->delete(route('pengaduan.destroy', $p))
             ->assertRedirect(route('pengaduan.index'))->assertSessionHas('sukses');
 
         $this->assertModelMissing($p);
         $this->assertSame(0, PengaduanTanggapan::where('pengaduan_id', $p->id)->count());
-        Storage::disk('public')->assertMissing($p->lampiran);
+        Storage::disk('local')->assertMissing($p->lampiran);
     }
 
     public function test_ekspor_excel_dan_pdf_menyamarkan_pelapor(): void

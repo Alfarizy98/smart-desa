@@ -55,6 +55,23 @@ sandinya dan menampilkannya sekali di terminal.
 `.env.example` memakai `APP_DEBUG=false`. Saat mengembangkan di komputer sendiri boleh diubah ke
 `true` agar rincian error tampil; di server produksi harus tetap `false`.
 
+### Memasang di server produksi
+
+1. Salin `be/.env.production.example` menjadi `.env`, isi bagian yang kosong, lalu `php artisan key:generate`.
+2. `TRUSTED_PROXIES`: isi IP proxy bila aplikasi di belakang Nginx/Cloudflare. Tanpa ini semua
+   pengunjung terbaca sebagai satu IP dan pembatas percobaan login bisa memblokir semua orang.
+3. `php artisan migrate --force`, `php artisan storage:link`, lalu `php artisan config:cache`.
+4. Jangan membawa `SD_TEMA_KUNCI_PRIVAT` ke server desa.
+
+### Aturan keamanan saat menambah halaman
+
+- Skrip inline ditulis `<script @nonce>`; tanpa itu diblokir Content-Security-Policy (`HeaderKeamanan`).
+- Atribut `onclick`/`onchange` tidak berfungsi. Pakai `addEventListener`, atau yang sudah ada di
+  `layout.js`: `data-kirim-otomatis`, `data-print`, `data-konfirmasi="Hapus ini?"`.
+- Tag CDN wajib punya `integrity` dan `crossorigin`. Pustaka yang memuat potongan skripnya sendiri
+  disimpan di `public/assets/vendor`.
+- Foto/berkas warga disimpan di disk `local` dan dikirim lewat route berizin (`App\Support\BerkasPrivat`).
+
 Reset data dummy kapan saja: `php artisan migrate:fresh --seed`.
 Setelah menarik perubahan baru, jalankan `php artisan migrate` untuk tabel/kolom tambahan.
 Test (`php artisan test`) selalu memakai SQLite in-memory, terpisah dari DB lokal.

@@ -10,7 +10,7 @@
    - Ganti mode: el.dispatchEvent(new CustomEvent("peta:mode", { detail: { mode, warna } })).
    Hanya UX: tidak ada data yang disimpan dari sini.
    ========================================================================== */
-import { muat, TEKS, tungguMuat, elPenanda, batas } from "./peta-dasar.js";
+import { muat, TEKS, tungguMuat, elPenanda, batas } from "./peta-dasar.js?v=2";
 
 const SATELIT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const r7 = (n) => Math.round(n * 1e7) / 1e7;

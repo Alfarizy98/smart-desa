@@ -263,3 +263,6 @@
   document.addEventListener("focusin", (e) => { const el = e.target.closest(".ws-tunggu"); if (el) muncul(el, null); });
   window.addEventListener("beforeprint", () => [...tunggu].forEach((el) => muncul(el, null)));
 })();
+
+/* Tombol "Tutup Pratinjau" (pratinjau artikel dibuka di tab baru) */
+document.querySelectorAll("[data-tutup-tab]").forEach((b) => b.addEventListener("click", () => window.close()));

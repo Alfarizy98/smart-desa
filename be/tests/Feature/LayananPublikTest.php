@@ -46,6 +46,7 @@ class LayananPublikTest extends TestCase
     public function test_kirim_pengaduan_dengan_foto(): void
     {
         Storage::fake('public');
+        Storage::fake('local');
         $dusun = Wilayah::where('level', 'dusun')->where('locked', false)->firstOrFail();
 
         $this->get(route('web.pengaduan'))->assertOk()->assertSee($dusun->nama)->assertDontSee(Penduduk::LUAR_DESA);
@@ -60,8 +61,14 @@ class LayananPublikTest extends TestCase
         $this->assertSame('08123456789', $p->kontak);
         $this->assertMatchesRegularExpression('/^[2-9A-Z]{8}$/', $p->kode_lacak);
         $this->assertArrayNotHasKey('kode_lacak', $p->toArray());
-        Storage::disk('public')->assertExists($p->lampiran);
-        $this->get(route('web.pengaduan.status'))->assertOk()->assertSee($p->kode_tiket)->assertSee($p->kode_lacak);
+        // foto di disk privat; hanya pengirim (sesi yang cocok) dan petugas yang bisa membukanya
+        Storage::disk('public')->assertMissing($p->lampiran);
+        Storage::disk('local')->assertExists($p->lampiran);
+        $this->get(route('web.pengaduan.status'))->assertOk()->assertSee($p->kode_tiket)->assertSee($p->kode_lacak)->assertSee(route('web.pengaduan.foto'), false);
+        $this->get(route('web.pengaduan.foto'))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->get(route('pengaduan.lampiran', $p))->assertRedirect(route('login'));
+        $this->post(route('web.pengaduan.tutup'));
+        $this->get(route('web.pengaduan.foto'))->assertNotFound();
     }
 
     public function test_anonim_tidak_menyimpan_identitas(): void

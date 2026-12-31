@@ -4,7 +4,7 @@
    Bila pembaca gagal dimuat → tautan membuka PDF langsung.
    ========================================================================== */
 // build "legacy" agar tetap jalan di HP lama
-const PUSTAKA = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build";
+const PUSTAKA = new URL("../vendor/pdfjs-4.10.38", import.meta.url).href;
 
 const akar = document.getElementById("ppBaca");
 const panggung = document.getElementById("ppPanggung");
@@ -74,8 +74,8 @@ window.addEventListener("resize", () => { clearTimeout(tunda); tunda = setTimeou
 
 (async () => {
   try {
-    const pdfjs = await import(`${PUSTAKA}/pdf.min.mjs`);
-    pdfjs.GlobalWorkerOptions.workerSrc = `${PUSTAKA}/pdf.worker.min.mjs`;
+    const pdfjs = await import(`${PUSTAKA}/pdf.min.js`);
+    pdfjs.GlobalWorkerOptions.workerSrc = `${PUSTAKA}/pdf.worker.min.js`;
     dok = await pdfjs.getDocument({ url: akar.dataset.berkas, isEvalSupported: false }).promise;
     document.getElementById("ppTotal").textContent = dok.numPages;
     isian.max = dok.numPages;

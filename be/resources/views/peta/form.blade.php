@@ -161,7 +161,7 @@
     <script src="{{ asset('assets/js/media-pemilih.js') }}"></script>
   @endcan
   <script src="{{ asset('assets/js/pembangunan-form.js') }}?v={{ filemtime(public_path('assets/js/pembangunan-form.js')) }}"></script>
-  <script>
+  <script @nonce>
     /* Ganti kategori → ganti mode editor (titik/area/garis) + tampil/sembunyi isian koordinat */
     document.addEventListener("DOMContentLoaded", function () {
       var sel = document.getElementById("fmKategori");

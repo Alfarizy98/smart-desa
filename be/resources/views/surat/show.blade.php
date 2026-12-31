@@ -18,7 +18,7 @@
               <a href="{{ route('surat.pdf', $surat) }}" class="btn btn-soft d-inline-flex align-items-center gap-2"><i class="bi bi-file-earmark-pdf"></i> Unduh PDF{{ $surat->file_pdf ? ' (bertanda tangan)' : '' }}</a>
             @endif
             @if ($surat->isi_html)
-              <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" onclick="window.print()"><i class="bi bi-printer"></i> Cetak</button>
+              <button type="button" class="btn btn-primary d-inline-flex align-items-center gap-2" data-print><i class="bi bi-printer"></i> Cetak</button>
             @endif
           </div>
         </div>
@@ -174,7 +174,7 @@
 @endpush
 
 @push('scripts')
-  <script>
+  <script @nonce>
     document.addEventListener("DOMContentLoaded", function () {
       var m = document.getElementById("tteModal");
       if (!m) return;

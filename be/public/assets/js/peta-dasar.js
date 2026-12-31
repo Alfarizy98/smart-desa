@@ -3,7 +3,7 @@
    (data OpenStreetMap, tanpa API key). Dipakai peta.js, peta-desa.js, peta-editor.js.
    Pustaka diunduh sekali per halaman.
    ========================================================================== */
-export const PUSTAKA = "https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl";
+export const PUSTAKA = new URL("../vendor/maplibre-6.23.1/maplibre-gl", import.meta.url).href;
 export const GAYA = "https://tiles.openfreemap.org/styles/liberty";
 
 export const TEKS = {
@@ -26,7 +26,7 @@ let siap;
 /** Unduh pustaka, CSS, dan gaya peta sekali saja. → { maplibre, gaya } */
 export function muat() {
   siap ??= Promise.all([
-    import(`${PUSTAKA}.mjs`),
+    import(`${PUSTAKA}.js`).then((m) => { m.setWorkerUrl(`${PUSTAKA}-worker.js`); return m; }),
     fetch(GAYA).then((r) => {
       if (!r.ok) throw new Error(`Gaya peta ${r.status}`);
       return r.json();

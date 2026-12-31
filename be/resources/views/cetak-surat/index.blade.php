@@ -164,7 +164,7 @@
 
 @push('scripts')
   <script src="{{ asset('assets/js/surat-cetak.js') }}"></script>
-  <script>
+  <script @nonce>
     document.addEventListener("DOMContentLoaded", function () {
       document.querySelectorAll("[data-cat-card]").forEach(function (card) {
         var btn = card.querySelector(".surat-cat-card__head");

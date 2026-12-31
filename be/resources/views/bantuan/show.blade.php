@@ -159,7 +159,7 @@
                 <input type="hidden" name="{{ $k }}" value="{{ $nilai }}" />
               @endforeach
               <span>Tampilkan</span>
-              <select class="form-select" name="per_page" aria-label="Data per halaman" onchange="this.form.submit()">
+              <select class="form-select" name="per_page" aria-label="Data per halaman" data-kirim-otomatis>
                 @foreach ([25, 50, 100] as $pp)
                   <option @selected($penerima->perPage() === $pp)>{{ $pp }}</option>
                 @endforeach
@@ -245,7 +245,7 @@
 @push('scripts')
   @can('bantuan.ubah')
     <script src="{{ asset('assets/js/penduduk-select.js') }}"></script>
-    <script>
+    <script @nonce>
       document.addEventListener("DOMContentLoaded", function () {
         var modal = document.getElementById("ubahModal");
         var form = modal.querySelector("form");

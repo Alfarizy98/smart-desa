@@ -169,7 +169,7 @@
 @push('scripts')
   <script src="{{ asset('assets/js/form-ux.js') }}"></script>
   @unless ($edit)<script src="{{ asset('assets/js/penduduk-select.js') }}"></script>@endunless
-  <script>
+  <script @nonce>
     document.addEventListener("DOMContentLoaded", function () {
       var hpht = document.getElementById("fmHpht"), teks = document.getElementById("hplTeks");
       var bulan = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];

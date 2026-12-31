@@ -66,7 +66,7 @@
 </div>
 
 
-  <script>
+  <script @nonce>
     document.addEventListener("DOMContentLoaded", function () {
       var pin = document.getElementById("pinModal");
       pin.addEventListener("show.bs.modal", function (ev) {

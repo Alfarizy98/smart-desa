@@ -21,7 +21,7 @@
   </div>
 </div>
 
-  <script>
+  <script @nonce>
     document.addEventListener("DOMContentLoaded", function () {
       var m = document.getElementById("cabutTteModal");
       if (!m) return;

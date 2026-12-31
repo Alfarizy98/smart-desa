@@ -317,6 +317,23 @@
       btn.addEventListener("click", (e) => { e.preventDefault(); window.print(); }));
   }
 
+  /** Pengganti atribut onchange/onsubmit (kebijakan CSP melarang skrip di atribut HTML):
+   *  select[data-kirim-otomatis] → kirim form saat pilihan berubah;
+   *  form[data-konfirmasi="Judul?"] → minta persetujuan dulu sebelum dikirim. */
+  document.addEventListener("change", (e) => {
+    if (e.target.matches?.("[data-kirim-otomatis]")) e.target.form?.submit();
+  });
+  document.addEventListener("submit", async (e) => {
+    const f = e.target;
+    if (!f.dataset?.konfirmasi) return;
+    e.preventDefault();
+    const ok = await confirmDialog({
+      title: f.dataset.konfirmasi, detail: f.dataset.konfirmasiDetail || "",
+      icon: "bi-trash", tint: "tint-rose", confirmText: "Ya, hapus", confirmClass: "btn-danger",
+    });
+    if (ok) f.submit();
+  });
+
   document.addEventListener("DOMContentLoaded", () => {
     initSidebar();
     renderDate();

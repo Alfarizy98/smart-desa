@@ -40,7 +40,7 @@
                   <input type="search" class="form-control" name="q" value="{{ request('q') }}" placeholder="Cari kode atau keterangan…" aria-label="Cari kode isian" />
                 </div>
                 <div style="width:200px">
-                <select class="form-select" name="tipe" aria-label="Filter tipe" data-search="false" onchange="this.form.submit()">
+                <select class="form-select" name="tipe" aria-label="Filter tipe" data-search="false" data-kirim-otomatis>
                   <option value="">Semua tipe</option>
                   @foreach ($tipeKode as $k => $label)
                     <option value="{{ $k }}" @selected(request('tipe') === $k)>{{ $label }}</option>

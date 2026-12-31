@@ -123,7 +123,7 @@
 @endpush
 
 @push('scripts')
-  <script>
+  <script @nonce>
     document.querySelectorAll('form[data-confirm]').forEach((f) => f.addEventListener('submit', async (e) => {
       e.preventDefault();
       const bahaya = 'danger' in f.dataset;

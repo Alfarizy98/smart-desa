@@ -126,7 +126,7 @@
 @endpush
 
 @push('scripts')
-  <script>
+  <script @nonce>
     document.getElementById('deleteModal')?.addEventListener('show.bs.modal', (ev) => {
       const t = ev.relatedTarget;
       if (!t) return;

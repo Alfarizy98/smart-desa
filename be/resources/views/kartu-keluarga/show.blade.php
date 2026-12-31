@@ -23,7 +23,7 @@
             <a href="{{ route('kartu-keluarga.edit', $kk) }}" class="btn btn-soft d-inline-flex align-items-center gap-2">
               <i class="bi bi-pencil"></i> Ubah Data
             </a>
-            <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" onclick="window.print()">
+            <button class="btn btn-primary d-inline-flex align-items-center gap-2" type="button" data-print>
               <i class="bi bi-printer"></i> Cetak KK
             </button>
           </div>
@@ -286,7 +286,7 @@
 
 @push('scripts')
   <script src="{{ asset('assets/js/penduduk-select.js') }}"></script>
-  <script>
+  <script @nonce>
     // Simpan teks dasar tiap modal sebelum dimodifikasi
     document.querySelectorAll('[data-nama-target]').forEach(function (el) { el.dataset.base = el.textContent.trim(); });
 

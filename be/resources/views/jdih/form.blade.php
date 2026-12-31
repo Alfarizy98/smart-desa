@@ -276,7 +276,7 @@
   @if (auth()->user()?->can('artikel.lihat'))
     <script src="{{ asset('assets/js/media-pemilih.js') }}"></script>
   @endif
-  <script>
+  <script @nonce>
     document.addEventListener("DOMContentLoaded", function () {
       var btn = document.getElementById("btnPilihPdfMedia");
       var inpMedia = document.getElementById("fmFileMedia");

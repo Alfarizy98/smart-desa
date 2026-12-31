@@ -85,7 +85,7 @@
                 <input type="hidden" name="{{ $k }}" value="{{ $nilai }}" />
               @endforeach
               <span>Tampilkan</span>
-              <select class="form-select" name="per_page" aria-label="Data per halaman" onchange="this.form.submit()">
+              <select class="form-select" name="per_page" aria-label="Data per halaman" data-kirim-otomatis>
                 @foreach ([10, 15, 25, 50] as $pp)
                   <option @selected((int) request('per_page', 15) === $pp)>{{ $pp }}</option>
                 @endforeach

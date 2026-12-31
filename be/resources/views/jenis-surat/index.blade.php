@@ -226,7 +226,7 @@
                 <input type="hidden" name="{{ $k }}" value="{{ $nilai }}" />
               @endforeach
               <span>Tampilkan</span>
-              <select class="form-select" name="per_page" aria-label="Data per halaman" onchange="this.form.submit()">
+              <select class="form-select" name="per_page" aria-label="Data per halaman" data-kirim-otomatis>
                 @foreach ([10, 15, 25, 50] as $n)
                   <option @selected((int) request('per_page', 15) === $n)>{{ $n }}</option>
                 @endforeach
@@ -371,7 +371,7 @@
 
 @push('scripts')
   <script src="{{ asset('assets/js/surat-pengaturan.js') }}"></script>
-  <script>
+  <script @nonce>
     document.getElementById('layananModal').addEventListener('show.bs.modal', (e) => {
       const d = e.relatedTarget.dataset;
       document.getElementById('layananForm').action = d.action;

@@ -79,10 +79,10 @@
 @endsection
 
 @push('scripts')
-  <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/highcharts.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/modules/sankey.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/modules/organization.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/modules/accessibility.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/highcharts.js" integrity="sha384-/HGbdmoSlRtfmBzDcqYxyT86040gFFFalhmj92Fry1SKkiqwdovRrxxfj4Fb1isO" crossorigin="anonymous" @nonce></script>
+  <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/modules/sankey.js" integrity="sha384-6K6LRIXyZwrcfNUx7Mq+ycTuKfoplB2IZKSgEtqe4zl1P5/tK2K8l5LvXrY3V4JZ" crossorigin="anonymous" @nonce></script>
+  <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/modules/organization.js" integrity="sha384-JLeuCKURePCLd2AByfULm/99j42FHlIO2R2XANI7E3HtDOiIBymlgIz2mQr5KAKN" crossorigin="anonymous" @nonce></script>
+  <script src="https://cdn.jsdelivr.net/npm/highcharts@12.6.2/modules/accessibility.js" integrity="sha384-qnvl2+/REtKEeCmDwvQypFQFTjZgc5oIjtUGNcpwf5JR3nPBUfBHBWHrH902opcx" crossorigin="anonymous" @nonce></script>
   <script src="{{ asset('assets/js/form-ux.js') }}"></script>
   <script src="{{ asset('assets/js/jabatan-org.js') }}"></script>
 @endpush

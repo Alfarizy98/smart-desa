@@ -12,6 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Daftar proxy: TRUSTED_PROXIES di .env (config/trustedproxy.php). Nama host dari proxy tidak dipercaya.
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO);
         $middleware->web(append: [\App\Http\Middleware\HeaderKeamanan::class]);
         // spasi di awal/akhir passphrase adalah bagian dari passphrase
         $middleware->trimStrings(except: ['passphrase', 'passphrase_tte', 'passphrase_tte_confirmation', 'passphrase_lama']);

@@ -9,6 +9,7 @@ use App\Models\Penduduk;
 use App\Models\Referensi;
 use App\Models\Wilayah;
 use App\Services\MutasiService;
+use App\Support\BerkasPrivat;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PendudukController extends Controller
 {
@@ -118,6 +120,12 @@ class PendudukController extends Controller
 
         return redirect()->route('penduduk.index')
             ->with('sukses', "Data penduduk {$penduduk->nama} berhasil ditambahkan.");
+    }
+
+    /** Pasfoto (disk privat, hanya untuk yang berizin melihat penduduk). */
+    public function foto(Penduduk $penduduk): StreamedResponse
+    {
+        return BerkasPrivat::gambar($penduduk->foto);
     }
 
     public function show(Penduduk $penduduk): View
@@ -260,7 +268,7 @@ class PendudukController extends Controller
             ->whereKeyNot($penduduk->id)->value('id');
 
         if ($request->hasFile('foto')) {
-            $data['foto'] = $request->file('foto')->store('foto-penduduk', 'public');
+            $data['foto'] = $request->file('foto')->store('foto-penduduk', BerkasPrivat::DISK);
         }
 
         $penduduk->fill($data)->save();

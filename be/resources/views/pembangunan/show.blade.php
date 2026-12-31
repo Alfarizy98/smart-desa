@@ -183,7 +183,7 @@
     @can('artikel.lihat')<script src="{{ asset('assets/js/media-pemilih.js') }}"></script>@endcan
     <script src="{{ asset('assets/js/pembangunan-form.js') }}?v={{ filemtime(public_path('assets/js/pembangunan-form.js')) }}"></script>
     @if ($errors->any())
-      <script>document.addEventListener("DOMContentLoaded", function () { bootstrap.Modal.getOrCreateInstance(document.getElementById("dokModal")).show(); });</script>
+      <script @nonce>document.addEventListener("DOMContentLoaded", function () { bootstrap.Modal.getOrCreateInstance(document.getElementById("dokModal")).show(); });</script>
     @endif
   @endcan
 @endpush

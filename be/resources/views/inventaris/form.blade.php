@@ -239,7 +239,7 @@
 @push('scripts')
   <script src="{{ asset('assets/js/form-ux.js') }}"></script>
   <script src="{{ asset('assets/js/pembangunan-form.js') }}?v={{ filemtime(public_path('assets/js/pembangunan-form.js')) }}"></script>
-  <script>
+  <script @nonce>
     // Golongan Tanah: tampilkan rincian bidang, sembunyikan merk/jumlah/satuan/kondisi (diisi otomatis di server)
     document.addEventListener("DOMContentLoaded", function () {
       var gol = document.getElementById("fmGol");

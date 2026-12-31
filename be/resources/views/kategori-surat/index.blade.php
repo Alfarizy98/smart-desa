@@ -175,7 +175,7 @@
 @endpush
 
 @push('scripts')
-  <script>
+  <script @nonce>
     document.addEventListener("DOMContentLoaded", function () {
       var editModal = document.getElementById("editKatSuratModal");
       if (editModal) {

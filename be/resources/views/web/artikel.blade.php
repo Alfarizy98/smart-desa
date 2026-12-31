@@ -23,7 +23,7 @@
   @if ($pratinjau ?? false)
     <div class="ws-pratinjau" role="status">
       <i class="bi bi-eye"></i> <strong>Mode Pratinjau</strong> — tampilan ini belum disimpan dan tidak terlihat pengunjung.
-      <button type="button" onclick="window.close()">Tutup Pratinjau</button>
+      <button type="button" data-tutup-tab>Tutup Pratinjau</button>
     </div>
   @endif
   <section class="ws-band ws-band--ringkas">

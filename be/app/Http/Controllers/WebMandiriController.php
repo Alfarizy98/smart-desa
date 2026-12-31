@@ -11,6 +11,7 @@ use App\Models\Pengaduan;
 use App\Models\PermohonanSurat;
 use App\Models\Surat;
 use App\Models\WargaAkun;
+use App\Support\BerkasPrivat;
 use App\Support\NomorUnik;
 use App\Support\PesanWarga;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -26,6 +27,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Layanan Mandiri warga: landing, daftar (NIK → data diri → OTP), masuk, lupa kata sandi, dashboard.
@@ -512,6 +514,12 @@ class WebMandiriController extends Controller
             'keluarga' => $akun->calonPemohon()->skip(1),
             'kk' => self::kartuKeluarga($p),
         ]);
+    }
+
+    /** Pasfoto milik pemilik akun sendiri. */
+    public function foto(): StreamedResponse
+    {
+        return BerkasPrivat::gambar(Auth::guard('warga')->user()->penduduk?->foto);
     }
 
     /** Unduh Kartu Keluarga pemilik akun sebagai PDF (A4 mendatar). */

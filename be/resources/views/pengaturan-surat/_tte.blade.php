@@ -9,7 +9,7 @@
     <input type="hidden" name="tte_aktif" value="0" />
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div class="form-check form-switch m-0">
-        <input class="form-check-input" type="checkbox" role="switch" id="tteAktif" name="tte_aktif" value="1" @checked($pengaturan->tte_aktif) onchange="this.form.submit()" />
+        <input class="form-check-input" type="checkbox" role="switch" id="tteAktif" name="tte_aktif" value="1" @checked($pengaturan->tte_aktif) data-kirim-otomatis />
         <label class="form-check-label fw-semibold" for="tteAktif">Aktifkan TTE Web Desa</label>
         <div class="form-hint mt-1">Surat dapat ditandatangani elektronik dari halaman Arsip Layanan: QR verifikasi + tanda tangan digital desa, wajib passphrase TTE pejabat. Surat yang sudah ber-TTE tetap bisa diverifikasi meski fitur dinonaktifkan.</div>
       </div>

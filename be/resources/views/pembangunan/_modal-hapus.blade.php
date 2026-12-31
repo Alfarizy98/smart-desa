@@ -16,7 +16,7 @@
   </div>
 </div>
 @pushOnce('scripts')
-  <script>
+  <script @nonce>
     document.addEventListener("DOMContentLoaded", function () {
       var m = document.getElementById("hapusModal");
       if (!m) return;

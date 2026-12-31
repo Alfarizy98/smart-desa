@@ -72,7 +72,7 @@
                   <!-- Photo -->
                   <div class="photo-upload mb-4">
                     @if ($penduduk->foto)
-                      <img class="photo-preview" id="photoPreview" alt="Pratinjau foto" src="{{ asset('storage/'.$penduduk->foto) }}" />
+                      <img class="photo-preview" id="photoPreview" alt="Pratinjau foto" src="{{ route('penduduk.foto', $penduduk) }}" />
                     @else
                       <img class="photo-preview" id="photoPreview" alt="Pratinjau foto"
                            src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='92' height='92'><rect width='92' height='92' rx='16' fill='%23f0f2f4'/><circle cx='46' cy='36' r='16' fill='%23c7ced6'/><path d='M18 82c0-15 12-24 28-24s28 9 28 24' fill='%23c7ced6'/></svg>" />

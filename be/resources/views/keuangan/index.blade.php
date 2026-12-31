@@ -138,6 +138,6 @@
 @push('scripts')
   @include('keuangan._script-apbdes')
   @if ($bukaBuat)
-    <script>document.addEventListener("DOMContentLoaded", function () { bootstrap.Modal.getOrCreateInstance(document.getElementById("buatModal")).show(); });</script>
+    <script @nonce>document.addEventListener("DOMContentLoaded", function () { bootstrap.Modal.getOrCreateInstance(document.getElementById("buatModal")).show(); });</script>
   @endif
 @endpush

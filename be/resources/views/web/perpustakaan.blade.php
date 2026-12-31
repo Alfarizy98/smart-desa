@@ -68,7 +68,7 @@
 @endsection
 
 @push('scripts')
-  <script>
+  <script @nonce>
     // memilih kategori/urutan langsung menampilkan hasilnya; tombol Cari tetap bekerja tanpa JavaScript
     document.querySelectorAll('.pp-cari [data-kirim]').forEach((s) => s.addEventListener('change', () => s.form.requestSubmit()));
   </script>

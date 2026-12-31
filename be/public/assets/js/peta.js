@@ -3,7 +3,7 @@
    MapLibre GL JS (pemuat bersama: peta-dasar.js). Pustaka baru diunduh saat peta
    mendekati layar. Gagal → iframe OpenStreetMap.
    ========================================================================== */
-import { muat, TEKS, tungguMuat } from "./peta-dasar.js";
+import { muat, TEKS, tungguMuat } from "./peta-dasar.js?v=2";
 
 function cadangan(el) {
   const f = document.createElement("iframe");

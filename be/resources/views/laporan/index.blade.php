@@ -55,7 +55,7 @@
               @if ($tab === 'demografi')
                 <div class="col-12 col-md-5 col-lg-4">
                   <label class="form-label" for="fKelompok">Kelompokkan Berdasarkan</label>
-                  <select class="form-select" id="fKelompok" name="kelompok" onchange="this.form.submit()">
+                  <select class="form-select" id="fKelompok" name="kelompok" data-kirim-otomatis>
                     @foreach (LaporanController::KELOMPOK_DEMOGRAFI as $k => $lbl)
                       <option value="{{ $k }}" @selected($kelompok === $k)>{{ $lbl }}</option>
                     @endforeach

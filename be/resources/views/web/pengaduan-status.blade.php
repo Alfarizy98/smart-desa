@@ -27,8 +27,8 @@
         <span>Dikirim {{ $p->tanggal_lapor->translatedFormat('d F Y') }}</span>
       </div>
       <p class="ws-teks">{{ $p->isi }}</p>
-      @if ($p->lampiran_url)
-        <a href="{{ $p->lampiran_url }}" target="_blank" rel="noopener"><img class="ws-lampiran" src="{{ $p->lampiran_url }}" alt="Foto yang Anda lampirkan" /></a>
+      @if ($p->adaLampiran())
+        <a href="{{ route('web.pengaduan.foto') }}" target="_blank" rel="noopener"><img class="ws-lampiran" src="{{ route('web.pengaduan.foto') }}" alt="Foto yang Anda lampirkan" /></a>
       @endif
 
       <h2 class="ws-sidebar-title mt-5">Tanggapan</h2>

@@ -197,6 +197,7 @@ class PendudukTest extends TestCase
     public function test_store_menyimpan_foto_unggahan(): void
     {
         \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Support\Facades\Storage::fake('local');
 
         $this->post(route('penduduk.store'), $this->dataValid([
             'foto' => \Illuminate\Http\UploadedFile::fake()->image('warga.jpg', 300, 300),
@@ -204,7 +205,13 @@ class PendudukTest extends TestCase
 
         $p = Penduduk::where('nik', '3203990101990001')->first();
         $this->assertNotNull($p->foto);
-        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($p->foto);
+        // data pribadi: di disk privat, hanya terbuka lewat route berizin
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($p->foto);
+        \Illuminate\Support\Facades\Storage::disk('local')->assertExists($p->foto);
+        $this->get(route('penduduk.show', $p))->assertOk()->assertSee(route('penduduk.foto', $p), false);
+        $this->get(route('penduduk.foto', $p))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        auth()->logout();
+        $this->get(route('penduduk.foto', $p))->assertRedirect(route('login'));
     }
 
     public function test_store_menautkan_ayah_bila_nik_warga_terdaftar(): void

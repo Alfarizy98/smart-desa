@@ -190,7 +190,7 @@
                 <input type="hidden" name="{{ $k }}" value="{{ $nilai }}" />
               @endforeach
               <span>Tampilkan</span>
-              <select class="form-select" name="per_page" aria-label="Data per halaman" onchange="this.form.submit()">
+              <select class="form-select" name="per_page" aria-label="Data per halaman" data-kirim-otomatis>
                 @foreach ([15, 25, 50] as $pp)
                   <option @selected($dokumen->perPage() === $pp)>{{ $pp }}</option>
                 @endforeach
@@ -222,7 +222,7 @@
 @endpush
 
 @push('scripts')
-  <script>
+  <script @nonce>
     document.addEventListener("DOMContentLoaded", function () {
       var del = document.getElementById("deleteJdihModal");
       if (!del) return;

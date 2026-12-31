@@ -131,7 +131,7 @@
 @push('scripts')
   @canany(['kesehatan.tambah', 'kesehatan.ubah'])
     <script src="{{ asset('assets/js/form-ux.js') }}"></script>
-    <script>
+    <script @nonce>
       document.addEventListener("DOMContentLoaded", function () {
         var modal = document.getElementById("ukurModal");
         var form = document.getElementById("dataForm");

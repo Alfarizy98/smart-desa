@@ -156,7 +156,7 @@
             <form class="per-page" method="get" action="{{ route('inventaris.index') }}">
               @foreach (request()->except(['per_page', 'page']) as $k => $nilai)<input type="hidden" name="{{ $k }}" value="{{ $nilai }}" />@endforeach
               <span>Tampilkan</span>
-              <select class="form-select" name="per_page" aria-label="Data per halaman" onchange="this.form.submit()" data-native>
+              <select class="form-select" name="per_page" aria-label="Data per halaman" data-kirim-otomatis data-native>
                 @foreach ([15, 25, 50] as $pp)<option @selected($inventaris->perPage() === $pp)>{{ $pp }}</option>@endforeach
               </select>
               <span class="d-none d-sm-inline">dari {{ $inventaris->firstItem() ?? 0 }}–{{ $inventaris->lastItem() ?? 0 }} · {{ $inventaris->total() }} aset</span>

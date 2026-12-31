@@ -50,7 +50,7 @@
 @endsection
 
 @push('scripts')
-  <script>
+  <script @nonce>
     document.addEventListener('DOMContentLoaded', () => {
       const el = document.getElementById('wmVerifikasi');
       if (el && window.bootstrap) bootstrap.Modal.getOrCreateInstance(el).show();

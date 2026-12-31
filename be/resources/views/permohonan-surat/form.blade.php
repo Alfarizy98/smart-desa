@@ -106,7 +106,7 @@
 
 @push('scripts')
   <script type="application/json" id="syaratData">@json($syaratPerJenis)</script>
-  <script>
+  <script @nonce>
     // Checklist persyaratan mengikuti jenis surat terpilih (informasi saja, tidak disimpan)
     document.addEventListener('DOMContentLoaded', function () {
       var data = JSON.parse(document.getElementById('syaratData').textContent || '{}');

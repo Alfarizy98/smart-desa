@@ -64,13 +64,13 @@
                 <input type="search" class="form-control" name="q" value="{{ request('q') }}" placeholder="Cari uraian atau nomor bukti…" aria-label="Cari transaksi" />
               </div>
               <div class="d-flex flex-wrap gap-2">
-                <select class="form-select" name="bulan" data-native style="width:auto; padding-right: 2.5rem" aria-label="Bulan" onchange="this.form.submit()">
+                <select class="form-select" name="bulan" data-native style="width:auto; padding-right: 2.5rem" aria-label="Bulan" data-kirim-otomatis>
                   <option value="">Semua bulan</option>
                   @foreach ($bulanNama as $b => $nm)
                     <option value="{{ $b }}" @selected((int) request('bulan') === $b)>{{ $nm }}</option>
                   @endforeach
                 </select>
-                <select class="form-select" name="kelompok" data-native style="width:auto; padding-right: 2.5rem" aria-label="Kelompok" onchange="this.form.submit()">
+                <select class="form-select" name="kelompok" data-native style="width:auto; padding-right: 2.5rem" aria-label="Kelompok" data-kirim-otomatis>
                   <option value="">Semua kelompok</option>
                   @foreach (KeuanganAnggaran::KELOMPOK as $k => [$lbl])
                     <option value="{{ $k }}" @selected(request('kelompok') === $k)>{{ $lbl }}</option>
@@ -141,7 +141,7 @@
                 <input type="hidden" name="{{ $k }}" value="{{ $nilai }}" />
               @endforeach
               <span>Tampilkan</span>
-              <select class="form-select" name="per_page" aria-label="Data per halaman" onchange="this.form.submit()">
+              <select class="form-select" name="per_page" aria-label="Data per halaman" data-kirim-otomatis>
                 @foreach ([25, 50, 100] as $pp)
                   <option @selected($transaksi->perPage() === $pp)>{{ $pp }}</option>
                 @endforeach
@@ -234,7 +234,7 @@
 @push('scripts')
   @if ($bisaCatat)
     <script src="{{ asset('assets/js/pembangunan-form.js') }}?v={{ filemtime(public_path('assets/js/pembangunan-form.js')) }}"></script>
-    <script>
+    <script @nonce>
       document.addEventListener("DOMContentLoaded", function () {
         var modal = document.getElementById("ubahModal");
         var form = modal.querySelector("form");

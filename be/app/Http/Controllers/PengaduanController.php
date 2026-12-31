@@ -6,11 +6,11 @@ use App\Exports\PengaduanExport;
 use App\Models\Pengaduan;
 use App\Models\Wilayah;
 use App\Services\PengaduanService;
+use App\Support\BerkasPrivat;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -79,10 +79,16 @@ class PengaduanController extends Controller
         $berkas = $pengaduan->lampiran;
         DB::transaction(fn () => $pengaduan->delete()); // tanggapan ikut terhapus (cascade)
         if ($berkas) {
-            Storage::disk('public')->delete($berkas);
+            BerkasPrivat::hapus($berkas);
         }
 
         return redirect()->route('pengaduan.index')->with('sukses', "Pengaduan {$pengaduan->kode_tiket} berhasil dihapus.");
+    }
+
+    /** Foto lampiran warga (disk privat, hanya untuk yang berizin melihat pengaduan). */
+    public function lampiran(Pengaduan $pengaduan): Response
+    {
+        return BerkasPrivat::gambar($pengaduan->lampiran);
     }
 
     public function ekspor(Request $request, string $format): Response

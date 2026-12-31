@@ -3,7 +3,7 @@
    Data dari <script id="bmData">. Peta: MapLibre (pemuat bersama peta-dasar.js);
    formulir tetap bekerja bila peta gagal dimuat.
    ========================================================================== */
-import { muat, TEKS, tungguMuat } from "./peta-dasar.js";
+import { muat, TEKS, tungguMuat } from "./peta-dasar.js?v=2";
 
 const WARNA = { awas: "#dc2626", siaga: "#ea580c", waspada: "#b45309", info: "#2563eb" };
 const data = JSON.parse(document.getElementById("bmData")?.textContent || "{}");

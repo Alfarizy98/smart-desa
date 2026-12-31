@@ -178,7 +178,7 @@
 @push('scripts')
   <script src="{{ asset('assets/js/form-ux.js') }}"></script>
   <script src="{{ asset('assets/js/media-pemilih.js') }}"></script>
-  <script>
+  <script @nonce>
     // Pilih dari Media ⇄ unggah file: hanya satu sumber yang dikirim
     document.getElementById('fmGambarHero').addEventListener('change', () => { document.getElementById('fmHeroMedia').value = ''; });
     document.addEventListener('media:dipilih', () => { document.getElementById('fmGambarHero').value = ''; const h = document.getElementById('fmHapusHero'); if (h) h.checked = false; });

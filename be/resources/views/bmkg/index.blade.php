@@ -180,7 +180,7 @@
                               ]) }}"><i class="bi bi-pencil text-warning"></i></button>
                             @endcan
                             @can('bmkg.hapus')
-                              <form method="post" action="{{ route('bmkg.siaran.destroy', $p) }}" onsubmit="return confirm('Hapus peringatan ini?')">
+                              <form method="post" action="{{ route('bmkg.siaran.destroy', $p) }}" data-konfirmasi="Hapus peringatan ini?" data-konfirmasi-detail="{{ $p->judul }}">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-ghost" title="Hapus" aria-label="Hapus {{ $p->judul }}"><i class="bi bi-trash text-danger"></i></button>
                               </form>

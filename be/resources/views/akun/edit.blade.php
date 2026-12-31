@@ -96,7 +96,7 @@
 @endsection
 
 @push('scripts')
-  <script>
+  <script @nonce>
     document.addEventListener("DOMContentLoaded", () => {
       if (!window.SD || !window.SD.formGuard) return;
       const $ = (s) => document.querySelector(s);

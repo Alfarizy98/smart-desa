@@ -375,7 +375,7 @@
     </div>
   </div>
   @if (session('modal_lisensi'))
-    <script>document.addEventListener("DOMContentLoaded", () => bootstrap.Modal.getOrCreateInstance(document.getElementById("lisensiModal")).show());</script>
+    <script @nonce>document.addEventListener("DOMContentLoaded", () => bootstrap.Modal.getOrCreateInstance(document.getElementById("lisensiModal")).show());</script>
   @endif
 @endpush
 

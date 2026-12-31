@@ -150,7 +150,7 @@
             <form class="per-page" method="get" action="{{ route('kesehatan.balita.index') }}">
               @foreach (request()->except(['per_page', 'page']) as $k => $nilai)<input type="hidden" name="{{ $k }}" value="{{ $nilai }}" />@endforeach
               <span>Tampilkan</span>
-              <select class="form-select" name="per_page" aria-label="Data per halaman" onchange="this.form.submit()" data-native>
+              <select class="form-select" name="per_page" aria-label="Data per halaman" data-kirim-otomatis data-native>
                 @foreach ([15, 25, 50] as $pp)<option @selected($balita->perPage() === $pp)>{{ $pp }}</option>@endforeach
               </select>
               <span class="d-none d-sm-inline">dari {{ $balita->firstItem() ?? 0 }}–{{ $balita->lastItem() ?? 0 }} · {{ $balita->total() }} balita</span>
@@ -168,7 +168,7 @@
     <script src="{{ asset('assets/js/form-ux.js') }}"></script>
     <script src="{{ asset('assets/js/penduduk-select.js') }}"></script>
     @if ($errors->any())
-      <script>document.addEventListener("DOMContentLoaded", function () { bootstrap.Modal.getOrCreateInstance(document.getElementById("ukurModal")).show(); });</script>
+      <script @nonce>document.addEventListener("DOMContentLoaded", function () { bootstrap.Modal.getOrCreateInstance(document.getElementById("ukurModal")).show(); });</script>
     @endif
   @endpush
 @endcan

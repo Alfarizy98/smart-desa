@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PengaduanPublikRequest;
 use App\Models\Pengaduan;
 use App\Models\Wilayah;
+use App\Support\BerkasPrivat;
 use App\Support\NomorUnik;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
@@ -39,7 +40,7 @@ class WebLayananController extends Controller
         $data = $request->dataPengaduan();
 
         $p = $this->simpanAman(function () use ($request, $data) {
-            $lampiran = $request->file('lampiran')?->store('pengaduan', 'public') ?: null;
+            $lampiran = $request->file('lampiran')?->store('pengaduan', BerkasPrivat::DISK) ?: null;
             try {
                 return NomorUnik::simpan(fn () => Pengaduan::create($data + [
                     'kode_tiket' => Pengaduan::kodeBaru(),
@@ -49,9 +50,7 @@ class WebLayananController extends Controller
                     'status' => 'Baru',
                 ]));
             } catch (Throwable $e) {
-                if ($lampiran) {
-                    Storage::disk('public')->delete($lampiran);
-                }
+                BerkasPrivat::hapus($lampiran);
                 throw $e;
             }
         }, 'pengaduan');
@@ -68,6 +67,15 @@ class WebLayananController extends Controller
         return view('web.pengaduan-status', [
             'p' => $id ? Pengaduan::with(['tanggapan', 'dusun:id,nama'])->find($id) : null,
         ]);
+    }
+
+    /** Foto pada pengaduan yang sedang dibuka di sesi ini (nomor tiket + kode lacak sudah cocok). */
+    public function fotoPengaduan(): StreamedResponse
+    {
+        $id = $this->diingat();
+        abort_unless((bool) $id, 404);
+
+        return BerkasPrivat::gambar(Pengaduan::whereKey($id)->value('lampiran'));
     }
 
     public function cekPengaduan(Request $request): RedirectResponse

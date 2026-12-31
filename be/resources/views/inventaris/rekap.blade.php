@@ -30,7 +30,7 @@
           <form method="get" action="{{ route('inventaris.rekap') }}" class="d-flex align-items-end gap-2">
             <div>
               <label class="form-label mb-1" for="fTahun">Tahun Anggaran</label>
-              <select class="form-select" id="fTahun" name="tahun" onchange="this.form.submit()" data-native style="min-width: 140px;">
+              <select class="form-select" id="fTahun" name="tahun" data-kirim-otomatis data-native style="min-width: 140px;">
                 @foreach ($daftarTahun as $th)<option @selected($th === $tahun)>{{ $th }}</option>@endforeach
               </select>
             </div>

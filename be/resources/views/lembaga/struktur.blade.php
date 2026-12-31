@@ -29,7 +29,7 @@
           </div>
           <div class="d-flex flex-wrap gap-2">
             <a href="{{ route('lembaga.index') }}" class="btn btn-ghost d-inline-flex align-items-center gap-2"><i class="bi bi-arrow-left"></i> Kembali</a>
-            <button type="button" class="btn btn-ghost d-inline-flex align-items-center gap-2" onclick="window.print()"><i class="bi bi-printer"></i> Cetak</button>
+            <button type="button" class="btn btn-ghost d-inline-flex align-items-center gap-2" data-print><i class="bi bi-printer"></i> Cetak</button>
             <a href="{{ route('lembaga.show', $lembaga) }}" class="btn btn-primary d-inline-flex align-items-center gap-2"><i class="bi bi-people"></i> Kelola Anggota</a>
           </div>
         </div>

@@ -79,9 +79,9 @@
               <div class="bio-item bio-item--wide">
                 <div class="bio-item__label">Lampiran Foto</div>
                 <div class="bio-item__value">
-                  @if ($p->lampiran_url)
-                    <a href="{{ $p->lampiran_url }}" target="_blank" rel="noopener" class="d-inline-flex align-items-center gap-2 text-decoration-none">
-                      <img src="{{ $p->lampiran_url }}" alt="Lampiran {{ $p->kode_tiket }}" class="rounded object-fit-cover" style="width:64px;height:64px;" />
+                  @if ($p->adaLampiran())
+                    <a href="{{ route('pengaduan.lampiran', $p) }}" target="_blank" rel="noopener" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+                      <img src="{{ route('pengaduan.lampiran', $p) }}" alt="Lampiran {{ $p->kode_tiket }}" class="rounded object-fit-cover" style="width:64px;height:64px;" />
                       <span class="text-decoration-underline">{{ $p->lampiran_nama }}</span>
                     </a>
                   @elseif ($p->lampiran)

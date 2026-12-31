@@ -238,7 +238,7 @@
   @can('lembaga.ubah')
     <script src="{{ asset('assets/js/form-ux.js') }}"></script>
     <script src="{{ asset('assets/js/penduduk-select.js') }}"></script>
-    <script>
+    <script @nonce>
       document.addEventListener("DOMContentLoaded", function () {
         var modal = document.getElementById("ubahAnggotaModal");
         var form = document.getElementById("ubahAnggotaForm");

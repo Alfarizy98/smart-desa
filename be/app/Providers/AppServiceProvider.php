@@ -6,6 +6,7 @@ use App\Models\HakAkses;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -20,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // <script @nonce>: tanda agar skrip inline/CDN diizinkan CSP (lihat HeaderKeamanan)
+        Blade::directive('nonce', fn () => 'nonce="<?php echo e(\\Illuminate\\Support\\Facades\\Vite::cspNonce()); ?>"');
+
         // Ability "modul.aksi" (mis. @can('penduduk.tambah')) → matriks hak akses pengguna.
         Gate::before(function ($user, string $ability) {
             if (! $user instanceof User) {

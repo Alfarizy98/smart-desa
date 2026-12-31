@@ -1,5 +1,5 @@
 {{-- Rincian APBDes: pilihan rekening mengikuti kelompok; sumber dana hanya untuk belanja; isi modal ubah. Hanya UX. --}}
-<script>
+<script @nonce>
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("[data-rincian-form]").forEach(function (box) {
       var kel = box.querySelector("[data-kelompok]");

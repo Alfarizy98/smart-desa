@@ -431,6 +431,22 @@ class LayananMandiriSuratTest extends TestCase
         $this->halamanIsi($this->usaha->id)->assertOk()->assertSee('Fotokopi KTP')->assertSee('Rp5.000')->assertSee('1 hari kerja');
     }
 
+    public function test_pasfoto_hanya_milik_akun_sendiri(): void
+    {
+        Storage::fake('local');
+        $this->get(route('web.mandiri.foto'))->assertRedirect(route('web.mandiri.masuk'));
+
+        $this->masuk();
+        $this->get(route('web.mandiri.biodata'))->assertOk()->assertDontSee(route('web.mandiri.foto'), false);
+        $this->get(route('web.mandiri.foto'))->assertNotFound();
+
+        $this->warga->update(['foto' => UploadedFile::fake()->image('a.jpg')->store('foto-penduduk', 'local')]);
+        $this->masuk(); // muat ulang data akun
+        $this->get(route('web.mandiri.biodata'))->assertOk()->assertSee(route('web.mandiri.foto'), false);
+        $this->get(route('web.mandiri.foto'))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->get(route('penduduk.foto', $this->lain))->assertRedirect(route('login')); // akun warga bukan petugas
+    }
+
     public function test_panel_sidebar_pesan_dan_biodata(): void
     {
         $this->masuk();
